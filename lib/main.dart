@@ -763,6 +763,30 @@ class _GroupsPageState extends State<GroupsPage> {
     } catch (e) { message('Imeshindikana kuondoa mwanachama: $e'); }
   }
 
+  Future<void> leaveGroup(String groupId, String groupName) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Ondoka kwenye group?'),
+        content: Text('Utaondolewa kwenye "$groupName" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF97316)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ondoka'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('leave_group', params: {'p_group_id': groupId});
+      message('Umeondoka kwenye group.');
+      await loadGroups();
+    } catch (e) { message('Imeshindikana kuondoka: $e'); }
+  }
+
   Future<void> deleteGroup(String groupId, String groupName) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -879,6 +903,18 @@ class _GroupsPageState extends State<GroupsPage> {
                           }).toList(),
                         );
                       },
+                    ),
+                  if (!isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => leaveGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.logout, color: Color(0xFFF97316)),
+                          label: const Text('LEAVE GROUP', style: TextStyle(color: Color(0xFFF97316))),
+                        ),
+                      ),
                     ),
                   if (isOwner)
                     Padding(
