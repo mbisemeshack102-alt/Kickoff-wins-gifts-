@@ -737,6 +737,56 @@ class _GroupsPageState extends State<GroupsPage> {
     catch (e) { message('Hitilafu: $e'); }
     finally { if (mounted) setState(() => loading = false); }
   }
+  Future<void> removeMember(String groupId, String userId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Ondoa mwanachama?'),
+        content: const Text('Mwanachama huyu ataondolewa kwenye group hili.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ondoa'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('remove_group_member', params: {
+        'p_group_id': groupId, 'p_user_id': userId,
+      });
+      message('Mwanachama ameondolewa.');
+      await loadGroups();
+    } catch (e) { message('Imeshindikana kuondoa mwanachama: $e'); }
+  }
+
+  Future<void> deleteGroup(String groupId, String groupName) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Futa group lote?'),
+        content: Text('Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Futa kabisa'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('delete_group', params: {'p_group_id': groupId});
+      message('Group limefutwa.');
+      await loadGroups();
+    } catch (e) { message('Imeshindikana kufuta group: $e'); }
+  }
+
   @override
   Widget build(BuildContext context) {
     final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
@@ -770,19 +820,81 @@ class _GroupsPageState extends State<GroupsPage> {
           if (!loading && groups.isEmpty) const EmptyState(message: 'Bado hujaunda au kujiunga na group.'),
           ...groups.map((entry) {
             final group = entry['groups'] as Map<String, dynamic>? ?? {};
+            final groupId = entry['group_id'].toString();
             final role = entry['role']?.toString() ?? 'player';
             final isAdmin = role == 'owner' || role == 'admin';
-            return Card(child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: const Color(0xFF16A34A).withValues(alpha: .18),
-                child: Icon(isAdmin ? Icons.admin_panel_settings : Icons.groups,
-                  color: const Color(0xFF86EFAC))),
-              title: Text(group['name']?.toString() ?? 'Group'),
-              subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(isAdmin ? 'OWNER / ADMIN' : role.toUpperCase()),
-                if (isAdmin) SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
-              ]),
-            ));
+            final isOwner = role == 'owner';
+            return Card(
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFF16A34A).withValues(alpha: .18),
+                  child: Icon(isAdmin ? Icons.admin_panel_settings : Icons.groups,
+                    color: const Color(0xFF86EFAC))),
+                title: Text(group['name']?.toString() ?? 'Group'),
+                subtitle: Text(isAdmin ? 'OWNER / ADMIN' : role.toUpperCase()),
+                children: [
+                  if (isAdmin)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
+                    ),
+                  if (isAdmin)
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: Supabase.instance.client.from('group_members')
+                        .select('user_id,role')
+                        .eq('group_id', groupId)
+                        .order('joined_at'),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        if (snapshot.hasError) {
+                          return Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text('Imeshindikana kupakia wanachama: ${snapshot.error}'),
+                          );
+                        }
+                        final members = snapshot.data ?? [];
+                        return Column(
+                          children: members.map((member) {
+                            final memberId = member['user_id'].toString();
+                            final memberRole = member['role'].toString();
+                            final canRemove = memberId != Supabase.instance.client.auth.currentUser?.id &&
+                              memberRole != 'owner' &&
+                              (isOwner || memberRole == 'player');
+                            return ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.person_outline),
+                              title: Text('Mchezaji ${memberId.substring(0, 8)}…'),
+                              subtitle: Text(memberRole.toUpperCase()),
+                              trailing: canRemove ? IconButton(
+                                tooltip: 'Ondoa mwanachama',
+                                icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFF97316)),
+                                onPressed: () => removeMember(groupId, memberId),
+                              ) : null,
+                            );
+                          }).toList(),
+                        );
+                      },
+                    ),
+                  if (isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => deleteGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.delete_forever, color: Color(0xFFEF4444)),
+                          label: const Text('FUTA GROUP ZIMA', style: TextStyle(color: Color(0xFFEF4444))),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
           }),
         ]),
     );
