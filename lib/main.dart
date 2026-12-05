@@ -1687,6 +1687,28 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
+  Future<void> sendPasswordReset() async {
+    final email = emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email yako kwanza ili tutume link ya kubadilisha password.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: Uri.base.origin + Uri.base.path,
+      );
+      showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kutuma link: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
   Future<void> uploadAvatar() async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) return;
@@ -1813,6 +1835,11 @@ class _AccountPageState extends State<AccountPage> {
               onPressed: () => setState(() => isSignUp = !isSignUp),
               child: Text(isSignUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),
             ),
+            if (!isSignUp)
+              TextButton(
+                onPressed: loading ? null : sendPasswordReset,
+                child: const Text('Umesahau password? / Forgot Password'),
+              ),
             if (!supabaseReady)
               const Text('Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.',
                 style: TextStyle(color: Color(0xFFFDE68A), fontSize: 12)),
