@@ -285,7 +285,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
     if (!supabaseReady) return [];
     final rows = await Supabase.instance.client
         .from('tournaments')
-        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,join_code,created_at')
+        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,entry_fee_tzs,join_code,created_at')
         .order('created_at', ascending: false)
         .limit(50);
     return List<Map<String, dynamic>>.from(rows);
@@ -365,6 +365,22 @@ class _TournamentsPageState extends State<TournamentsPage> {
       return;
     }
     try {
+      final tournament = await Supabase.instance.client.from('tournaments')
+        .select('title,entry_fee_tzs,status').eq('id', tournamentId).single();
+      if (tournament['status'] != 'open') {
+        showTournamentMessage('Mashindano haya hayapokei washiriki kwa sasa.');
+        return;
+      }
+      final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+      if (fee > 0) {
+        final paid = await Supabase.instance.client.from('payment_intents')
+          .select('id').eq('tournament_id', tournamentId)
+          .eq('user_id', user.id).eq('status', 'paid').maybeSingle();
+        if (paid == null) {
+          await startTournamentPayment(tournamentId, tournament['title'].toString(), fee);
+          return;
+        }
+      }
       await Supabase.instance.client.from('tournament_registrations').insert({
         'tournament_id': tournamentId,
         'player_id': user.id,
@@ -376,7 +392,73 @@ class _TournamentsPageState extends State<TournamentsPage> {
           : 'Usajili umeshindikana: ${error.message}';
       showTournamentMessage(message);
     } catch (error) {
-      showTournamentMessage('Hitilafu ya usajili: $error');
+      showTournamentMessage('Hitilafu ya usajili: ${error}');
+    }
+  }
+
+  Future<void> startTournamentPayment(String tournamentId, String title, int fee) async {
+    String method = 'mpesa';
+    final phoneController = TextEditingController();
+    final details = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: const Text('LIPA ADA YA MASHINDANO'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('$title • TSh $fee'),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: method,
+              decoration: const InputDecoration(labelText: 'Njia ya malipo'),
+              items: const [
+                DropdownMenuItem(value: 'mpesa', child: Text('M-Pesa / Mobile Money')),
+                DropdownMenuItem(value: 'card', child: Text('Visa / Mastercard')),
+              ],
+              onChanged: (value) => updateDialog(() => method = value ?? 'mpesa'),
+            ),
+            if (method == 'mpesa') ...[
+              const SizedBox(height: 10),
+              TextField(
+                controller: phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Namba ya simu', hintText: '2557XXXXXXXX'),
+              ),
+            ],
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
+            FilledButton(
+              onPressed: () {
+                if (method == 'mpesa' && phoneController.text.trim().isEmpty) return;
+                Navigator.pop(dialogContext, {'method': method, 'phone': phoneController.text.trim()});
+              },
+              child: const Text('Endelea kulipa'),
+            ),
+          ],
+        ),
+      ),
+    );
+    phoneController.dispose();
+    if (details == null) return;
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'create-payment',
+        body: {'tournament_id': tournamentId, 'method': details['method'], 'phone': details['phone']},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map ? (data['error'] ?? 'Malipo hayajaanzishwa.') : 'Majibu ya malipo si sahihi.');
+      }
+      final checkout = data['checkout_url']?.toString();
+      if (checkout != null && checkout.isNotEmpty) {
+        final uri = Uri.tryParse(checkout);
+        if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+      showTournamentMessage('Ombi la malipo limetumwa. Kamilisha malipo, kisha bonyeza Jiandikishe tena.');
+    } on FunctionException catch (e) {
+      showTournamentMessage('Malipo yameshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      showTournamentMessage('Malipo yameshindwa: ${e}');
     }
   }
 
@@ -464,6 +546,9 @@ class _TournamentsPageState extends State<TournamentsPage> {
                           if (item['match_duration_minutes'] != null)
                             Text('Muda wa mechi: ${item['match_duration_minutes']} dakika',
                               style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                          if ((item['entry_fee_tzs'] as num?)?.toInt() != null && (item['entry_fee_tzs'] as num).toInt() > 0)
+                            Text('Ada ya kujiunga: TSh ${item['entry_fee_tzs']}',
+                              style: const TextStyle(color: Color(0xFFFDE68A), fontWeight: FontWeight.bold)),
                           if (item['join_code'] != null)
                             SelectableText('Code: ${item['join_code']}',
                               style: const TextStyle(color: Color(0xFF86EFAC), fontWeight: FontWeight.bold)),
@@ -809,6 +894,7 @@ class CreateTournamentSheet extends StatefulWidget {
 class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
   final titleController = TextEditingController();
   final durationController = TextEditingController(text: '15');
+  final entryFeeController = TextEditingController(text: '0');
   String game = 'PUBG Mobile';
   String mode = 'squad';
   String format = 'knockout';
@@ -827,12 +913,14 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
   void dispose() {
     titleController.dispose();
     durationController.dispose();
+    entryFeeController.dispose();
     super.dispose();
   }
 
   Future<void> save() async {
     final title = titleController.text.trim();
     final duration = int.tryParse(durationController.text.trim());
+    final entryFee = int.tryParse(entryFeeController.text.trim());
     if (title.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Weka jina la mashindano lenye angalau herufi 3.')),
@@ -842,6 +930,12 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
     if (duration == null || duration < 1 || duration > 240) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Muda uwe kati ya dakika 1 hadi 240.')),
+      );
+      return;
+    }
+    if (entryFee == null || entryFee < 0 || entryFee > 100000000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ada iwe TSh 0 au zaidi, bila desimali.')),
       );
       return;
     }
@@ -857,6 +951,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
         'game_mode': mode,
         'team_size': mode == 'solo' ? 1 : (mode == 'duo' ? 2 : (mode == 'squad' ? 4 : 5)),
         'match_duration_minutes': duration,
+        'entry_fee_tzs': entryFee,
         'created_by': user.id,
         'group_id': selectedGroupId,
       });
@@ -938,6 +1033,12 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
               controller: durationController,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Muda wa mechi (dakika 1–240)'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: entryFeeController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Ada ya kujiunga (TSh 0 = bure)'),
             ),
             const SizedBox(height: 18),
             SizedBox(
