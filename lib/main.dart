@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1710,7 +1709,7 @@ class _AccountPageState extends State<AccountPage> {
       final path = '${user.id}/avatar.$safeExtension';
       await Supabase.instance.client.storage.from('game-assets').upload(
         path,
-        File(picked.path),
+        await picked.readAsBytes(),
         fileOptions: FileOptions(
           upsert: true,
           contentType: mimeType,
