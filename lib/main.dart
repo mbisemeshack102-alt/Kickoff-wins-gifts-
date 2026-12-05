@@ -375,7 +375,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
       if (fee > 0) {
         final paid = await Supabase.instance.client.from('payment_intents')
           .select('id').eq('tournament_id', tournamentId)
-          .eq('user_id', user.id).eq('status', 'paid').maybeSingle();
+          .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
         if (paid == null) {
           await startTournamentPayment(tournamentId, tournament['title'].toString(), fee);
           return;
