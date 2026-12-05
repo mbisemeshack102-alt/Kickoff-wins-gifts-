@@ -263,6 +263,7 @@ class TournamentsPage extends StatefulWidget {
 
 class _TournamentsPageState extends State<TournamentsPage> {
   late Future<List<Map<String, dynamic>>> tournaments;
+  bool creating = false;
 
   @override
   void initState() {
@@ -274,20 +275,91 @@ class _TournamentsPageState extends State<TournamentsPage> {
     if (!supabaseReady) return [];
     final rows = await Supabase.instance.client
         .from('tournaments')
-        .select('id,title,game,status,format,game_mode,team_size,created_at')
+        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,join_code,created_at')
         .order('created_at', ascending: false)
-        .limit(30);
+        .limit(50);
     return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> refreshTournaments() async {
+    setState(() => tournaments = loadTournaments());
+    await tournaments;
+  }
+
+  Future<void> createTournament() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      showTournamentMessage('Ingia kwenye akaunti kwanza.');
+      return;
+    }
+    try {
+      final profile = await Supabase.instance.client
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .maybeSingle();
+      if (profile?['role'] != 'admin') {
+        showTournamentMessage('Kutengeneza mashindano kunahitaji ruhusa ya Admin.');
+        return;
+      }
+      final created = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xFF1B1D22),
+        builder: (_) => const CreateTournamentSheet(),
+      );
+      if (created == true) await refreshTournaments();
+    } on PostgrestException catch (error) {
+      showTournamentMessage('Imeshindikana kuthibitisha Admin: ${error.message}');
+    } catch (error) {
+      showTournamentMessage('Hitilafu: $error');
+    }
+  }
+
+  Future<void> registerForTournament(String tournamentId) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      showTournamentMessage('Ingia kwenye akaunti ili kujiandikisha.');
+      return;
+    }
+    try {
+      await Supabase.instance.client.from('tournament_registrations').insert({
+        'tournament_id': tournamentId,
+        'player_id': user.id,
+      });
+      showTournamentMessage('Umejiandikisha kwenye mashindano!');
+    } on PostgrestException catch (error) {
+      final message = error.code == '23505'
+          ? 'Tayari umejiandikisha kwenye mashindano haya.'
+          : 'Usajili umeshindikana: ${error.message}';
+      showTournamentMessage(message);
+    } catch (error) {
+      showTournamentMessage('Hitilafu ya usajili: $error');
+    }
+  }
+
+  void showTournamentMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      onRefresh: () async => setState(() => tournaments = loadTournaments()),
+      onRefresh: refreshTournaments,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const SectionTitle(title: 'MASHINDANO'),
+          Row(
+            children: [
+              const Expanded(child: SectionTitle(title: 'MASHINDANO')),
+              FilledButton.icon(
+                onPressed: creating ? null : createTournament,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Tengeneza'),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           if (!supabaseReady)
             const EmptyState(message: 'Unganisha Publishable Key ya Supabase ili kuona mashindano yaliyopo.'),
@@ -304,17 +376,191 @@ class _TournamentsPageState extends State<TournamentsPage> {
                   return EmptyState(message: 'Imeshindikana kupakia mashindano: ${snapshot.error}');
                 }
                 final items = snapshot.data ?? [];
-                if (items.isEmpty) return const EmptyState(message: 'Bado hakuna mashindano yaliyochapishwa.');
-                return Column(children: items.map((item) => Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.emoji_events, color: Color(0xFFF97316)),
-                    title: Text(item['title']?.toString() ?? 'Mashindano'),
-                    subtitle: Text('${item['game'] ?? 'Mchezo'} • ${item['game_mode'] ?? 'solo'} • ${item['status'] ?? 'open'}'),
-                  ),
-                )).toList());
+                if (items.isEmpty) {
+                  return const EmptyState(message: 'Bado hakuna mashindano yaliyochapishwa.');
+                }
+                return Column(
+                  children: items.map((item) => Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            const Icon(Icons.emoji_events, color: Color(0xFFF97316)),
+                            const SizedBox(width: 9),
+                            Expanded(child: Text(
+                              item['title']?.toString() ?? 'Mashindano',
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                            )),
+                            Chip(label: Text(item['status']?.toString() ?? 'open')),
+                          ]),
+                          const SizedBox(height: 7),
+                          Text('${item['game'] ?? 'Mchezo'} • ${item['game_mode'] ?? 'solo'} • ${item['format'] ?? 'round_robin'}'),
+                          if (item['match_duration_minutes'] != null)
+                            Text('Muda wa mechi: ${item['match_duration_minutes']} dakika',
+                              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                          if (item['join_code'] != null)
+                            SelectableText('Code: ${item['join_code']}',
+                              style: const TextStyle(color: Color(0xFF86EFAC), fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: item['status'] == 'open'
+                                  ? () => registerForTournament(item['id'].toString())
+                                  : null,
+                              icon: const Icon(Icons.how_to_reg),
+                              label: const Text('Jiandikishe'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )).toList(),
+                );
               },
             ),
         ],
+      ),
+    );
+  }
+}
+
+class CreateTournamentSheet extends StatefulWidget {
+  const CreateTournamentSheet({super.key});
+
+  @override
+  State<CreateTournamentSheet> createState() => _CreateTournamentSheetState();
+}
+
+class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
+  final titleController = TextEditingController();
+  final durationController = TextEditingController(text: '15');
+  String game = 'PUBG Mobile';
+  String mode = 'squad';
+  String format = 'knockout';
+  bool saving = false;
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    durationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    final title = titleController.text.trim();
+    final duration = int.tryParse(durationController.text.trim());
+    if (title.length < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Weka jina la mashindano lenye angalau herufi 3.')),
+      );
+      return;
+    }
+    if (duration == null || duration < 1 || duration > 240) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Muda uwe kati ya dakika 1 hadi 240.')),
+      );
+      return;
+    }
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    setState(() => saving = true);
+    try {
+      await Supabase.instance.client.from('tournaments').insert({
+        'title': title,
+        'game': game,
+        'status': 'open',
+        'format': format,
+        'game_mode': mode,
+        'team_size': mode == 'solo' ? 1 : (mode == 'duo' ? 2 : (mode == 'squad' ? 4 : 5)),
+        'match_duration_minutes': duration,
+        'created_by': user.id,
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kuhifadhi: ${error.message}')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Hitilafu: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(18, 18, 18, MediaQuery.of(context).viewInsets.bottom + 22),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('TENGENEZA MASHINDANO',
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+            const SizedBox(height: 16),
+            TextField(controller: titleController,
+              decoration: const InputDecoration(labelText: 'Jina la mashindano')),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: game,
+              decoration: const InputDecoration(labelText: 'Mchezo'),
+              items: const ['PUBG Mobile', 'Free Fire', 'Call of Duty', 'eFootball']
+                  .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: saving ? null : (v) => setState(() => game = v ?? game),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: mode,
+              decoration: const InputDecoration(labelText: 'Aina ya mchezo'),
+              items: const [
+                DropdownMenuItem(value: 'solo', child: Text('Solo')),
+                DropdownMenuItem(value: 'duo', child: Text('Duo')),
+                DropdownMenuItem(value: 'squad', child: Text('Squad')),
+                DropdownMenuItem(value: 'custom', child: Text('Custom')),
+              ],
+              onChanged: saving ? null : (v) => setState(() => mode = v ?? mode),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: format,
+              decoration: const InputDecoration(labelText: 'Mpangilio wa mashindano'),
+              items: const [
+                DropdownMenuItem(value: 'knockout', child: Text('Knockout')),
+                DropdownMenuItem(value: 'round_robin', child: Text('Round Robin')),
+                DropdownMenuItem(value: 'league', child: Text('League')),
+              ],
+              onChanged: saving ? null : (v) => setState(() => format = v ?? format),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: durationController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Muda wa mechi (dakika 1–240)'),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: saving ? null : save,
+                icon: saving
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.cloud_upload_outlined),
+                label: Text(saving ? 'Inahifadhi...' : 'Hifadhi mashindano'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
