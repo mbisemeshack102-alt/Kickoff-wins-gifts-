@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const String supabaseUrl = 'https://mljecunjrfgicasyhwac.supabase.co';
@@ -360,6 +363,8 @@ class _AccountPageState extends State<AccountPage> {
   bool isSignUp = false;
   bool loading = false;
   bool hidePassword = true;
+  bool uploadingAvatar = false;
+  String? avatarUrl;
 
   @override
   void dispose() {
@@ -400,6 +405,46 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
+  Future<void> uploadAvatar() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null) return;
+      setState(() => uploadingAvatar = true);
+      final extension = picked.path.split('.').last.toLowerCase();
+      final mimeType = switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+      final safeExtension = ['png', 'webp'].contains(extension) ? extension : 'jpg';
+      final path = '${user.id}/avatar.$safeExtension';
+      await Supabase.instance.client.storage.from('game-assets').upload(
+        path,
+        File(picked.path),
+        fileOptions: FileOptions(
+          upsert: true,
+          contentType: mimeType,
+          cacheControl: '3600',
+        ),
+      );
+      final url = Supabase.instance.client.storage.from('game-assets').getPublicUrl(path);
+      if (mounted) setState(() => avatarUrl = url);
+      showMessage('Picha imehifadhiwa kwenye cloud.');
+    } on StorageException catch (error) {
+      showMessage('Storage: ${error.message}');
+    } catch (error) {
+      showMessage('Imeshindikana kupakia picha: $error');
+    } finally {
+      if (mounted) setState(() => uploadingAvatar = false);
+    }
+  }
+
   void showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -414,9 +459,26 @@ class _AccountPageState extends State<AccountPage> {
         padding: const EdgeInsets.all(18),
         children: [
           if (user != null) ...[
-            const Icon(Icons.verified_user, size: 52, color: Color(0xFF16A34A)),
+            Center(
+              child: CircleAvatar(
+                radius: 42,
+                backgroundColor: const Color(0xFF16A34A),
+                backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl!),
+                child: avatarUrl == null
+                    ? const Icon(Icons.person, size: 44, color: Colors.white)
+                    : null,
+              ),
+            ),
             const SizedBox(height: 12),
-            Text(user.email ?? 'Mchezaji', textAlign: TextAlign.center),
+            Center(child: Text(user.email ?? 'Mchezaji')),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: uploadingAvatar ? null : uploadAvatar,
+              icon: uploadingAvatar
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.cloud_upload_outlined),
+              label: Text(uploadingAvatar ? 'Inapakia picha...' : 'Pakia picha ya profile'),
+            ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () async {
