@@ -649,18 +649,80 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
   }
 }
 
-class RoomsPage extends StatelessWidget {
+class RoomsPage extends StatefulWidget {
   const RoomsPage({super.key});
+
+  @override
+  State<RoomsPage> createState() => _RoomsPageState();
+}
+
+class _RoomsPageState extends State<RoomsPage> {
+  dynamic presenceChannel;
+  int onlineCount = 0;
+  bool presenceConnected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    startPresence();
+  }
+
+  Future<void> startPresence() async {
+    if (!supabaseReady) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+
+    final channel = client.channel(
+      'kickoff-global-presence',
+      opts: RealtimeChannelConfig(key: user.id),
+    );
+    presenceChannel = channel;
+    channel.onPresenceSync((_) {
+      if (!mounted) return;
+      setState(() => onlineCount = channel.presenceState().length);
+    }).subscribe((status, error) async {
+      if (status == RealtimeSubscribeStatus.subscribed) {
+        await channel.track({
+          'user_id': user.id,
+          'online_at': DateTime.now().toIso8601String(),
+        });
+        if (mounted) setState(() => presenceConnected = true);
+      } else if (mounted) {
+        setState(() => presenceConnected = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    final channel = presenceChannel;
+    if (channel != null) {
+      channel.untrack();
+      Supabase.instance.client.removeChannel(channel);
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
-    children: const [
-      SectionTitle(title: 'MATCH ROOMS'),
-      SizedBox(height: 12),
-      EmptyState(message: 'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.'),
-      FeatureTile(icon: Icons.key, title: 'Jiunge kwa Invite Code', subtitle: 'Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.'),
-      FeatureTile(icon: Icons.mic, title: 'Voice Chat', subtitle: 'Muundo wa vyumba umeandaliwa kwenye database; sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.'),
+    children: [
+      const SectionTitle(title: 'MATCH ROOMS'),
+      const SizedBox(height: 12),
+      Card(
+        child: ListTile(
+          leading: Icon(Icons.circle, color: presenceConnected ? const Color(0xFF16A34A) : Colors.grey, size: 14),
+          title: const Text('Wachezaji waliopo online'),
+          subtitle: Text(presenceConnected
+            ? '$onlineCount wameunganishwa sasa hivi'
+            : 'Ingia kwenye akaunti ili kuona hali ya online'),
+          trailing: Icon(presenceConnected ? Icons.wifi : Icons.wifi_off),
+        ),
+      ),
+      const EmptyState(message: 'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.'),
+      const FeatureTile(icon: Icons.key, title: 'Jiunge kwa Invite Code', subtitle: 'Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.'),
+      const FeatureTile(icon: Icons.mic, title: 'Voice Chat', subtitle: 'Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.'),
     ],
   );
 }
