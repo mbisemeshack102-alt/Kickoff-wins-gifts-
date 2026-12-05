@@ -66,8 +66,26 @@ Deno.serve(async (req: Request) => {
 
   const { data: existingPaid } = await admin.from("payment_intents")
     .select("id").eq("tournament_id", tournamentId)
-    .eq("user_id", userData.user.id).eq("status", "paid").maybeSingle();
+    .eq("user_id", userData.user.id).eq("status", "paid").limit(1).maybeSingle();
   if (existingPaid) return reply(409, { success: false, error: "Malipo tayari yamepokelewa. Bonyeza Jiandikishe tena." });
+
+  const { data: existingOpen } = await admin.from("payment_intents")
+    .select("id,checkout_url,status")
+    .eq("tournament_id", tournamentId)
+    .eq("user_id", userData.user.id)
+    .in("status", ["pending", "processing"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (existingOpen) {
+    return reply(200, {
+      success: true,
+      payment_id: existingOpen.id,
+      status: existingOpen.status,
+      checkout_url: existingOpen.checkout_url || null,
+      message: "Ombi la malipo tayari lipo. Kamilisha hilo kwanza; hatutaunda ombi la pili.",
+    });
+  }
 
   const paymentId = crypto.randomUUID();
   const { error: insertError } = await admin.from("payment_intents").insert({
