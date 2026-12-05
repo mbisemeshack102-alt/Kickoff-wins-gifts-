@@ -264,6 +264,13 @@ class TournamentsPage extends StatefulWidget {
 class _TournamentsPageState extends State<TournamentsPage> {
   late Future<List<Map<String, dynamic>>> tournaments;
   bool creating = false;
+  final joinCodeController = TextEditingController();
+
+  @override
+  void dispose() {
+    joinCodeController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -316,6 +323,36 @@ class _TournamentsPageState extends State<TournamentsPage> {
     }
   }
 
+  Future<void> joinByCode() async {
+    final code = joinCodeController.text.trim().toUpperCase();
+    if (code.isEmpty) {
+      showTournamentMessage('Ingiza invite code kwanza.');
+      return;
+    }
+    if (!supabaseReady) return;
+    try {
+      final row = await Supabase.instance.client
+          .from('tournaments')
+          .select('id,title,status')
+          .eq('join_code', code)
+          .maybeSingle();
+      if (row == null) {
+        showTournamentMessage('Invite code haijapatikana.');
+        return;
+      }
+      if (row['status'] != 'open') {
+        showTournamentMessage('Mashindano haya hayapokei washiriki kwa sasa.');
+        return;
+      }
+      await registerForTournament(row['id'].toString());
+      joinCodeController.clear();
+    } on PostgrestException catch (error) {
+      showTournamentMessage('Imeshindikana kutumia code: ${error.message}');
+    } catch (error) {
+      showTournamentMessage('Hitilafu: $error');
+    }
+  }
+
   Future<void> registerForTournament(String tournamentId) async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
@@ -357,6 +394,27 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 onPressed: creating ? null : createTournament,
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Tengeneza'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: joinCodeController,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: 'Invite code',
+                    hintText: 'KWG-XXXXXXXX',
+                    prefixIcon: Icon(Icons.key),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                onPressed: joinByCode,
+                child: const Text('Jiunge'),
               ),
             ],
           ),
