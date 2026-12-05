@@ -84,6 +84,10 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Huna ruhusa ya kuhifadhi mashindano haya." }, 403);
       }
       tournamentIds = [tournamentId];
+      const { data: tournamentTeams, error: tournamentTeamsError } = await admin
+        .from("tournament_teams").select("team_id").eq("tournament_id", tournamentId);
+      if (tournamentTeamsError) throw tournamentTeamsError;
+      teamIds = [...new Set((tournamentTeams ?? []).map((x: any) => x.team_id))];
       backupLabel = `tournament-${tournamentId}`;
     }
 
@@ -148,6 +152,10 @@ Deno.serve(async (req: Request) => {
         tables[table] = table === "tournaments"
           ? await getIn(table, "id", tournamentIds)
           : await getIn(table, "tournament_id", tournamentIds);
+      }
+      if (scope === "tournament") {
+        tables.teams = await getIn("teams", "id", teamIds);
+        tables.team_members = await getIn("team_members", "team_id", teamIds);
       }
       const sessions = tables.voice_chat_sessions as Array<{ id: string }>;
       sessionIds = sessions.map((x) => x.id);
