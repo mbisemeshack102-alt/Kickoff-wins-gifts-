@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const String supabaseUrl = 'https://mljecunjrfgicasyhwac.supabase.co';
 const String supabasePublishableKey = String.fromEnvironment(
@@ -688,6 +689,7 @@ class _GroupsPageState extends State<GroupsPage> {
   final codeController = TextEditingController();
   bool loading = false;
   List<Map<String, dynamic>> groups = [];
+  final Set<String> backingUpGroups = {};
 
   @override
   void initState() { super.initState(); loadGroups(); }
@@ -811,6 +813,35 @@ class _GroupsPageState extends State<GroupsPage> {
     } catch (e) { message('Imeshindikana kufuta group: $e'); }
   }
 
+  Future<void> createGroupBackup(String groupId, String groupName) async {
+    if (backingUpGroups.contains(groupId)) return;
+    setState(() => backingUpGroups.add(groupId));
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'create-backup',
+        body: {'scope': 'group', 'group_id': groupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true || data['download_url'] == null) {
+        throw Exception(data is Map ? (data['error'] ?? 'Backup imeshindwa.') : 'Majibu ya backup si sahihi.');
+      }
+      final url = Uri.parse(data['download_url'].toString());
+      final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (!opened) {
+        await Clipboard.setData(ClipboardData(text: url.toString()));
+        message('Backup ya $groupName imetengenezwa. Kiungo kimenakiliwa; kifungue ndani ya saa 1.');
+      } else {
+        message('Backup ya $groupName imetengenezwa na kupakuliwa/imefunguliwa.');
+      }
+    } on FunctionException catch (e) {
+      message('Backup imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Backup imeshindwa: $e');
+    } finally {
+      if (mounted) setState(() => backingUpGroups.remove(groupId));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
@@ -861,6 +892,22 @@ class _GroupsPageState extends State<GroupsPage> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
+                    ),
+                  if (isAdmin)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: backingUpGroups.contains(groupId)
+                              ? null
+                              : () => createGroupBackup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: backingUpGroups.contains(groupId)
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.cloud_download_outlined),
+                          label: Text(backingUpGroups.contains(groupId) ? 'INATENGENEZA BACKUP...' : 'PAKUA BACKUP YA GROUP'),
+                        ),
+                      ),
                     ),
                   if (isAdmin)
                     FutureBuilder<List<Map<String, dynamic>>>(
