@@ -653,6 +653,119 @@ class EmptyState extends StatelessWidget {
   );
 }
 
+class GroupsPage extends StatefulWidget {
+  const GroupsPage({super.key});
+  @override
+  State<GroupsPage> createState() => _GroupsPageState();
+}
+
+class _GroupsPageState extends State<GroupsPage> {
+  final nameController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final codeController = TextEditingController();
+  bool loading = false;
+  List<Map<String, dynamic>> groups = [];
+
+  @override
+  void initState() { super.initState(); loadGroups(); }
+  @override
+  void dispose() {
+    nameController.dispose(); descriptionController.dispose(); codeController.dispose(); super.dispose();
+  }
+  void message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+  Future<void> loadGroups() async {
+    if (!supabaseReady || Supabase.instance.client.auth.currentUser == null) return;
+    setState(() => loading = true);
+    try {
+      final rows = await Supabase.instance.client.from('group_members')
+        .select('group_id,role,groups(name,description,invite_code,owner_id)')
+        .eq('user_id', Supabase.instance.client.auth.currentUser!.id)
+        .order('joined_at', ascending: false);
+      if (mounted) setState(() => groups = List<Map<String, dynamic>>.from(rows));
+    } catch (e) { message('Imeshindikana kupakia groups: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> createGroup() async {
+    final name = nameController.text.trim();
+    if (name.length < 3) { message('Jina la group liwe na herufi angalau 3.'); return; }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.rpc('create_group', params: {
+        'p_name': name, 'p_description': descriptionController.text.trim(),
+      });
+      nameController.clear(); descriptionController.clear();
+      message('Group limeundwa! Wewe ni Admin/Owner.');
+      await loadGroups();
+    } on PostgrestException catch (e) { message('Imeshindikana kuunda group: ${e.message}'); }
+    catch (e) { message('Hitilafu: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> joinGroup() async {
+    final code = codeController.text.trim().toUpperCase();
+    if (code.isEmpty) { message('Weka Invite Code.'); return; }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.rpc('join_group', params: {'p_invite_code': code});
+      codeController.clear(); message('Umejiunga na group kikamilifu.');
+      await loadGroups();
+    } on PostgrestException catch (e) { message('Imeshindikana kujiunga: ${e.message}'); }
+    catch (e) { message('Hitilafu: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('GROUPS ZANGU')),
+      body: !signedIn
+        ? const Padding(padding: EdgeInsets.all(18),
+            child: EmptyState(message: 'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.'))
+        : ListView(padding: const EdgeInsets.all(16), children: [
+          const Text('CREATE GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Jina la group')),
+          const SizedBox(height: 10),
+          TextField(controller: descriptionController, maxLines: 2,
+            decoration: const InputDecoration(labelText: 'Maelezo (si lazima)')),
+          const SizedBox(height: 10),
+          FilledButton.icon(onPressed: loading ? null : createGroup,
+            icon: const Icon(Icons.add_circle_outline), label: const Text('Create Group — kuwa Admin')),
+          const Divider(height: 30),
+          const Text('JOIN GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          TextField(controller: codeController, textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(labelText: 'Group Invite Code', hintText: 'GRP-XXXXXXXX')),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(onPressed: loading ? null : joinGroup,
+            icon: const Icon(Icons.login), label: const Text('Join Group')),
+          const Divider(height: 30),
+          const SectionTitle(title: 'GROUPS ULIZOJIUNGA'),
+          const SizedBox(height: 10),
+          if (loading) const Center(child: CircularProgressIndicator()),
+          if (!loading && groups.isEmpty) const EmptyState(message: 'Bado hujaunda au kujiunga na group.'),
+          ...groups.map((entry) {
+            final group = entry['groups'] as Map<String, dynamic>? ?? {};
+            final role = entry['role']?.toString() ?? 'player';
+            final isAdmin = role == 'owner' || role == 'admin';
+            return Card(child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: const Color(0xFF16A34A).withValues(alpha: .18),
+                child: Icon(isAdmin ? Icons.admin_panel_settings : Icons.groups,
+                  color: const Color(0xFF86EFAC))),
+              title: Text(group['name']?.toString() ?? 'Group'),
+              subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(isAdmin ? 'OWNER / ADMIN' : role.toUpperCase()),
+                if (isAdmin) SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
+              ]),
+            ));
+          }),
+        ]),
+    );
+  }
+}
+
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
 
@@ -784,6 +897,14 @@ class _AccountPageState extends State<AccountPage> {
               label: Text(uploadingAvatar ? 'Inapakia picha...' : 'Pakia picha ya profile'),
             ),
             const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GroupsPage()),
+              ),
+              icon: const Icon(Icons.groups_2),
+              label: const Text('Groups zangu / Create Group'),
+            ),
+            const SizedBox(height: 10),
             FilledButton(
               onPressed: () async {
                 await Supabase.instance.client.auth.signOut();
