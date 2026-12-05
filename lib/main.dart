@@ -651,9 +651,9 @@ class RoomsPage extends StatelessWidget {
   const RoomsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const ListView(
-    padding: EdgeInsets.all(16),
-    children: [
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: const [
       SectionTitle(title: 'MATCH ROOMS'),
       SizedBox(height: 12),
       EmptyState(message: 'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.'),
