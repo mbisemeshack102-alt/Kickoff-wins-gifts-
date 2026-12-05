@@ -882,6 +882,37 @@ class _GroupsPageState extends State<GroupsPage> {
     }
   }
 
+  Future<void> restoreGroupBackup(String backupId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rejesha backup ya Group?'),
+        content: const Text('Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Rejesha sasa')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'restore-backup',
+        body: {'backup_id': backupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map ? (data['error'] ?? 'Restore imeshindwa.') : 'Majibu ya restore si sahihi.');
+      }
+      message(data['message']?.toString() ?? 'Backup imerejeshwa.');
+      await loadGroups();
+    } on FunctionException catch (e) {
+      message('Restore imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Restore imeshindwa: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
@@ -909,6 +940,42 @@ class _GroupsPageState extends State<GroupsPage> {
           OutlinedButton.icon(onPressed: loading ? null : joinGroup,
             icon: const Icon(Icons.login), label: const Text('Join Group')),
           const Divider(height: 30),
+          const SectionTitle(title: 'BACKUP ZILIZOHIFADHIWA'),
+          const SizedBox(height: 8),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: Supabase.instance.client.from('backup_export_requests')
+              .select('id,created_at,restored_at,restore_count')
+              .eq('requested_by', Supabase.instance.client.auth.currentUser!.id)
+              .eq('scope', 'group')
+              .eq('status', 'ready')
+              .order('created_at', ascending: false)
+              .limit(10),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Text('Backup history haijapatikana: ${snapshot.error}');
+              }
+              final backups = snapshot.data ?? [];
+              if (backups.isEmpty) {
+                return const Text('Hakuna backup za Group zilizohifadhiwa bado.',
+                  style: TextStyle(color: Colors.white60));
+              }
+              return Column(children: backups.map((backup) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.backup, color: Color(0xFF86EFAC)),
+                  title: Text('Backup • ${backup['created_at']?.toString().substring(0, 10) ?? ''}'),
+                  subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
+                  trailing: FilledButton.tonal(
+                    onPressed: () => restoreGroupBackup(backup['id'].toString()),
+                    child: const Text('REJESHA'),
+                  ),
+                ),
+              )).toList());
+            },
+          ),
+          const Divider(height: 28),
           const SectionTitle(title: 'GROUPS ULIZOJIUNGA'),
           const SizedBox(height: 10),
           if (loading) const Center(child: CircularProgressIndicator()),
