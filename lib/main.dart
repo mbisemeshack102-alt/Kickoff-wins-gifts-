@@ -1628,9 +1628,30 @@ class _AccountPageState extends State<AccountPage> {
   bool hidePassword = true;
   bool uploadingAvatar = false;
   String? avatarUrl;
+  StreamSubscription<AuthState>? authSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    if (supabaseReady) {
+      authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen(
+        (data) {
+          if (data.event == AuthChangeEvent.passwordRecovery && mounted) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) showPasswordUpdateDialog();
+            });
+          }
+        },
+        onError: (error, stackTrace) {
+          if (mounted) showMessage('Tatizo la uthibitisho wa akaunti: $error');
+        },
+      );
+    }
+  }
 
   @override
   void dispose() {
+    authSubscription?.cancel();
     emailController.dispose();
     passwordController.dispose();
     nameController.dispose();
@@ -1707,6 +1728,52 @@ class _AccountPageState extends State<AccountPage> {
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  Future<void> showPasswordUpdateDialog() async {
+    final controller = TextEditingController();
+    String? errorText;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: const Text('Weka password mpya'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: 'Password mpya',
+              helperText: 'Tumia angalau herufi/namba 6.',
+              errorText: errorText,
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () async {
+                if (controller.text.length < 6) {
+                  updateDialog(() => errorText = 'Password iwe na angalau 6.');
+                  return;
+                }
+                try {
+                  await Supabase.instance.client.auth.updateUser(
+                    UserAttributes(password: controller.text),
+                  );
+                  if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                  showMessage('Password imebadilishwa kikamilifu. Sasa unaweza kuingia.');
+                } on AuthException catch (error) {
+                  updateDialog(() => errorText = error.message);
+                } catch (error) {
+                  updateDialog(() => errorText = 'Imeshindikana: $error');
+                }
+              },
+              child: const Text('Hifadhi password'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
   }
 
   Future<void> uploadAvatar() async {
