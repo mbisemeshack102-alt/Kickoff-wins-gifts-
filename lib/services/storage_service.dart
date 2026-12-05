@@ -18,7 +18,7 @@ class TournamentStorageService {
   }) async {
     final user = _client.auth.currentUser;
     if (user == null) {
-      throw const AuthException('Ingia kwenye akaunti kabla ya kupakia faili.');
+      throw AuthException('Ingia kwenye akaunti kabla ya kupakia faili.');
     }
 
     final safeCategory = category.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '');
