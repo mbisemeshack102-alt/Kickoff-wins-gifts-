@@ -1617,7 +1617,7 @@ class _AccountPageState extends State<AccountPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final nameController = TextEditingController();
-  bool isSignUp = false;
+  bool isSignUp = true;
   bool loading = false;
   bool hidePassword = true;
   bool uploadingAvatar = false;
@@ -1632,31 +1632,50 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Future<void> submit() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final playerName = nameController.text.trim();
+
     if (!supabaseReady) {
-      showMessage('Supabase Publishable Key bado haijawekwa.');
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
       return;
     }
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email sahihi.');
+      return;
+    }
+    if (password.length < 6) {
+      showMessage('Password iwe na angalau herufi/namba 6.');
+      return;
+    }
+    if (isSignUp && playerName.length < 2) {
+      showMessage('Weka jina la mchezaji lenye angalau herufi 2.');
+      return;
+    }
+
     setState(() => loading = true);
     try {
       final auth = Supabase.instance.client.auth;
       if (isSignUp) {
-        await auth.signUp(
-          email: emailController.text.trim(),
-          password: passwordController.text,
-          data: {'display_name': nameController.text.trim()},
+        final response = await auth.signUp(
+          email: email,
+          password: password,
+          data: {'display_name': playerName},
         );
-        showMessage('Ombi la usajili limetumwa. Kagua email ikiwa uthibitisho umewezeshwa.');
+        if (response.session != null) {
+          showMessage('Akaunti imefunguliwa na umeingia. Karibu KICK OFF AND WINS!');
+          if (mounted) setState(() => isSignUp = false);
+        } else {
+          showMessage('Usajili umepokelewa. Fungua email yako uthibitishe akaunti, kisha ingia.');
+        }
       } else {
-        await auth.signInWithPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text,
-        );
+        await auth.signInWithPassword(email: email, password: password);
         showMessage('Umeingia kikamilifu.');
       }
     } on AuthException catch (error) {
       showMessage(error.message);
     } catch (error) {
-      showMessage('Hitilafu: $error');
+      showMessage('Imeshindikana kuwasiliana na server: $error');
     } finally {
       if (mounted) setState(() => loading = false);
     }
