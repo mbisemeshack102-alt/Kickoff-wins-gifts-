@@ -127,3 +127,76 @@ grant select, insert, update on public.player_reports to authenticated;
 grant select, update, delete on public.app_notifications to authenticated;
 grant select, insert on public.payment_intents to authenticated;
 grant select, insert on public.backup_export_requests to authenticated;
+
+
+-- Group-scoped team authorization; legacy teams without a group remain captain-managed.
+drop policy if exists "Captains and admins delete teams" on public.teams;
+create policy "Captains and group admins delete teams" on public.teams
+for delete to authenticated
+using (captain_id = (select auth.uid()) or (group_id is not null and public.is_group_admin(group_id)));
+
+drop policy if exists "Captains and admins update teams" on public.teams;
+create policy "Captains and group admins update teams" on public.teams
+for update to authenticated
+using (captain_id = (select auth.uid()) or (group_id is not null and public.is_group_admin(group_id)))
+with check (captain_id = (select auth.uid()) or (group_id is not null and public.is_group_admin(group_id)));
+
+drop policy if exists "Players create teams as captain" on public.teams;
+create policy "Players create teams in own group" on public.teams
+for insert to authenticated
+with check (captain_id = (select auth.uid()) and (group_id is null or public.is_group_member(group_id)));
+
+drop policy if exists "Players join teams as themselves" on public.team_members;
+create policy "Players join teams in accessible groups" on public.team_members
+for insert to authenticated
+with check (player_id = (select auth.uid()) and exists (
+  select 1 from public.teams t where t.id = team_members.team_id
+  and (t.group_id is null or public.is_group_member(t.group_id))
+));
+
+drop policy if exists "Captains and admins remove team members" on public.team_members;
+create policy "Captains and group admins remove team members" on public.team_members
+for delete to authenticated
+using (
+  player_id = (select auth.uid()) or exists (
+    select 1 from public.teams t where t.id = team_members.team_id
+    and (t.captain_id = (select auth.uid()) or (t.group_id is not null and public.is_group_admin(t.group_id)))
+  )
+);
+
+create or replace view public.tournament_leaderboard
+with (security_invoker = true)
+as
+with team_scores as (
+  select tournament_id, team_a as team_name,
+    count(*) filter (where score_a > score_b) as wins,
+    count(*) filter (where score_a = score_b) as draws,
+    count(*) filter (where score_a < score_b) as losses,
+    sum(score_a) as scored, sum(score_b) as conceded,
+    sum(case when score_a > score_b then 3 when score_a = score_b then 1 else 0 end) as points
+  from public.tournament_results group by tournament_id, team_a
+  union all
+  select tournament_id, team_b as team_name,
+    count(*) filter (where score_b > score_a) as wins,
+    count(*) filter (where score_b = score_a) as draws,
+    count(*) filter (where score_b < score_a) as losses,
+    sum(score_b) as scored, sum(score_a) as conceded,
+    sum(case when score_b > score_a then 3 when score_b = score_a then 1 else 0 end) as points
+  from public.tournament_results group by tournament_id, team_b
+)
+select tournament_id, team_name, sum(wins)::bigint as wins, sum(draws)::bigint as draws,
+  sum(losses)::bigint as losses, sum(scored)::bigint as scored, sum(conceded)::bigint as conceded,
+  (sum(scored)-sum(conceded))::bigint as goal_difference, sum(points)::bigint as points
+from team_scores group by tournament_id, team_name;
+
+grant select on public.tournament_leaderboard to authenticated;
+
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='tournament_chat_messages') then
+    alter publication supabase_realtime add table public.tournament_chat_messages;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='app_notifications') then
+    alter publication supabase_realtime add table public.app_notifications;
+  end if;
+end $$;
