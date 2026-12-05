@@ -63,8 +63,8 @@ Deno.serve(async (req: Request) => {
   }
 
   let nextStatus = String(payment.status);
-  if (eventName === "payment.confirmed" && providerStatus === "SUCCESSFUL") {
-    if (!Number.isSafeInteger(amount) || amount < Number(payment.amount_minor)) {
+  if (eventName === "payment.confirmed" && ["SUCCESSFUL", "PAID", "PARTIAL"].includes(providerStatus)) {
+    if (providerStatus === "PARTIAL" || !Number.isSafeInteger(amount) || amount < Number(payment.amount_minor)) {
       await admin.from("payment_intents").update({
         paid_amount: Math.max(0, Math.trunc(amount)),
         provider_status: "PARTIAL - awaiting full amount",
