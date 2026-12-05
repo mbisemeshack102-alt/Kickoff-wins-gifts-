@@ -300,20 +300,22 @@ class _TournamentsPageState extends State<TournamentsPage> {
       return;
     }
     try {
-      final profile = await Supabase.instance.client
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .maybeSingle();
-      if (profile?['role'] != 'admin') {
-        showTournamentMessage('Kutengeneza mashindano kunahitaji ruhusa ya Admin.');
+      final adminGroups = await Supabase.instance.client
+          .from('group_members')
+          .select('group_id,role,groups(name)')
+          .eq('user_id', user.id)
+          .inFilter('role', ['owner', 'admin']);
+      if (adminGroups.isEmpty) {
+        showTournamentMessage('Tengeneza group kwanza ili uwe Admin wa mashindano yake.');
         return;
       }
       final created = await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         backgroundColor: const Color(0xFF1B1D22),
-        builder: (_) => const CreateTournamentSheet(),
+        builder: (_) => CreateTournamentSheet(
+          adminGroups: List<Map<String, dynamic>>.from(adminGroups),
+        ),
       );
       if (created == true) await refreshTournaments();
     } on PostgrestException catch (error) {
@@ -487,7 +489,8 @@ class _TournamentsPageState extends State<TournamentsPage> {
 }
 
 class CreateTournamentSheet extends StatefulWidget {
-  const CreateTournamentSheet({super.key});
+  const CreateTournamentSheet({super.key, required this.adminGroups});
+  final List<Map<String, dynamic>> adminGroups;
 
   @override
   State<CreateTournamentSheet> createState() => _CreateTournamentSheetState();
@@ -499,7 +502,16 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
   String game = 'PUBG Mobile';
   String mode = 'squad';
   String format = 'knockout';
+  String? selectedGroupId;
   bool saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.adminGroups.isNotEmpty) {
+      selectedGroupId = widget.adminGroups.first['group_id']?.toString();
+    }
+  }
 
   @override
   void dispose() {
@@ -536,6 +548,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
         'team_size': mode == 'solo' ? 1 : (mode == 'duo' ? 2 : (mode == 'squad' ? 4 : 5)),
         'match_duration_minutes': duration,
         'created_by': user.id,
+        'group_id': selectedGroupId,
       });
       if (mounted) Navigator.of(context).pop(true);
     } on PostgrestException catch (error) {
@@ -567,6 +580,16 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const Text('TENGENEZA MASHINDANO',
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
             const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              value: selectedGroupId,
+              decoration: const InputDecoration(labelText: 'Group unayosimamia'),
+              items: widget.adminGroups.map((g) => DropdownMenuItem<String>(
+                value: g['group_id'].toString(),
+                child: Text((g['groups'] as Map?)?['name']?.toString() ?? 'Group'),
+              )).toList(),
+              onChanged: saving ? null : (v) => setState(() => selectedGroupId = v),
+            ),
+            const SizedBox(height: 12),
             TextField(controller: titleController,
               decoration: const InputDecoration(labelText: 'Jina la mashindano')),
             const SizedBox(height: 12),
