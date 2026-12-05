@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -520,14 +521,22 @@ class TournamentInsightsPage extends StatefulWidget {
 class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
   late Future<List<Map<String, dynamic>>> rankings;
   late Future<List<Map<String, dynamic>>> reports;
+  late Future<List<Map<String, dynamic>>> matches;
   bool isGroupAdmin = false;
   bool checkingRole = true;
+  int matchDurationMinutes = 15;
+  DateTime currentTime = DateTime.now();
+  Timer? clockTimer;
 
   @override
   void initState() {
     super.initState();
     rankings = loadRankings();
     reports = loadReports();
+    matches = loadMatches();
+    clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => currentTime = DateTime.now());
+    });
     checkAdminRole();
   }
 
@@ -549,6 +558,45 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
       .order('created_at', ascending: false)
       .limit(50);
     return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> loadMatches() async {
+    final tournament = await Supabase.instance.client.from('tournaments')
+      .select('match_duration_minutes').eq('id', widget.tournamentId).single();
+    matchDurationMinutes = (tournament['match_duration_minutes'] as num?)?.toInt() ?? 15;
+    final rows = await Supabase.instance.client.from('tournament_matches')
+      .select('id,round_name,match_number,scheduled_at,status,score_a,score_b')
+      .eq('tournament_id', widget.tournamentId)
+      .order('scheduled_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  String formatMatchTime(Map<String, dynamic> match) {
+    final scheduled = DateTime.tryParse(match['scheduled_at']?.toString() ?? '');
+    if (scheduled == null) return 'Muda haijapangwa';
+    final status = match['status']?.toString().toLowerCase() ?? 'scheduled';
+    final live = status == 'live' || status == 'in_progress';
+    final target = live
+      ? scheduled.add(Duration(minutes: matchDurationMinutes))
+      : currentTime.isBefore(scheduled)
+        ? scheduled
+        : scheduled.add(Duration(minutes: matchDurationMinutes));
+    final remaining = target.difference(currentTime);
+    if (remaining.isNegative) return 'Muda wa mechi umeisha';
+    final hours = remaining.inHours;
+    final minutes = remaining.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = remaining.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return live
+      ? 'Muda uliobaki: ${hours.toString().padLeft(2, '0')}:$minutes:$seconds'
+      : currentTime.isBefore(scheduled)
+        ? 'Inaanza baada ya: ${hours.toString().padLeft(2, '0')}:$minutes:$seconds'
+        : 'Muda wa mechi umeisha';
+  }
+
+  @override
+  void dispose() {
+    clockTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> checkAdminRole() async {
@@ -666,8 +714,8 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
     appBar: AppBar(title: Text(widget.tournamentTitle, maxLines: 1, overflow: TextOverflow.ellipsis)),
     body: RefreshIndicator(
       onRefresh: () async {
-        setState(() { rankings = loadRankings(); reports = loadReports(); });
-        await Future.wait([rankings, reports]);
+        setState(() { rankings = loadRankings(); reports = loadReports(); matches = loadMatches(); });
+        await Future.wait([rankings, reports, matches]);
       },
       child: ListView(padding: const EdgeInsets.all(16), children: [
         const SectionTitle(title: 'LEADERBOARD / RANKINGS'),
@@ -692,6 +740,25 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
                 );
               }),
             ]));
+          },
+        ),
+        const SizedBox(height: 22),
+        const SectionTitle(title: 'MATCH TIMER'),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: matches,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+            if (snapshot.hasError) return EmptyState(message: 'Ratiba haijapatikana: ${snapshot.error}');
+            final rows = snapshot.data ?? [];
+            if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna mechi zilizopangwa.');
+            return Column(children: rows.map((match) => Card(child: ListTile(
+              leading: const Icon(Icons.timer_outlined, color: Color(0xFFF97316)),
+              title: Text('${match['round_name'] ?? 'Mechi'} • #${match['match_number'] ?? ''}'),
+              subtitle: Text('Hali: ${match['status'] ?? 'scheduled'} • ${match['score_a'] ?? 0} - ${match['score_b'] ?? 0}'),
+              trailing: Text(formatMatchTime(match), textAlign: TextAlign.end,
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF86EFAC))),
+            ))).toList());
           },
         ),
         const SizedBox(height: 22),
