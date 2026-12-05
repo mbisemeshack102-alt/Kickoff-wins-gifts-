@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 const String supabaseUrl = 'https://mljecunjrfgicasyhwac.supabase.co';
 const String supabasePublishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
+  defaultValue: 'sb_publishable_wEsKbJU1SvggtGJGPNeVew_uNquBwOI',
 );
 
 Future<void> main() async {
