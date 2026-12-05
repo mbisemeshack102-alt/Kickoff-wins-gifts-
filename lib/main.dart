@@ -843,6 +843,45 @@ class _GroupsPageState extends State<GroupsPage> {
     }
   }
 
+  Future<void> setGroupAdmin(String groupId, String userId, bool makeAdmin) async {
+    try {
+      await Supabase.instance.client.rpc('set_group_admin', params: {
+        'p_group_id': groupId,
+        'p_user_id': userId,
+        'p_make_admin': makeAdmin,
+      });
+      message(makeAdmin ? 'Mwanachama amekuwa Admin wa group hili.' : 'Ruhusa za Admin zimeondolewa.');
+      await loadGroups();
+    } catch (e) {
+      message('Imeshindikana kubadilisha role: $e');
+    }
+  }
+
+  Future<void> transferOwnership(String groupId, String userId, String groupName) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hamisha umiliki wa group?'),
+        content: Text('Unahamisha umiliki wa "$groupName" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hamisha umiliki')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('transfer_group_ownership', params: {
+        'p_group_id': groupId,
+        'p_new_owner_id': userId,
+      });
+      message('Umiliki wa group umehamishwa kikamilifu.');
+      await loadGroups();
+    } catch (e) {
+      message('Imeshindikana kuhamisha umiliki: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
@@ -942,11 +981,31 @@ class _GroupsPageState extends State<GroupsPage> {
                               leading: const Icon(Icons.person_outline),
                               title: Text('Mchezaji ${memberId.substring(0, 8)}…'),
                               subtitle: Text(memberRole.toUpperCase()),
-                              trailing: canRemove ? IconButton(
-                                tooltip: 'Ondoa mwanachama',
-                                icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFF97316)),
-                                onPressed: () => removeMember(groupId, memberId),
-                              ) : null,
+                              trailing: isOwner && memberId != Supabase.instance.client.auth.currentUser?.id
+                                ? PopupMenuButton<String>(
+                                    tooltip: 'Simamia mwanachama',
+                                    onSelected: (action) {
+                                      if (action == 'promote') setGroupAdmin(groupId, memberId, true);
+                                      if (action == 'demote') setGroupAdmin(groupId, memberId, false);
+                                      if (action == 'transfer') transferOwnership(
+                                        groupId, memberId, group['name']?.toString() ?? 'Group');
+                                      if (action == 'remove') removeMember(groupId, memberId);
+                                    },
+                                    itemBuilder: (_) => [
+                                      if (memberRole == 'player')
+                                        const PopupMenuItem(value: 'promote', child: Text('Mteue Admin')),
+                                      if (memberRole == 'admin')
+                                        const PopupMenuItem(value: 'demote', child: Text('Mshushe kuwa Player')),
+                                      const PopupMenuItem(value: 'transfer', child: Text('Hamisha umiliki hapa')),
+                                      if (memberRole != 'owner')
+                                        const PopupMenuItem(value: 'remove', child: Text('Ondoa kwenye group')),
+                                    ],
+                                  )
+                                : canRemove ? IconButton(
+                                    tooltip: 'Ondoa mwanachama',
+                                    icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFF97316)),
+                                    onPressed: () => removeMember(groupId, memberId),
+                                  ) : null,
                             );
                           }).toList(),
                         );
