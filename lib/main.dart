@@ -477,6 +477,20 @@ class _TournamentsPageState extends State<TournamentsPage> {
                               label: const Text('Jiandikishe'),
                             ),
                           ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: TextButton.icon(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => TournamentInsightsPage(
+                                  tournamentId: item['id'].toString(),
+                                  tournamentTitle: item['title']?.toString() ?? 'Mashindano',
+                                )),
+                              ),
+                              icon: const Icon(Icons.leaderboard),
+                              label: const Text('RANKINGS NA REPORTS'),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -488,6 +502,233 @@ class _TournamentsPageState extends State<TournamentsPage> {
       ),
     );
   }
+}
+
+class TournamentInsightsPage extends StatefulWidget {
+  const TournamentInsightsPage({
+    super.key,
+    required this.tournamentId,
+    required this.tournamentTitle,
+  });
+  final String tournamentId;
+  final String tournamentTitle;
+
+  @override
+  State<TournamentInsightsPage> createState() => _TournamentInsightsPageState();
+}
+
+class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
+  late Future<List<Map<String, dynamic>>> rankings;
+  late Future<List<Map<String, dynamic>>> reports;
+  bool isGroupAdmin = false;
+  bool checkingRole = true;
+
+  @override
+  void initState() {
+    super.initState();
+    rankings = loadRankings();
+    reports = loadReports();
+    checkAdminRole();
+  }
+
+  Future<List<Map<String, dynamic>>> loadRankings() async {
+    final rows = await Supabase.instance.client
+      .from('tournament_leaderboard')
+      .select('team_name,wins,draws,losses,scored,conceded,goal_difference,points')
+      .eq('tournament_id', widget.tournamentId)
+      .order('points', ascending: false)
+      .order('goal_difference', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> loadReports() async {
+    final rows = await Supabase.instance.client
+      .from('player_reports')
+      .select('id,reporter_id,reported_user_id,category,description,status,admin_note,created_at')
+      .eq('tournament_id', widget.tournamentId)
+      .order('created_at', ascending: false)
+      .limit(50);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> checkAdminRole() async {
+    try {
+      final tournament = await Supabase.instance.client.from('tournaments')
+        .select('group_id').eq('id', widget.tournamentId).single();
+      final groupId = tournament['group_id'];
+      final user = Supabase.instance.client.auth.currentUser;
+      if (groupId != null && user != null) {
+        final member = await Supabase.instance.client.from('group_members')
+          .select('role').eq('group_id', groupId).eq('user_id', user.id).maybeSingle();
+        isGroupAdmin = member != null && ['owner', 'admin'].contains(member['role']);
+      }
+    } catch (_) {
+      isGroupAdmin = false;
+    } finally {
+      if (mounted) setState(() => checkingRole = false);
+    }
+  }
+
+  Future<void> sendReport() async {
+    final descriptionController = TextEditingController();
+    final reportedUserController = TextEditingController();
+    String category = 'cheating';
+    final sent = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: const Text('Ripoti mchezaji'),
+          content: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: category,
+                decoration: const InputDecoration(labelText: 'Aina ya tatizo'),
+                items: const [
+                  DropdownMenuItem(value: 'cheating', child: Text('Udanganyifu / Cheat')),
+                  DropdownMenuItem(value: 'abuse', child: Text('Matusi')),
+                  DropdownMenuItem(value: 'harassment', child: Text('Unyanyasaji')),
+                  DropdownMenuItem(value: 'spam', child: Text('Spam')),
+                  DropdownMenuItem(value: 'other', child: Text('Nyingine')),
+                ],
+                onChanged: (value) { if (value != null) updateDialog(() => category = value); },
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: reportedUserController,
+                decoration: const InputDecoration(labelText: 'Player ID (si lazima)'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: descriptionController,
+                minLines: 3,
+                maxLines: 5,
+                decoration: const InputDecoration(labelText: 'Eleza kilichotokea (herufi 10+)'),
+              ),
+            ],
+          )),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Tuma ripoti')),
+          ],
+        ),
+      ),
+    );
+    if (sent != true) {
+      descriptionController.dispose();
+      reportedUserController.dispose();
+      return;
+    }
+    final user = Supabase.instance.client.auth.currentUser;
+    final description = descriptionController.text.trim();
+    final reportedId = reportedUserController.text.trim();
+    descriptionController.dispose();
+    reportedUserController.dispose();
+    if (user == null || description.length < 10) {
+      showMessage('Ingia na eleza tatizo kwa angalau herufi 10.');
+      return;
+    }
+    try {
+      await Supabase.instance.client.from('player_reports').insert({
+        'tournament_id': widget.tournamentId,
+        'reporter_id': user.id,
+        'reported_user_id': reportedId.isEmpty ? null : reportedId,
+        'category': category,
+        'description': description,
+      });
+      showMessage('Ripoti imetumwa kwa Admin wa group.');
+      setState(() => reports = loadReports());
+    } catch (e) {
+      showMessage('Ripoti haijatumwa: $e');
+    }
+  }
+
+  Future<void> updateReport(String reportId, String status) async {
+    try {
+      await Supabase.instance.client.from('player_reports').update({
+        'status': status,
+        'resolved_at': status == 'resolved' || status == 'dismissed'
+          ? DateTime.now().toUtc().toIso8601String() : null,
+      }).eq('id', reportId);
+      showMessage('Hali ya ripoti imesasishwa.');
+      setState(() => reports = loadReports());
+    } catch (e) {
+      showMessage('Imeshindikana kusasisha ripoti: $e');
+    }
+  }
+
+  void showMessage(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.tournamentTitle, maxLines: 1, overflow: TextOverflow.ellipsis)),
+    body: RefreshIndicator(
+      onRefresh: () async {
+        setState(() { rankings = loadRankings(); reports = loadReports(); });
+        await Future.wait([rankings, reports]);
+      },
+      child: ListView(padding: const EdgeInsets.all(16), children: [
+        const SectionTitle(title: 'LEADERBOARD / RANKINGS'),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: rankings,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+            if (snapshot.hasError) return EmptyState(message: 'Rankings hazijapatikana: ${snapshot.error}');
+            final rows = snapshot.data ?? [];
+            if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.');
+            return Card(child: Column(children: [
+              const ListTile(title: Text('Timu', style: TextStyle(fontWeight: FontWeight.bold)),
+                trailing: Text('PTS', style: TextStyle(fontWeight: FontWeight.bold))),
+              ...rows.asMap().entries.map((entry) {
+                final row = entry.value;
+                return ListTile(
+                  leading: CircleAvatar(child: Text('${entry.key + 1}')),
+                  title: Text(row['team_name']?.toString() ?? 'Timu'),
+                  subtitle: Text('W ${row['wins']} • D ${row['draws']} • L ${row['losses']} • GD ${row['goal_difference']}'),
+                  trailing: Text('${row['points']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                );
+              }),
+            ]));
+          },
+        ),
+        const SizedBox(height: 22),
+        Row(children: [
+          const Expanded(child: SectionTitle(title: 'PLAYER REPORTS')),
+          FilledButton.tonalIcon(onPressed: sendReport, icon: const Icon(Icons.flag_outlined), label: const Text('Ripoti')),
+        ]),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: reports,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+            if (snapshot.hasError) return EmptyState(message: 'Reports hazijapatikana: ${snapshot.error}');
+            final rows = snapshot.data ?? [];
+            if (rows.isEmpty) return const EmptyState(message: 'Hakuna ripoti zilizotumwa.');
+            return Column(children: rows.map((row) => Card(child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text(row['category'].toString().toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold))),
+                  Chip(label: Text(row['status'].toString())),
+                ]),
+                Text(row['description'].toString()),
+                if (row['admin_note'] != null) Text('Admin: ${row['admin_note']}'),
+                if (!checkingRole && isGroupAdmin && !['resolved', 'dismissed'].contains(row['status']))
+                  Wrap(spacing: 8, children: [
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'reviewing'), child: const Text('Inachunguzwa')),
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'resolved'), child: const Text('Tatua')),
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'dismissed'), child: const Text('Funga')),
+                  ]),
+              ]),
+            ))).toList());
+          },
+        ),
+      ]),
+    ),
+  );
 }
 
 class CreateTournamentSheet extends StatefulWidget {
