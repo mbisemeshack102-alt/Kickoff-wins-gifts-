@@ -200,3 +200,10 @@ begin
     alter publication supabase_realtime add table public.app_notifications;
   end if;
 end $$;
+
+-- Clients may only create pending payment records; only trusted provider webhooks may settle them.
+drop policy if exists "Users create own payment intents" on public.payment_intents;
+create policy "Users create pending own payment intents" on public.payment_intents
+for insert to authenticated
+with check (user_id = (select auth.uid()) and status = 'pending'
+  and provider_reference is null and checkout_reference is null);
