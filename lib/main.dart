@@ -43,11 +43,57 @@ Future<T?> showPassThroughDialog<T>({
   required WidgetBuilder builder,
   bool barrierDismissible = true,
 }) {
-  return showDialog<T>(
-    context: context,
-    barrierDismissible: barrierDismissible,
-    builder: builder,
+  final overlay = Overlay.of(context, rootOverlay: true);
+  final completer = Completer<T?>();
+  var removed = false;
+  late OverlayEntry entry;
+
+  void finish(Object? value) {
+    if (removed) return;
+    removed = true;
+    if (entry.mounted) entry.remove();
+    entry.dispose();
+    if (!completer.isCompleted) completer.complete(value as T?);
+  }
+
+  final observer = _PassThroughDialogObserver(onDialogClosed: finish);
+  entry = OverlayEntry(
+    builder: (_) => Positioned.fill(
+      child: Navigator(
+        observers: [observer],
+        onGenerateInitialRoutes: (navigator, initialRoute) => [
+          PageRouteBuilder<void>(
+            settings: const RouteSettings(name: '__pass_through_base__'),
+            opaque: false,
+            pageBuilder: (_, __, ___) => const SizedBox.expand(),
+          ),
+          PageRouteBuilder<T?>(
+            settings: const RouteSettings(name: '__pass_through_dialog__'),
+            opaque: false,
+            pageBuilder: (dialogContext, __, ___) => Builder(builder: builder),
+            transitionsBuilder: (_, animation, __, child) =>
+                FadeTransition(opacity: animation, child: child),
+          ),
+        ],
+      ),
+    ),
   );
+  overlay.insert(entry);
+  return completer.future;
+}
+
+class _PassThroughDialogObserver extends NavigatorObserver {
+  _PassThroughDialogObserver({required this.onDialogClosed});
+
+  final void Function(Object? result) onDialogClosed;
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+    if (route.settings.name == '__pass_through_dialog__') {
+      onDialogClosed(route.currentResult);
+    }
+  }
 }
 
 
@@ -1758,7 +1804,7 @@ class _GroupsPageState extends State<GroupsPage> {
                   TextField(
                     controller: newPin,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'PIN mpya (tarakimu 6)'),
+                    decoration: const InputDecoration(labelText: 'PIN/Password mpya (angalau 6)'),
                   ),
                   const SizedBox(height: 10),
                   TextField(
@@ -1777,7 +1823,9 @@ class _GroupsPageState extends State<GroupsPage> {
               FilledButton(
                 onPressed: () {
                   if (!RegExp(r'^[0-9]{6}
-                      const SnackBar(content: Text('PIN iwe tarakimu 6 kamili na zirudiwe sawa.')),
+                      (hasPin && oldPin.text.isEmpty)) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      const SnackBar(content: Text('Hakikisha PIN mpya ina angalau herufi/namba 6 na zimelingana.')),
                     );
                     return;
                   }
@@ -2386,11 +2434,11 @@ class _AccountPageState extends State<AccountPage> {
       ),
     );
   }
-).hasMatch(newPin.text) ||
+}).hasMatch(newPin.text) ||
                       newPin.text != confirmPin.text ||
                       (hasPin && oldPin.text.isEmpty)) {
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      const SnackBar(content: Text('PIN iwe tarakimu 6 kamili na zirudiwe sawa.')),
+                      const SnackBar(content: Text('Hakikisha PIN mpya ina angalau herufi/namba 6 na zimelingana.')),
                     );
                     return;
                   }
@@ -2693,7 +2741,7 @@ class _AccountPageState extends State<AccountPage> {
                         ),
                       ),
                     ),
-                  if (isOwner && unlockedAdminGroups.contains(groupId))
+                  if (isOwner)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       child: SizedBox(
@@ -2999,3 +3047,4 @@ class _AccountPageState extends State<AccountPage> {
       ),
     );
   }
+}
