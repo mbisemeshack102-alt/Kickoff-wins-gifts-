@@ -257,6 +257,14 @@ Deno.serve(async (req: Request) => {
       .from("private-backups").createSignedUrl(reportPath, 60 * 60, { download: false });
     if (reportSignedError) throw reportSignedError;
 
+    // Return a sanitized copy for the in-app table view; never send PIN hashes to the client.
+    const reportData = JSON.parse(JSON.stringify(exportData));
+    const reportTables = reportData.tables as Record<string, any[]>;
+    reportTables.groups = (reportTables.groups ?? []).map((row: any) => {
+      const { admin_pin_hash: _hiddenPinHash, ...safeRow } = row;
+      return safeRow;
+    });
+
     return json({
       success: true,
       message: "Backup imetengenezwa kikamilifu.",
@@ -265,7 +273,7 @@ Deno.serve(async (req: Request) => {
       expires_at: expiresAt,
       download_url: signed.signedUrl,
       view_url: reportSigned.signedUrl,
-      report_data: exportData,
+      report_data: reportData,
     });
   } catch (error) {
     if (requestId) {
