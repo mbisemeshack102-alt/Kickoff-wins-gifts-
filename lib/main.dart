@@ -1593,6 +1593,100 @@ class _GroupsPageState extends State<GroupsPage> {
     }
   }
 
+  Future<void> manageGroupAdminPin(String groupId, String groupName) async {
+    final client = Supabase.instance.client;
+    try {
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      final oldPin = TextEditingController();
+      final newPin = TextEditingController();
+      final confirmPin = TextEditingController();
+      final values = await showPassThroughDialog<Map<String, String>>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: Text('Usalama wa Admin • $groupName'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasPin) ...[
+                    const Text('Thibitisha PIN/Password ya sasa kabla ya kubadilisha.'),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: oldPin,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: 'PIN/Password ya sasa'),
+                    ),
+                    const SizedBox(height: 10),
+                  ] else
+                    const Text('Weka PIN au password ya kwanza ya Admin wa group hili.'),
+                  TextField(
+                    controller: newPin,
+                    obscureText: true,
+                    decoration: const InputDecoration(labelText: 'PIN/Password mpya (angalau 6)'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: confirmPin,
+                    obscureText: true,
+                    decoration: const InputDecoration(labelText: 'Rudia PIN/Password mpya'),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Ghairi'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if (newPin.text.length < 6 ||
+                      newPin.text != confirmPin.text ||
+                      (hasPin && oldPin.text.isEmpty)) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      const SnackBar(content: Text('Hakikisha PIN mpya ina angalau herufi/namba 6 na zimelingana.')),
+                    );
+                    return;
+                  }
+                  Navigator.pop(dialogContext, {
+                    'old': oldPin.text,
+                    'new': newPin.text,
+                  });
+                },
+                child: const Text('HIFADHI'),
+              ),
+            ],
+          ),
+        ),
+      );
+      oldPin.dispose();
+      newPin.dispose();
+      confirmPin.dispose();
+      if (values == null) return;
+
+      if (hasPin) {
+        final valid = await client.rpc('verify_group_admin_pin', params: {
+          'p_group_id': groupId,
+          'p_pin': values['old'],
+        }) as bool;
+        if (!valid) {
+          message('PIN/Password ya sasa si sahihi.');
+          return;
+        }
+      }
+      await client.rpc('set_group_admin_pin', params: {
+        'p_group_id': groupId,
+        'p_pin': values['new'],
+      });
+      message('Usalama wa Admin wa "$groupName" umehifadhiwa.');
+    } catch (e) {
+      message('Imeshindikana kuhifadhi PIN/Password: $e');
+    }
+  }
+
   Future<void> restoreGroupBackup(String backupId) async {
     final confirm = await showPassThroughDialog<bool>(
       context: context,
@@ -1713,6 +1807,19 @@ class _GroupsPageState extends State<GroupsPage> {
                     ),
                   if (isAdmin)
                     Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => manageGroupAdminPin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_outline),
+                          label: const Text('MIPANGILIO YA ADMIN • PIN/PASSWORD'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin)
+                    Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                       child: SizedBox(
                         width: double.infinity,
@@ -1748,7 +1855,26 @@ class _GroupsPageState extends State<GroupsPage> {
                         }
                         final members = snapshot.data ?? [];
                         return Column(
-                          children: members.map((member) {
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Card(
+                              margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                              child: ListTile(
+                                leading: const CircleAvatar(
+                                  child: Icon(Icons.groups_2, color: Color(0xFF86EFAC)),
+                                ),
+                                title: const Text('Wachezaji waliojisajili kwenye group'),
+                                subtitle: Text('${members.length} wanachama'),
+                                trailing: Text('${members.length}',
+                                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                              ),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text('ORODHA YA WANACHAMA',
+                                style: TextStyle(fontWeight: FontWeight.w900)),
+                            ),
+                            ...members.map((member) {
                             final memberId = member['user_id'].toString();
                             final memberRole = member['role'].toString();
                             final canRemove = memberId != Supabase.instance.client.auth.currentUser?.id &&
@@ -1785,7 +1911,8 @@ class _GroupsPageState extends State<GroupsPage> {
                                     onPressed: () => removeMember(groupId, memberId),
                                   ) : null,
                             );
-                          }).toList(),
+                          }),
+                          ],
                         );
                       },
                     ),
