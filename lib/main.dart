@@ -1734,7 +1734,7 @@ class _GroupsPageState extends State<GroupsPage> {
         return;
       }
       final pinController = TextEditingController();
-      final pin = await showPassThroughDialog<String>(
+      final pin = await showDialog<String>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
