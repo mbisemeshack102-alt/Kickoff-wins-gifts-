@@ -105,7 +105,7 @@ bool _recoveryDialogScheduled = false;
 void _showGlobalAuthMessage(String message) {
   final context = appNavigatorKey.currentContext;
   if (context == null) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
 }
 
 void _openPasswordRecoveryDialog() {
@@ -165,6 +165,32 @@ void _openPasswordRecoveryDialog() {
       _recoveryDialogOpen = false;
     }
   });
+}
+
+class CopyableMessage extends StatelessWidget {
+  const CopyableMessage(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: SelectableText(message)),
+        IconButton(
+          tooltip: 'Nakili ujumbe',
+          visualDensity: VisualDensity.compact,
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: message));
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Ujumbe umenakiliwa.')),
+            );
+          },
+          icon: const Icon(Icons.copy, size: 20),
+        ),
+      ],
+    );
+  }
 }
 
 class KickOffWinsApp extends StatelessWidget {
@@ -613,7 +639,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
 
   void showTournamentMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
   }
 
   @override
@@ -971,7 +997,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
   }
 
   void showMessage(String value) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(value)));
   }
 
   @override
@@ -1103,19 +1129,19 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
     final entryFee = int.tryParse(entryFeeController.text.trim());
     if (title.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weka jina la mashindano lenye angalau herufi 3.')),
+        SnackBar(content: CopyableMessage('Weka jina la mashindano lenye angalau herufi 3.')),
       );
       return;
     }
     if (duration == null || duration < 1 || duration > 240) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Muda uwe kati ya dakika 1 hadi 240.')),
+        SnackBar(content: CopyableMessage('Muda uwe kati ya dakika 1 hadi 240.')),
       );
       return;
     }
     if (entryFee == null || entryFee < 0 || entryFee > 100000000) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ada iwe TSh 0 au zaidi, bila desimali.')),
+        SnackBar(content: CopyableMessage('Ada iwe TSh 0 au zaidi, bila desimali.')),
       );
       return;
     }
@@ -1139,13 +1165,13 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
     } on PostgrestException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Imeshindikana kuhifadhi: ${error.message}')),
+          SnackBar(content: CopyableMessage('Imeshindikana kuhifadhi: ${error.message}')),
         );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hitilafu: $error')),
+          SnackBar(content: CopyableMessage('Hitilafu: $error')),
         );
       }
     } finally {
@@ -1350,7 +1376,7 @@ class _GroupsPageState extends State<GroupsPage> {
     nameController.dispose(); descriptionController.dispose(); codeController.dispose(); super.dispose();
   }
   void message(String value) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(value)));
   }
   Future<void> loadGroups() async {
     if (!supabaseReady || Supabase.instance.client.auth.currentUser == null) return;
@@ -1422,7 +1448,7 @@ class _GroupsPageState extends State<GroupsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Ondoka kwenye group?'),
-        content: Text('Utaondolewa kwenye "$groupName" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.'),
+        content: SelectableText('Utaondolewa kwenye "$groupName" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
           FilledButton(
@@ -1446,7 +1472,7 @@ class _GroupsPageState extends State<GroupsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Futa group lote?'),
-        content: Text('Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa.'),
+        content: SelectableText('Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
           FilledButton(
@@ -1513,7 +1539,7 @@ class _GroupsPageState extends State<GroupsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hamisha umiliki wa group?'),
-        content: Text('Unahamisha umiliki wa "$groupName" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.'),
+        content: SelectableText('Unahamisha umiliki wa "$groupName" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hamisha umiliki')),
@@ -1950,7 +1976,7 @@ class _AccountPageState extends State<AccountPage> {
 
   void showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
   }
 
   @override
