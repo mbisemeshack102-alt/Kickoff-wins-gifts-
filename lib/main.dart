@@ -938,23 +938,13 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
   Future<void> checkAdmin() async {
     try {
       final t = await Supabase.instance.client.from('tournaments')
-        .select('group_id,created_by').eq('id', widget.tournamentId).single();
+        .select('created_by').eq('id', widget.tournamentId).single();
       final user = Supabase.instance.client.auth.currentUser;
-      if (user != null) {
-        // Tournament creator is always an administrator of this tournament,
-        // even if their group membership role is missing or was changed.
-        final isCreator = t['created_by']?.toString() == user.id;
-        var isGroupAdmin = false;
-        if (t['group_id'] != null) {
-          final member = await Supabase.instance.client.from('group_members')
-            .select('role').eq('group_id', t['group_id']).eq('user_id', user.id).maybeSingle();
-          isGroupAdmin = member != null && ['owner', 'admin'].contains(member['role']);
-        }
-        isAdmin = isCreator || isGroupAdmin;
-      }
+      // Only the account that created this tournament can manage its fixtures/results.
+      isAdmin = user != null && t['created_by']?.toString() == user.id;
     } catch (error) {
       isAdmin = false;
-      debugPrint('Match Room admin check failed: $error');
+      debugPrint('Match Room creator check failed: $error');
     } finally {
       if (mounted) setState(() => checkingAdmin = false);
     }
@@ -1269,16 +1259,13 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
   Future<void> checkAdminRole() async {
     try {
       final tournament = await Supabase.instance.client.from('tournaments')
-        .select('group_id').eq('id', widget.tournamentId).single();
-      final groupId = tournament['group_id'];
+        .select('created_by').eq('id', widget.tournamentId).single();
       final user = Supabase.instance.client.auth.currentUser;
-      if (groupId != null && user != null) {
-        final member = await Supabase.instance.client.from('group_members')
-          .select('role').eq('group_id', groupId).eq('user_id', user.id).maybeSingle();
-        isGroupAdmin = member != null && ['owner', 'admin'].contains(member['role']);
-      }
-    } catch (_) {
+      // Reports administration is also restricted to the tournament creator.
+      isGroupAdmin = user != null && tournament['created_by']?.toString() == user.id;
+    } catch (error) {
       isGroupAdmin = false;
+      debugPrint('Tournament creator check failed: $error');
     } finally {
       if (mounted) setState(() => checkingRole = false);
     }
