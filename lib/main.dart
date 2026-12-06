@@ -5875,7 +5875,7 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> restoreGroupBackup(String backupId) async {
-    final confirm = await showPassThroughDialog<bool>(
+    final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Rejesha backup ya Group?'),
@@ -5886,7 +5886,9 @@ class _GroupsPageState extends State<GroupsPage> {
         ],
       ),
     );
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
+    if (deletingBackups.contains(backupId)) return;
+    setState(() => deletingBackups.add(backupId));
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'restore-backup',
@@ -5902,6 +5904,8 @@ class _GroupsPageState extends State<GroupsPage> {
       message('Restore imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
     } catch (e) {
       message('Restore imeshindwa: $e');
+    } finally {
+      if (mounted) setState(() => deletingBackups.remove(backupId));
     }
   }
 
@@ -5909,7 +5913,7 @@ class _GroupsPageState extends State<GroupsPage> {
 
   Future<void> deleteGroupBackup(String backupId) async {
     if (deletingBackups.contains(backupId)) return;
-    final confirm = await showPassThroughDialog<bool>(
+    final confirm = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
