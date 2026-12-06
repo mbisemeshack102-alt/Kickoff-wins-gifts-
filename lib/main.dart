@@ -1024,6 +1024,30 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
     return result;
   }
 
+  Future<void> setMatchPassword(String matchId) async {
+    if (!isAdmin) {
+      showMessage('Ni aliyeunda mashindano pekee anayeruhusiwa.');
+      return;
+    }
+    final password = await _askMatchPassword(creating: true);
+    if (password == null) return;
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) throw Exception('Ingia kwanza.');
+      final salt = DateTime.now().microsecondsSinceEpoch.toString() +
+          user.id.substring(0, 8);
+      await Supabase.instance.client.from('tournament_match_passwords').upsert({
+        'match_id': matchId,
+        'created_by': user.id,
+        'salt': salt,
+        'password_hash': _matchPasswordHash(salt, password),
+      }, onConflict: 'match_id');
+      showMessage('Password ya mechi hii imehifadhiwa. Itatumika kwenye Hariri na Futa.');
+    } catch (e) {
+      showMessage('Imeshindikana kuhifadhi password: $e');
+    }
+  }
+
   Future<void> manageMatch({Map<String, dynamic>? match}) async {
     if (!isAdmin) {
       showMessage('Ni aliyeunda mashindano pekee anayeruhusiwa.');
@@ -1257,12 +1281,16 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
                 const SizedBox(height: 8),
                 Text(date, style: const TextStyle(color: Colors.white70)),
                 if ((m['notes'] ?? '').toString().isNotEmpty) Text(m['notes'].toString()),
-                if (!checkingAdmin && isAdmin) Align(alignment: Alignment.centerRight, child: Wrap(children: [
-                  TextButton.icon(onPressed: () => manageMatch(match: m),
-                    icon: const Icon(Icons.edit_outlined), label: const Text('Hariri')),
-                  TextButton.icon(onPressed: () => deleteMatch(m['id'].toString()),
-                    icon: const Icon(Icons.delete_outline), label: const Text('Futa')),
-                ])),
+                if (!checkingAdmin && isAdmin) Align(alignment: Alignment.centerRight, child: Wrap(
+                  alignment: WrapAlignment.end, children: [
+                    TextButton.icon(
+                      onPressed: () => setMatchPassword(m['id'].toString()),
+                      icon: const Icon(Icons.lock_reset), label: const Text('Weka password')),
+                    TextButton.icon(onPressed: () => manageMatch(match: m),
+                      icon: const Icon(Icons.edit_outlined), label: const Text('Hariri')),
+                    TextButton.icon(onPressed: () => deleteMatch(m['id'].toString()),
+                      icon: const Icon(Icons.delete_outline), label: const Text('Futa')),
+                  ])),
               ])));
           }).toList());
         }),
