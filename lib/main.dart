@@ -5553,10 +5553,12 @@ class _GroupsPageState extends State<GroupsPage> {
     var checkingPin = false;
     String? pinError;
     bool? authorized;
+    String? verifiedPin;
     try {
       final hasPin = await client.rpc('has_group_admin_pin', params: {
         'p_group_id': groupId,
       }) as bool;
+      verifiedGroupId = groupId;
       if (!hasPin) {
         message('PIN/Password ya Admin haijawekwa kwenye group hili. Owner aiweke kwanza.');
         return;
@@ -5612,6 +5614,7 @@ class _GroupsPageState extends State<GroupsPage> {
                     }) as bool;
                     if (!dialogContext.mounted) return;
                     if (valid) {
+                      verifiedPin = pinController.text;
                       Navigator.of(dialogContext).pop(true);
                     } else {
                       updateDialog(() {
@@ -5665,7 +5668,14 @@ class _GroupsPageState extends State<GroupsPage> {
       );
       if (confirm != true || !mounted) return;
 
-      await client.rpc('delete_group', params: {'p_group_id': groupId});
+      if (verifiedPin == null || verifiedPin!.isEmpty) {
+        message('PIN haijathibitishwa. Hakuna kilichofutwa.');
+        return;
+      }
+      await client.rpc('delete_group', params: {
+        'p_group_id': groupId,
+        'p_pin': verifiedPin,
+      });
 
       if (!mounted) return;
       message('Group "$groupName" limefutwa kikamilifu.');
@@ -6012,7 +6022,7 @@ class _GroupsPageState extends State<GroupsPage> {
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'restore-backup',
-        body: {'backup_id': backupId},
+        body: {'backup_id': backupId, 'p_pin': verifiedPin},
       );
       final data = response.data;
       if (data is! Map || data['success'] != true) {
@@ -6043,6 +6053,8 @@ class _GroupsPageState extends State<GroupsPage> {
     var checkingPin = false;
     String? pinError;
     bool? authorized;
+    String? verifiedPin;
+    String? verifiedGroupId;
     try {
       // Resolve the exact group attached to this user's backup. Never trust a
       // group ID supplied by the UI or allow a backup belonging to another user.
@@ -6118,6 +6130,7 @@ class _GroupsPageState extends State<GroupsPage> {
                     }) as bool;
                     if (!dialogContext.mounted) return;
                     if (valid) {
+                      verifiedPin = pinController.text;
                       Navigator.of(dialogContext).pop(true);
                     } else {
                       updateDialog(() {
@@ -6146,6 +6159,10 @@ class _GroupsPageState extends State<GroupsPage> {
       pinController.dispose();
     }
     if (authorized != true || !mounted) return;
+    if (verifiedPin == null || verifiedPin!.isEmpty || verifiedGroupId == null) {
+      message('PIN haijathibitishwa. Hakuna kilichofutwa.');
+      return;
+    }
 
     final finalConfirm = await showDialog<bool>(
       context: context,
