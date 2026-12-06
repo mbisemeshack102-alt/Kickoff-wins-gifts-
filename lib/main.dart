@@ -5936,63 +5936,68 @@ class _GroupsPageState extends State<GroupsPage> {
 
   Future<void> deleteGroupBackup(String backupId) async {
     if (backupActionsInProgress.contains(backupId)) return;
-    final user = Supabase.instance.client.auth.currentUser;
-    final email = user?.email?.trim();
-    if (user == null || email == null || email.isEmpty) {
-      message('Ingia tena kwa akaunti yenye email ili kuthibitisha kufuta backup.');
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      message('Ingia kwenye akaunti kwanza.');
       return;
     }
 
-    final passwordController = TextEditingController();
-    var checkingPassword = false;
-    String? passwordError;
-    bool? confirmed;
+    final pinController = TextEditingController();
+    var checkingPin = false;
+    String? pinError;
+    bool? authorized;
     try {
-      confirmed = await showDialog<bool>(
+      // Resolve the exact group attached to this user's backup. Never trust a
+      // group ID supplied by the UI or allow a backup belonging to another user.
+      final backup = await client.from('backup_export_requests')
+        .select('group_id')
+        .eq('id', backupId)
+        .eq('requested_by', user.id)
+        .eq('scope', 'group')
+        .eq('status', 'ready')
+        .maybeSingle();
+      final groupId = backup?['group_id']?.toString();
+      if (groupId == null || groupId.isEmpty) {
+        message('Backup haijapatikana au si yako. Hakuna kilichofutwa.');
+        return;
+      }
+
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPin) {
+        message('PIN/Password ya Admin haijawekwa kwenye group hili. Owner aiweke kwanza.');
+        return;
+      }
+
+      authorized = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, updateDialog) => AlertDialog(
-            title: const Text('ULINZI: THIBITISHA PASSWORD'),
+            title: const Text('ULINZI: PIN YA ADMIN WA GROUP'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Kwa usalama, ingiza password ya akaunti yako ya KICK OFF AND WINS kabla ya kufuta backup hii kabisa.'),
+                const Text('Ingiza PIN/Password ya Admin ya group hili. PIN ya group nyingine haitaruhusu kufuta backup hii.'),
                 const SizedBox(height: 12),
                 TextField(
-                  controller: passwordController,
+                  controller: pinController,
                   autofocus: true,
                   obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  textCapitalization: TextCapitalization.none,
                   enableSuggestions: false,
                   autocorrect: false,
-                  enabled: !checkingPassword,
+                  enabled: !checkingPin,
                   decoration: InputDecoration(
-                    labelText: 'Password ya akaunti',
-                    errorText: passwordError,
+                    labelText: 'PIN/Password ya Admin wa group',
+                    errorText: pinError,
                   ),
-                  onSubmitted: (_) async {
-                    if (checkingPassword || passwordController.text.isEmpty) return;
-                    updateDialog(() { checkingPassword = true; passwordError = null; });
-                    try {
-                      final result = await Supabase.instance.client.auth.signInWithPassword(
-                        email: email,
-                        password: passwordController.text,
-                      );
-                      if (!dialogContext.mounted) return;
-                      if (result.user?.id == user.id) {
-                        Navigator.of(dialogContext).pop(true);
-                      } else {
-                        updateDialog(() { checkingPassword = false; passwordError = 'Akaunti iliyothibitishwa si hii uliyotumia.'; });
-                      }
-                    } catch (_) {
-                      if (dialogContext.mounted) {
-                        updateDialog(() { checkingPassword = false; passwordError = 'Password si sahihi. Jaribu tena.'; });
-                      }
-                    }
-                  },
                 ),
-                if (checkingPassword) const Padding(
+                if (checkingPin) const Padding(
                   padding: EdgeInsets.only(top: 12),
                   child: Center(child: CircularProgressIndicator()),
                 ),
@@ -6000,51 +6005,58 @@ class _GroupsPageState extends State<GroupsPage> {
             ),
             actions: [
               TextButton(
-                onPressed: checkingPassword ? null : () => Navigator.of(dialogContext).pop(false),
+                onPressed: checkingPin ? null : () => Navigator.of(dialogContext).pop(false),
                 child: const Text('GHAIRI'),
               ),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
-                onPressed: checkingPassword ? null : () async {
-                  if (passwordController.text.isEmpty) {
-                    updateDialog(() { passwordError = 'Weka password ya akaunti kwanza.'; });
+                onPressed: checkingPin ? null : () async {
+                  if (pinController.text.isEmpty) {
+                    updateDialog(() { pinError = 'Weka PIN/Password kwanza.'; });
                     return;
                   }
-                  updateDialog(() { checkingPassword = true; passwordError = null; });
+                  updateDialog(() { checkingPin = true; pinError = null; });
                   try {
-                    final result = await Supabase.instance.client.auth.signInWithPassword(
-                      email: email,
-                      password: passwordController.text,
-                    );
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': pinController.text,
+                    }) as bool;
                     if (!dialogContext.mounted) return;
-                    if (result.user?.id == user.id) {
+                    if (valid) {
                       Navigator.of(dialogContext).pop(true);
                     } else {
-                      updateDialog(() { checkingPassword = false; passwordError = 'Akaunti iliyothibitishwa si hii uliyotumia.'; });
+                      updateDialog(() {
+                        checkingPin = false;
+                        pinError = 'PIN si sahihi au huna ruhusa ya Admin wa group hili.';
+                      });
                     }
                   } catch (_) {
-                    if (dialogContext.mounted) {
-                      updateDialog(() { checkingPassword = false; passwordError = 'Password si sahihi. Jaribu tena.'; });
-                    }
+                    if (!dialogContext.mounted) return;
+                    updateDialog(() {
+                      checkingPin = false;
+                      pinError = 'Imeshindikana kuthibitisha PIN. Hakuna kilichofutwa.';
+                    });
                   }
                 },
-                child: Text(checkingPassword ? 'INATHIBITISHA...' : 'THIBITISHA NA ENDELEA'),
+                child: Text(checkingPin ? 'INATHIBITISHA...' : 'THIBITISHA PIN'),
               ),
             ],
           ),
         ),
       );
+    } catch (e) {
+      message('Imeshindikana kuthibitisha PIN ya group: $e');
+      return;
     } finally {
-      passwordController.dispose();
+      pinController.dispose();
     }
-    if (confirmed != true || !mounted) return;
+    if (authorized != true || !mounted) return;
 
     final finalConfirm = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         title: const Text('FUTA BACKUP KABISA?'),
-        content: const Text('Password imethibitishwa. Backup hii na faili lake zitafutwa kabisa kwenye server. HATUA HII HAIWEZI KURUDISHWA. Group na data zilizorejeshwa hazitafutwa.'),
+        content: const Text('PIN ya Admin wa group imethibitishwa. Backup hii na faili lake zitafutwa kabisa. Group lenyewe na data zake hazitafutwa. HATUA HII HAIWEZI KURUDISHWA.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('GHAIRI')),
           FilledButton(
@@ -6059,7 +6071,7 @@ class _GroupsPageState extends State<GroupsPage> {
 
     setState(() => backupActionsInProgress.add(backupId));
     try {
-      final response = await Supabase.instance.client.functions.invoke(
+      final response = await client.functions.invoke(
         'delete-backup',
         body: {'backup_id': backupId},
       );
