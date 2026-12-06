@@ -5540,36 +5540,132 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> deleteGroup(String groupId, String groupName) async {
-    // Keep the entire flow inside try/catch so a failed network/database
-    // request always produces a visible message instead of a silent button.
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      message('Ingia kwenye akaunti kwanza.');
+      return;
+    }
+
+    // Require the PIN belonging to this exact group before showing the
+    // irreversible group-deletion confirmation.
+    final pinController = TextEditingController();
+    var checkingPin = false;
+    String? pinError;
+    bool? authorized;
+    try {
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPin) {
+        message('PIN/Password ya Admin haijawekwa kwenye group hili. Owner aiweke kwanza.');
+        return;
+      }
+
+      authorized = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: const Text('ULINZI: PIN YA ADMIN WA GROUP'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Ingiza PIN/Password ya Admin wa "$groupName". PIN ya group nyingine haitaruhusu kufuta group hili.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: pinController,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enabled: !checkingPin,
+                  decoration: InputDecoration(
+                    labelText: 'PIN/Password ya Admin wa group',
+                    errorText: pinError,
+                  ),
+                ),
+                if (checkingPin) const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checkingPin ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                onPressed: checkingPin ? null : () async {
+                  if (pinController.text.isEmpty) {
+                    updateDialog(() { pinError = 'Weka PIN/Password kwanza.'; });
+                    return;
+                  }
+                  updateDialog(() { checkingPin = true; pinError = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': pinController.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() {
+                        checkingPin = false;
+                        pinError = 'PIN si sahihi au huna ruhusa ya Admin wa group hili.';
+                      });
+                    }
+                  } catch (_) {
+                    if (!dialogContext.mounted) return;
+                    updateDialog(() {
+                      checkingPin = false;
+                      pinError = 'Imeshindikana kuthibitisha PIN. Hakuna kilichofutwa.';
+                    });
+                  }
+                },
+                child: Text(checkingPin ? 'INATHIBITISHA...' : 'THIBITISHA PIN'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      message('Imeshindikana kuthibitisha PIN ya group: $e');
+      return;
+    } finally {
+      pinController.dispose();
+    }
+    if (authorized != true || !mounted) return;
+
     try {
       final confirm = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Futa group lote?'),
+          title: const Text('FUTA GROUP LOTE KABISA?'),
           content: SelectableText(
-            'Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa.',
+            'PIN imethibitishwa. Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Ghairi'),
+              child: const Text('GHAIRI'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Futa kabisa'),
+              child: const Text('NDIYO, FUTA GROUP KABISA'),
             ),
           ],
         ),
       );
       if (confirm != true || !mounted) return;
 
-      await Supabase.instance.client.rpc(
-        'delete_group',
-        params: {'p_group_id': groupId},
-      );
+      await client.rpc('delete_group', params: {'p_group_id': groupId});
 
       if (!mounted) return;
       message('Group "$groupName" limefutwa kikamilifu.');
