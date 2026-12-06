@@ -613,6 +613,10 @@ class _TournamentsPageState extends State<TournamentsPage> {
     }
   }
 
+  void openTournamentMatchRoom(String tournamentId, String tournamentTitle) {
+    openTournamentMatchRoom(tournamentId, tournamentTitle);
+  }
+
   Future<void> registerForTournament(String tournamentId) async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
@@ -631,13 +635,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
         .select('id').eq('tournament_id', tournamentId)
         .eq('player_id', user.id).maybeSingle();
       if (existing != null) {
-        if (!mounted) return;
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => TournamentMatchRoomPage(
-            tournamentId: tournamentId,
-            tournamentTitle: tournamentTitle,
-          ),
-        ));
+        openTournamentMatchRoom(tournamentId, tournamentTitle);
         return;
       }
 
@@ -661,23 +659,15 @@ class _TournamentsPageState extends State<TournamentsPage> {
         'tournament_id': tournamentId,
         'player_id': user.id,
       });
-      if (!mounted) return;
-      Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => TournamentMatchRoomPage(
-          tournamentId: tournamentId,
-          tournamentTitle: tournamentTitle,
-        ),
-      ));
+      openTournamentMatchRoom(tournamentId, tournamentTitle);
     } on PostgrestException catch (error) {
       // A duplicate insert can happen if two requests arrive together.
-      if (error.code == '23505') {
-        if (!mounted) return;
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => TournamentMatchRoomPage(
-            tournamentId: tournamentId,
-            tournamentTitle: tournamentTitle,
-          ),
-        ));
+      final message = error.message.toLowerCase();
+      if (error.code == '23505' ||
+          message.contains('tayari umejiandikisha') ||
+          message.contains('already registered') ||
+          message.contains('umejiandikisha')) {
+        openTournamentMatchRoom(tournamentId, tournamentTitle);
       } else {
         showTournamentMessage('Usajili umeshindikana: ${error.message}');
       }
@@ -850,7 +840,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   ? () => registerForTournament(item['id'].toString())
                                   : null,
                               icon: const Icon(Icons.how_to_reg),
-                              label: const Text('Jiandikishe'),
+                              label: const Text('JIUNGE / FUNGUA MATCH ROOM'),
                             ),
                           ),
                           const SizedBox(height: 8),
