@@ -3777,11 +3777,15 @@ class _GroupsPageState extends State<GroupsPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (hasPin) ...[
-                    const Text('Thibitisha PIN/Password ya sasa kabla ya kubadilisha.'),
+                    const Text('Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.'),
                     const SizedBox(height: 10),
                     TextField(
                       controller: oldPin,
                       obscureText: true,
+                      keyboardType: TextInputType.visiblePassword,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(labelText: 'PIN/Password ya sasa'),
                     ),
                     const SizedBox(height: 10),
@@ -3790,12 +3794,20 @@ class _GroupsPageState extends State<GroupsPage> {
                   TextField(
                     controller: newPin,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'PIN/Password mpya (angalau 6)'),
+                    keyboardType: TextInputType.visiblePassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(labelText: 'PIN/Password mpya (herufi, namba au alama 6+)'),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: confirmPin,
                     obscureText: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(labelText: 'Rudia PIN/Password mpya'),
                   ),
                 ],
