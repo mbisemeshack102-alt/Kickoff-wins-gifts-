@@ -461,7 +461,25 @@ class _HomePageState extends State<HomePage> {
         actions: [
           PopupMenuButton<String>(
             tooltip: tr('language'),
-            icon: const Icon(Icons.translate),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF16A34A).withValues(alpha: .18),
+                border: Border.all(color: const Color(0xFF16A34A)),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.language, size: 18, color: Color(0xFF86EFAC)),
+                  SizedBox(width: 6),
+                  Text('LUGHA', style: TextStyle(
+                    color: Color(0xFF86EFAC), fontWeight: FontWeight.w900,
+                    fontSize: 12,
+                  )),
+                ],
+              ),
+            ),
             onSelected: (value) => appLanguage.value = value,
             itemBuilder: (context) => [
               PopupMenuItem(value: 'sw', child: Row(children: [
