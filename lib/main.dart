@@ -116,7 +116,11 @@ class KickOffWinsApp extends StatelessWidget {
       navigatorKey: appNavigatorKey,
       builder: (context, child) {
         if (_pendingPasswordRecovery) _openPasswordRecoveryDialog();
-        return child ?? const SizedBox.shrink();
+        // Allow users to select and copy text throughout the app.
+        // TextField keeps Flutter's native cut/copy/paste controls enabled.
+        return SelectionArea(
+          child: child ?? const SizedBox.shrink(),
+        );
       },
       title: 'KICK OFF AND WINS',
       debugShowCheckedModeBanner: false,
