@@ -948,7 +948,10 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
         if (mounted) Navigator.of(context).pop(true);
       } else if (currentStatus == 'failed' || currentStatus == 'cancelled') {
         statusTimer?.cancel();
-        setState(() => statusMessage = 'Malipo hayajakamilika (' + currentStatus + '). Unaweza kujaribu tena.');
+        setState(() {
+          statusMessage = 'Malipo hayajakamilika (' + currentStatus + '). Unaweza kuanzisha malipo mapya.';
+          paymentId = null;
+        });
       } else {
         setState(() => statusMessage = 'Bado tunasubiri uthibitisho wa malipo (' + currentStatus + ').');
       }
