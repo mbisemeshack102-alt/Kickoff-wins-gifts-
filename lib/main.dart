@@ -1530,13 +1530,20 @@ class _GroupsPageState extends State<GroupsPage> {
       if (data is! Map || data['success'] != true || data['download_url'] == null) {
         throw Exception(data is Map ? (data['error'] ?? 'Backup imeshindwa.') : 'Majibu ya backup si sahihi.');
       }
-      final url = Uri.parse(data['download_url'].toString());
+      // Open the human-readable report instead of showing raw JSON.
+      // The original JSON backup remains stored for the restore process.
+      final viewLink = data['view_url']?.toString();
+      final url = Uri.parse(
+        viewLink != null && viewLink.isNotEmpty
+            ? viewLink
+            : data['download_url'].toString(),
+      );
       final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
       if (!opened) {
         await Clipboard.setData(ClipboardData(text: url.toString()));
-        message('Backup ya $groupName imetengenezwa. Kiungo kimenakiliwa; kifungue ndani ya saa 1.');
+        message('Muhtasari wa backup ya $groupName umetengenezwa. Kiungo kimenakiliwa; kifungue ndani ya saa 1.');
       } else {
-        message('Backup ya $groupName imetengenezwa na kupakuliwa/imefunguliwa.');
+        message('Muhtasari wa backup ya $groupName umefunguliwa. Faili ya JSON imehifadhiwa kwa ajili ya kurejesha taarifa.');
       }
     } on FunctionException catch (e) {
       message('Backup imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
@@ -1716,7 +1723,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           icon: backingUpGroups.contains(groupId)
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.cloud_download_outlined),
-                          label: Text(backingUpGroups.contains(groupId) ? 'INATENGENEZA BACKUP...' : 'PAKUA BACKUP YA GROUP'),
+                          label: Text(backingUpGroups.contains(groupId) ? 'INATENGENEZA BACKUP...' : 'ANGALIA TAARIFA ZA BACKUP'),
                         ),
                       ),
                     ),
