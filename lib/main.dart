@@ -1754,15 +1754,34 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
       }
       paymentId = data['payment_id']?.toString();
       final checkout = data['checkout_url']?.toString();
-      if (checkout != null && checkout.isNotEmpty) {
-        final uri = Uri.tryParse(checkout);
-        if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (paymentId == null || paymentId!.isEmpty) {
+        throw Exception('Mfumo haukurudisha namba ya ombi la malipo. Jaribu tena.');
       }
+
+      if (method == 'card') {
+        final uri = checkout == null ? null : Uri.tryParse(checkout);
+        if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+          if (!mounted) return;
+          setState(() {
+            statusMessage = 'Ombi limehifadhiwa lakini kiungo salama cha Visa/Mastercard hakijarudishwa. Bonyeza ENDELEA KULIPA tena kujaribu kufungua ombi hilo hilo.';
+          });
+          return;
+        }
+        final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!opened) {
+          if (!mounted) return;
+          setState(() {
+            statusMessage = 'Kiungo cha malipo kipo, lakini simu haikuweza kukifungua. Bonyeza ENDELEA KULIPA tena.';
+          });
+          return;
+        }
+      }
+
       if (!mounted) return;
       setState(() {
         statusMessage = method == 'mpesa'
-            ? 'Ombi limetumwa kwenye simu yako. Thibitisha malipo kwenye simu, kisha mfumo utakagua hali yake.'
-            : 'Ukurasa wa malipo umefunguliwa. Kamilisha malipo kisha urudi hapa.';
+            ? 'Ombi la M-Pesa limeanzishwa. Angalia simu yako na thibitisha malipo; bonyeza ANGALIA HALI YA MALIPO kama uthibitisho haujaja.'
+            : 'Ukurasa salama wa Visa/Mastercard umefunguliwa. Kamilisha malipo kisha urudi hapa.';
       });
       if (paymentId != null && paymentId!.isNotEmpty) {
         statusTimer?.cancel();
@@ -1874,11 +1893,13 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
             ],
             const SizedBox(height: 18),
             FilledButton.icon(
-              onPressed: submitting || paid || paymentId != null ? null : startPayment,
+              onPressed: submitting || paid ? null : startPayment,
               icon: submitting
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.lock),
-              label: Text(submitting ? 'INAANDAA...' : 'ENDELEA KULIPA'),
+                  : const Icon(Icons.payment),
+              label: Text(submitting
+                  ? 'INAANDAA...'
+                  : paymentId == null ? 'ENDELEA KULIPA' : 'ENDELEA NA OMBI HILI'),
             ),
             if (paymentId != null) ...[
               const SizedBox(height: 10),
