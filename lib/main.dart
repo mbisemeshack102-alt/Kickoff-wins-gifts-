@@ -2779,18 +2779,18 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            title: Text(tr("PASSWORD YA ADMIN WA GROUP")),
+            title: Text("PASSWORD YA ADMIN WA GROUP"),
             content: TextField(
               controller: controller, obscureText: true,
               keyboardType: TextInputType.visiblePassword,
               enableSuggestions: false, autocorrect: false,
               onChanged: (_) => setDialogState(() {}),
-              decoration: InputDecoration(labelText: tr("Password ya Admin"), errorText: errorText),
+              decoration: InputDecoration(labelText: "Password ya Admin", errorText: errorText),
             ),
             actions: [
               TextButton(
                 onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
-                child: Text(tr("Ghairi")),
+                child: Text("Ghairi"),
               ),
               FilledButton(
                 onPressed: checking || controller.text.isEmpty ? null : () async {
@@ -2811,7 +2811,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                     }
                   }
                 },
-                child: Text(checking ? tr("Inathibitisha...") : tr("THIBITISHA")),
+                child: Text(checking ? "Inathibitisha..." : "THIBITISHA"),
               ),
             ],
           ),
