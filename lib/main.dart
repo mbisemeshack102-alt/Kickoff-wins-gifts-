@@ -5936,26 +5936,127 @@ class _GroupsPageState extends State<GroupsPage> {
 
   Future<void> deleteGroupBackup(String backupId) async {
     if (backupActionsInProgress.contains(backupId)) return;
-    final confirm = await showDialog<bool>(
+    final user = Supabase.instance.client.auth.currentUser;
+    final email = user?.email?.trim();
+    if (user == null || email == null || email.isEmpty) {
+      message('Ingia tena kwa akaunti yenye email ili kuthibitisha kufuta backup.');
+      return;
+    }
+
+    final passwordController = TextEditingController();
+    var checkingPassword = false;
+    String? passwordError;
+    bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: const Text('ULINZI: THIBITISHA PASSWORD'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Kwa usalama, ingiza password ya akaunti yako ya KICK OFF AND WINS kabla ya kufuta backup hii kabisa.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passwordController,
+                  autofocus: true,
+                  obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enabled: !checkingPassword,
+                  decoration: InputDecoration(
+                    labelText: 'Password ya akaunti',
+                    errorText: passwordError,
+                  ),
+                  onSubmitted: (_) async {
+                    if (checkingPassword || passwordController.text.isEmpty) return;
+                    updateDialog(() { checkingPassword = true; passwordError = null; });
+                    try {
+                      final result = await Supabase.instance.client.auth.signInWithPassword(
+                        email: email,
+                        password: passwordController.text,
+                      );
+                      if (!dialogContext.mounted) return;
+                      if (result.user?.id == user.id) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        updateDialog(() { checkingPassword = false; passwordError = 'Akaunti iliyothibitishwa si hii uliyotumia.'; });
+                      }
+                    } catch (_) {
+                      if (dialogContext.mounted) {
+                        updateDialog(() { checkingPassword = false; passwordError = 'Password si sahihi. Jaribu tena.'; });
+                      }
+                    }
+                  },
+                ),
+                if (checkingPassword) const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checkingPassword ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+                onPressed: checkingPassword ? null : () async {
+                  if (passwordController.text.isEmpty) {
+                    updateDialog(() { passwordError = 'Weka password ya akaunti kwanza.'; });
+                    return;
+                  }
+                  updateDialog(() { checkingPassword = true; passwordError = null; });
+                  try {
+                    final result = await Supabase.instance.client.auth.signInWithPassword(
+                      email: email,
+                      password: passwordController.text,
+                    );
+                    if (!dialogContext.mounted) return;
+                    if (result.user?.id == user.id) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() { checkingPassword = false; passwordError = 'Akaunti iliyothibitishwa si hii uliyotumia.'; });
+                    }
+                  } catch (_) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() { checkingPassword = false; passwordError = 'Password si sahihi. Jaribu tena.'; });
+                    }
+                  }
+                },
+                child: Text(checkingPassword ? 'INATHIBITISHA...' : 'THIBITISHA NA ENDELEA'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      passwordController.dispose();
+    }
+    if (confirmed != true || !mounted) return;
+
+    final finalConfirm = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Futa backup kabisa?'),
-        content: const Text('Backup hii na faili lake la kuhifadhiwa zitafutwa kabisa kwenye server. HATUA HII HAIWEZI KURUDISHWA. Group na data ambazo tayari zimerejeshwa hazitafutwa.'),
+        title: const Text('FUTA BACKUP KABISA?'),
+        content: const Text('Password imethibitishwa. Backup hii na faili lake zitafutwa kabisa kwenye server. HATUA HII HAIWEZI KURUDISHWA. Group na data zilizorejeshwa hazitafutwa.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Ghairi'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('GHAIRI')),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('FUTA KABISA'),
+            child: const Text('NDIYO, FUTA KABISA'),
           ),
         ],
       ),
     );
-    if (confirm != true || !mounted) return;
+    if (finalConfirm != true || !mounted) return;
+
     setState(() => backupActionsInProgress.add(backupId));
     try {
       final response = await Supabase.instance.client.functions.invoke(
