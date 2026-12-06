@@ -92,7 +92,98 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_ready': 'Supabase connected',
     'supabase_waiting': 'Supabase: waiting for Publishable Key',
   },
-};
+},
+  'fr': {
+    'account': 'Compte', 'home': 'Accueil', 'tournaments': 'Tournois',
+    'match_rooms': 'Salons de match', 'language': 'Langue',
+    'swahili': 'Swahili', 'english': 'Anglais', 'choose_language': 'Choisir la langue',
+    'play_compete_win': 'JOUER. CONCOURIR. GAGNER.',
+    'your_tournaments': 'Vos tournois,\\nvotre victoire !',
+    'join_players': 'Rejoignez des joueurs, créez des équipes et suivez les résultats au même endroit.',
+    'choose_game': 'CHOISIR UN JEU', 'main_features': 'FONCTIONNALITÉS PRINCIPALES',
+    'solo_duo_squad': 'Solo, Duo et Escouade', 'play_alone_team': 'Jouez seul ou en équipe.',
+    'match_rooms_invite': 'Salons de match et codes d’invitation',
+    'join_with_code': 'Rejoignez un salon avec un code.',
+    'live_chat_voice': 'Chat en direct et salons vocaux',
+    'communicate_players': 'Communiquez avec les joueurs de votre salon.',
+    'results_rankings': 'Résultats et classements',
+    'track_progress': 'Suivez le classement et la progression du tournoi.',
+    'supabase_ready': 'Supabase connecté',
+    'supabase_waiting': 'Supabase : clé publique en attente',
+  },
+  'ar': {
+    'account': 'الحساب', 'home': 'الرئيسية', 'tournaments': 'البطولات',
+    'match_rooms': 'غرف المباريات', 'language': 'اللغة',
+    'swahili': 'السواحيلية', 'english': 'الإنجليزية', 'choose_language': 'اختر اللغة',
+    'play_compete_win': 'العب. نافس. اربح.',
+    'your_tournaments': 'بطولاتك،\\nانتصارك!',
+    'join_players': 'انضم إلى اللاعبين وأنشئ الفرق وتابع النتائج في مكان واحد.',
+    'choose_game': 'اختر لعبة', 'main_features': 'الميزات الرئيسية',
+    'solo_duo_squad': 'فردي وثنائي وفريق', 'play_alone_team': 'العب بمفردك أو ضمن فريق.',
+    'match_rooms_invite': 'غرف المباريات ورموز الدعوة',
+    'join_with_code': 'انضم إلى الغرفة باستخدام رمز الدعوة.',
+    'live_chat_voice': 'دردشة مباشرة وغرف صوتية',
+    'communicate_players': 'تواصل مع لاعبي غرفتك.',
+    'results_rankings': 'النتائج والترتيب',
+    'track_progress': 'تابع ترتيب البطولة والتقدم.',
+    'supabase_ready': 'Supabase متصل',
+    'supabase_waiting': 'Supabase: بانتظار المفتاح العام',
+  },
+  'ha': {
+    'account': 'Asusu', 'home': 'Gida', 'tournaments': 'Gasa-gasa',
+    'match_rooms': 'Dakunan wasa', 'language': 'Harshe',
+    'swahili': 'Swahili', 'english': 'Turanci', 'choose_language': 'Zaɓi harshe',
+    'play_compete_win': 'KA YI WASA. KA YI GASA. KA CI NASARA.',
+    'your_tournaments': 'Gasar ka,\\nasarar ka!',
+    'join_players': 'Shiga tare da ’yan wasa, ƙirƙiri ƙungiyoyi kuma bibiyi sakamako a wuri guda.',
+    'choose_game': 'ZAƁI WASA', 'main_features': 'MUHIMMAN ABUBUWA',
+    'solo_duo_squad': 'Kai kaɗai, biyu ko ƙungiya', 'play_alone_team': 'Yi wasa kai kaɗai ko cikin ƙungiya.',
+    'match_rooms_invite': 'Dakunan wasa da lambobin gayyata',
+    'join_with_code': 'Shiga ɗaki ta amfani da lambar gayyata.',
+    'live_chat_voice': 'Hirar kai tsaye da ɗakunan murya',
+    'communicate_players': 'Yi magana da ’yan wasan ɗakinka.',
+    'results_rankings': 'Sakamako da matsayi',
+    'track_progress': 'Bibiyi matsayi da ci gaban gasar.',
+    'supabase_ready': 'An haɗa Supabase',
+    'supabase_waiting': 'Supabase: ana jiran maɓallin jama’a',
+  },
+  'zh': {
+    'account': '账户', 'home': '首页', 'tournaments': '锦标赛',
+    'match_rooms': '比赛房间', 'language': '语言',
+    'swahili': '斯瓦希里语', 'english': '英语', 'choose_language': '选择语言',
+    'play_compete_win': '开始游戏。参与竞技。赢得胜利。',
+    'your_tournaments': '你的锦标赛，\\n你的胜利！',
+    'join_players': '与玩家一起加入、创建队伍并在一个地方查看比赛结果。',
+    'choose_game': '选择游戏', 'main_features': '主要功能',
+    'solo_duo_squad': '单人、双人和小队', 'play_alone_team': '单人或组队比赛。',
+    'match_rooms_invite': '比赛房间和邀请码',
+    'join_with_code': '使用邀请码加入房间。',
+    'live_chat_voice': '实时聊天和语音房间',
+    'communicate_players': '与房间内的玩家交流。',
+    'results_rankings': '结果和排名',
+    'track_progress': '查看锦标赛排名和进度。',
+    'supabase_ready': 'Supabase 已连接',
+    'supabase_waiting': 'Supabase：等待公共密钥',
+  },
+  'pt': {
+    'account': 'Conta', 'home': 'Início', 'tournaments': 'Torneios',
+    'match_rooms': 'Salas de partida', 'language': 'Idioma',
+    'swahili': 'Suaíli', 'english': 'Inglês', 'choose_language': 'Escolher idioma',
+    'play_compete_win': 'JOGUE. COMPITA. VENÇA.',
+    'your_tournaments': 'Seus torneios,\\nsua vitória!',
+    'join_players': 'Junte-se aos jogadores, crie equipes e acompanhe resultados em um só lugar.',
+    'choose_game': 'ESCOLHA UM JOGO', 'main_features': 'RECURSOS PRINCIPAIS',
+    'solo_duo_squad': 'Solo, Duo e Equipe', 'play_alone_team': 'Jogue sozinho ou em equipe.',
+    'match_rooms_invite': 'Salas de partida e códigos de convite',
+    'join_with_code': 'Entre em uma sala usando um código.',
+    'live_chat_voice': 'Chat ao vivo e salas de voz',
+    'communicate_players': 'Comunique-se com os jogadores da sua sala.',
+    'results_rankings': 'Resultados e classificações',
+    'track_progress': 'Acompanhe a classificação e o progresso do torneio.',
+    'supabase_ready': 'Supabase conectado',
+    'supabase_waiting': 'Supabase: aguardando chave pública',
+  },
+;
 
 String tr(String key) =>
     _appTranslations[appLanguage.value]?[key] ??
@@ -281,7 +372,9 @@ class KickOffWinsApp extends StatelessWidget {
         if (_pendingPasswordRecovery) _openPasswordRecoveryDialog();
         // Allow users to select and copy text throughout the app.
         // TextField keeps Flutter's native cut/copy/paste controls enabled.
-        return SelectionArea(
+        return Directionality(
+          textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+          child: SelectionArea(
           // Show an explicit "Select all" action in the text-selection menu,
           // including on mobile browsers where the default menu can omit it.
           contextMenuBuilder: (context, selectableRegionState) {
@@ -300,6 +393,7 @@ class KickOffWinsApp extends StatelessWidget {
             );
           },
           child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       title: 'KICK OFF AND WINS',
@@ -381,6 +475,22 @@ class _HomePageState extends State<HomePage> {
                 if (appLanguage.value == 'en') const Spacer(),
                 if (appLanguage.value == 'en') const Icon(Icons.check, size: 18),
               ])),
+              const PopupMenuDivider(),
+              ...[
+                ('fr', '🇫🇷', 'Français'),
+                ('ar', '🇸🇦', 'العربية'),
+                ('ha', '🇳🇬', 'Hausa'),
+                ('zh', '🇨🇳', '中文'),
+                ('pt', '🇧🇷', 'Português'),
+              ].map((item) => PopupMenuItem<String>(
+                value: item.$1,
+                child: Row(children: [
+                  Text('${item.$2}  '),
+                  Text(item.$3),
+                  if (appLanguage.value == item.$1) const Spacer(),
+                  if (appLanguage.value == item.$1) const Icon(Icons.check, size: 18),
+                ]),
+              )),
             ],
           ),
           IconButton(
