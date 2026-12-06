@@ -637,8 +637,28 @@ class _TournamentsPageState extends State<TournamentsPage> {
         .select('title,entry_fee_tzs,status,created_by').eq('id', tournamentId).single();
       tournamentTitle = tournament['title'].toString();
 
-      // Check existing registration first. Returning players must enter Match Room
-      // without attempting another insert or being blocked by a closed tournament.
+      final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+
+      // Enforce payment BEFORE opening the room, including for returning players
+      // and the tournament creator. No unpaid account gets a Match Room bypass.
+      if (fee > 0) {
+        final paid = await Supabase.instance.client.from('payment_intents')
+          .select('id').eq('tournament_id', tournamentId)
+          .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
+        if (paid == null) {
+          final paymentCompleted = await startTournamentPayment(tournamentId, tournamentTitle, fee);
+          if (!paymentCompleted) return;
+          final confirmed = await Supabase.instance.client.from('payment_intents')
+            .select('id').eq('tournament_id', tournamentId)
+            .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
+          if (confirmed == null) {
+            showTournamentMessage('Malipo bado hayajathibitishwa. Huwezi kuingia Match Room kabla ya kulipa.');
+            return;
+          }
+        }
+      }
+
+      // Existing registrations may reopen the room only after payment validation.
       final existing = await Supabase.instance.client.from('tournament_registrations')
         .select('id').eq('tournament_id', tournamentId)
         .eq('player_id', user.id).maybeSingle();
@@ -650,25 +670,6 @@ class _TournamentsPageState extends State<TournamentsPage> {
       if (tournament['status'] != 'open') {
         showTournamentMessage('Mashindano haya hayapokei washiriki kwa sasa.');
         return;
-      }
-      final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
-      // The tournament creator can register without paying their own entry fee.
-      final isCreator = tournament['created_by']?.toString() == user.id;
-      if (fee > 0 && !isCreator) {
-        final paid = await Supabase.instance.client.from('payment_intents')
-          .select('id').eq('tournament_id', tournamentId)
-          .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
-        if (paid == null) {
-          final paymentCompleted = await startTournamentPayment(tournamentId, tournamentTitle, fee);
-          if (!paymentCompleted) return;
-          final confirmed = await Supabase.instance.client.from('payment_intents')
-            .select('id').eq('tournament_id', tournamentId)
-            .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
-          if (confirmed == null) {
-            showTournamentMessage('Malipo bado hayajathibitishwa. Jaribu kukagua hali ya malipo tena.');
-            return;
-          }
-        }
       }
       await Supabase.instance.client.from('tournament_registrations').insert({
         'tournament_id': tournamentId,
