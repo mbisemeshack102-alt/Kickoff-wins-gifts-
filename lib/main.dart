@@ -2764,64 +2764,117 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
 
   Future<bool> _verifyPrizeAdminPassword() async {
     final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ingia kwenye akaunti ya Group Admin kwanza.')),
+        );
+      }
+      return false;
+    }
+
     final controller = TextEditingController();
     String? errorText;
     bool checking = false;
     try {
-      final tournament = await client.from('tournaments')
-          .select('group_id').eq('id', widget.tournamentId).maybeSingle();
+      final tournament = await client
+          .from('tournaments')
+          .select('group_id')
+          .eq('id', widget.tournamentId)
+          .maybeSingle();
       final groupId = tournament?['group_id']?.toString();
       if (groupId == null || groupId.isEmpty) {
-        throw Exception('Mashindano haya hayajaunganishwa na Group lenye password ya Admin.');
+        throw Exception('Mashindano haya hayajaunganishwa na Group.');
       }
+
       final verified = await showDialog<bool>(
         context: context,
+        useRootNavigator: true,
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            title: Text("PASSWORD YA ADMIN WA GROUP"),
+            title: const Text('THIBITISHA PASSWORD YA ADMIN WA GROUP'),
             content: TextField(
-              controller: controller, obscureText: true,
+              controller: controller,
+              obscureText: true,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
               keyboardType: TextInputType.visiblePassword,
-              enableSuggestions: false, autocorrect: false,
+              enableSuggestions: false,
+              autocorrect: false,
               onChanged: (_) => setDialogState(() {}),
-              decoration: InputDecoration(labelText: "Password ya Admin", errorText: errorText),
+              onSubmitted: (_) {
+                if (!checking && controller.text.trim().isNotEmpty) {
+                  FocusScope.of(dialogContext).unfocus();
+                }
+              },
+              decoration: InputDecoration(
+                labelText: 'Password / PIN ya Admin',
+                errorText: errorText,
+                border: const OutlineInputBorder(),
+              ),
             ),
             actions: [
               TextButton(
-                onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
-                child: Text("Ghairi"),
+                onPressed: checking
+                    ? null
+                    : () => Navigator.of(dialogContext, rootNavigator: true).pop(false),
+                child: const Text('Ghairi'),
               ),
               FilledButton(
-                onPressed: checking || controller.text.isEmpty ? null : () async {
-                  setDialogState(() { checking = true; errorText = null; });
-                  try {
-                    final valid = await client.rpc('verify_group_admin_pin', params: {
-                      'p_group_id': groupId, 'p_pin': controller.text,
-                    }) as bool;
-                    if (!dialogContext.mounted) return;
-                    if (valid) {
-                      Navigator.of(dialogContext).pop(true);
-                    } else {
-                      setDialogState(() { checking = false; errorText = 'Password ya Admin si sahihi.'; });
-                    }
-                  } catch (e) {
-                    if (dialogContext.mounted) {
-                      setDialogState(() { checking = false; errorText = 'Imeshindikana kuthibitisha: $e'; });
-                    }
-                  }
-                },
-                child: Text(checking ? "Inathibitisha..." : "THIBITISHA"),
+                onPressed: checking || controller.text.trim().isEmpty
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          checking = true;
+                          errorText = null;
+                        });
+                        try {
+                          final response = await client.rpc(
+                            'verify_group_admin_pin',
+                            params: {
+                              'p_group_id': groupId,
+                              'p_pin': controller.text.trim(),
+                            },
+                          );
+                          final valid = response == true;
+                          if (!dialogContext.mounted) return;
+                          if (valid) {
+                            Navigator.of(dialogContext, rootNavigator: true).pop(true);
+                          } else {
+                            setDialogState(() {
+                              checking = false;
+                              errorText = 'Password/PIN si sahihi au huna ruhusa ya Admin.';
+                            });
+                          }
+                        } catch (error) {
+                          if (!dialogContext.mounted) return;
+                          setDialogState(() {
+                            checking = false;
+                            errorText = 'Imeshindikana kuthibitisha: $error';
+                          });
+                        }
+                      },
+                child: checking
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('THIBITISHA'),
               ),
             ],
           ),
         ),
       );
       return verified == true;
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Imeshindikana kuthibitisha Admin: $e')),
-      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kufungua uthibitisho wa Admin: $error')),
+        );
+      }
       return false;
     } finally {
       controller.dispose();
@@ -2831,60 +2884,138 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
   Future<void> addPrize() async {
     final authorized = await _verifyPrizeAdminPassword();
     if (!authorized || !mounted) return;
+
     final title = TextEditingController();
     final description = TextEditingController();
     final amount = TextEditingController();
     final winner = TextEditingController();
     String type = 'cash';
-    final form = await showDialog<Map<String, String>>(context: context,
-      builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-        title: const Text('ONGEZA ZAWADI'),
-        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Aina ya zawadi'),
-            items: const [DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
-              DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu'))],
-            onChanged: (v) => setDialogState(() => type = v ?? 'cash')),
-          TextField(controller: title, decoration: const InputDecoration(labelText: 'Jina la zawadi')),
-          TextField(controller: description, decoration: const InputDecoration(labelText: 'Maelezo (hiari)')),
-          if (type == 'cash') TextField(controller: amount, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Kiasi (TZS)')),
-          TextField(controller: winner, decoration: const InputDecoration(labelText: 'Jina la mshindi (hiari)')),
-        ])),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, {'type': type, 'title': title.text.trim(),
-            'description': description.text.trim(), 'amount': amount.text.trim(), 'winner': winner.text.trim()}),
-            child: const Text('Hifadhi')),
-        ],
-      )));
-    if (form == null) return;
-    final prizeTitle = form['title'] ?? '';
-    final prizeAmount = int.tryParse(form['amount'] ?? '');
-    if (prizeTitle.length < 2 || (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weka jina la zawadi na kiasi sahihi cha fedha.')));
-      return;
-    }
-    setState(() => saving = true);
     try {
+      final form = await showDialog<Map<String, String>>(
+        context: context,
+        useRootNavigator: true,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('ONGEZA ZAWADI'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: type,
+                    decoration: const InputDecoration(labelText: 'Aina ya zawadi'),
+                    items: const [
+                      DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
+                      DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu')),
+                    ],
+                    onChanged: (value) => setDialogState(() => type = value ?? 'cash'),
+                  ),
+                  TextField(
+                    controller: title,
+                    decoration: const InputDecoration(labelText: 'Jina la zawadi'),
+                  ),
+                  TextField(
+                    controller: description,
+                    decoration: const InputDecoration(labelText: 'Maelezo (hiari)'),
+                  ),
+                  if (type == 'cash')
+                    TextField(
+                      controller: amount,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Kiasi (TZS)'),
+                    ),
+                  TextField(
+                    controller: winner,
+                    decoration: const InputDecoration(labelText: 'Jina la mshindi (hiari)'),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext, rootNavigator: true).pop(),
+                child: const Text('Ghairi'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext, rootNavigator: true).pop({
+                  'type': type,
+                  'title': title.text.trim(),
+                  'description': description.text.trim(),
+                  'amount': amount.text.trim(),
+                  'winner': winner.text.trim(),
+                }),
+                child: const Text('Hifadhi'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      if (form == null) return;
+      final prizeTitle = form['title'] ?? '';
+      final prizeAmount = int.tryParse(form['amount'] ?? '');
+      if (prizeTitle.length < 2 ||
+          (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Weka jina la zawadi na kiasi sahihi cha fedha.')),
+          );
+        }
+        return;
+      }
+
+      setState(() => saving = true);
       await Supabase.instance.client.from('tournament_prizes').insert({
-        'tournament_id': widget.tournamentId, 'prize_type': form['type'], 'title': prizeTitle,
-        'description': form['description'], 'amount_tzs': form['type'] == 'cash' ? prizeAmount : null,
+        'tournament_id': widget.tournamentId,
+        'prize_type': form['type'],
+        'title': prizeTitle,
+        'description': form['description'] ?? '',
+        'amount_tzs': form['type'] == 'cash' ? prizeAmount : null,
         'winner_name': (form['winner'] ?? '').isEmpty ? null : form['winner'],
         'fulfillment_status': 'pending',
       });
       await refresh();
-    } on PostgrestException catch (err) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kuhifadhi: ${err.message}')));
-    } finally { if (mounted) setState(() => saving = false); }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Zawadi imehifadhiwa kikamilifu.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kuhifadhi zawadi: $error')),
+        );
+      }
+    } finally {
+      title.dispose();
+      description.dispose();
+      amount.dispose();
+      winner.dispose();
+      if (mounted && saving) setState(() => saving = false);
+    }
   }
 
   Future<void> updatePrize(String id, String status) async {
+    final authorized = await _verifyPrizeAdminPassword();
+    if (!authorized || !mounted) return;
     try {
-      await Supabase.instance.client.from('tournament_prizes').update({'fulfillment_status': status}).eq('id', id);
+      await Supabase.instance.client
+          .from('tournament_prizes')
+          .update({'fulfillment_status': status})
+          .eq('id', id)
+          .eq('tournament_id', widget.tournamentId);
       await refresh();
-    } on PostgrestException catch (err) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kubadili hali: ${err.message}')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Hali ya zawadi imebadilishwa.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kubadili hali ya zawadi: $error')),
+        );
+      }
     }
   }
 
