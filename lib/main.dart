@@ -4026,6 +4026,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                   enableSuggestions: false,
                   autocorrect: false,
                   autofocus: true,
+                  onChanged: (_) => updateDialog(() {}),
                   onSubmitted: (_) async {
                     if (checking || password.text.isEmpty) return;
                     updateDialog(() { checking = true; errorText = null; });
