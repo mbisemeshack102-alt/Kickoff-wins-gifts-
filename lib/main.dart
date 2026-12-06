@@ -952,6 +952,20 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 ),
                                 icon: const Icon(Icons.verified_user),
                                 label: const Text('USIMAMIZI WA MALIPO • ADMIN'),
+
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => AdminTournamentPrizesPage(
+                                    tournamentId: item['id'].toString(),
+                                    tournamentTitle: item['title']?.toString() ?? 'Mashindano',
+                                  )),
+                                ),
+                                icon: const Icon(Icons.emoji_events),
+                                label: const Text('USIMAMIZI WA ZAWADI • ADMIN'),
+                              ),
+                            ),
                               ),
                             ),
                           ],
@@ -2724,6 +2738,127 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
         ),
       ]),
     ),
+  );
+}
+
+
+class AdminTournamentPrizesPage extends StatefulWidget {
+  const AdminTournamentPrizesPage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<AdminTournamentPrizesPage> createState() => _AdminTournamentPrizesPageState();
+}
+
+class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
+  late Future<List<Map<String, dynamic>>> prizes;
+  bool saving = false;
+  @override
+  void initState() { super.initState(); prizes = loadPrizes(); }
+
+  Future<List<Map<String, dynamic>>> loadPrizes() async {
+    final rows = await Supabase.instance.client.from('tournament_prizes').select()
+      .eq('tournament_id', widget.tournamentId).order('created_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+  Future<void> refresh() async { setState(() => prizes = loadPrizes()); await prizes; }
+
+  Future<void> addPrize() async {
+    final title = TextEditingController();
+    final description = TextEditingController();
+    final amount = TextEditingController();
+    final winner = TextEditingController();
+    String type = 'cash';
+    final form = await showDialog<Map<String, String>>(context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+        title: const Text('ONGEZA ZAWADI'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Aina ya zawadi'),
+            items: const [DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
+              DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu'))],
+            onChanged: (v) => setDialogState(() => type = v ?? 'cash')),
+          TextField(controller: title, decoration: const InputDecoration(labelText: 'Jina la zawadi')),
+          TextField(controller: description, decoration: const InputDecoration(labelText: 'Maelezo (hiari)')),
+          if (type == 'cash') TextField(controller: amount, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Kiasi (TZS)')),
+          TextField(controller: winner, decoration: const InputDecoration(labelText: 'Jina la mshindi (hiari)')),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, {'type': type, 'title': title.text.trim(),
+            'description': description.text.trim(), 'amount': amount.text.trim(), 'winner': winner.text.trim()}),
+            child: const Text('Hifadhi')),
+        ],
+      )));
+    if (form == null) return;
+    final prizeTitle = form['title'] ?? '';
+    final prizeAmount = int.tryParse(form['amount'] ?? '');
+    if (prizeTitle.length < 2 || (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Weka jina la zawadi na kiasi sahihi cha fedha.')));
+      return;
+    }
+    setState(() => saving = true);
+    try {
+      await Supabase.instance.client.from('tournament_prizes').insert({
+        'tournament_id': widget.tournamentId, 'prize_type': form['type'], 'title': prizeTitle,
+        'description': form['description'], 'amount_tzs': form['type'] == 'cash' ? prizeAmount : null,
+        'winner_name': (form['winner'] ?? '').isEmpty ? null : form['winner'],
+        'fulfillment_status': 'pending',
+      });
+      await refresh();
+    } on PostgrestException catch (err) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kuhifadhi: \${err.message}')));
+    } finally { if (mounted) setState(() => saving = false); }
+  }
+
+  Future<void> updatePrize(String id, String status) async {
+    try {
+      await Supabase.instance.client.from('tournament_prizes').update({'fulfillment_status': status}).eq('id', id);
+      await refresh();
+    } on PostgrestException catch (err) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kubadili hali: \${err.message}')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('USIMAMIZI WA ZAWADI')),
+    floatingActionButton: FloatingActionButton.extended(onPressed: saving ? null : addPrize,
+      icon: const Icon(Icons.add), label: const Text('Ongeza zawadi')),
+    body: ListView(padding: const EdgeInsets.all(16), children: [
+      Text(widget.tournamentTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      const Text('Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.'),
+      const SizedBox(height: 12),
+      FutureBuilder<List<Map<String, dynamic>>>(future: prizes, builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Text('Imeshindikana kupakia zawadi: \${snapshot.error}');
+        final rows = snapshot.data ?? [];
+        if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna zawadi zilizowekwa.');
+        return Column(children: rows.map((p) {
+          final cash = p['prize_type'] == 'cash';
+          final status = p['fulfillment_status']?.toString() ?? 'pending';
+          return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [Icon(cash ? Icons.payments : Icons.card_giftcard, color: const Color(0xFFF97316)),
+                const SizedBox(width: 8), Expanded(child: Text(p['title']?.toString() ?? 'Zawadi',
+                  style: const TextStyle(fontWeight: FontWeight.bold))),
+                Chip(label: Text(status == 'delivered' ? 'Imetolewa' : status == 'awarded' ? 'Imekabidhiwa' : 'Inasubiri'))]),
+              if (cash) Text('TSh \${p['amount_tzs'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if ((p['description'] ?? '').toString().isNotEmpty) Text(p['description'].toString()),
+              if ((p['winner_name'] ?? '').toString().isNotEmpty) Text('Mshindi: \${p['winner_name']}'),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, children: [
+                OutlinedButton(onPressed: status == 'awarded' ? null : () => updatePrize(p['id'].toString(), 'awarded'),
+                  child: const Text('Thibitisha mshindi')),
+                FilledButton.tonal(onPressed: status == 'delivered' ? null : () => updatePrize(p['id'].toString(), 'delivered'),
+                  child: const Text('Weka imetolewa')),
+              ]),
+            ])));
+        }).toList());
+      }),
+    ]),
   );
 }
 
