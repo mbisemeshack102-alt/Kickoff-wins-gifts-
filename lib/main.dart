@@ -36,6 +36,67 @@ Future<void> main() async {
 
 bool get supabaseReady => supabasePublishableKey.isNotEmpty;
 
+/// A transparent non-modal dialog: uncovered page areas remain interactive,
+/// allowing text selection behind the open dialog.
+Future<T?> showPassThroughDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+}) {
+  final overlay = Overlay.of(context, rootOverlay: true);
+  final completer = Completer<T?>();
+  var removed = false;
+  late OverlayEntry entry;
+
+  void finish(Object? value) {
+    if (removed) return;
+    removed = true;
+    if (entry.mounted) entry.remove();
+    entry.dispose();
+    if (!completer.isCompleted) completer.complete(value as T?);
+  }
+
+  final observer = _PassThroughDialogObserver(onDialogClosed: finish);
+  entry = OverlayEntry(
+    builder: (_) => Positioned.fill(
+      child: Navigator(
+        observers: [observer],
+        onGenerateInitialRoutes: (navigator, initialRoute) => [
+          PageRouteBuilder<void>(
+            settings: const RouteSettings(name: '__pass_through_base__'),
+            opaque: false,
+            pageBuilder: (_, __, ___) => const SizedBox.expand(),
+          ),
+          PageRouteBuilder<T?>(
+            settings: const RouteSettings(name: '__pass_through_dialog__'),
+            opaque: false,
+            pageBuilder: (dialogContext, __, ___) => Builder(builder: builder),
+            transitionsBuilder: (_, animation, __, child) =>
+                FadeTransition(opacity: animation, child: child),
+          ),
+        ],
+      ),
+    ),
+  );
+  overlay.insert(entry);
+  return completer.future;
+}
+
+class _PassThroughDialogObserver extends NavigatorObserver {
+  _PassThroughDialogObserver({required this.onDialogClosed});
+
+  final void Function(Object? result) onDialogClosed;
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+    if (route.settings.name == '__pass_through_dialog__') {
+      onDialogClosed(route.currentResult);
+    }
+  }
+}
+
+
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 bool _pendingPasswordRecovery = false;
 bool _recoveryDialogOpen = false;
@@ -59,7 +120,7 @@ void _openPasswordRecoveryDialog() {
     final controller = TextEditingController();
     String? errorText;
     try {
-      await showDialog<void>(
+      await showPassThroughDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
@@ -487,7 +548,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
   Future<void> startTournamentPayment(String tournamentId, String title, int fee) async {
     String method = 'mpesa';
     final phoneController = TextEditingController();
-    final details = await showDialog<Map<String, String>>(
+    final details = await showPassThroughDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, updateDialog) => AlertDialog(
@@ -794,7 +855,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
     final descriptionController = TextEditingController();
     final reportedUserController = TextEditingController();
     String category = 'cheating';
-    final sent = await showDialog<bool>(
+    final sent = await showPassThroughDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, updateDialog) => AlertDialog(
@@ -871,7 +932,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
 
   Future<void> updateReport(String reportId, String status) async {
     final noteController = TextEditingController();
-    final note = await showDialog<String>(
+    final note = await showPassThroughDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Maelezo ya Admin'),
@@ -1331,7 +1392,7 @@ class _GroupsPageState extends State<GroupsPage> {
     finally { if (mounted) setState(() => loading = false); }
   }
   Future<void> removeMember(String groupId, String userId) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Ondoa mwanachama?'),
@@ -1357,7 +1418,7 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> leaveGroup(String groupId, String groupName) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Ondoka kwenye group?'),
@@ -1381,7 +1442,7 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> deleteGroup(String groupId, String groupName) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Futa group lote?'),
@@ -1448,7 +1509,7 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> transferOwnership(String groupId, String userId, String groupName) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hamisha umiliki wa group?'),
@@ -1473,7 +1534,7 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> restoreGroupBackup(String backupId) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Rejesha backup ya Group?'),
@@ -1804,7 +1865,7 @@ class _AccountPageState extends State<AccountPage> {
   Future<void> showPasswordUpdateDialog() async {
     final controller = TextEditingController();
     String? errorText;
-    await showDialog<void>(
+    await showPassThroughDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
