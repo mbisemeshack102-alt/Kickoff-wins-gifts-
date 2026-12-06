@@ -52,7 +52,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     'english': 'English',
     'choose_language': 'Chagua lugha',
     'play_compete_win': 'CHEZA. SHINDANA. SHINDA.',
-    'your_tournaments': 'Mashindano yako,\\nushindi wako!',
+    'your_tournaments': 'Mashindano yako,\nushindi wako!',
     'join_players': 'Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.',
     'choose_game': 'CHAGUA MCHEZO',
     'main_features': 'VIPENGELE VIKUU',
@@ -77,7 +77,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     'english': 'English',
     'choose_language': 'Choose language',
     'play_compete_win': 'PLAY. COMPETE. WIN.',
-    'your_tournaments': 'Your tournaments,\\nyour victory!',
+    'your_tournaments': 'Your tournaments,\nyour victory!',
     'join_players': 'Join players, create teams and track results in one place.',
     'choose_game': 'CHOOSE A GAME',
     'main_features': 'KEY FEATURES',
@@ -3251,7 +3251,7 @@ class BackupReportPage extends StatelessWidget {
             tooltip: 'Shiriki / Nakili taarifa',
             icon: const Icon(Icons.copy_all),
             onPressed: () {
-              final summary = 'GROUP: ${group['name'] ?? groupName}\\nWANACHAMA: ${members.length}\\nMASHINDANO: ${tournaments.length}';
+              final summary = 'GROUP: ${group['name'] ?? groupName}\nWANACHAMA: ${members.length}\nMASHINDANO: ${tournaments.length}';
               Clipboard.setData(ClipboardData(text: summary));
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Muhtasari umenakiliwa.')));
             },
