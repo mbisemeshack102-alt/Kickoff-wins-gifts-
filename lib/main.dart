@@ -865,20 +865,32 @@ class _TournamentsPageState extends State<TournamentsPage> {
                               label: const Text('JIUNGE / FUNGUA MATCH ROOM'),
                             ),
                           ),
-                          if (((item['entry_fee_tzs'] as num?)?.toInt() ?? 0) > 0)
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: () => requestAdminVerification(item['id'].toString()),
-                                icon: const Icon(Icons.verified_user_outlined),
-                                label: const Text('TUMA OMBI LA ADMIN AKUVERIFY'),
-                              ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => requestAdminVerification(item['id'].toString()),
+                              icon: const Icon(Icons.verified_user_outlined),
+                              label: const Text('OMBA VERIFICATION KWA ADMIN'),
                             ),
+                          ),
                           if (item['created_by']?.toString() == Supabase.instance.client.auth.currentUser?.id ||
-                              adminGroupIds.contains(item['group_id']?.toString()))
+                              adminGroupIds.contains(item['group_id']?.toString())) ...[
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => AdminTournamentVerificationsPage(
+                                    tournamentId: item['id'].toString(),
+                                    tournamentTitle: item['title']?.toString() ?? 'Mashindano',
+                                  )),
+                                ),
+                                icon: const Icon(Icons.admin_panel_settings),
+                                label: const Text('ANGALIA MAOMBI YA VERIFY • ADMIN'),
+                              ),
+                            ),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
                                 onPressed: () => Navigator.of(context).push(
                                   MaterialPageRoute(builder: (_) => AdminTournamentPaymentsPage(
                                     tournamentId: item['id'].toString(),
@@ -890,6 +902,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 label: const Text('USIMAMIZI WA MALIPO • ADMIN'),
                               ),
                             ),
+                          ],
                           const SizedBox(height: 8),
                           SizedBox(
                             width: double.infinity,
