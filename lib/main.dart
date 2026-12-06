@@ -181,6 +181,31 @@ const Map<String, Map<String, String>> _appTranslations = {
     'track_progress': 'Acompanhe a classificação e o progresso do torneio.',
     'supabase_ready': 'Supabase conectado',
     'supabase_waiting': 'Supabase: aguardando chave pública',
+  },,
+
+  'es': {
+    'account':'Cuenta','home':'Inicio','tournaments':'Torneos','match_rooms':'Salas de partida','language':'Idioma','swahili':'Suajili','english':'Inglés','choose_language':'Elegir idioma','play_compete_win':'JUEGA. COMPITE. GANA.','your_tournaments':'Tus torneos,\n¡tu victoria!','join_players':'Únete a jugadores, crea equipos y sigue los resultados en un solo lugar.','choose_game':'ELIGE UN JUEGO','main_features':'FUNCIONES PRINCIPALES','solo_duo_squad':'Solo, Dúo y Escuadrón','play_alone_team':'Juega solo o en equipo.','match_rooms_invite':'Salas de partida y códigos de invitación','join_with_code':'Únete a una sala con un código.','live_chat_voice':'Chat en vivo y salas de voz','communicate_players':'Comunícate con los jugadores de tu sala.','results_rankings':'Resultados y clasificaciones','track_progress':'Sigue la clasificación y el progreso del torneo.','supabase_ready':'Supabase conectado','supabase_waiting':'Supabase: esperando la clave pública',
+  },
+  'de': {
+    'account':'Konto','home':'Startseite','tournaments':'Turniere','match_rooms':'Spielräume','language':'Sprache','swahili':'Suaheli','english':'Englisch','choose_language':'Sprache auswählen','play_compete_win':'SPIELEN. MESSEN. GEWINNEN.','your_tournaments':'Deine Turniere,\ndein Sieg!','join_players':'Tritt Spielern bei, bilde Teams und verfolge Ergebnisse an einem Ort.','choose_game':'SPIEL AUSWÄHLEN','main_features':'HAUPTFUNKTIONEN','solo_duo_squad':'Solo, Duo und Squad','play_alone_team':'Spiele allein oder im Team.','match_rooms_invite':'Spielräume und Einladungscodes','join_with_code':'Mit einem Einladungscode einem Raum beitreten.','live_chat_voice':'Live-Chat und Sprachräume','communicate_players':'Kommuniziere mit Spielern in deinem Raum.','results_rankings':'Ergebnisse und Ranglisten','track_progress':'Verfolge Turnierstände und Fortschritt.','supabase_ready':'Supabase verbunden','supabase_waiting':'Supabase: öffentlicher Schlüssel wird erwartet',
+  },
+  'ru': {
+    'account':'Аккаунт','home':'Главная','tournaments':'Турниры','match_rooms':'Игровые комнаты','language':'Язык','swahili':'Суахили','english':'Английский','choose_language':'Выберите язык','play_compete_win':'ИГРАЙ. СОРЕВНУЙСЯ. ПОБЕЖДАЙ.','your_tournaments':'Твои турниры,\nтвои победы!','join_players':'Присоединяйся к игрокам, создавай команды и следи за результатами в одном месте.','choose_game':'ВЫБЕРИТЕ ИГРУ','main_features':'ОСНОВНЫЕ ФУНКЦИИ','solo_duo_squad':'Соло, дуо и отряд','play_alone_team':'Играй один или в команде.','match_rooms_invite':'Игровые комнаты и коды приглашения','join_with_code':'Войди в комнату по коду приглашения.','live_chat_voice':'Живой чат и голосовые комнаты','communicate_players':'Общайся с игроками в своей комнате.','results_rankings':'Результаты и рейтинги','track_progress':'Следи за турнирной таблицей и прогрессом.','supabase_ready':'Supabase подключён','supabase_waiting':'Supabase: ожидание публичного ключа',
+  },
+  'hi': {
+    'account':'खाता','home':'होम','tournaments':'टूर्नामेंट','match_rooms':'मैच रूम','language':'भाषा','swahili':'स्वाहिली','english':'अंग्रेज़ी','choose_language':'भाषा चुनें','play_compete_win':'खेलें। मुकाबला करें। जीतें।','your_tournaments':'आपके टूर्नामेंट,\nआपकी जीत!','join_players':'खिलाड़ियों से जुड़ें, टीमें बनाएँ और एक ही जगह परिणाम देखें।','choose_game':'गेम चुनें','main_features':'मुख्य सुविधाएँ','solo_duo_squad':'सोलो, डुओ और स्क्वाड','play_alone_team':'अकेले या टीम में खेलें।','match_rooms_invite':'मैच रूम और आमंत्रण कोड','join_with_code':'कोड का उपयोग करके कमरे में शामिल हों।','live_chat_voice':'लाइव चैट और वॉइस रूम','communicate_players':'अपने कमरे के खिलाड़ियों से बात करें।','results_rankings':'परिणाम और रैंकिंग','track_progress':'टूर्नामेंट की स्थिति और प्रगति देखें।','supabase_ready':'Supabase जुड़ा हुआ है','supabase_waiting':'Supabase: सार्वजनिक कुंजी की प्रतीक्षा',
+  },
+  'ja': {
+    'account':'アカウント','home':'ホーム','tournaments':'トーナメント','match_rooms':'マッチルーム','language':'言語','swahili':'スワヒリ語','english':'英語','choose_language':'言語を選択','play_compete_win':'プレイ。競争。勝利。','your_tournaments':'あなたの大会、\nあなたの勝利！','join_players':'プレイヤーと参加し、チームを作り、結果を一か所で確認できます。','choose_game':'ゲームを選択','main_features':'主な機能','solo_duo_squad':'ソロ、デュオ、スクワッド','play_alone_team':'一人またはチームでプレイ。','match_rooms_invite':'マッチルームと招待コード','join_with_code':'招待コードでルームに参加。','live_chat_voice':'ライブチャットとボイスルーム','communicate_players':'ルームのプレイヤーと交流できます。','results_rankings':'結果とランキング','track_progress':'大会の順位と進行状況を確認。','supabase_ready':'Supabaseに接続しました','supabase_waiting':'Supabase：公開キーを待っています',
+  },
+  'ko': {
+    'account':'계정','home':'홈','tournaments':'토너먼트','match_rooms':'매치 룸','language':'언어','swahili':'스와힐리어','english':'영어','choose_language':'언어 선택','play_compete_win':'플레이. 경쟁. 승리.','your_tournaments':'나의 토너먼트,\n나의 승리!','join_players':'플레이어와 함께하고 팀을 만들며 결과를 한곳에서 확인하세요.','choose_game':'게임 선택','main_features':'주요 기능','solo_duo_squad':'솔로, 듀오, 스쿼드','play_alone_team':'혼자 또는 팀으로 플레이하세요.','match_rooms_invite':'매치 룸 및 초대 코드','join_with_code':'초대 코드로 방에 참여하세요.','live_chat_voice':'실시간 채팅 및 음성 룸','communicate_players':'방에 있는 플레이어와 소통하세요.','results_rankings':'결과 및 순위','track_progress':'토너먼트 순위와 진행 상황을 확인하세요.','supabase_ready':'Supabase 연결됨','supabase_waiting':'Supabase: 공개 키 대기 중',
+  },
+  'tr': {
+    'account':'Hesap','home':'Ana Sayfa','tournaments':'Turnuvalar','match_rooms':'Maç Odaları','language':'Dil','swahili':'Svahili','english':'İngilizce','choose_language':'Dil seçin','play_compete_win':'OYNA. YARIŞ. KAZAN.','your_tournaments':'Turnuvaların,\nzaferin!','join_players':'Oyunculara katıl, takımlar kur ve sonuçları tek bir yerden takip et.','choose_game':'OYUN SEÇ','main_features':'TEMEL ÖZELLİKLER','solo_duo_squad':'Solo, Duo ve Takım','play_alone_team':'Tek başına veya takım olarak oyna.','match_rooms_invite':'Maç Odaları ve Davet Kodları','join_with_code':'Davet koduyla odaya katıl.','live_chat_voice':'Canlı Sohbet ve Sesli Odalar','communicate_players':'Odanızdaki oyuncularla iletişim kurun.','results_rankings':'Sonuçlar ve Sıralamalar','track_progress':'Turnuva sıralamasını ve ilerlemeyi takip et.','supabase_ready':'Supabase bağlandı','supabase_waiting':'Supabase: herkese açık anahtar bekleniyor',
+  },
+  'id': {
+    'account':'Akun','home':'Beranda','tournaments':'Turnamen','match_rooms':'Ruang Pertandingan','language':'Bahasa','swahili':'Swahili','english':'Inggris','choose_language':'Pilih bahasa','play_compete_win':'BERMAIN. BERTANDING. MENANG.','your_tournaments':'Turnamenmu,\nkemenanganmu!','join_players':'Bergabung dengan pemain, buat tim, dan pantau hasil di satu tempat.','choose_game':'PILIH GAME','main_features':'FITUR UTAMA','solo_duo_squad':'Solo, Duo, dan Squad','play_alone_team':'Bermain sendiri atau dalam tim.','match_rooms_invite':'Ruang pertandingan dan kode undangan','join_with_code':'Gabung ke ruangan menggunakan kode.','live_chat_voice':'Obrolan langsung dan ruang suara','communicate_players':'Berkomunikasi dengan pemain di ruanganmu.','results_rankings':'Hasil dan Peringkat','track_progress':'Pantau peringkat dan kemajuan turnamen.','supabase_ready':'Supabase terhubung','supabase_waiting':'Supabase: menunggu kunci publik',
   },
 };
 
@@ -499,6 +524,14 @@ class _HomePageState extends State<HomePage> {
                 ('ha', '🇳🇬', 'Hausa'),
                 ('zh', '🇨🇳', '中文'),
                 ('pt', '🇧🇷', 'Português'),
+                ('es', '🇪🇸', 'Español'),
+                ('de', '🇩🇪', 'Deutsch'),
+                ('ru', '🇷🇺', 'Русский'),
+                ('hi', '🇮🇳', 'हिन्दी'),
+                ('ja', '🇯🇵', '日本語'),
+                ('ko', '🇰🇷', '한국어'),
+                ('tr', '🇹🇷', 'Türkçe'),
+                ('id', '🇮🇩', 'Bahasa Indonesia'),
               ].map((item) => PopupMenuItem<String>(
                 value: item.$1,
                 child: Row(children: [
