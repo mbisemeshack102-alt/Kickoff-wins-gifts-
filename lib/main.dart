@@ -1616,6 +1616,12 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
         .select('entry_fee_tzs').eq('id', widget.tournamentId).single();
       final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
       if (fee <= 0) return true;
+      // An explicit Admin approval grants access without changing payment status.
+      final approval = await Supabase.instance.client.from('tournament_access_requests')
+        .select('id').eq('tournament_id', widget.tournamentId)
+        .eq('player_id', user.id).eq('status', 'approved').maybeSingle();
+      if (approval != null) return true;
+
       final paid = await Supabase.instance.client.from('payment_intents')
         .select('id').eq('tournament_id', widget.tournamentId)
         .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
