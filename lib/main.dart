@@ -3271,6 +3271,8 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
   final confirmPassword = TextEditingController();
   bool saving = false;
   bool hideFields = true;
+  bool oldPasswordVerified = false;
+  bool verifyingOldPassword = false;
 
   @override
   void dispose() {
@@ -3278,6 +3280,45 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
     newPassword.dispose();
     confirmPassword.dispose();
     super.dispose();
+  }
+
+  Future<void> verifyOldPassword() async {
+    final auth = Supabase.instance.client.auth;
+    final user = auth.currentUser;
+    if (user == null || (user.email ?? '').isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ingia tena kwenye akaunti yako kwanza.')),
+      );
+      return;
+    }
+    if (oldPassword.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Weka password yako ya zamani kwanza.')),
+      );
+      return;
+    }
+    setState(() => verifyingOldPassword = true);
+    try {
+      await auth.signInWithPassword(email: user.email!, password: oldPassword.text);
+      if (!mounted) return;
+      setState(() => oldPasswordVerified = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password ya zamani imethibitishwa. Sasa weka password mpya.')),
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => oldPasswordVerified = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Password ya zamani si sahihi: ${e.message}')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Imeshindikana kuthibitisha password ya zamani: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => verifyingOldPassword = false);
+    }
   }
 
   Future<void> changePassword() async {
@@ -3289,10 +3330,16 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
       );
       return;
     }
-    if (oldPassword.text.isEmpty || newPassword.text.length < 6 ||
+    if (!oldPasswordVerified) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Thibitisha password ya zamani kwanza.')),
+      );
+      return;
+    }
+    if (newPassword.text.length < 6 ||
         newPassword.text != confirmPassword.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weka password ya zamani, password mpya ya angalau herufi/namba 6, na zirudie zifanane.')),
+        const SnackBar(content: Text('Weka password mpya ya angalau herufi/namba 6 na zirudie zifanane.')),
       );
       return;
     }
@@ -3304,11 +3351,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
     }
     setState(() => saving = true);
     try {
-      // Re-authenticate first: a wrong old password must never change the account password.
-      await auth.signInWithPassword(
-        email: user.email!,
-        password: oldPassword.text,
-      );
+      // The old password was verified in the first step before showing the new-password fields.
       await auth.updateUser(UserAttributes(password: newPassword.text));
       if (!mounted) return;
       oldPassword.clear();
@@ -3351,24 +3394,45 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
               const SizedBox(height: 6),
               Text('Akaunti: ${user?.email ?? 'Haijaingia'}', style: const TextStyle(color: Colors.white70)),
               const SizedBox(height: 14),
-              TextField(controller: oldPassword, obscureText: hideFields,
-                decoration: const InputDecoration(labelText: 'Password ya zamani')),
+              TextField(
+                controller: oldPassword,
+                obscureText: hideFields,
+                onChanged: (_) => setState(() {
+                  oldPasswordVerified = false;
+                  newPassword.clear();
+                  confirmPassword.clear();
+                }),
+                decoration: const InputDecoration(labelText: 'Hatua ya 1: Password ya zamani'),
+              ),
               const SizedBox(height: 10),
-              TextField(controller: newPassword, obscureText: hideFields,
-                decoration: const InputDecoration(labelText: 'Password mpya (angalau herufi/namba 6)')),
-              const SizedBox(height: 10),
-              TextField(controller: confirmPassword, obscureText: hideFields,
-                decoration: const InputDecoration(labelText: 'Rudia password mpya')),
-              Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                onPressed: () => setState(() => hideFields = !hideFields),
-                icon: Icon(hideFields ? Icons.visibility : Icons.visibility_off),
-                label: Text(hideFields ? 'ONYESHA' : 'FICHA'),
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                onPressed: (saving || verifyingOldPassword || oldPasswordVerified) ? null : verifyOldPassword,
+                icon: verifyingOldPassword
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.verified_user),
+                label: Text(verifyingOldPassword ? 'INATHIBITISHA...' : oldPasswordVerified ? 'PASSWORD YA ZAMANI IMETHIBITISHWA' : 'THIBITISHA PASSWORD YA ZAMANI'),
               )),
-              SizedBox(width: double.infinity, child: FilledButton.icon(
-                onPressed: saving ? null : changePassword,
-                icon: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
-                label: Text(saving ? 'INABADILISHA...' : 'BADILISHA PASSWORD'),
-              )),
+              if (oldPasswordVerified) ...[
+                const SizedBox(height: 14),
+                const Divider(),
+                const Text('Hatua ya 2: Weka password mpya', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF86EFAC))),
+                const SizedBox(height: 10),
+                TextField(controller: newPassword, obscureText: hideFields,
+                  decoration: const InputDecoration(labelText: 'Password mpya (angalau herufi/namba 6)')),
+                const SizedBox(height: 10),
+                TextField(controller: confirmPassword, obscureText: hideFields,
+                  decoration: const InputDecoration(labelText: 'Rudia password mpya')),
+                Align(alignment: Alignment.centerRight, child: TextButton.icon(
+                  onPressed: () => setState(() => hideFields = !hideFields),
+                  icon: Icon(hideFields ? Icons.visibility : Icons.visibility_off),
+                  label: Text(hideFields ? 'ONYESHA' : 'FICHA'),
+                )),
+                SizedBox(width: double.infinity, child: FilledButton.icon(
+                  onPressed: saving ? null : changePassword,
+                  icon: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
+                  label: Text(saving ? 'INABADILISHA...' : 'BADILISHA PASSWORD'),
+                )),
+              ],
             ]),
           )),
           const SizedBox(height: 14),
