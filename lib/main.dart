@@ -1318,13 +1318,12 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
       .maybeSingle();
     if (tournament == null) throw Exception('Mashindano hayajapatikana.');
 
-    final isCreator = tournament['created_by']?.toString() == user.id;
     final isGroupAdmin = await client.rpc(
       'is_group_admin_for_tournament',
       params: {'p_tournament_id': widget.tournamentId},
     ) as bool;
-    if (!isCreator && !isGroupAdmin) {
-      throw Exception('HUNA RUHUSA: Ukurasa wa maombi ya Admin ni wa Owner/Admin wa mashindano haya pekee.');
+    if (!isGroupAdmin) {
+      throw Exception('HUNA RUHUSA: Ni Owner/Admin wa group hili pekee anayeruhusiwa kuona na kuhakiki maombi.');
     }
 
     // Verification applications are protected by this group's shared Admin password.
