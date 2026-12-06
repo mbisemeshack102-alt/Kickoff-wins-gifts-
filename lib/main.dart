@@ -1913,39 +1913,45 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> deleteGroup(String groupId, String groupName) async {
-    // Protect payment history before cascading group deletion.
-    final tournaments = await Supabase.instance.client.from('tournaments')
-        .select('id').eq('group_id', groupId);
-    final tournamentIds = tournaments.map((row) => row['id'].toString()).toList();
-    if (tournamentIds.isNotEmpty) {
-      final paymentRows = await Supabase.instance.client.from('tournament_payments')
-          .select('id').inFilter('tournament_id', tournamentIds).limit(1);
-      if (paymentRows.isNotEmpty) {
-        message('Group hili lina mashindano yenye rekodi za malipo. Hatuwezi kulifuta ili kulinda historia ya malipo.');
-        return;
-      }
-    }
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Futa group lote?'),
-        content: SelectableText('Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Futa kabisa'),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true) return;
+    // Keep the entire flow inside try/catch so a failed network/database
+    // request always produces a visible message instead of a silent button.
     try {
-      await Supabase.instance.client.rpc('delete_group', params: {'p_group_id': groupId});
-      message('Group limefutwa.');
+      final confirm = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Futa group lote?'),
+          content: SelectableText(
+            'Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Ghairi'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Futa kabisa'),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true || !mounted) return;
+
+      await Supabase.instance.client.rpc(
+        'delete_group',
+        params: {'p_group_id': groupId},
+      );
+
+      if (!mounted) return;
+      message('Group "$groupName" limefutwa kikamilifu.');
       await loadGroups();
-    } catch (e) { message('Imeshindikana kufuta group: $e'); }
+    } on PostgrestException catch (e) {
+      message('Imeshindikana kufuta group: ${e.message}');
+    } catch (e) {
+      message('Imeshindikana kufuta group: $e');
+    }
   }
 
   Future<void> createGroupBackup(String groupId, String groupName) async {
