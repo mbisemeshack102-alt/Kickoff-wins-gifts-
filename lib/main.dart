@@ -910,6 +910,7 @@ class AdminTournamentPaymentsPage extends StatefulWidget {
 class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPage> {
   late Future<List<Map<String, dynamic>>> paymentRows;
   final Set<String> approving = {};
+  int registeredCount = 0;
 
   @override
   void initState() {
@@ -924,6 +925,11 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
         .eq('tournament_id', widget.tournamentId)
         .order('created_at', ascending: false);
     final payments = List<Map<String, dynamic>>.from(rows);
+    final registrations = await Supabase.instance.client
+        .from('tournament_registrations')
+        .select('id')
+        .eq('tournament_id', widget.tournamentId);
+    if (mounted) setState(() => registeredCount = (registrations as List).length);
     final userIds = payments.map((row) => row['user_id'].toString()).toSet().toList();
     if (userIds.isNotEmpty) {
       final profiles = await Supabase.instance.client
@@ -1045,7 +1051,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                     Text('Ada ya kushiriki: TSh ' + widget.entryFeeTzs.toString()),
                     const SizedBox(height: 14),
                     Row(children: [
-                      Expanded(child: _PaymentCountTile(label: 'MAOMBI YOTE', count: players.length, icon: Icons.groups)),
+                      Expanded(child: _PaymentCountTile(label: 'WASHIRIKI', count: registeredCount, icon: Icons.groups)),
                       const SizedBox(width: 8),
                       Expanded(child: _PaymentCountTile(label: 'WAMELIPA', count: paidCount, icon: Icons.verified, color: const Color(0xFF16A34A))),
                       const SizedBox(width: 8),
@@ -1054,6 +1060,9 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                   ]),
                 )),
                 const SizedBox(height: 12),
+                Text('Maombi ya malipo: ' + players.length.toString(),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                const SizedBox(height: 4),
                 const Text('ORODHA YA WASHIRIKI NA MALIPO', style: TextStyle(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 if (rows.isEmpty)
