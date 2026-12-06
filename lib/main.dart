@@ -3000,15 +3000,6 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
             ]),
           )),
           const SizedBox(height: 14),
-          Card(child: ListTile(
-            leading: const Icon(Icons.password, color: Color(0xFF86EFAC)),
-            title: const Text('Umesahau password ya akaunti?'),
-            subtitle: const Text('Tuma link ya kurejesha password kwenye email yako.'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AdminPasswordRecoveryPage()),
-            ),
-          )),
           const Padding(
             padding: EdgeInsets.all(10),
             child: Text('Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group.',
@@ -3018,82 +3009,6 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
       ),
     );
   }
-}
-
-class AdminPasswordRecoveryPage extends StatefulWidget {
-  const AdminPasswordRecoveryPage({super.key});
-
-  @override
-  State<AdminPasswordRecoveryPage> createState() => _AdminPasswordRecoveryPageState();
-}
-
-class _AdminPasswordRecoveryPageState extends State<AdminPasswordRecoveryPage> {
-  final email = TextEditingController();
-  bool sending = false;
-
-  @override
-  void initState() {
-    super.initState();
-    email.text = Supabase.instance.client.auth.currentUser?.email ?? '';
-  }
-
-  @override
-  void dispose() {
-    email.dispose();
-    super.dispose();
-  }
-
-  Future<void> sendRecovery() async {
-    final value = email.text.trim();
-    if (!value.contains('@') || !value.contains('.')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weka email sahihi ya akaunti yako.')),
-      );
-      return;
-    }
-    setState(() => sending = true);
-    try {
-      await Supabase.instance.client.auth.resetPasswordForEmail(
-        value,
-        redirectTo: Uri.base.origin + Uri.base.path,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Link ya kurejesha password imetumwa. Angalia Inbox na Spam.')),
-      );
-    } on AuthException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Imeshindikana kutuma link: $e')),
-      );
-    } finally {
-      if (mounted) setState(() => sending = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('RECOVERY PASSWORD')),
-    body: ListView(padding: const EdgeInsets.all(20), children: [
-      const Icon(Icons.mark_email_read_outlined, size: 48, color: Color(0xFF86EFAC)),
-      const SizedBox(height: 12),
-      const Text('REJESHA PASSWORD YA AKAUNTI', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-      const SizedBox(height: 8),
-      const Text('Weka email iliyosajiliwa. Tutakutumia link salama ya kuweka password mpya.'),
-      const SizedBox(height: 18),
-      TextField(controller: email, keyboardType: TextInputType.emailAddress,
-        decoration: const InputDecoration(labelText: 'Email ya akaunti')),
-      const SizedBox(height: 16),
-      FilledButton.icon(
-        onPressed: sending ? null : sendRecovery,
-        icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send),
-        label: Text(sending ? 'INATUMA...' : 'TUMA LINK YA RECOVERY'),
-      ),
-    ]),
-  );
 }
 
 class GroupAdminDashboardPage extends StatefulWidget {
