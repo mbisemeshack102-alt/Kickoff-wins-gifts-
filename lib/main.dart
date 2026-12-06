@@ -1099,7 +1099,119 @@ const Map<String, Map<String, String>> _actionTranslations = {
     "Mashindano": "بطولة",
   },
 };
+
+const Map<String, Map<String, String>> _completeUiTranslations = {
+  'en': {
+    'Français':'French','العربية':'Arabic',
+    'MASHINDANO':'TOURNAMENTS','MECHI NA RATIBA':'MATCHES & SCHEDULE',
+    'LEADERBOARD / RANKINGS':'LEADERBOARD / RANKINGS','MATCH TIMER':'MATCH TIMER','PLAYER REPORTS':'PLAYER REPORTS',
+    'MATCH ROOMS':'MATCH ROOMS','BACKUP ZILIZOHIFADHIWA':'SAVED BACKUPS','GROUPS ULIZOJIUNGA':'JOINED GROUPS',
+    'Unganisha Publishable Key ya Supabase ili kuona mashindano yaliyopo.':'Connect the Supabase Publishable Key to view available tournaments.',
+    'Bado hakuna mashindano yaliyochapishwa.':'No tournaments have been published yet.',
+    'Muda wa mechi: ':'Match duration: ',' dakika':' minutes','Ada ya kujiunga: TSh ':'Entry fee: TSh ',
+    'Bado Admin hajaweka mechi. Admin anaweza kubonyeza Panga mechi kuweka ratiba.':'The Admin has not added matches yet. The Admin can select Schedule match to add a fixture.',
+    'Bado hakuna matokeo yaliyowekwa.':'No results have been added yet.','Bado hakuna mechi zilizopangwa.':'No matches have been scheduled yet.',
+    'Hakuna ripoti zilizotumwa.':'No reports have been submitted.','Mshindi: ':'Winner: ',
+    'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.':'Match Rooms will appear here after you connect your account and join a tournament.',
+    'Jiunge kwa Invite Code':'Join with Invite Code','Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.':'The code-entry section will be added to the Match Rooms flow.',
+    'Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.':'Live voice still requires a WebRTC service.',
+    'Muhtasari wa Group: ':'Group summary: ','Taarifa ':'Report ','Password ya zamani si sahihi: ':'The old password is incorrect: ',
+    'Akaunti: ':'Account: ','Haijaingia':'Not signed in','Group: ':'Group: ','Muda: ':'Time: ','Hali: ':'Status: ',
+    'Bado haujapangwa':'Not scheduled yet','Inasubiri':'Pending','Nafasi: ':'Role: ','Alijiunga: ':'Joined: ',
+    'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.':'Sign in first to create or join a group.',
+    'Backup • ':'Backup • ','Marejesho: ':'Restores: ','Bado hujaunda au kujiunga na group.':'You have not created or joined a group yet.',
+    'wanachama':'members','Mchezaji ':'Player ','Tumia angalau herufi/namba 6.':'Use at least 6 letters or numbers.',
+    'KWG-XXXXXXXX':'KWG-XXXXXXXX','255712345678':'255712345678',
+    'TSh ':'TSh ','Admin: ':'Admin: ','ID: ':'ID: ','Code: ':'Code: ','W ':'W ','D ':'D ','L ':'L ','GD ':'GD ',
+    'Ingia kwenye akaunti ili kuona hali ya online':'Sign in to see online status',
+    'wameunganishwa sasa hivi':'connected right now',
+    'Imeshindikana kupakia mashindano: ':'Could not load tournaments: ',
+    'Imeshindikana kupakia maombi: ':'Could not load requests: ',
+    'Imeshindikana kupakia mechi: ':'Could not load matches: ',
+    'Imeshindikana kupakia zawadi: ':'Could not load prizes: ',
+    'Imeshindikana kuhifadhi: ':'Could not save: ','Imeshindikana kubadili hali: ':'Could not change status: ',
+    'Ratiba haijapatikana: ':'Schedule unavailable: ','Rankings hazijapatikana: ':'Rankings unavailable: ',
+    'Reports hazijapatikana: ':'Reports unavailable: ','Imeshindikana kupakia taarifa za Admin: ':'Could not load Admin information: ',
+    'Backup history haijapatikana: ':'Backup history is unavailable: ','Imeshindikana kupakia wanachama: ':'Could not load members: ',
+    'Ingia kwenye akaunti kwanza ili kutuma ombi.':'Sign in first to submit a request.',
+    'Ombi lako limetumwa kwa Admin. Subiri uthibitisho.':'Your request has been sent to the Admin. Please wait for approval.',
+    'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.':'The Admin has approved you. Select Join / Open Match Room.',
+  },
+  'sw': {},
+  'fr': {
+    'Français':'Français','العربية':'Arabe','MASHINDANO':'TOURNOIS','MECHI NA RATIBA':'MATCHS ET CALENDRIER',
+    'LEADERBOARD / RANKINGS':'CLASSEMENT','MATCH TIMER':'MINUTEUR DU MATCH','PLAYER REPORTS':'RAPPORTS DES JOUEURS',
+    'MATCH ROOMS':'SALONS DE MATCH','BACKUP ZILIZOHIFADHIWA':'SAUVEGARDES ENREGISTRÉES','GROUPS ULIZOJIUNGA':'GROUPES REJOINTS',
+    'Unganisha Publishable Key ya Supabase ili kuona mashindano yaliyopo.':'Connectez la clé publique Supabase pour voir les tournois disponibles.',
+    'Bado hakuna mashindano yaliyochapishwa.':'Aucun tournoi n’a encore été publié.',
+    'Muda wa mechi: ':'Durée du match : ',' dakika':' minutes','Ada ya kujiunga: TSh ':'Frais d’inscription : TSh ',
+    'Bado Admin hajaweka mechi. Admin anaweza kubonyeza Panga mechi kuweka ratiba.':'L’administrateur n’a pas encore ajouté de matchs. Il peut sélectionner Programmer un match.',
+    'Bado hakuna matokeo yaliyowekwa.':'Aucun résultat n’a encore été ajouté.','Bado hakuna mechi zilizopangwa.':'Aucun match n’a été programmé.',
+    'Hakuna ripoti zilizotumwa.':'Aucun rapport envoyé.','Mshindi: ':'Gagnant : ',
+    'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.':'Les salons de match apparaîtront après la connexion et l’inscription à un tournoi.',
+    'Jiunge kwa Invite Code':'Rejoindre avec un code','Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.':'La saisie du code sera ajoutée au parcours des salons.',
+    'Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.':'La voix en direct nécessite encore un service WebRTC.',
+    'Muhtasari wa Group: ':'Résumé du groupe : ','Taarifa ':'Rapport ','Password ya zamani si sahihi: ':'Ancien mot de passe incorrect : ',
+    'Akaunti: ':'Compte : ','Haijaingia':'Non connecté','Group: ':'Groupe : ','Muda: ':'Heure : ','Hali: ':'État : ',
+    'Bado haujapangwa':'Pas encore programmé','Inasubiri':'En attente','Nafasi: ':'Rôle : ','Alijiunga: ':'Inscrit le : ',
+    'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.':'Connectez-vous pour créer ou rejoindre un groupe.',
+    'Backup • ':'Sauvegarde • ','Marejesho: ':'Restaurations : ','Bado hujaunda au kujiunga na group.':'Vous n’avez pas encore créé ou rejoint de groupe.',
+    'wanachama':'membres','Mchezaji ':'Joueur ','Tumia angalau herufi/namba 6.':'Utilisez au moins 6 lettres ou chiffres.',
+    'KWG-XXXXXXXX':'KWG-XXXXXXXX','255712345678':'255712345678',
+    'TSh ':'TSh ','Admin: ':'Admin : ','ID: ':'ID : ','Code: ':'Code : ','W ':'V ','D ':'N ','L ':'D ','GD ':'DB ',
+    'Ingia kwenye akaunti ili kuona hali ya online':'Connectez-vous pour voir le statut en ligne',
+    'wameunganishwa sasa hivi':'connectés actuellement',
+    'Imeshindikana kupakia mashindano: ':'Impossible de charger les tournois : ',
+    'Imeshindikana kupakia maombi: ':'Impossible de charger les demandes : ',
+    'Imeshindikana kupakia mechi: ':'Impossible de charger les matchs : ',
+    'Imeshindikana kupakia zawadi: ':'Impossible de charger les prix : ',
+    'Imeshindikana kuhifadhi: ':'Impossible d’enregistrer : ','Imeshindikana kubadili hali: ':'Impossible de modifier le statut : ',
+    'Ratiba haijapatikana: ':'Calendrier indisponible : ','Rankings hazijapatikana: ':'Classement indisponible : ',
+    'Reports hazijapatikana: ':'Rapports indisponibles : ','Imeshindikana kupakia taarifa za Admin: ':'Impossible de charger les informations Admin : ',
+    'Backup history haijapatikana: ':'Historique des sauvegardes indisponible : ','Imeshindikana kupakia wanachama: ':'Impossible de charger les membres : ',
+    'Ingia kwenye akaunti kwanza ili kutuma ombi.':'Connectez-vous pour envoyer une demande.',
+    'Ombi lako limetumwa kwa Admin. Subiri uthibitisho.':'Votre demande a été envoyée à l’administrateur. Attendez son approbation.',
+    'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.':'L’administrateur vous a approuvé. Sélectionnez Rejoindre / Ouvrir le salon.',
+  },
+  'ar': {
+    'Français':'الفرنسية','العربية':'العربية','MASHINDANO':'البطولات','MECHI NA RATIBA':'المباريات والجدول',
+    'LEADERBOARD / RANKINGS':'لوحة الصدارة والترتيب','MATCH TIMER':'مؤقت المباراة','PLAYER REPORTS':'تقارير اللاعبين',
+    'MATCH ROOMS':'غرف المباريات','BACKUP ZILIZOHIFADHIWA':'النسخ الاحتياطية المحفوظة','GROUPS ULIZOJIUNGA':'المجموعات المنضم إليها',
+    'Unganisha Publishable Key ya Supabase ili kuona mashindano yaliyopo.':'اربط مفتاح Supabase العام لعرض البطولات المتاحة.',
+    'Bado hakuna mashindano yaliyochapishwa.':'لم يتم نشر أي بطولة بعد.',
+    'Muda wa mechi: ':'مدة المباراة: ',' dakika':' دقيقة','Ada ya kujiunga: TSh ':'رسوم الاشتراك: TSh ',
+    'Bado Admin hajaweka mechi. Admin anaweza kubonyeza Panga mechi kuweka ratiba.':'لم يضف المشرف مباريات بعد. يمكنه اختيار جدولة مباراة لإضافة موعد.',
+    'Bado hakuna matokeo yaliyowekwa.':'لم تتم إضافة نتائج بعد.','Bado hakuna mechi zilizopangwa.':'لم تتم جدولة مباريات بعد.',
+    'Hakuna ripoti zilizotumwa.':'لم يتم إرسال تقارير.','Mshindi: ':'الفائز: ',
+    'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.':'ستظهر غرف المباريات بعد ربط الحساب والانضمام إلى بطولة.',
+    'Jiunge kwa Invite Code':'انضم باستخدام رمز الدعوة','Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.':'ستتم إضافة إدخال الرمز إلى قسم غرف المباريات.',
+    'Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.':'لا يزال الصوت المباشر يحتاج إلى خدمة WebRTC.',
+    'Muhtasari wa Group: ':'ملخص المجموعة: ','Taarifa ':'تقرير ','Password ya zamani si sahihi: ':'كلمة المرور القديمة غير صحيحة: ',
+    'Akaunti: ':'الحساب: ','Haijaingia':'لم يسجل الدخول','Group: ':'المجموعة: ','Muda: ':'الوقت: ','Hali: ':'الحالة: ',
+    'Bado haujapangwa':'لم تتم الجدولة بعد','Inasubiri':'قيد الانتظار','Nafasi: ':'الدور: ','Alijiunga: ':'تاريخ الانضمام: ',
+    'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.':'سجل الدخول أولاً لإنشاء مجموعة أو الانضمام إليها.',
+    'Backup • ':'نسخة احتياطية • ','Marejesho: ':'مرات الاستعادة: ','Bado hujaunda au kujiunga na group.':'لم تنشئ مجموعة أو تنضم إلى مجموعة بعد.',
+    'wanachama':'أعضاء','Mchezaji ':'اللاعب ','Tumia angalau herufi/namba 6.':'استخدم 6 أحرف أو أرقام على الأقل.',
+    'KWG-XXXXXXXX':'KWG-XXXXXXXX','255712345678':'255712345678',
+    'TSh ':'TSh ','Admin: ':'المشرف: ','ID: ':'المعرّف: ','Code: ':'الرمز: ','W ':'ف ','D ':'ت ','L ':'خ ','GD ':'فارق ',
+    'Ingia kwenye akaunti ili kuona hali ya online':'سجل الدخول لرؤية حالة الاتصال',
+    'wameunganishwa sasa hivi':'متصلون الآن',
+    'Imeshindikana kupakia mashindano: ':'تعذر تحميل البطولات: ',
+    'Imeshindikana kupakia maombi: ':'تعذر تحميل الطلبات: ',
+    'Imeshindikana kupakia mechi: ':'تعذر تحميل المباريات: ',
+    'Imeshindikana kupakia zawadi: ':'تعذر تحميل الجوائز: ',
+    'Imeshindikana kuhifadhi: ':'تعذر الحفظ: ','Imeshindikana kubadili hali: ':'تعذر تغيير الحالة: ',
+    'Ratiba haijapatikana: ':'الجدول غير متاح: ','Rankings hazijapatikana: ':'الترتيب غير متاح: ',
+    'Reports hazijapatikana: ':'التقارير غير متاحة: ','Imeshindikana kupakia taarifa za Admin: ':'تعذر تحميل معلومات المشرف: ',
+    'Backup history haijapatikana: ':'سجل النسخ الاحتياطية غير متاح: ','Imeshindikana kupakia wanachama: ':'تعذر تحميل الأعضاء: ',
+    'Ingia kwenye akaunti kwanza ili kutuma ombi.':'سجل الدخول أولاً لإرسال الطلب.',
+    'Ombi lako limetumwa kwa Admin. Subiri uthibitisho.':'تم إرسال طلبك إلى المشرف. يرجى انتظار الموافقة.',
+    'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.':'وافق المشرف عليك. اختر انضمام / فتح غرفة المباراة.',
+  },
+};
+
 String tr(String key) =>
+    _completeUiTranslations[appLanguage.value]?[key] ??
     _appTranslations[appLanguage.value]?[key] ??
     _screenTranslations[appLanguage.value]?[key] ??
     _extraScreenTranslations[appLanguage.value]?[key] ??
@@ -1203,7 +1315,7 @@ void _openPasswordRecoveryDialog() {
               obscureText: true,
               decoration: InputDecoration(
                 labelText: tr("Password mpya"),
-                helperText: 'Tumia angalau herufi/namba 6.',
+                helperText: tr('Tumia angalau herufi/namba 6.'),
                 errorText: errorText,
               ),
             ),
@@ -1951,7 +2063,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
         children: [
           Row(
             children: [
-              const Expanded(child: SectionTitle(title: 'MASHINDANO')),
+              Expanded(child: SectionTitle(title: tr('MASHINDANO'))),
               FilledButton.icon(
                 onPressed: creating ? null : createTournament,
                 icon: const Icon(Icons.add, size: 18),
@@ -1982,7 +2094,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
           ),
           const SizedBox(height: 12),
           if (!supabaseReady)
-            const EmptyState(message: 'Unganisha Publishable Key ya Supabase ili kuona mashindano yaliyopo.'),
+            EmptyState(message: tr('Unganisha Publishable Key ya Supabase ili kuona mashindano yaliyopo.')),
           if (supabaseReady)
             FutureBuilder<List<Map<String, dynamic>>>(
               future: tournaments,
@@ -1997,7 +2109,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 }
                 final items = snapshot.data ?? [];
                 if (items.isEmpty) {
-                  return const EmptyState(message: 'Bado hakuna mashindano yaliyochapishwa.');
+                  return EmptyState(message: tr('Bado hakuna mashindano yaliyochapishwa.'));
                 }
                 return Column(
                   children: items.map((item) => Card(
@@ -3479,7 +3591,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           ]))),
         const SizedBox(height: 18),
         Row(children: [
-          const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
+          Expanded(child: SectionTitle(title: tr('MECHI NA RATIBA'))),
           if (!checkingAdmin && isAdmin)
             FilledButton.icon(onPressed: () => manageMatch(),
               icon: const Icon(Icons.add), label: Text(tr("Panga mechi"))),
@@ -3489,7 +3601,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
           if (snapshot.hasError) return EmptyState(message: 'Imeshindikana kupakia mechi: ' + snapshot.error.toString());
           final rows = snapshot.data ?? [];
-          if (rows.isEmpty) return const EmptyState(message: 'Bado Admin hajaweka mechi. Admin anaweza kubonyeza Panga mechi kuweka ratiba.');
+          if (rows.isEmpty) return EmptyState(message: tr('Bado Admin hajaweka mechi. Admin anaweza kubonyeza Panga mechi kuweka ratiba.'));
           return Column(children: rows.map((m) {
             final dt = DateTime.tryParse(m['scheduled_at']?.toString() ?? '')?.toLocal();
             final date = dt == null ? 'Muda haujapangwa' :
@@ -3776,7 +3888,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
         await Future.wait([rankings, reports, matches]);
       },
       child: ListView(padding: const EdgeInsets.all(16), children: [
-        const SectionTitle(title: 'LEADERBOARD / RANKINGS'),
+        SectionTitle(title: tr('LEADERBOARD / RANKINGS')),
         const SizedBox(height: 8),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: rankings,
@@ -3784,7 +3896,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
             if (snapshot.hasError) return EmptyState(message: 'Rankings hazijapatikana: ${snapshot.error}');
             final rows = snapshot.data ?? [];
-            if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.');
+            if (rows.isEmpty) return EmptyState(message: tr('Bado hakuna matokeo yaliyowekwa.'));
             return Card(child: Column(children: [
               ListTile(title: Text(tr("Timu"), style: TextStyle(fontWeight: FontWeight.bold)),
                 trailing: Text(tr("PTS"), style: TextStyle(fontWeight: FontWeight.bold))),
@@ -3801,7 +3913,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
           },
         ),
         const SizedBox(height: 22),
-        const SectionTitle(title: 'MATCH TIMER'),
+        SectionTitle(title: tr('MATCH TIMER')),
         const SizedBox(height: 8),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: matches,
@@ -3809,7 +3921,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
             if (snapshot.hasError) return EmptyState(message: 'Ratiba haijapatikana: ${snapshot.error}');
             final rows = snapshot.data ?? [];
-            if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna mechi zilizopangwa.');
+            if (rows.isEmpty) return EmptyState(message: tr('Bado hakuna mechi zilizopangwa.'));
             return Column(children: rows.map((match) => Card(child: ListTile(
               leading: const Icon(Icons.timer_outlined, color: Color(0xFFF97316)),
               title: Text('${match['round_name'] ?? 'Mechi'} • #${match['match_number'] ?? ''}'),
@@ -3821,7 +3933,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
         ),
         const SizedBox(height: 22),
         Row(children: [
-          const Expanded(child: SectionTitle(title: 'PLAYER REPORTS')),
+          Expanded(child: SectionTitle(title: tr('PLAYER REPORTS'))),
           FilledButton.tonalIcon(onPressed: sendReport, icon: const Icon(Icons.flag_outlined), label: Text(tr("Ripoti"))),
         ]),
         const SizedBox(height: 8),
@@ -3831,7 +3943,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
             if (snapshot.hasError) return EmptyState(message: 'Reports hazijapatikana: ${snapshot.error}');
             final rows = snapshot.data ?? [];
-            if (rows.isEmpty) return const EmptyState(message: 'Hakuna ripoti zilizotumwa.');
+            if (rows.isEmpty) return EmptyState(message: tr('Hakuna ripoti zilizotumwa.'));
             return Column(children: rows.map((row) => Card(child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -4211,7 +4323,7 @@ class _RoomsPageState extends State<RoomsPage> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      const SectionTitle(title: 'MATCH ROOMS'),
+      SectionTitle(title: tr('MATCH ROOMS')),
       const SizedBox(height: 12),
       Card(
         child: ListTile(
@@ -4223,9 +4335,9 @@ class _RoomsPageState extends State<RoomsPage> {
           trailing: Icon(presenceConnected ? Icons.wifi : Icons.wifi_off),
         ),
       ),
-      const EmptyState(message: 'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.'),
-      const FeatureTile(icon: Icons.key, title: 'Jiunge kwa Invite Code', subtitle: 'Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.'),
-      const FeatureTile(icon: Icons.mic, title: 'Voice Chat', subtitle: 'Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.'),
+      EmptyState(message: tr('Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.')),
+      FeatureTile(icon: Icons.key, title: tr('Jiunge kwa Invite Code'), subtitle: tr('Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.')),
+      FeatureTile(icon: Icons.mic, title: tr('Voice Chat'), subtitle: tr('Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.')),
     ],
   );
 }
@@ -5268,7 +5380,7 @@ class _GroupsPageState extends State<GroupsPage> {
           OutlinedButton.icon(onPressed: loading ? null : joinGroup,
             icon: const Icon(Icons.login), label: Text(tr("Join Group"))),
           const Divider(height: 30),
-          const SectionTitle(title: 'BACKUP ZILIZOHIFADHIWA'),
+          SectionTitle(title: tr('BACKUP ZILIZOHIFADHIWA')),
           const SizedBox(height: 8),
           FutureBuilder<List<Map<String, dynamic>>>(
             future: Supabase.instance.client.from('backup_export_requests')
@@ -5304,10 +5416,10 @@ class _GroupsPageState extends State<GroupsPage> {
             },
           ),
           const Divider(height: 28),
-          const SectionTitle(title: 'GROUPS ULIZOJIUNGA'),
+          SectionTitle(title: tr('GROUPS ULIZOJIUNGA')),
           const SizedBox(height: 10),
           if (loading) const Center(child: CircularProgressIndicator()),
-          if (!loading && groups.isEmpty) const EmptyState(message: 'Bado hujaunda au kujiunga na group.'),
+          if (!loading && groups.isEmpty) EmptyState(message: tr('Bado hujaunda au kujiunga na group.')),
           ...groups.map((entry) {
             final group = entry['groups'] as Map<String, dynamic>? ?? {};
             final groupId = entry['group_id'].toString();
