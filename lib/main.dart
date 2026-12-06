@@ -1725,6 +1725,9 @@ class _GroupsPageState extends State<GroupsPage> {
 
   Future<void> unlockGroupAdmin(String groupId, String groupName) async {
     final client = Supabase.instance.client;
+    final pinController = TextEditingController();
+    var checking = false;
+    String? dialogError;
     try {
       final hasPin = await client.rpc('has_group_admin_pin', params: {
         'p_group_id': groupId,
@@ -1733,42 +1736,96 @@ class _GroupsPageState extends State<GroupsPage> {
         message('Owner bado hajaweka PIN ya Admin. Mwambie Owner aweke PIN kwanza.');
         return;
       }
-      final pinController = TextEditingController();
-      final pin = await showDialog<String>(
+
+      final verified = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) => AlertDialog(
-          title: Text('Admin salama • $groupName'),
-          content: TextField(
-            controller: pinController,
-            autofocus: true,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Ingiza PIN/Password ya Admin'),
-            onSubmitted: (_) => Navigator.pop(dialogContext, pinController.text),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, pinController.text),
-              child: const Text('FUNGUA ADMIN'),
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: Text('Admin salama • $groupName'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: pinController,
+                  autofocus: true,
+                  obscureText: true,
+                  enabled: !checking,
+                  decoration: const InputDecoration(
+                    labelText: 'Ingiza PIN/Password ya Admin',
+                  ),
+                  onSubmitted: (_) async {
+                    if (checking || pinController.text.isEmpty) return;
+                    updateDialog(() { checking = true; dialogError = null; });
+                    try {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': pinController.text,
+                      }) as bool;
+                      if (!dialogContext.mounted) return;
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        updateDialog(() { checking = false; dialogError = 'PIN/Password si sahihi.'; });
+                      }
+                    } catch (e) {
+                      if (dialogContext.mounted) {
+                        updateDialog(() { checking = false; dialogError = 'Kosa la uthibitisho: $e'; });
+                      }
+                    }
+                  },
+                ),
+                if (dialogError != null) ...[
+                  const SizedBox(height: 10),
+                  Text(dialogError!, style: const TextStyle(color: Colors.red)),
+                ],
+                if (checking) ...[
+                  const SizedBox(height: 12),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+              ],
             ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                onPressed: checking || pinController.text.isEmpty ? null : () async {
+                  updateDialog(() { checking = true; dialogError = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': pinController.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() { checking = false; dialogError = 'PIN/Password si sahihi.'; });
+                    }
+                  } catch (e) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() { checking = false; dialogError = 'Kosa la uthibitisho: $e'; });
+                    }
+                  }
+                },
+                child: Text(checking ? 'INATHIBITISHA...' : 'FUNGUA ADMIN'),
+              ),
+            ],
+          ),
         ),
       );
-      pinController.dispose();
-      if (pin == null || pin.isEmpty) return;
-      final valid = await client.rpc('verify_group_admin_pin', params: {
-        'p_group_id': groupId,
-        'p_pin': pin,
-      }) as bool;
-      if (!valid) {
-        message('PIN/Password si sahihi. Huwezi kuingia Admin.');
-        return;
+
+      if (verified == true && mounted) {
+        setState(() => unlockedAdminGroups.add(groupId));
+        message('Admin amefunguliwa kwa Group "$groupName".');
       }
-      if (mounted) setState(() => unlockedAdminGroups.add(groupId));
-      message('Admin amefunguliwa kwa Group "$groupName".');
     } catch (e) {
       message('Imeshindikana kuthibitisha PIN: $e');
+    } finally {
+      pinController.dispose();
     }
   }
 
