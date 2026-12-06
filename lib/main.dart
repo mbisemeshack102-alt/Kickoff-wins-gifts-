@@ -469,6 +469,7 @@ class TournamentsPage extends StatefulWidget {
 class _TournamentsPageState extends State<TournamentsPage> {
   late Future<List<Map<String, dynamic>>> tournaments;
   bool creating = false;
+  Set<String> adminGroupIds = {};
   final joinCodeController = TextEditingController();
 
   @override
@@ -485,9 +486,19 @@ class _TournamentsPageState extends State<TournamentsPage> {
 
   Future<List<Map<String, dynamic>>> loadTournaments() async {
     if (!supabaseReady) return [];
-    final rows = await Supabase.instance.client
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    adminGroupIds = {};
+    if (user != null) {
+      final memberships = await client.from('group_members')
+          .select('group_id')
+          .eq('user_id', user.id)
+          .inFilter('role', ['owner', 'admin']);
+      adminGroupIds = memberships.map((row) => row['group_id'].toString()).toSet();
+    }
+    final rows = await client
         .from('tournaments')
-        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,entry_fee_tzs,join_code,created_at')
+        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,entry_fee_tzs,join_code,created_at,group_id')
         .order('created_at', ascending: false)
         .limit(50);
     return List<Map<String, dynamic>>.from(rows);
@@ -557,6 +568,48 @@ class _TournamentsPageState extends State<TournamentsPage> {
       showTournamentMessage('Imeshindikana kutumia code: ${error.message}');
     } catch (error) {
       showTournamentMessage('Hitilafu: $error');
+    }
+  }
+
+  Future<void> deleteTournament(String tournamentId, String title) async {
+    final item = await Supabase.instance.client.from('tournaments')
+        .select('group_id').eq('id', tournamentId).maybeSingle();
+    final groupId = item?['group_id']?.toString();
+    if (groupId == null || !adminGroupIds.contains(groupId)) {
+      showTournamentMessage('Ni Owner/Admin wa group husika pekee anayeruhusiwa kufuta mashindano.');
+      return;
+    }
+    try {
+      // Keep the financial audit trail: tournaments with payment records cannot be deleted.
+      final paymentRows = await Supabase.instance.client.from('tournament_payments')
+          .select('id').eq('tournament_id', tournamentId).limit(1);
+      if (paymentRows.isNotEmpty) {
+        showTournamentMessage('Mashindano haya yana rekodi za malipo. Hatuwezi kuyafuta ili kulinda historia ya malipo.');
+        return;
+      }
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Futa mashindano?'),
+          content: Text('Una uhakika unataka kufuta "$title"? Mechi, usajili na taarifa zinazohusiana nazo zitafutwa.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('FUTA MASHINDANO'),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true) return;
+      await Supabase.instance.client.from('tournaments').delete().eq('id', tournamentId);
+      showTournamentMessage('Mashindano yamefutwa.');
+      await refreshTournaments();
+    } on PostgrestException catch (error) {
+      showTournamentMessage('Imeshindikana kufuta mashindano: ${error.message}');
+    } catch (error) {
+      showTournamentMessage('Hitilafu wakati wa kufuta mashindano: $error');
     }
   }
 
@@ -779,6 +832,18 @@ class _TournamentsPageState extends State<TournamentsPage> {
                               label: const Text('RANKINGS NA REPORTS'),
                             ),
                           ),
+                          if (adminGroupIds.contains(item['group_id']?.toString()))
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: () => deleteTournament(
+                                  item['id'].toString(),
+                                  item['title']?.toString() ?? 'Mashindano',
+                                ),
+                                icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+                                label: const Text('FUTA MASHINDANO', style: TextStyle(color: Color(0xFFEF4444))),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -1562,6 +1627,45 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
     await dashboardFuture;
   }
 
+  Future<void> deleteMatch(String matchId, String matchLabel) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Futa mechi/tukio?'),
+        content: Text('Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('FUTA'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.from('tournament_matches').delete().eq('id', matchId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Mechi/tukio limefutwa.')),
+      );
+      await refreshDashboard();
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Imeshindikana kufuta mechi: ${error.message}')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Hitilafu wakati wa kufuta mechi: $error')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1666,6 +1770,14 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                       title: Text('${tournamentName(m['tournament_id'])} • ${m['round_name'] ?? 'Mechi'} #${m['match_number'] ?? ''}'),
                       subtitle: Text('Muda: ${m['scheduled_at'] ?? 'Bado haujapangwa'}\nHali: ${m['status'] ?? 'Inasubiri'} • Matokeo: ${m['score_a'] ?? '-'} : ${m['score_b'] ?? '-'}'),
                       isThreeLine: true,
+                      trailing: IconButton(
+                        tooltip: 'Futa mechi/tukio',
+                        icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+                        onPressed: () => deleteMatch(
+                          m['id'].toString(),
+                          '${tournamentName(m['tournament_id'])} • Mechi #${m['match_number'] ?? ''}',
+                        ),
+                      ),
                     ),
                   )),
                 const SizedBox(height: 18),
@@ -1751,7 +1863,7 @@ class _GroupsPageState extends State<GroupsPage> {
     finally { if (mounted) setState(() => loading = false); }
   }
   Future<void> removeMember(String groupId, String userId) async {
-    final confirm = await showPassThroughDialog<bool>(
+    final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Ondoa mwanachama?'),
@@ -1801,7 +1913,19 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> deleteGroup(String groupId, String groupName) async {
-    final confirm = await showPassThroughDialog<bool>(
+    // Protect payment history before cascading group deletion.
+    final tournaments = await Supabase.instance.client.from('tournaments')
+        .select('id').eq('group_id', groupId);
+    final tournamentIds = tournaments.map((row) => row['id'].toString()).toList();
+    if (tournamentIds.isNotEmpty) {
+      final paymentRows = await Supabase.instance.client.from('tournament_payments')
+          .select('id').inFilter('tournament_id', tournamentIds).limit(1);
+      if (paymentRows.isNotEmpty) {
+        message('Group hili lina mashindano yenye rekodi za malipo. Hatuwezi kulifuta ili kulinda historia ya malipo.');
+        return;
+      }
+    }
+    final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Futa group lote?'),
