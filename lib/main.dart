@@ -532,7 +532,7 @@ class _HomePageState extends State<HomePage> {
         indicatorColor: const Color(0xFF16A34A).withValues(alpha: .22),
         selectedIndex: selectedTab,
         onDestinationSelected: (value) => setState(() => selectedTab = value),
-        destinations: const [
+        destinations: [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tr('home')),
           NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: tr('tournaments')),
           NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: tr('match_rooms')),
@@ -560,7 +560,7 @@ class DiscoverPage extends StatelessWidget {
               end: Alignment.bottomRight,
             ),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(tr('play_compete_win'), style: TextStyle(
@@ -578,7 +578,7 @@ class DiscoverPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const SectionTitle(title: tr('choose_game')),
+        SectionTitle(title: tr('choose_game')),
         const SizedBox(height: 12),
         const Wrap(
           spacing: 10,
@@ -591,12 +591,12 @@ class DiscoverPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        const SectionTitle(title: tr('main_features')),
+        SectionTitle(title: tr('main_features')),
         const SizedBox(height: 10),
-        const FeatureTile(icon: Icons.groups_2, title: tr('solo_duo_squad'), subtitle: tr('play_alone_team')),
-        const FeatureTile(icon: Icons.meeting_room, title: tr('match_rooms_invite'), subtitle: tr('join_with_code')),
-        const FeatureTile(icon: Icons.chat_bubble_outline, title: tr('live_chat_voice'), subtitle: tr('communicate_players')),
-        const FeatureTile(icon: Icons.leaderboard, title: tr('results_rankings'), subtitle: tr('track_progress')),
+        FeatureTile(icon: Icons.groups_2, title: tr('solo_duo_squad'), subtitle: tr('play_alone_team')),
+        FeatureTile(icon: Icons.meeting_room, title: tr('match_rooms_invite'), subtitle: tr('join_with_code')),
+        FeatureTile(icon: Icons.chat_bubble_outline, title: tr('live_chat_voice'), subtitle: tr('communicate_players')),
+        FeatureTile(icon: Icons.leaderboard, title: tr('results_rankings'), subtitle: tr('track_progress')),
       ],
     );
   }
