@@ -1256,6 +1256,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                     autofocus: true,
                     obscureText: true,
                     enabled: !checking,
+                    onChanged: (_) => updateDialog(() {}),
                     decoration: InputDecoration(
                       labelText: 'PIN / Password ya Admin',
                       errorText: pinError,
