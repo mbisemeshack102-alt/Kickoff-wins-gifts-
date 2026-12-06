@@ -956,11 +956,16 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
     if (confirm != true) return;
     setState(() => approving.add(id));
     try {
-      await Supabase.instance.client.from('payment_intents').update({
+      final updated = await Supabase.instance.client.from('payment_intents').update({
         'status': 'paid',
         'provider_status': 'admin_verified',
         'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', id).inFilter('status', ['pending', 'processing']);
+      }).eq('id', id).inFilter('status', ['pending', 'processing']).select('id').maybeSingle();
+      if (updated == null) {
+        showMessage('Hakuna kilichobadilika. Huenda malipo yameshathibitishwa au huna ruhusa.');
+        await refreshPayments();
+        return;
+      }
       await refreshPayments();
       showMessage('Malipo yamethibitishwa. Mchezaji anaweza kubonyeza Jiunge tena kuingia Match Room.');
     } on PostgrestException catch (error) {
@@ -1001,8 +1006,14 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
             ));
           }
           final rows = snapshot.data ?? [];
-          final paidCount = rows.where((r) => r['status'] == 'paid').length;
-          final unpaidCount = rows.where((r) => r['status'] != 'paid').length;
+          // Count each player once, using their latest payment attempt.
+          final latestByPlayer = <String, Map<String, dynamic>>{};
+          for (final row in rows) {
+            latestByPlayer.putIfAbsent(row['user_id'].toString(), () => row);
+          }
+          final players = latestByPlayer.values.toList();
+          final paidCount = players.where((r) => r['status'] == 'paid').length;
+          final unpaidCount = players.length - paidCount;
           return RefreshIndicator(
             onRefresh: refreshPayments,
             child: ListView(
@@ -1016,7 +1027,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                     Text('Ada ya kushiriki: TSh ' + widget.entryFeeTzs.toString()),
                     const SizedBox(height: 14),
                     Row(children: [
-                      Expanded(child: _PaymentCountTile(label: 'MAOMBI YOTE', count: rows.length, icon: Icons.groups)),
+                      Expanded(child: _PaymentCountTile(label: 'MAOMBI YOTE', count: players.length, icon: Icons.groups)),
                       const SizedBox(width: 8),
                       Expanded(child: _PaymentCountTile(label: 'WAMELIPA', count: paidCount, icon: Icons.verified, color: const Color(0xFF16A34A))),
                       const SizedBox(width: 8),
@@ -1032,7 +1043,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                     padding: EdgeInsets.all(18),
                     child: Text('Bado hakuna mchezaji aliyeanzisha ombi la malipo.'),
                   )),
-                ...rows.map((payment) {
+                ...players.map((payment) {
                   final isPaid = payment['status'] == 'paid';
                   final userId = payment['user_id'].toString();
                   final status = payment['status']?.toString() ?? 'pending';
