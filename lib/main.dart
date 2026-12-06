@@ -642,12 +642,25 @@ class _TournamentsPageState extends State<TournamentsPage> {
         'tournament_id': tournamentId,
         'player_id': user.id,
       });
-      showTournamentMessage('Umejiandikisha kwenye mashindano!');
+      if (!mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => TournamentMatchRoomPage(
+          tournamentId: tournamentId,
+          tournamentTitle: tournament['title'].toString(),
+        ),
+      ));
     } on PostgrestException catch (error) {
-      final message = error.code == '23505'
-          ? 'Tayari umejiandikisha kwenye mashindano haya.'
-          : 'Usajili umeshindikana: ${error.message}';
-      showTournamentMessage(message);
+      if (error.code == '23505') {
+        if (!mounted) return;
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => TournamentMatchRoomPage(
+            tournamentId: tournamentId,
+            tournamentTitle: 'Match Room',
+          ),
+        ));
+      } else {
+        showTournamentMessage('Usajili umeshindikana: ${error.message}');
+      }
     } catch (error) {
       showTournamentMessage('Hitilafu ya usajili: ${error}');
     }
@@ -857,6 +870,127 @@ class _TournamentsPageState extends State<TournamentsPage> {
       ),
     );
   }
+}
+
+
+class TournamentMatchRoomPage extends StatefulWidget {
+  const TournamentMatchRoomPage({
+    super.key,
+    required this.tournamentId,
+    required this.tournamentTitle,
+  });
+  final String tournamentId;
+  final String tournamentTitle;
+
+  @override
+  State<TournamentMatchRoomPage> createState() => _TournamentMatchRoomPageState();
+}
+
+class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
+  late Future<List<Map<String, dynamic>>> matchRows;
+  late Future<int> playerCount;
+
+  @override
+  void initState() {
+    super.initState();
+    matchRows = loadMatches();
+    playerCount = loadPlayerCount();
+  }
+
+  Future<List<Map<String, dynamic>>> loadMatches() async {
+    final rows = await Supabase.instance.client
+        .from('tournament_matches')
+        .select('id,round_name,match_number,scheduled_at,status,score_a,score_b')
+        .eq('tournament_id', widget.tournamentId)
+        .order('scheduled_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<int> loadPlayerCount() async {
+    final rows = await Supabase.instance.client
+        .from('tournament_registrations')
+        .select('id')
+        .eq('tournament_id', widget.tournamentId);
+    return (rows as List).length;
+  }
+
+  Future<void> refreshRoom() async {
+    setState(() {
+      matchRows = loadMatches();
+      playerCount = loadPlayerCount();
+    });
+    await Future.wait([matchRows, playerCount]);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('MATCH ROOM')),
+    body: RefreshIndicator(
+      onRefresh: refreshRoom,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(children: [
+                    Icon(Icons.sports_esports, color: Color(0xFFF97316)),
+                    SizedBox(width: 8),
+                    Text('UMEINGIA MATCH ROOM', style: TextStyle(fontWeight: FontWeight.w900)),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  FutureBuilder<int>(
+                    future: playerCount,
+                    builder: (context, snapshot) => Text(
+                      'Washiriki: ${snapshot.data ?? '...'}',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text('Subiri ratiba na mechi zitakapotangazwa na Admin.',
+                    style: TextStyle(color: Colors.white70)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const SectionTitle(title: 'MECHI NA RATIBA'),
+          const SizedBox(height: 8),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: matchRows,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return EmptyState(message: 'Imeshindikana kupakia mechi: ${snapshot.error}');
+              }
+              final rows = snapshot.data ?? [];
+              if (rows.isEmpty) {
+                return const EmptyState(message: 'Bado Admin hajaweka mechi. Rudi hapa baada ya ratiba kutangazwa.');
+              }
+              return Column(
+                children: rows.map((m) => Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.sports, color: Color(0xFFF97316)),
+                    title: Text('${m['round_name'] ?? 'Mechi'} • #${m['match_number'] ?? ''}'),
+                    subtitle: Text('Hali: ${m['status'] ?? 'scheduled'}'),
+                    trailing: Text('${m['score_a'] ?? 0} - ${m['score_b'] ?? 0}',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                )).toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class TournamentInsightsPage extends StatefulWidget {
