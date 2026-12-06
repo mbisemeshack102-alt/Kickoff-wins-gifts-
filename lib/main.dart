@@ -959,7 +959,6 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
       await Supabase.instance.client.from('payment_intents').update({
         'status': 'paid',
         'provider_status': 'admin_verified',
-        'paid_amount': widget.entryFeeTzs * 100,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }).eq('id', id).inFilter('status', ['pending', 'processing']);
       await refreshPayments();
