@@ -952,7 +952,8 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 ),
                                 icon: const Icon(Icons.verified_user),
                                 label: const Text('USIMAMIZI WA MALIPO • ADMIN'),
-
+                              ),
+                            ),
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton.icon(
@@ -964,8 +965,6 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 ),
                                 icon: const Icon(Icons.emoji_events),
                                 label: const Text('USIMAMIZI WA ZAWADI • ADMIN'),
-                              ),
-                            ),
                               ),
                             ),
                           ],
@@ -2808,7 +2807,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       });
       await refresh();
     } on PostgrestException catch (err) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kuhifadhi: \${err.message}')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kuhifadhi: ${err.message}')));
     } finally { if (mounted) setState(() => saving = false); }
   }
 
@@ -2817,7 +2816,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       await Supabase.instance.client.from('tournament_prizes').update({'fulfillment_status': status}).eq('id', id);
       await refresh();
     } on PostgrestException catch (err) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kubadili hali: \${err.message}')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kubadili hali: ${err.message}')));
     }
   }
 
@@ -2833,7 +2832,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       const SizedBox(height: 12),
       FutureBuilder<List<Map<String, dynamic>>>(future: prizes, builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return Text('Imeshindikana kupakia zawadi: \${snapshot.error}');
+        if (snapshot.hasError) return Text('Imeshindikana kupakia zawadi: ${snapshot.error}');
         final rows = snapshot.data ?? [];
         if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna zawadi zilizowekwa.');
         return Column(children: rows.map((p) {
@@ -2845,9 +2844,9 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                 const SizedBox(width: 8), Expanded(child: Text(p['title']?.toString() ?? 'Zawadi',
                   style: const TextStyle(fontWeight: FontWeight.bold))),
                 Chip(label: Text(status == 'delivered' ? 'Imetolewa' : status == 'awarded' ? 'Imekabidhiwa' : 'Inasubiri'))]),
-              if (cash) Text('TSh \${p['amount_tzs'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (cash) Text('TSh ${p['amount_tzs'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.bold)),
               if ((p['description'] ?? '').toString().isNotEmpty) Text(p['description'].toString()),
-              if ((p['winner_name'] ?? '').toString().isNotEmpty) Text('Mshindi: \${p['winner_name']}'),
+              if ((p['winner_name'] ?? '').toString().isNotEmpty) Text('Mshindi: ${p['winner_name']}'),
               const SizedBox(height: 8),
               Wrap(spacing: 8, children: [
                 OutlinedButton(onPressed: status == 'awarded' ? null : () => updatePrize(p['id'].toString(), 'awarded'),
