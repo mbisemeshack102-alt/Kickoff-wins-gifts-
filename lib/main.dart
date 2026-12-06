@@ -176,17 +176,27 @@ class CopyableMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: SelectableText(message)),
-        IconButton(
-          tooltip: 'Nakili ujumbe',
-          visualDensity: VisualDensity.compact,
+        Expanded(
+          child: SelectableText(
+            message,
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+        TextButton.icon(
           onPressed: () {
             Clipboard.setData(ClipboardData(text: message));
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Ujumbe umenakiliwa.')),
             );
           },
-          icon: const Icon(Icons.copy, size: 20),
+          icon: const Icon(Icons.copy, size: 17),
+          label: const Text('NAKILI'),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF86EFAC),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            visualDensity: VisualDensity.compact,
+          ),
         ),
       ],
     );
