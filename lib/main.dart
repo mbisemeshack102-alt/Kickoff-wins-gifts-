@@ -1823,7 +1823,6 @@ class _GroupsPageState extends State<GroupsPage> {
               FilledButton(
                 onPressed: () {
                   if (!RegExp(r'^[0-9]{6}
-                      (hasPin && oldPin.text.isEmpty)) {
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
                       const SnackBar(content: Text('Hakikisha PIN mpya ina angalau herufi/namba 6 na zimelingana.')),
                     );
