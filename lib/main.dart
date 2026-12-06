@@ -1656,11 +1656,19 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
 
   Future<void> checkAdmin() async {
     try {
-      final t = await Supabase.instance.client.from('tournaments')
-        .select('created_by').eq('id', widget.tournamentId).single();
-      final user = Supabase.instance.client.auth.currentUser;
-      // Only the account that created this tournament can manage its fixtures/results.
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      final t = await client.from('tournaments')
+        .select('created_by,group_id').eq('id', widget.tournamentId).single();
       isAdmin = user != null && t['created_by']?.toString() == user.id;
+      // A group owner/admin may manage every tournament belonging to that group.
+      final groupId = t['group_id']?.toString();
+      if (!isAdmin && user != null && groupId != null) {
+        final membership = await client.from('group_members')
+          .select('id').eq('group_id', groupId).eq('user_id', user.id)
+          .inFilter('role', ['owner', 'admin']).maybeSingle();
+        isAdmin = membership != null;
+      }
     } catch (error) {
       isAdmin = false;
       debugPrint('Match Room creator check failed: $error');
@@ -1693,7 +1701,6 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
         .from('tournament_match_passwords')
         .select('salt,password_hash')
         .eq('match_id', matchId)
-        .eq('created_by', user.id)
         .maybeSingle();
     if (row == null) return false;
     return _matchPasswordHash(row['salt'].toString(), password) ==
@@ -1743,7 +1750,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
 
   Future<void> setMatchPassword(String matchId) async {
     if (!isAdmin) {
-      showMessage('Ni aliyeunda mashindano pekee anayeruhusiwa.');
+      showMessage('Ni Admin wa mashindano haya pekee anayeruhusiwa.');
       return;
     }
     final password = await _askMatchPassword(creating: true);
@@ -1767,7 +1774,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
 
   Future<void> manageMatch({Map<String, dynamic>? match}) async {
     if (!isAdmin) {
-      showMessage('Ni aliyeunda mashindano pekee anayeruhusiwa.');
+      showMessage('Ni Admin wa mashindano haya pekee anayeruhusiwa.');
       return;
     }
     final password = await _askMatchPassword(creating: match == null);
@@ -1914,7 +1921,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
 
   Future<void> deleteMatch(String id) async {
     if (!isAdmin) {
-      showMessage('Ni aliyeunda mashindano pekee anayeruhusiwa.');
+      showMessage('Ni Admin wa mashindano haya pekee anayeruhusiwa.');
       return;
     }
     final password = await _askMatchPassword(creating: false);
