@@ -301,6 +301,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.": "The tournament Admin can add cash or physical prizes and update their payout status.",
     "Thibitisha mshindi": "Confirm winner",
     "Weka imetolewa": "Mark as awarded",
+    "Nafasi ya mshindi": "Winner position", "Sarafu": "Currency", "Nafasi": "Place", "Kiasi": "Amount", "Hali": "Status", "Vitendo": "Actions", "Mshindi": "Winner", "Imetolewa": "Delivered", "Imekabidhiwa": "Awarded", "Inasubiri": "Pending", "Bado hakuna zawadi zilizowekwa.": "No prizes have been added yet.", "Imeshindikana kupakia zawadi": "Could not load prizes",
     "TENGENEZA MASHINDANO": "CREATE TOURNAMENT",
     "Solo": "Solo",
     "Duo": "Duo",
@@ -483,6 +484,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.": "L’admin du tournoi peut ajouter des prix en espèces ou matériels et mettre à jour leur remise.",
     "Thibitisha mshindi": "Confirmer le gagnant",
     "Weka imetolewa": "Marquer comme remis",
+    "Nafasi ya mshindi": "Place du gagnant", "Sarafu": "Devise", "Nafasi": "Place", "Kiasi": "Montant", "Hali": "Statut", "Vitendo": "Actions", "Mshindi": "Gagnant", "Imetolewa": "Livré", "Imekabidhiwa": "Attribué", "Inasubiri": "En attente", "Bado hakuna zawadi zilizowekwa.": "Aucun prix n’a encore été ajouté.", "Imeshindikana kupakia zawadi": "Impossible de charger les prix",
     "TENGENEZA MASHINDANO": "CRÉER UN TOURNOI",
     "Solo": "Solo",
     "Duo": "Duo",
@@ -665,6 +667,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.": "يمكن لمشرف البطولة إضافة جوائز نقدية أو عينية وتحديث حالة تسليمها.",
     "Thibitisha mshindi": "تأكيد الفائز",
     "Weka imetolewa": "تحديد كتم تسليمه",
+    "Nafasi ya mshindi": "مركز الفائز", "Sarafu": "العملة", "Nafasi": "المركز", "Kiasi": "المبلغ", "Hali": "الحالة", "Vitendo": "الإجراءات", "Mshindi": "الفائز", "Imetolewa": "تم التسليم", "Imekabidhiwa": "تم منحه", "Inasubiri": "قيد الانتظار", "Bado hakuna zawadi zilizowekwa.": "لم تتم إضافة جوائز بعد.", "Imeshindikana kupakia zawadi": "تعذر تحميل الجوائز",
     "TENGENEZA MASHINDANO": "إنشاء بطولة",
     "Solo": "فردي",
     "Duo": "ثنائي",
@@ -3996,14 +3999,1921 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
     final amount = TextEditingController();
     final winner = TextEditingController();
     String type = 'cash';
+    int placement = 1;
+    String currency = 'TZS';
     final form = await showDialog<Map<String, String>>(context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
         title: Text(tr("ONGEZA ZAWADI")),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<int>(value: placement, decoration: InputDecoration(labelText: tr("Nafasi ya mshindi")),
+            items: [1, 2, 3].map((v) => DropdownMenuItem(value: v, child: Text(v == 1 ? '🥇 1' : v == 2 ? '🥈 2' : '🥉 3'))).toList(),
+            onChanged: (v) => setDialogState(() => placement = v ?? 1)),
           DropdownButtonFormField<String>(value: type, decoration: InputDecoration(labelText: tr("Aina ya zawadi")),
             items: [DropdownMenuItem(value: 'cash', child: Text(tr("Fedha taslimu"))),
               DropdownMenuItem(value: 'item', child: Text(tr("Zawadi ya kitu")))],
             onChanged: (v) => setDialogState(() => type = v ?? 'cash')),
+          if (type == 'cash') DropdownButtonFormField<String>(value: currency,
+            decoration: InputDecoration(labelText: tr("Sarafu")),
+            items: const [DropdownMenuItem(value: 'TZS', child: Text('TZS — TSh')),
+              DropdownMenuItem(value: 'USD', child: Text('USD — 
+          TextField(controller: description, decoration: InputDecoration(labelText: tr("Maelezo (hiari)"))),
+          if (type == 'cash') TextField(controller: amount, keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: tr("Kiasi (TZS)"))),
+          TextField(controller: winner, decoration: InputDecoration(labelText: tr("Jina la mshindi (hiari)"))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(tr("Ghairi"))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, {'type': type, 'placement': placement.toString(),
+            'currency': currency, 'title': title.text.trim(), 'description': description.text.trim(),
+            'amount': amount.text.trim(), 'winner': winner.text.trim()}),
+            child: Text(tr("Hifadhi"))),
+        ],
+      )));
+    if (form == null) return;
+    final prizeTitle = form['title'] ?? '';
+    final prizeAmount = int.tryParse(form['amount'] ?? '');
+    if (prizeTitle.length < 2 || (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Weka jina la zawadi na kiasi sahihi cha fedha."))));
+      return;
+    }
+    setState(() => saving = true);
+    try {
+      await Supabase.instance.client.from('tournament_prizes').insert({
+        'tournament_id': widget.tournamentId, 'prize_type': form['type'], 'title': prizeTitle,
+        'placement': int.parse(form['placement'] ?? '1'),
+        'currency_code': form['type'] == 'cash' ? (form['currency'] ?? 'TZS') : null,
+        'description': form['description'], 'amount_tzs': form['type'] == 'cash' ? prizeAmount : null,
+        'winner_name': (form['winner'] ?? '').isEmpty ? null : form['winner'],
+        'fulfillment_status': 'pending',
+      });
+      await refresh();
+    } on PostgrestException catch (err) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kuhifadhi: ${err.message}')));
+    } finally { if (mounted) setState(() => saving = false); }
+  }
+
+  Future<void> updatePrize(String id, String status) async {
+    try {
+      await Supabase.instance.client.from('tournament_prizes').update({'fulfillment_status': status}).eq('id', id);
+      await refresh();
+    } on PostgrestException catch (err) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kubadili hali: ${err.message}')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr("USIMAMIZI WA ZAWADI"))),
+    floatingActionButton: FloatingActionButton.extended(onPressed: saving ? null : addPrize,
+      icon: const Icon(Icons.add), label: Text(tr("Ongeza zawadi"))),
+    body: ListView(padding: const EdgeInsets.all(16), children: [
+      Text(widget.tournamentTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      Text(tr("Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.")),
+      const SizedBox(height: 12),
+      FutureBuilder<List<Map<String, dynamic>>>(future: prizes, builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Text('${tr("Imeshindikana kupakia zawadi")}: ${snapshot.error}');
+        final rows = snapshot.data ?? [];
+        if (rows.isEmpty) return EmptyState(message: tr('Bado hakuna zawadi zilizowekwa.'));
+        rows.sort((a, b) => (a['placement'] as int? ?? 1).compareTo(b['placement'] as int? ?? 1));
+        return SingleChildScrollView(scrollDirection: Axis.horizontal, child: DataTable(
+          columns: [DataColumn(label: Text(tr("Nafasi"))), DataColumn(label: Text(tr("Zawadi"))),
+            DataColumn(label: Text(tr("Kiasi"))), DataColumn(label: Text(tr("Hali"))), DataColumn(label: Text(tr("Vitendo")))],
+          rows: rows.map((p) {
+            final cash = p['prize_type'] == 'cash';
+            final status = p['fulfillment_status']?.toString() ?? 'pending';
+            final place = p['placement'] as int? ?? 1;
+            final code = (p['currency_code'] ?? 'TZS').toString();
+            final symbol = code == 'USD' ? r'$' : code == 'KSH' ? 'KSh ' : 'TSh ';
+            return DataRow(cells: [
+              DataCell(Text(place == 1 ? '🥇 1' : place == 2 ? '🥈 2' : '🥉 3')),
+              DataCell(ConstrainedBox(constraints: const BoxConstraints(maxWidth: 170),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(p['title']?.toString() ?? tr('Zawadi'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  if ((p['winner_name'] ?? '').toString().isNotEmpty) Text('${tr("Mshindi")}: ${p['winner_name']}'),
+                  if ((p['description'] ?? '').toString().isNotEmpty) Text(p['description'].toString()),
+                ]))),
+              DataCell(Text(cash ? '$symbol${p['amount_tzs'] ?? 0} $code' : tr('Zawadi ya kitu'))),
+              DataCell(Text(status == 'delivered' ? tr('Imetolewa') : status == 'awarded' ? tr('Imekabidhiwa') : tr('Inasubiri'))),
+              DataCell(Wrap(spacing: 4, children: [
+                IconButton(tooltip: tr("Thibitisha mshindi"), onPressed: status == 'awarded' ? null : () => updatePrize(p['id'].toString(), 'awarded'), icon: const Icon(Icons.verified_outlined)),
+                IconButton(tooltip: tr("Weka imetolewa"), onPressed: status == 'delivered' ? null : () => updatePrize(p['id'].toString(), 'delivered'), icon: const Icon(Icons.card_giftcard)),
+              ])),
+            ]);
+          }).toList(),
+        ));
+      }),
+    ]),
+  );
+}
+
+class CreateTournamentSheet extends StatefulWidget {
+  const CreateTournamentSheet({super.key, required this.adminGroups});
+  final List<Map<String, dynamic>> adminGroups;
+
+  @override
+  State<CreateTournamentSheet> createState() => _CreateTournamentSheetState();
+}
+
+class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
+  final titleController = TextEditingController();
+  final durationController = TextEditingController(text: '15');
+  final entryFeeController = TextEditingController(text: '0');
+  String game = 'PUBG Mobile';
+  String mode = 'squad';
+  String format = 'knockout';
+  String? selectedGroupId;
+  bool saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.adminGroups.isNotEmpty) {
+      selectedGroupId = widget.adminGroups.first['group_id']?.toString();
+    }
+  }
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    durationController.dispose();
+    entryFeeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    final title = titleController.text.trim();
+    final duration = int.tryParse(durationController.text.trim());
+    final entryFee = int.tryParse(entryFeeController.text.trim());
+    if (title.length < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Weka jina la mashindano lenye angalau herufi 3.')),
+      );
+      return;
+    }
+    if (duration == null || duration < 1 || duration > 240) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Muda uwe kati ya dakika 1 hadi 240.')),
+      );
+      return;
+    }
+    if (entryFee == null || entryFee < 0 || entryFee > 100000000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Ada iwe TSh 0 au zaidi, bila desimali.')),
+      );
+      return;
+    }
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    setState(() => saving = true);
+    try {
+      await Supabase.instance.client.from('tournaments').insert({
+        'title': title,
+        'game': game,
+        'status': 'open',
+        'format': format,
+        'game_mode': mode,
+        'team_size': mode == 'solo' ? 1 : (mode == 'duo' ? 2 : (mode == 'squad' ? 4 : 5)),
+        'match_duration_minutes': duration,
+        'entry_fee_tzs': entryFee,
+        'created_by': user.id,
+        'group_id': selectedGroupId,
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Imeshindikana kuhifadhi: ${error.message}')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Hitilafu: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(18, 18, 18, MediaQuery.of(context).viewInsets.bottom + 22),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr("TENGENEZA MASHINDANO"),
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              value: selectedGroupId,
+              decoration: InputDecoration(labelText: tr("Group unayosimamia")),
+              items: widget.adminGroups.map((g) => DropdownMenuItem<String>(
+                value: g['group_id'].toString(),
+                child: Text((g['groups'] as Map?)?['name']?.toString() ?? 'Group'),
+              )).toList(),
+              onChanged: saving ? null : (v) => setState(() => selectedGroupId = v),
+            ),
+            const SizedBox(height: 12),
+            TextField(controller: titleController,
+              decoration: InputDecoration(labelText: tr("Jina la mashindano"))),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: game,
+              decoration: InputDecoration(labelText: tr("Mchezo")),
+              items: ['PUBG Mobile', 'Free Fire', 'Call of Duty', 'eFootball']
+                  .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: saving ? null : (v) => setState(() => game = v ?? game),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: mode,
+              decoration: InputDecoration(labelText: tr("Aina ya mchezo")),
+              items: [
+                DropdownMenuItem(value: 'solo', child: Text(tr("Solo"))),
+                DropdownMenuItem(value: 'duo', child: Text(tr("Duo"))),
+                DropdownMenuItem(value: 'squad', child: Text(tr("Squad"))),
+                DropdownMenuItem(value: 'custom', child: Text(tr("Custom"))),
+              ],
+              onChanged: saving ? null : (v) => setState(() => mode = v ?? mode),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: format,
+              decoration: InputDecoration(labelText: tr("Mpangilio wa mashindano")),
+              items: [
+                DropdownMenuItem(value: 'knockout', child: Text(tr("Knockout"))),
+                DropdownMenuItem(value: 'round_robin', child: Text(tr("Round Robin"))),
+                DropdownMenuItem(value: 'league', child: Text(tr("League"))),
+              ],
+              onChanged: saving ? null : (v) => setState(() => format = v ?? format),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: durationController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: tr("Muda wa mechi (dakika 1–240)")),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: entryFeeController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: tr("Ada ya kujiunga (TSh 0 = bure)")),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: saving ? null : save,
+                icon: saving
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.cloud_upload_outlined),
+                label: Text(saving ? 'Inahifadhi...' : 'Hifadhi mashindano'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RoomsPage extends StatefulWidget {
+  const RoomsPage({super.key});
+
+  @override
+  State<RoomsPage> createState() => _RoomsPageState();
+}
+
+class _RoomsPageState extends State<RoomsPage> {
+  dynamic presenceChannel;
+  int onlineCount = 0;
+  bool presenceConnected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    startPresence();
+  }
+
+  Future<void> startPresence() async {
+    if (!supabaseReady) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+
+    final channel = client.channel(
+      'kickoff-global-presence',
+      opts: RealtimeChannelConfig(key: user.id),
+    );
+    presenceChannel = channel;
+    channel.onPresenceSync((_) {
+      if (!mounted) return;
+      setState(() => onlineCount = channel.presenceState().length);
+    }).subscribe((status, error) async {
+      if (status == RealtimeSubscribeStatus.subscribed) {
+        await channel.track({
+          'user_id': user.id,
+          'online_at': DateTime.now().toIso8601String(),
+        });
+        if (mounted) setState(() => presenceConnected = true);
+      } else if (mounted) {
+        setState(() => presenceConnected = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    final channel = presenceChannel;
+    if (channel != null) {
+      channel.untrack();
+      Supabase.instance.client.removeChannel(channel);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      SectionTitle(title: tr('MATCH ROOMS')),
+      const SizedBox(height: 12),
+      Card(
+        child: ListTile(
+          leading: Icon(Icons.circle, color: presenceConnected ? const Color(0xFF16A34A) : Colors.grey, size: 14),
+          title: Text(tr("Wachezaji waliopo online")),
+          subtitle: Text(presenceConnected
+            ? '$onlineCount wameunganishwa sasa hivi'
+            : 'Ingia kwenye akaunti ili kuona hali ya online'),
+          trailing: Icon(presenceConnected ? Icons.wifi : Icons.wifi_off),
+        ),
+      ),
+      EmptyState(message: tr('Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.')),
+      FeatureTile(icon: Icons.key, title: tr('Jiunge kwa Invite Code'), subtitle: tr('Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.')),
+      FeatureTile(icon: Icons.mic, title: tr('Voice Chat'), subtitle: tr('Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.')),
+    ],
+  );
+}
+
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(18),
+      child: Text(message, style: const TextStyle(color: Colors.white70)),
+    ),
+  );
+}
+
+class BackupReportPage extends StatelessWidget {
+  const BackupReportPage({super.key, required this.groupName, required this.reportData});
+  final String groupName;
+  final Map<String, dynamic> reportData;
+
+  String labelFor(String key) {
+    const labels = {
+      'name': 'Jina', 'description': 'Maelezo', 'invite_code': 'Invite Code',
+      'role': 'Cheo', 'joined_at': 'Tarehe ya kujiunga', 'title': 'Jina la mashindano',
+      'game': 'Mchezo', 'status': 'Hali', 'format': 'Muundo',
+      'game_mode': 'Aina ya mchezo', 'team_size': 'Ukubwa wa timu',
+      'match_duration_minutes': 'Muda wa mechi (dakika)', 'entry_fee_tzs': 'Ada (TSh)',
+      'join_code': 'Code ya kujiunga', 'created_at': 'Tarehe ya kuundwa',
+      'points_win': 'Pointi ushindi', 'points_draw': 'Pointi sare',
+      'points_loss': 'Pointi kushindwa',
+    };
+    return labels[key] ?? key.replaceAll('_', ' ');
+  }
+
+  String displayValue(dynamic value) {
+    if (value == null || value == '') return 'Haijawekwa';
+    if (value is bool) return value ? 'Ndiyo' : 'Hapana';
+    if (value is Map || value is List) return value.toString();
+    return value.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tables = Map<String, dynamic>.from(reportData['tables'] as Map? ?? {});
+    final group = (tables['groups'] as List? ?? const []).isNotEmpty
+        ? Map<String, dynamic>.from((tables['groups'] as List).first as Map)
+        : <String, dynamic>{};
+    final members = tables['group_members'] as List? ?? const [];
+    final tournaments = tables['tournaments'] as List? ?? const [];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tr("TAARIFA ZA GROUP")),
+        actions: [
+          IconButton(
+            tooltip: tr("Shiriki / Nakili taarifa"),
+            icon: const Icon(Icons.copy_all),
+            onPressed: () {
+              final summary = 'GROUP: ${group['name'] ?? groupName}\nWANACHAMA: ${members.length}\nMASHINDANO: ${tournaments.length}';
+              Clipboard.setData(ClipboardData(text: summary));
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr("Muhtasari umenakiliwa."))));
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('KICK OFF AND WINS 🏆', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+              const SizedBox(height: 6),
+              Text('Muhtasari wa Group: ${group['name'] ?? groupName}'),
+              const SizedBox(height: 14),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                _ReportCount(label: 'Wanachama waliojiunga', count: members.length, icon: Icons.groups),
+                _ReportCount(label: 'Mashindano', count: tournaments.length, icon: Icons.emoji_events),
+                _ReportCount(label: 'Timu', count: (tables['teams'] as List? ?? const []).length, icon: Icons.shield),
+                _ReportCount(label: 'Mechi', count: (tables['tournament_matches'] as List? ?? const []).length, icon: Icons.sports),
+                _ReportCount(label: 'Waliojisajili mashindano', count: (tables['tournament_registrations'] as List? ?? const []).length, icon: Icons.person_add),
+              ]),
+            ]),
+          )),
+          ...tables.entries.map((entry) {
+            final rows = entry.value is List ? List<dynamic>.from(entry.value as List) : <dynamic>[];
+            return Card(
+              child: ExpansionTile(
+                initiallyExpanded: entry.key == 'groups' || entry.key == 'group_members' || entry.key == 'tournaments',
+                title: Text(entry.key.replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
+                trailing: CircleAvatar(radius: 15, child: Text('${rows.length}', style: const TextStyle(fontSize: 12))),
+                children: rows.isEmpty
+                  ? [Padding(padding: EdgeInsets.all(14), child: Text(tr("Hakuna taarifa zilizohifadhiwa.")))]
+                  : rows.asMap().entries.map((rowEntry) {
+                      final row = Map<String, dynamic>.from(rowEntry.value as Map);
+                      final visible = row.entries.where((field) =>
+                        !field.key.endsWith('_hash') &&
+                        !['owner_id', 'user_id', 'generated_for', 'id'].contains(field.key)).toList();
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Text('Taarifa ${rowEntry.key + 1}', style: const TextStyle(color: Color(0xFF86EFAC), fontWeight: FontWeight.bold)),
+                          ...visible.map((field) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Expanded(flex: 4, child: Text(labelFor(field.key), style: const TextStyle(color: Colors.white60, fontSize: 12))),
+                              Expanded(flex: 6, child: SelectableText(displayValue(field.value), textAlign: TextAlign.end)),
+                            ]),
+                          )),
+                          const Divider(),
+                        ]),
+                      );
+                    }).toList(),
+              ),
+            );
+          }),
+          Padding(
+            padding: EdgeInsets.all(12),
+            child: Text(tr("Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti."),
+              textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportCount extends StatelessWidget {
+  const _ReportCount({required this.label, required this.count, required this.icon});
+  final String label;
+  final int count;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 145,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: const Color(0xFF202329), borderRadius: BorderRadius.circular(12)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: const Color(0xFF86EFAC)),
+      const SizedBox(height: 8),
+      Text(tr("$count"), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+      Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+    ]),
+  );
+}
+
+
+class AdminSecurityPage extends StatefulWidget {
+  const AdminSecurityPage({super.key});
+
+  @override
+  State<AdminSecurityPage> createState() => _AdminSecurityPageState();
+}
+
+class _AdminSecurityPageState extends State<AdminSecurityPage> {
+  final oldPassword = TextEditingController();
+  final newPassword = TextEditingController();
+  final confirmPassword = TextEditingController();
+  bool saving = false;
+  bool hideFields = true;
+  bool oldPasswordVerified = false;
+  bool verifyingOldPassword = false;
+
+  @override
+  void dispose() {
+    oldPassword.dispose();
+    newPassword.dispose();
+    confirmPassword.dispose();
+    super.dispose();
+  }
+
+  Future<void> verifyOldPassword() async {
+    final auth = Supabase.instance.client.auth;
+    final user = auth.currentUser;
+    if (user == null || (user.email ?? '').isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Ingia tena kwenye akaunti yako kwanza."))),
+      );
+      return;
+    }
+    if (oldPassword.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Weka password yako ya zamani kwanza."))),
+      );
+      return;
+    }
+    setState(() => verifyingOldPassword = true);
+    try {
+      await auth.signInWithPassword(email: user.email!, password: oldPassword.text);
+      if (!mounted) return;
+      setState(() => oldPasswordVerified = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Password ya zamani imethibitishwa. Sasa weka password mpya."))),
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => oldPasswordVerified = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Password ya zamani si sahihi: ${e.message}')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Imeshindikana kuthibitisha password ya zamani: $e"))),
+      );
+    } finally {
+      if (mounted) setState(() => verifyingOldPassword = false);
+    }
+  }
+
+  Future<void> changePassword() async {
+    final auth = Supabase.instance.client.auth;
+    final user = auth.currentUser;
+    if (user == null || (user.email ?? '').isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Ingia tena kwenye akaunti yako kwanza."))),
+      );
+      return;
+    }
+    if (!oldPasswordVerified) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Thibitisha password ya zamani kwanza."))),
+      );
+      return;
+    }
+    if (newPassword.text.length < 6 ||
+        newPassword.text != confirmPassword.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Weka password mpya ya angalau herufi/namba 6 na zirudie zifanane."))),
+      );
+      return;
+    }
+    if (oldPassword.text == newPassword.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Password mpya lazima iwe tofauti na ya zamani."))),
+      );
+      return;
+    }
+    setState(() => saving = true);
+    try {
+      // The old password was verified in the first step before showing the new-password fields.
+      await auth.updateUser(UserAttributes(password: newPassword.text));
+      if (!mounted) return;
+      oldPassword.clear();
+      newPassword.clear();
+      confirmPassword.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Password ya akaunti imebadilishwa kikamilifu."))),
+      );
+    } on AuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana: ${e.message}')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr("Imeshindikana kubadilisha password: $e"))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr("USALAMA WA AKAUNTI YA ADMIN"))),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.lock_outline, size: 34, color: Color(0xFF86EFAC)),
+              const SizedBox(height: 8),
+              Text(tr("BADILISHA PASSWORD"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+              const SizedBox(height: 6),
+              Text('Akaunti: ${user?.email ?? 'Haijaingia'}', style: const TextStyle(color: Colors.white70)),
+              const SizedBox(height: 14),
+              TextField(
+                controller: oldPassword,
+                obscureText: hideFields,
+                onChanged: (_) => setState(() {
+                  oldPasswordVerified = false;
+                  newPassword.clear();
+                  confirmPassword.clear();
+                }),
+                decoration: InputDecoration(labelText: tr("Hatua ya 1: Password ya zamani")),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                onPressed: (saving || verifyingOldPassword || oldPasswordVerified) ? null : verifyOldPassword,
+                icon: verifyingOldPassword
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.verified_user),
+                label: Text(verifyingOldPassword ? 'INATHIBITISHA...' : oldPasswordVerified ? 'PASSWORD YA ZAMANI IMETHIBITISHWA' : 'THIBITISHA PASSWORD YA ZAMANI'),
+              )),
+              if (oldPasswordVerified) ...[
+                const SizedBox(height: 14),
+                const Divider(),
+                Text(tr("Hatua ya 2: Weka password mpya"), style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF86EFAC))),
+                const SizedBox(height: 10),
+                TextField(controller: newPassword, obscureText: hideFields,
+                  decoration: InputDecoration(labelText: tr("Password mpya (angalau herufi/namba 6)"))),
+                const SizedBox(height: 10),
+                TextField(controller: confirmPassword, obscureText: hideFields,
+                  decoration: InputDecoration(labelText: tr("Rudia password mpya"))),
+                Align(alignment: Alignment.centerRight, child: TextButton.icon(
+                  onPressed: () => setState(() => hideFields = !hideFields),
+                  icon: Icon(hideFields ? Icons.visibility : Icons.visibility_off),
+                  label: Text(hideFields ? 'ONYESHA' : 'FICHA'),
+                )),
+                SizedBox(width: double.infinity, child: FilledButton.icon(
+                  onPressed: saving ? null : changePassword,
+                  icon: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
+                  label: Text(saving ? 'INABADILISHA...' : 'BADILISHA PASSWORD'),
+                )),
+              ],
+            ]),
+          )),
+          const SizedBox(height: 14),
+          Padding(
+            padding: EdgeInsets.all(10),
+            child: Text(tr("Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group."),
+              style: TextStyle(color: Colors.white70, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class GroupAdminDashboardPage extends StatefulWidget {
+  const GroupAdminDashboardPage({super.key, required this.groupId, required this.groupName});
+  final String groupId;
+  final String groupName;
+
+  @override
+  State<GroupAdminDashboardPage> createState() => _GroupAdminDashboardPageState();
+}
+
+class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
+  late Future<Map<String, dynamic>> dashboardFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    dashboardFuture = loadDashboard();
+  }
+
+  Future<Map<String, dynamic>> loadDashboard() async {
+    final client = Supabase.instance.client;
+    final members = await client.from('group_members')
+        .select('id,role,joined_at')
+        .eq('group_id', widget.groupId)
+        .order('joined_at', ascending: false);
+    final tournaments = await client.from('tournaments')
+        .select('id,title,game,status,created_at,join_code')
+        .eq('group_id', widget.groupId)
+        .order('created_at', ascending: false);
+    List<Map<String, dynamic>> matches = [];
+    if (tournaments.isNotEmpty) {
+      final ids = tournaments.map((item) => item['id'].toString()).toList();
+      final rows = await client.from('tournament_matches')
+          .select('id,tournament_id,round_name,match_number,scheduled_at,status,score_a,score_b')
+          .inFilter('tournament_id', ids)
+          .order('scheduled_at', ascending: true)
+          .limit(30);
+      matches = List<Map<String, dynamic>>.from(rows);
+    }
+    return {
+      'members': List<Map<String, dynamic>>.from(members),
+      'tournaments': List<Map<String, dynamic>>.from(tournaments),
+      'matches': matches,
+    };
+  }
+
+  Future<void> removeDashboardMember(String userId, String memberLabel) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr("Ondoa mwanachama?")),
+        content: Text(tr("Una uhakika unataka kumwondoa $memberLabel kwenye group hili?")),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr("Ghairi"))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr("ONDOA MWANACHAMA")),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    try {
+      await Supabase.instance.client.rpc('remove_group_member', params: {
+        'p_group_id': widget.groupId,
+        'p_user_id': userId,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("$memberLabel ameondolewa kwenye group."))),
+      );
+      await refreshDashboard();
+    } on PostgrestException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Imeshindikana kuondoa mwanachama: ${error.message}')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Hitilafu wakati wa kuondoa mwanachama: $error')),
+      );
+    }
+  }
+
+  Future<void> refreshDashboard() async {
+    setState(() => dashboardFuture = loadDashboard());
+    await dashboardFuture;
+  }
+
+  Future<void> deleteMatch(String matchId, String matchLabel) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr("Futa mechi/tukio?")),
+        content: Text(tr("Una uhakika unataka kufuta \"$matchLabel\"? Hatua hii haiwezi kurudishwa.")),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr("Ghairi"))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr("FUTA")),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.from('tournament_matches').delete().eq('id', matchId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr("Mechi/tukio limefutwa."))),
+      );
+      await refreshDashboard();
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Imeshindikana kufuta mechi: ${error.message}')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Hitilafu wakati wa kufuta mechi: $error')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tr("ADMIN DASHBOARD")),
+        actions: [
+          IconButton(
+            tooltip: tr("Usalama wa akaunti / Badilisha password"),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AdminSecurityPage()),
+            ),
+            icon: const Icon(Icons.security),
+          ),
+          IconButton(
+            tooltip: tr("Refresh"),
+            onPressed: refreshDashboard,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: dashboardFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline, size: 42, color: Colors.orange),
+                    const SizedBox(height: 10),
+                    Text('Imeshindikana kupakia taarifa za Admin: ${snapshot.error}'),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(onPressed: refreshDashboard, icon: const Icon(Icons.refresh), label: Text(tr("JARIBU TENA"))),
+                  ],
+                ),
+              ),
+            );
+          }
+          final data = snapshot.data ?? {};
+          final members = data['members'] as List<Map<String, dynamic>>? ?? [];
+          final tournaments = data['tournaments'] as List<Map<String, dynamic>>? ?? [];
+          final matches = data['matches'] as List<Map<String, dynamic>>? ?? [];
+          final admins = members.where((m) => ['owner', 'admin'].contains(m['role'])).length;
+          final active = tournaments.where((t) => (t['status']?.toString() ?? '').toLowerCase() == 'active').length;
+          String tournamentName(dynamic id) {
+            final found = tournaments.where((t) => t['id'].toString() == id.toString());
+            return found.isEmpty ? 'Mashindano' : found.first['title']?.toString() ?? 'Mashindano';
+          }
+          return RefreshIndicator(
+            onRefresh: refreshDashboard,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr("KARIBU KWENYE PANELI YA ADMIN"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                        const SizedBox(height: 6),
+                        Text('Group: ${widget.groupName}', style: const TextStyle(color: Colors.white70)),
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 10, runSpacing: 10, children: [
+                          _ReportCount(label: 'Wanachama', count: members.length, icon: Icons.groups),
+                          _ReportCount(label: 'Admins', count: admins, icon: Icons.admin_panel_settings),
+                          _ReportCount(label: 'Mashindano', count: tournaments.length, icon: Icons.emoji_events),
+                          _ReportCount(label: 'Yanayoendelea', count: active, icon: Icons.play_circle),
+                          _ReportCount(label: 'Mechi', count: matches.length, icon: Icons.sports_esports),
+                        ]),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TournamentsPage())),
+                  icon: const Icon(Icons.add),
+                  label: Text(tr("SIMAMIA / UNDA MASHINDANO")),
+                ),
+                const SizedBox(height: 18),
+                Text(tr("MATUKIO YA MASHINDANO"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (tournaments.isEmpty)
+                  Card(child: ListTile(leading: Icon(Icons.event_busy), title: Text(tr("Hakuna mashindano bado")), subtitle: Text(tr("Tumia kitufe hapo juu kuunda mashindano ya group hili."))))
+                else
+                  ...tournaments.map((t) => Card(
+                    child: ListTile(
+                      leading: const CircleAvatar(child: Icon(Icons.emoji_events)),
+                      title: Text(t['title']?.toString() ?? 'Mashindano'),
+                      subtitle: Text('${t['game'] ?? 'Mchezo'} • Hali: ${t['status'] ?? 'Haijatajwa'} • Code: ${t['join_code'] ?? '-'}'),
+                      isThreeLine: true,
+                    ),
+                  )),
+                const SizedBox(height: 18),
+                Text(tr("MECHI ZINAZOFUATA / MATUKIO"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (matches.isEmpty)
+                  Card(child: ListTile(leading: Icon(Icons.event_note), title: Text(tr("Hakuna mechi zilizopangwa")), subtitle: Text(tr("Mechi zitaonekana hapa zikishapangwa kwenye mashindano."))))
+                else
+                  ...matches.map((m) => Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.sports_esports),
+                      title: Text('${tournamentName(m['tournament_id'])} • ${m['round_name'] ?? 'Mechi'} #${m['match_number'] ?? ''}'),
+                      subtitle: Text('Muda: ${m['scheduled_at'] ?? 'Bado haujapangwa'}\nHali: ${m['status'] ?? 'Inasubiri'} • Matokeo: ${m['score_a'] ?? '-'} : ${m['score_b'] ?? '-'}'),
+                      isThreeLine: true,
+                      trailing: IconButton(
+                        tooltip: tr("Futa mechi/tukio"),
+                        icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+                        onPressed: () => deleteMatch(
+                          m['id'].toString(),
+                          '${tournamentName(m['tournament_id'])} • Mechi #${m['match_number'] ?? ''}',
+                        ),
+                      ),
+                    ),
+                  )),
+                const SizedBox(height: 18),
+                Text(tr("WANACHAMA WA GROUP"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                ...members.map((m) {
+                  final memberId = m['user_id']?.toString() ?? '';
+                  final memberRole = m['role']?.toString() ?? 'player';
+                  final memberLabel = 'Mwanachama • ${memberId.length > 8 ? memberId.substring(0, 8) : memberId}';
+                  return Card(
+                    child: ListTile(
+                      leading: Icon(memberRole == 'owner' ? Icons.verified_user : memberRole == 'admin' ? Icons.admin_panel_settings : Icons.person),
+                      title: Text(memberLabel),
+                      subtitle: Text('Nafasi: $memberRole • Alijiunga: ${m['joined_at'] ?? '-'}'),
+                      trailing: memberRole == 'owner' ? Chip(label: Text(tr("OWNER"))) : IconButton(
+                        tooltip: tr("Ondoa mwanachama"),
+                        icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFEF4444)),
+                        onPressed: memberId.isEmpty ? null : () => removeDashboardMember(memberId, memberLabel),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class GroupsPage extends StatefulWidget {
+  const GroupsPage({super.key});
+  @override
+  State<GroupsPage> createState() => _GroupsPageState();
+}
+
+class _GroupsPageState extends State<GroupsPage> {
+  final nameController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final codeController = TextEditingController();
+  bool loading = false;
+  List<Map<String, dynamic>> groups = [];
+  final Set<String> backingUpGroups = {};
+  final Set<String> unlockedAdminGroups = {};
+
+  @override
+  void initState() { super.initState(); loadGroups(); }
+  @override
+  void dispose() {
+    nameController.dispose(); descriptionController.dispose(); codeController.dispose(); super.dispose();
+  }
+  void message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(value)));
+  }
+  Future<void> loadGroups() async {
+    if (!supabaseReady || Supabase.instance.client.auth.currentUser == null) return;
+    setState(() => loading = true);
+    try {
+      final rows = await Supabase.instance.client.from('group_members')
+        .select('group_id,role,groups(name,description,invite_code,owner_id)')
+        .eq('user_id', Supabase.instance.client.auth.currentUser!.id)
+        .order('joined_at', ascending: false);
+      if (mounted) setState(() => groups = List<Map<String, dynamic>>.from(rows));
+    } catch (e) { message('Imeshindikana kupakia groups: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> createGroup() async {
+    final name = nameController.text.trim();
+    if (name.length < 3) { message('Jina la group liwe na herufi angalau 3.'); return; }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.rpc('create_group', params: {
+        'p_name': name, 'p_description': descriptionController.text.trim(),
+      });
+      nameController.clear(); descriptionController.clear();
+      message('Group limeundwa! Wewe ni Admin/Owner.');
+      await loadGroups();
+    } on PostgrestException catch (e) { message('Imeshindikana kuunda group: ${e.message}'); }
+    catch (e) { message('Hitilafu: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> joinGroup() async {
+    final code = codeController.text.trim().toUpperCase();
+    if (code.isEmpty) { message('Weka Invite Code.'); return; }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.rpc('join_group', params: {'p_invite_code': code});
+      codeController.clear(); message('Umejiunga na group kikamilifu.');
+      await loadGroups();
+    } on PostgrestException catch (e) { message('Imeshindikana kujiunga: ${e.message}'); }
+    catch (e) { message('Hitilafu: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> removeMember(String groupId, String userId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr("Ondoa mwanachama?")),
+        content: Text(tr("Mwanachama huyu ataondolewa kwenye group hili.")),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr("Ghairi"))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(tr("Ondoa")),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('remove_group_member', params: {
+        'p_group_id': groupId, 'p_user_id': userId,
+      });
+      message('Mwanachama ameondolewa.');
+      await loadGroups();
+    } catch (e) { message('Imeshindikana kuondoa mwanachama: $e'); }
+  }
+
+  Future<void> leaveGroup(String groupId, String groupName) async {
+    final confirm = await showPassThroughDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr("Ondoka kwenye group?")),
+        content: SelectableText(tr("Utaondolewa kwenye \"$groupName\" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.")),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr("Ghairi"))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF97316)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(tr("Ondoka")),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('leave_group', params: {'p_group_id': groupId});
+      message('Umeondoka kwenye group.');
+      await loadGroups();
+    } catch (e) { message('Imeshindikana kuondoka: $e'); }
+  }
+
+  Future<void> deleteGroup(String groupId, String groupName) async {
+    // Keep the entire flow inside try/catch so a failed network/database
+    // request always produces a visible message instead of a silent button.
+    try {
+      final confirm = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr("Futa group lote?")),
+          content: SelectableText(tr("Una uhakika unataka kufuta \"$groupName\"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa."),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(tr("Ghairi")),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(tr("Futa kabisa")),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true || !mounted) return;
+
+      await Supabase.instance.client.rpc(
+        'delete_group',
+        params: {'p_group_id': groupId},
+      );
+
+      if (!mounted) return;
+      message('Group "$groupName" limefutwa kikamilifu.');
+      await loadGroups();
+    } on PostgrestException catch (e) {
+      message('Imeshindikana kufuta group: ${e.message}');
+    } catch (e) {
+      message('Imeshindikana kufuta group: $e');
+    }
+  }
+
+  Future<void> createGroupBackup(String groupId, String groupName) async {
+    if (backingUpGroups.contains(groupId)) return;
+    setState(() => backingUpGroups.add(groupId));
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'create-backup',
+        body: {'scope': 'group', 'group_id': groupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true || data['download_url'] == null) {
+        throw Exception(data is Map ? (data['error'] ?? 'Backup imeshindwa.') : 'Majibu ya backup si sahihi.');
+      }
+      // Open the human-readable report instead of showing raw JSON.
+      // The original JSON backup remains stored for the restore process.
+      final viewLink = data['view_url']?.toString();
+      final reportData = data['report_data'];
+      if (reportData is! Map) {
+        throw Exception('Taarifa za jedwali hazijarudishwa na server. Tafadhali jaribu tena.');
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => BackupReportPage(
+          groupName: groupName,
+          reportData: Map<String, dynamic>.from(reportData),
+        ),
+      ));
+    } on FunctionException catch (e) {
+      message('Backup imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Backup imeshindwa: $e');
+    } finally {
+      if (mounted) setState(() => backingUpGroups.remove(groupId));
+    }
+  }
+
+  Future<void> setGroupAdmin(String groupId, String userId, bool makeAdmin) async {
+    try {
+      await Supabase.instance.client.rpc('set_group_admin', params: {
+        'p_group_id': groupId,
+        'p_user_id': userId,
+        'p_make_admin': makeAdmin,
+      });
+      message(makeAdmin ? 'Mwanachama amekuwa Admin wa group hili.' : 'Ruhusa za Admin zimeondolewa.');
+      await loadGroups();
+    } catch (e) {
+      message('Imeshindikana kubadilisha role: $e');
+    }
+  }
+
+  Future<void> transferOwnership(String groupId, String userId, String groupName) async {
+    final confirm = await showPassThroughDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr("Hamisha umiliki wa group?")),
+        content: SelectableText(tr("Unahamisha umiliki wa \"$groupName\" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.")),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr("Ghairi"))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr("Hamisha umiliki"))),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('transfer_group_ownership', params: {
+        'p_group_id': groupId,
+        'p_new_owner_id': userId,
+      });
+      message('Umiliki wa group umehamishwa kikamilifu.');
+      await loadGroups();
+    } catch (e) {
+      message('Imeshindikana kuhamisha umiliki: $e');
+    }
+  }
+
+  Future<void> unlockGroupAdmin(String groupId, String groupName) async {
+    try {
+      final verified = await _confirmCurrentAdminPassword(
+        context,
+        title: 'ADMIN SALAMA • $groupName',
+        description: 'Ingiza password ya akaunti yako ya Admin ili kufungua dashboard ya group hili.',
+      );
+      if (verified == true && mounted) {
+        message('Password imekubaliwa. Unafungua ukurasa wa Admin...');
+        await Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => GroupAdminDashboardPage(
+            groupId: groupId,
+            groupName: groupName,
+          ),
+        ));
+      }
+    } catch (e) {
+      message('Imeshindikana kuthibitisha password: $e');
+    }
+  }
+
+  Future<void> manageGroupAdminPin(String groupId, String groupName) async {
+    final client = Supabase.instance.client;
+    final oldPin = TextEditingController();
+    final newPin = TextEditingController();
+    final confirmPin = TextEditingController();
+    var saving = false;
+
+    try {
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: Text(tr("Usalama wa Admin • $groupName")),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasPin) ...[
+                    Text(tr("Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.")),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: oldPin,
+                      obscureText: true,
+                      keyboardType: TextInputType.visiblePassword,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(labelText: tr("PIN/Password ya sasa")),
+                    ),
+                    const SizedBox(height: 10),
+                  ] else
+                    Text(tr("Weka PIN au password ya kwanza ya Admin wa group hili.")),
+                  TextField(
+                    controller: newPin,
+                    obscureText: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(labelText: tr("PIN/Password mpya (herufi, namba au alama 6+)")),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: confirmPin,
+                    obscureText: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(labelText: tr("Rudia PIN/Password mpya")),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
+                child: Text(tr("Ghairi")),
+              ),
+              FilledButton(
+                onPressed: saving ? null : () async {
+                  if (newPin.text.trim().length < 6 ||
+                      newPin.text != confirmPin.text ||
+                      (hasPin && oldPin.text.isEmpty)) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      SnackBar(content: Text(tr("PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane."))),
+                    );
+                    return;
+                  }
+
+                  updateDialog(() => saving = true);
+                  try {
+                    if (hasPin) {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': oldPin.text,
+                      }) as bool;
+                      if (!valid) {
+                        throw Exception('PIN/Password ya sasa si sahihi.');
+                      }
+                    }
+
+                    await client.rpc('set_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': newPin.text,
+                    });
+
+                    if (!dialogContext.mounted) return;
+                    Navigator.of(dialogContext).pop(true);
+                    message('PIN ya Admin wa "$groupName" imehifadhiwa kikamilifu.');
+                  } catch (e) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() => saving = false);
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        SnackBar(content: CopyableMessage('Imeshindikana kuhifadhi PIN: $e')),
+                      );
+                    }
+                  }
+                },
+                child: Text(saving ? 'INAHIFADHI...' : 'HIFADHI'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      message('Imeshindikana kufungua mipangilio ya PIN: $e');
+    } finally {
+      oldPin.dispose();
+      newPin.dispose();
+      confirmPin.dispose();
+    }
+  }
+
+  Future<void> restoreGroupBackup(String backupId) async {
+    final confirm = await showPassThroughDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr("Rejesha backup ya Group?")),
+        content: Text(tr("Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.")),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr("Ghairi"))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr("Rejesha sasa"))),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'restore-backup',
+        body: {'backup_id': backupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map ? (data['error'] ?? 'Restore imeshindwa.') : 'Majibu ya restore si sahihi.');
+      }
+      message(data['message']?.toString() ?? 'Backup imerejeshwa.');
+      await loadGroups();
+    } on FunctionException catch (e) {
+      message('Restore imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Restore imeshindwa: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr("GROUPS ZANGU"))),
+      body: !signedIn
+        ? Padding(padding: EdgeInsets.all(18),
+            child: EmptyState(message: 'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.'))
+        : ListView(padding: const EdgeInsets.all(16), children: [
+          Text(tr("CREATE GROUP"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          TextField(controller: nameController, decoration: InputDecoration(labelText: tr("Jina la group"))),
+          const SizedBox(height: 10),
+          TextField(controller: descriptionController, maxLines: 2,
+            decoration: InputDecoration(labelText: tr("Maelezo (si lazima)"))),
+          const SizedBox(height: 10),
+          FilledButton.icon(onPressed: loading ? null : createGroup,
+            icon: const Icon(Icons.add_circle_outline), label: Text(tr("Create Group — kuwa Admin"))),
+          const Divider(height: 30),
+          Text(tr("JOIN GROUP"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          TextField(controller: codeController, textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(labelText: tr("Group Invite Code"), hintText: 'GRP-XXXXXXXX')),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(onPressed: loading ? null : joinGroup,
+            icon: const Icon(Icons.login), label: Text(tr("Join Group"))),
+          const Divider(height: 30),
+          SectionTitle(title: tr('BACKUP ZILIZOHIFADHIWA')),
+          const SizedBox(height: 8),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: Supabase.instance.client.from('backup_export_requests')
+              .select('id,created_at,restored_at,restore_count')
+              .eq('requested_by', Supabase.instance.client.auth.currentUser!.id)
+              .eq('scope', 'group')
+              .eq('status', 'ready')
+              .order('created_at', ascending: false)
+              .limit(10),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Text('Backup history haijapatikana: ${snapshot.error}');
+              }
+              final backups = snapshot.data ?? [];
+              if (backups.isEmpty) {
+                return Text(tr("Hakuna backup za Group zilizohifadhiwa bado."),
+                  style: TextStyle(color: Colors.white60));
+              }
+              return Column(children: backups.map((backup) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.backup, color: Color(0xFF86EFAC)),
+                  title: Text('Backup • ${backup['created_at']?.toString().substring(0, 10) ?? ''}'),
+                  subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
+                  trailing: FilledButton.tonal(
+                    onPressed: () => restoreGroupBackup(backup['id'].toString()),
+                    child: Text(tr("REJESHA")),
+                  ),
+                ),
+              )).toList());
+            },
+          ),
+          const Divider(height: 28),
+          SectionTitle(title: tr('GROUPS ULIZOJIUNGA')),
+          const SizedBox(height: 10),
+          if (loading) const Center(child: CircularProgressIndicator()),
+          if (!loading && groups.isEmpty) EmptyState(message: tr('Bado hujaunda au kujiunga na group.')),
+          ...groups.map((entry) {
+            final group = entry['groups'] as Map<String, dynamic>? ?? {};
+            final groupId = entry['group_id'].toString();
+            final role = entry['role']?.toString() ?? 'player';
+            final isAdmin = role == 'owner' || role == 'admin';
+            final isOwner = role == 'owner';
+            return Card(
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFF16A34A).withValues(alpha: .18),
+                  child: Icon(isAdmin ? Icons.admin_panel_settings : Icons.groups,
+                    color: const Color(0xFF86EFAC))),
+                title: Text(group['name']?.toString() ?? 'Group'),
+                subtitle: Text(isAdmin ? 'OWNER / ADMIN' : role.toUpperCase()),
+                children: [
+                  if (isAdmin)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
+                    ),
+                  if (isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => manageGroupAdminPin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_outline),
+                          label: Text(tr("WEKA / BADILI PIN YA ADMIN (OWNER)")),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && !unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => unlockGroupAdmin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_open),
+                          label: Text(tr("INGIA ADMIN • WEKA PIN")),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() => unlockedAdminGroups.remove(groupId)),
+                        icon: const Icon(Icons.lock),
+                        label: Text(tr("FUNGA ADMIN")),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: backingUpGroups.contains(groupId)
+                              ? null
+                              : () => createGroupBackup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: backingUpGroups.contains(groupId)
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.cloud_download_outlined),
+                          label: Text(backingUpGroups.contains(groupId) ? 'INATENGENEZA BACKUP...' : 'ANGALIA TAARIFA ZA BACKUP'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: Supabase.instance.client.from('group_members')
+                        .select('user_id,role')
+                        .eq('group_id', groupId)
+                        .order('joined_at'),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return Padding(
+                            padding: EdgeInsets.all(12),
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        if (snapshot.hasError) {
+                          return Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text('Imeshindikana kupakia wanachama: ${snapshot.error}'),
+                          );
+                        }
+                        final members = snapshot.data ?? [];
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Card(
+                              margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                              child: ListTile(
+                                leading: const CircleAvatar(
+                                  child: Icon(Icons.groups_2, color: Color(0xFF86EFAC)),
+                                ),
+                                title: Text(tr("Wachezaji waliojisajili kwenye group")),
+                                subtitle: Text('${members.length} wanachama'),
+                                trailing: Text('${members.length}',
+                                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text(tr("ORODHA YA WANACHAMA"),
+                                style: TextStyle(fontWeight: FontWeight.w900)),
+                            ),
+                            ...members.map((member) {
+                            final memberId = member['user_id'].toString();
+                            final memberRole = member['role'].toString();
+                            final canRemove = memberId != Supabase.instance.client.auth.currentUser?.id &&
+                              memberRole != 'owner' &&
+                              (isOwner || memberRole == 'player');
+                            return ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.person_outline),
+                              title: Text('Mchezaji ${memberId.substring(0, 8)}…'),
+                              subtitle: Text(memberRole.toUpperCase()),
+                              trailing: isOwner && memberId != Supabase.instance.client.auth.currentUser?.id
+                                ? PopupMenuButton<String>(
+                                    tooltip: tr("Simamia mwanachama"),
+                                    onSelected: (action) {
+                                      if (action == 'promote') setGroupAdmin(groupId, memberId, true);
+                                      if (action == 'demote') setGroupAdmin(groupId, memberId, false);
+                                      if (action == 'transfer') transferOwnership(
+                                        groupId, memberId, group['name']?.toString() ?? 'Group');
+                                      if (action == 'remove') removeMember(groupId, memberId);
+                                    },
+                                    itemBuilder: (_) => [
+                                      if (memberRole == 'player')
+                                        PopupMenuItem(value: 'promote', child: Text(tr("Mteue Admin"))),
+                                      if (memberRole == 'admin')
+                                        PopupMenuItem(value: 'demote', child: Text(tr("Mshushe kuwa Player"))),
+                                      PopupMenuItem(value: 'transfer', child: Text(tr("Hamisha umiliki hapa"))),
+                                      if (memberRole != 'owner')
+                                        PopupMenuItem(value: 'remove', child: Text(tr("Ondoa kwenye group"))),
+                                    ],
+                                  )
+                                : canRemove ? IconButton(
+                                    tooltip: tr("Ondoa mwanachama"),
+                                    icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFF97316)),
+                                    onPressed: () => removeMember(groupId, memberId),
+                                  ) : null,
+                            );
+                          }),
+                          ],
+                        );
+                      },
+                    ),
+                  if (!isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => leaveGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.logout, color: Color(0xFFF97316)),
+                          label: Text(tr("LEAVE GROUP"), style: TextStyle(color: Color(0xFFF97316))),
+                        ),
+                      ),
+                    ),
+                  if (isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => deleteGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.delete_forever, color: Color(0xFFEF4444)),
+                          label: Text(tr("FUTA GROUP ZIMA"), style: TextStyle(color: Color(0xFFEF4444))),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ]),
+    );
+  }
+}
+class AccountPage extends StatefulWidget {
+  const AccountPage({super.key});
+
+  @override
+  State<AccountPage> createState() => _AccountPageState();
+}
+
+class _AccountPageState extends State<AccountPage> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final nameController = TextEditingController();
+  bool isSignUp = true;
+  bool loading = false;
+  bool hidePassword = true;
+  bool uploadingAvatar = false;
+  String? avatarUrl;
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final playerName = nameController.text.trim();
+
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email sahihi.');
+      return;
+    }
+    if (password.length < 6) {
+      showMessage('Password iwe na angalau herufi/namba 6.');
+      return;
+    }
+    if (isSignUp && playerName.length < 2) {
+      showMessage('Weka jina la mchezaji lenye angalau herufi 2.');
+      return;
+    }
+
+    setState(() => loading = true);
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (isSignUp) {
+        final response = await auth.signUp(
+          email: email,
+          password: password,
+          data: {'display_name': playerName},
+        );
+        if (response.session != null) {
+          showMessage('Akaunti imefunguliwa na umeingia. Karibu KICK OFF AND WINS!');
+          if (mounted) setState(() => isSignUp = false);
+        } else {
+          showMessage('Usajili umepokelewa. Fungua email yako uthibitishe akaunti, kisha ingia.');
+        }
+      } else {
+        await auth.signInWithPassword(email: email, password: password);
+        showMessage('Umeingia kikamilifu.');
+      }
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kuwasiliana na server: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> sendPasswordReset() async {
+    final email = emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email yako kwanza ili tutume link ya kubadilisha password.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: Uri.base.origin + Uri.base.path,
+      );
+      showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kutuma link: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> showPasswordUpdateDialog() async {
+    final controller = TextEditingController();
+    String? errorText;
+    await showPassThroughDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: Text(tr("Weka password mpya")),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: tr("Password mpya"),
+              helperText: 'Tumia angalau herufi/namba 6.',
+              errorText: errorText,
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () async {
+                if (controller.text.length < 6) {
+                  updateDialog(() => errorText = 'Password iwe na angalau 6.');
+                  return;
+                }
+                try {
+                  await Supabase.instance.client.auth.updateUser(
+                    UserAttributes(password: controller.text),
+                  );
+                  if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                  showMessage('Password imebadilishwa kikamilifu. Sasa unaweza kuingia.');
+                } on AuthException catch (error) {
+                  updateDialog(() => errorText = error.message);
+                } catch (error) {
+                  updateDialog(() => errorText = 'Imeshindikana: $error');
+                }
+              },
+              child: Text(tr("Hifadhi password")),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+  }
+
+  Future<void> uploadAvatar() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null) return;
+      setState(() => uploadingAvatar = true);
+      final extension = picked.path.split('.').last.toLowerCase();
+      final mimeType = switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+      final safeExtension = ['png', 'webp'].contains(extension) ? extension : 'jpg';
+      final path = '${user.id}/avatar.$safeExtension';
+      await Supabase.instance.client.storage.from('game-assets').uploadBinary(
+        path,
+        await picked.readAsBytes(),
+        fileOptions: FileOptions(
+          upsert: true,
+          contentType: mimeType,
+          cacheControl: '3600',
+        ),
+      );
+      final url = Supabase.instance.client.storage.from('game-assets').getPublicUrl(path);
+      if (mounted) setState(() => avatarUrl = url);
+      showMessage('Picha imehifadhiwa kwenye cloud.');
+    } on StorageException catch (error) {
+      showMessage('Storage: ${error.message}');
+    } catch (error) {
+      showMessage('Imeshindikana kupakia picha: $error');
+    } finally {
+      if (mounted) setState(() => uploadingAvatar = false);
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = supabaseReady ? Supabase.instance.client.auth.currentUser : null;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr("Akaunti"))),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          if (user != null) ...[
+            Center(
+              child: CircleAvatar(
+                radius: 42,
+                backgroundColor: const Color(0xFF16A34A),
+                backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl!),
+                child: avatarUrl == null
+                    ? const Icon(Icons.person, size: 44, color: Colors.white)
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(child: Text(user.email ?? 'Mchezaji')),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: uploadingAvatar ? null : uploadAvatar,
+              icon: uploadingAvatar
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.cloud_upload_outlined),
+              label: Text(uploadingAvatar ? 'Inapakia picha...' : 'Pakia picha ya profile'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GroupsPage()),
+              ),
+              icon: const Icon(Icons.groups_2),
+              label: Text(tr("Groups zangu / Create Group")),
+            ),
+            const SizedBox(height: 10),
+            FilledButton(
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+                if (mounted) setState(() {});
+              },
+              child: Text(tr("Toka kwenye akaunti")),
+            ),
+          ] else ...[
+            Text(isSignUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti',
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            Text(tr("Akaunti moja kwa mashindano, timu na Match Rooms.")),
+            const SizedBox(height: 20),
+            if (isSignUp) ...[
+              TextField(controller: nameController, decoration: InputDecoration(labelText: tr("Jina la mchezaji"))),
+              const SizedBox(height: 12),
+            ],
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(labelText: tr("Email")),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordController,
+              obscureText: hidePassword,
+              decoration: InputDecoration(
+                labelText: tr("Password"),
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => hidePassword = !hidePassword),
+                  icon: Icon(hidePassword ? Icons.visibility : Icons.visibility_off),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              onPressed: loading ? null : submit,
+              child: Text(loading ? 'Subiri...' : (isSignUp ? 'Jisajili' : 'Ingia')),
+            ),
+            TextButton(
+              onPressed: () => setState(() => isSignUp = !isSignUp),
+              child: Text(isSignUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),
+            ),
+            if (!isSignUp)
+              TextButton(
+                onPressed: loading ? null : sendPasswordReset,
+                child: Text(tr("Umesahau password? / Forgot Password")),
+              ),
+            if (!supabaseReady)
+              Text(tr("Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build."),
+                style: TextStyle(color: Color(0xFFFDE68A), fontSize: 12)),
+          ],
+        ],
+      ),
+    );
+  }
+})),
+              DropdownMenuItem(value: 'KSH', child: Text('KSH — KSh'))],
+            onChanged: (v) => setDialogState(() => currency = v ?? 'TZS')),
           TextField(controller: title, decoration: InputDecoration(labelText: tr("Jina la zawadi"))),
           TextField(controller: description, decoration: InputDecoration(labelText: tr("Maelezo (hiari)"))),
           if (type == 'cash') TextField(controller: amount, keyboardType: TextInputType.number,
