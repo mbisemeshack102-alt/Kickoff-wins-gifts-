@@ -890,14 +890,9 @@ class _TournamentsPageState extends State<TournamentsPage> {
 
 
 class TournamentMatchRoomPage extends StatefulWidget {
-  const TournamentMatchRoomPage({
-    super.key,
-    required this.tournamentId,
-    required this.tournamentTitle,
-  });
+  const TournamentMatchRoomPage({super.key, required this.tournamentId, required this.tournamentTitle});
   final String tournamentId;
   final String tournamentTitle;
-
   @override
   State<TournamentMatchRoomPage> createState() => _TournamentMatchRoomPageState();
 }
@@ -905,107 +900,267 @@ class TournamentMatchRoomPage extends StatefulWidget {
 class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
   late Future<List<Map<String, dynamic>>> matchRows;
   late Future<int> playerCount;
+  late Future<List<Map<String, dynamic>>> teams;
+  bool isAdmin = false;
+  bool checkingAdmin = true;
 
   @override
   void initState() {
     super.initState();
     matchRows = loadMatches();
     playerCount = loadPlayerCount();
+    teams = loadTeams();
+    checkAdmin();
   }
 
   Future<List<Map<String, dynamic>>> loadMatches() async {
-    final rows = await Supabase.instance.client
-        .from('tournament_matches')
-        .select('id,round_name,match_number,scheduled_at,status,score_a,score_b')
-        .eq('tournament_id', widget.tournamentId)
-        .order('scheduled_at');
+    final rows = await Supabase.instance.client.from('tournament_matches')
+      .select('id,round_name,match_number,scheduled_at,status,score_a,score_b,notes,team_a_id,team_b_id,team_a:teams!tournament_matches_team_a_id_fkey(name),team_b:teams!tournament_matches_team_b_id_fkey(name)')
+      .eq('tournament_id', widget.tournamentId).order('scheduled_at');
     return List<Map<String, dynamic>>.from(rows);
   }
 
   Future<int> loadPlayerCount() async {
-    final rows = await Supabase.instance.client
-        .from('tournament_registrations')
-        .select('id')
-        .eq('tournament_id', widget.tournamentId);
+    final rows = await Supabase.instance.client.from('tournament_registrations')
+      .select('id').eq('tournament_id', widget.tournamentId);
     return (rows as List).length;
+  }
+
+  Future<List<Map<String, dynamic>>> loadTeams() async {
+    final t = await Supabase.instance.client.from('tournaments')
+      .select('group_id').eq('id', widget.tournamentId).single();
+    if (t['group_id'] == null) return [];
+    final rows = await Supabase.instance.client.from('teams')
+      .select('id,name').eq('group_id', t['group_id']).order('name');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> checkAdmin() async {
+    try {
+      final t = await Supabase.instance.client.from('tournaments')
+        .select('group_id').eq('id', widget.tournamentId).single();
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user != null && t['group_id'] != null) {
+        final member = await Supabase.instance.client.from('group_members')
+          .select('role').eq('group_id', t['group_id']).eq('user_id', user.id).maybeSingle();
+        isAdmin = member != null && ['owner', 'admin'].contains(member['role']);
+      }
+    } catch (_) {
+      isAdmin = false;
+    } finally {
+      if (mounted) setState(() => checkingAdmin = false);
+    }
   }
 
   Future<void> refreshRoom() async {
     setState(() {
       matchRows = loadMatches();
       playerCount = loadPlayerCount();
+      teams = loadTeams();
     });
-    await Future.wait([matchRows, playerCount]);
+    await Future.wait([matchRows, playerCount, teams]);
+  }
+
+  void showMessage(String value) {
+    if (mounted) ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: CopyableMessage(value)));
+  }
+
+  Future<void> manageMatch({Map<String, dynamic>? match}) async {
+    final teamRows = await teams;
+    if (!mounted) return;
+    final round = TextEditingController(text: match?['round_name']?.toString() ?? 'Round 1');
+    final number = TextEditingController(text: match?['match_number']?.toString() ?? '1');
+    final scoreA = TextEditingController(text: match?['score_a']?.toString() ?? '');
+    final scoreB = TextEditingController(text: match?['score_b']?.toString() ?? '');
+    final notes = TextEditingController(text: match?['notes']?.toString() ?? '');
+    String status = match?['status']?.toString() ?? 'scheduled';
+    String? teamA = match?['team_a_id']?.toString();
+    String? teamB = match?['team_b_id']?.toString();
+    DateTime? when = DateTime.tryParse(match?['scheduled_at']?.toString() ?? '');
+    final saved = await showDialog<bool>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: Text(match == null ? 'PANGA MECHI' : 'HARIRI MECHI'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: round, decoration: const InputDecoration(labelText: 'Round / Hatua')),
+          const SizedBox(height: 8),
+          TextField(controller: number, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Namba ya mechi')),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            value: teamA, decoration: const InputDecoration(labelText: 'Timu A'),
+            items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
+              ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
+            onChanged: (v) => setDialog(() => teamA = v)),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            value: teamB, decoration: const InputDecoration(labelText: 'Timu B'),
+            items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
+              ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
+            onChanged: (v) => setDialog(() => teamB = v)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.calendar_month),
+            label: Text(when == null ? 'Chagua tarehe na muda' :
+              when!.toLocal().toString().substring(0, 16)),
+            onPressed: () async {
+              final d = await showDatePicker(context: ctx,
+                initialDate: when ?? DateTime.now(),
+                firstDate: DateTime(2020), lastDate: DateTime(2100));
+              if (d == null || !ctx.mounted) return;
+              final tm = await showTimePicker(context: ctx,
+                initialTime: when == null ? TimeOfDay.now() : TimeOfDay.fromDateTime(when!));
+              if (tm != null) setDialog(() => when = DateTime(d.year, d.month, d.day, tm.hour, tm.minute));
+            }),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: status, decoration: const InputDecoration(labelText: 'Hali'),
+            items: const [
+              DropdownMenuItem(value: 'scheduled', child: Text('Imepangwa')),
+              DropdownMenuItem(value: 'live', child: Text('LIVE')),
+              DropdownMenuItem(value: 'completed', child: Text('Imekamilika')),
+              DropdownMenuItem(value: 'postponed', child: Text('Imeahirishwa')),
+              DropdownMenuItem(value: 'cancelled', child: Text('Imefutwa')),
+            ], onChanged: (v) => setDialog(() => status = v ?? status)),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: TextField(controller: scoreA, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Score A'))),
+            const SizedBox(width: 8),
+            Expanded(child: TextField(controller: scoreB, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Score B'))),
+          ]),
+          const SizedBox(height: 8),
+          TextField(controller: notes, maxLength: 1000, minLines: 2, maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Maelezo (hiari)')),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+          FilledButton(onPressed: () async {
+            final n = int.tryParse(number.text.trim());
+            final aText = scoreA.text.trim(), bText = scoreB.text.trim();
+            final a = aText.isEmpty ? null : int.tryParse(aText);
+            final b = bText.isEmpty ? null : int.tryParse(bText);
+            if (round.text.trim().isEmpty || n == null || n < 1 ||
+                (aText.isNotEmpty && (a == null || a < 0)) ||
+                (bText.isNotEmpty && (b == null || b < 0)) ||
+                ((a == null) != (b == null)) || (teamA != null && teamA == teamB)) {
+              showMessage('Kagua taarifa. Scores zote ziwekwe pamoja na timu zisiwe sawa.');
+              return;
+            }
+            try {
+              final user = Supabase.instance.client.auth.currentUser;
+              final data = <String, dynamic>{
+                'round_name': round.text.trim(), 'match_number': n,
+                'team_a_id': teamA, 'team_b_id': teamB,
+                'scheduled_at': when?.toUtc().toIso8601String(),
+                'status': status, 'score_a': a, 'score_b': b,
+                'notes': notes.text.trim(), 'updated_at': DateTime.now().toUtc().toIso8601String(),
+              };
+              if (match == null) {
+                data['tournament_id'] = widget.tournamentId;
+                data['created_by'] = user?.id;
+                await Supabase.instance.client.from('tournament_matches').insert(data);
+              } else {
+                await Supabase.instance.client.from('tournament_matches')
+                  .update(data).eq('id', match['id'].toString());
+              }
+              if (ctx.mounted) Navigator.pop(ctx, true);
+            } catch (e) {
+              showMessage('Imeshindikana kuhifadhi: ' + e.toString());
+            }
+          }, child: const Text('HIFADHI')),
+        ],
+      )));
+    if (saved == true) {
+      await refreshRoom();
+      showMessage('Mechi na ratiba vimehifadhiwa.');
+    }
+    round.dispose(); number.dispose(); scoreA.dispose(); scoreB.dispose(); notes.dispose();
+  }
+
+  Future<void> deleteMatch(String id) async {
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Futa mechi?'),
+      content: const Text('Mechi hii itaondolewa kwenye ratiba.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Futa')),
+      ],
+    ));
+    if (ok != true) return;
+    try {
+      await Supabase.instance.client.from('tournament_matches').delete().eq('id', id);
+      await refreshRoom();
+      showMessage('Mechi imefutwa.');
+    } catch (e) { showMessage('Imeshindikana kufuta: ' + e.toString()); }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('MATCH ROOM')),
-    body: RefreshIndicator(
-      onRefresh: refreshRoom,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(children: [
-                    Icon(Icons.sports_esports, color: Color(0xFFF97316)),
-                    SizedBox(width: 8),
-                    Text('UMEINGIA MATCH ROOM', style: TextStyle(fontWeight: FontWeight.w900)),
-                  ]),
-                  const SizedBox(height: 8),
-                  Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  FutureBuilder<int>(
-                    future: playerCount,
-                    builder: (context, snapshot) => Text(
-                      'Washiriki: ${snapshot.data ?? '...'}',
-                      style: const TextStyle(color: Colors.white70),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text('Subiri ratiba na mechi zitakapotangazwa na Admin.',
-                    style: TextStyle(color: Colors.white70)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          const SectionTitle(title: 'MECHI NA RATIBA'),
-          const SizedBox(height: 8),
-          FutureBuilder<List<Map<String, dynamic>>>(
-            future: matchRows,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return EmptyState(message: 'Imeshindikana kupakia mechi: ${snapshot.error}');
-              }
-              final rows = snapshot.data ?? [];
-              if (rows.isEmpty) {
-                return const EmptyState(message: 'Bado Admin hajaweka mechi. Rudi hapa baada ya ratiba kutangazwa.');
-              }
-              return Column(
-                children: rows.map((m) => Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.sports, color: Color(0xFFF97316)),
-                    title: Text('${m['round_name'] ?? 'Mechi'} • #${m['match_number'] ?? ''}'),
-                    subtitle: Text('Hali: ${m['status'] ?? 'scheduled'}'),
-                    trailing: Text('${m['score_a'] ?? 0} - ${m['score_b'] ?? 0}',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                )).toList(),
-              );
-            },
-          ),
-        ],
-      ),
-    ),
+    body: RefreshIndicator(onRefresh: refreshRoom, child: ListView(
+      padding: const EdgeInsets.all(16), children: [
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('UMEINGIA MATCH ROOM', style: TextStyle(fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            FutureBuilder<int>(future: playerCount, builder: (c, s) =>
+              Text('Washiriki: ' + (s.data?.toString() ?? '...'))),
+            const Text('Ratiba na matokeo ya mashindano yataonekana hapa.',
+              style: TextStyle(color: Colors.white70)),
+          ]))),
+        const SizedBox(height: 18),
+        Row(children: [
+          const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
+          if (!checkingAdmin && isAdmin)
+            FilledButton.icon(onPressed: () => manageMatch(),
+              icon: const Icon(Icons.add), label: const Text('Panga mechi')),
+        ]),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(future: matchRows, builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return EmptyState(message: 'Imeshindikana kupakia mechi: ' + snapshot.error.toString());
+          final rows = snapshot.data ?? [];
+          if (rows.isEmpty) return const EmptyState(message: 'Bado Admin hajaweka mechi. Admin anaweza kubonyeza Panga mechi kuweka ratiba.');
+          return Column(children: rows.map((m) {
+            final dt = DateTime.tryParse(m['scheduled_at']?.toString() ?? '')?.toLocal();
+            final date = dt == null ? 'Muda haujapangwa' :
+              dt.day.toString() + '/' + dt.month.toString() + '/' + dt.year.toString() +
+              ' • ' + dt.hour.toString().padLeft(2, '0') + ':' + dt.minute.toString().padLeft(2, '0');
+            final a = m['team_a'] is Map ? m['team_a']['name']?.toString() : null;
+            final b = m['team_b'] is Map ? m['team_b']['name']?.toString() : null;
+            return Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text((m['round_name'] ?? 'Mechi').toString() + ' • #' + m['match_number'].toString(),
+                    style: const TextStyle(fontWeight: FontWeight.w900))),
+                  Chip(label: Text((m['status'] ?? 'scheduled').toString().toUpperCase())),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: Text(a ?? 'Timu A / Mchezaji A', style: const TextStyle(fontWeight: FontWeight.bold))),
+                  Text((m['score_a']?.toString() ?? '-') + ' : ' + (m['score_b']?.toString() ?? '-'),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFFFDE68A))),
+                  Expanded(child: Text(b ?? 'Timu B / Mchezaji B', textAlign: TextAlign.end,
+                    style: const TextStyle(fontWeight: FontWeight.bold))),
+                ]),
+                const SizedBox(height: 8),
+                Text(date, style: const TextStyle(color: Colors.white70)),
+                if ((m['notes'] ?? '').toString().isNotEmpty) Text(m['notes'].toString()),
+                if (!checkingAdmin && isAdmin) Align(alignment: Alignment.centerRight, child: Wrap(children: [
+                  TextButton.icon(onPressed: () => manageMatch(match: m),
+                    icon: const Icon(Icons.edit_outlined), label: const Text('Hariri')),
+                  TextButton.icon(onPressed: () => deleteMatch(m['id'].toString()),
+                    icon: const Icon(Icons.delete_outline), label: const Text('Futa')),
+                ])),
+              ])));
+          }).toList());
+        }),
+      ],
+    )),
   );
 }
 
