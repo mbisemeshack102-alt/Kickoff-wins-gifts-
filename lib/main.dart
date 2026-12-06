@@ -5825,6 +5825,51 @@ class _GroupsPageState extends State<GroupsPage> {
     }
   }
 
+  final Set<String> deletingBackups = <String>{};
+
+  Future<void> deleteGroupBackup(String backupId) async {
+    if (deletingBackups.contains(backupId)) return;
+    final confirm = await showPassThroughDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Futa backup kabisa?'),
+        content: const Text('Backup hii na faili lake la kuhifadhiwa zitafutwa kabisa kwenye server. HATUA HII HAIWEZI KURUDISHWA. Group na data ambazo tayari zimerejeshwa hazitafutwa.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Ghairi'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('FUTA KABISA'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    setState(() => deletingBackups.add(backupId));
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'delete-backup',
+        body: {'backup_id': backupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map ? (data['error'] ?? 'Kufuta backup kumeshindikana.') : 'Majibu ya server si sahihi.');
+      }
+      message(data['message']?.toString() ?? 'Backup imefutwa kabisa.');
+      if (mounted) setState(() {});
+    } on FunctionException catch (e) {
+      message('Imeshindikana kufuta backup: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Imeshindikana kufuta backup: $e');
+    } finally {
+      if (mounted) setState(() => deletingBackups.remove(backupId));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
@@ -5879,9 +5924,29 @@ class _GroupsPageState extends State<GroupsPage> {
                   leading: const Icon(Icons.backup, color: Color(0xFF86EFAC)),
                   title: Text('Backup • ${backup['created_at']?.toString().substring(0, 10) ?? ''}'),
                   subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
-                  trailing: FilledButton.tonal(
-                    onPressed: () => restoreGroupBackup(backup['id'].toString()),
-                    child: const Text('REJESHA'),
+                  trailing: Wrap(
+                    spacing: 6,
+                    children: [
+                      FilledButton.tonal(
+                        onPressed: deletingBackups.contains(backup['id'].toString())
+                            ? null
+                            : () => restoreGroupBackup(backup['id'].toString()),
+                        child: const Text('REJESHA'),
+                      ),
+                      IconButton(
+                        tooltip: 'FUTA BACKUP KABISA',
+                        color: const Color(0xFFEF4444),
+                        onPressed: deletingBackups.contains(backup['id'].toString())
+                            ? null
+                            : () => deleteGroupBackup(backup['id'].toString()),
+                        icon: deletingBackups.contains(backup['id'].toString())
+                            ? const SizedBox(
+                                width: 18, height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.delete_forever),
+                      ),
+                    ],
                   ),
                 ),
               )).toList());
