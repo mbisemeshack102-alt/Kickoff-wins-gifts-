@@ -265,6 +265,7 @@ Deno.serve(async (req: Request) => {
       expires_at: expiresAt,
       download_url: signed.signedUrl,
       view_url: reportSigned.signedUrl,
+      report_data: exportData,
     });
   } catch (error) {
     if (requestId) {
