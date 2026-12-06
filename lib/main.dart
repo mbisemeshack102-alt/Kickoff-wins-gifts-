@@ -1433,7 +1433,7 @@ class _HomePageState extends State<HomePage> {
       ),
       body: IndexedStack(
         index: selectedTab,
-        children: const [
+        children: [
           DiscoverPage(),
           TournamentsPage(),
           RoomsPage(),
@@ -2318,7 +2318,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                 Text(tr("ORODHA YA WASHIRIKI NA MALIPO"), style: TextStyle(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 if (rows.isEmpty)
-                  const Card(child: Padding(
+                  Card(child: Padding(
                     padding: EdgeInsets.all(18),
                     child: Text(tr("Bado hakuna mchezaji aliyeanzisha ombi la malipo.")),
                   )),
@@ -2428,7 +2428,7 @@ Future<bool> _confirmCurrentAdminPassword(
                   }
                 },
               ),
-              if (checking) const Padding(
+              if (checking) Padding(
                 padding: EdgeInsets.only(top: 12),
                 child: Center(child: CircularProgressIndicator()),
               ),
@@ -2571,7 +2571,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                     }
                   },
                 ),
-                if (checkingGroupPassword) const Padding(
+                if (checkingGroupPassword) Padding(
                   padding: EdgeInsets.only(top: 12),
                   child: Center(child: CircularProgressIndicator()),
                 ),
@@ -2732,7 +2732,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
               const SizedBox(height: 6),
               Text('Maombi mapya: ${pending.length} • Yote: ${rows.length}'),
               const SizedBox(height: 12),
-              if (rows.isEmpty) const Card(child: Padding(
+              if (rows.isEmpty) Card(child: Padding(
                 padding: EdgeInsets.all(18), child: Text(tr("Bado hakuna maombi ya verify.")),
               )),
               ...rows.map((request) {
@@ -3002,7 +3002,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
             DropdownButtonFormField<String>(
               value: method,
               decoration: InputDecoration(labelText: tr("Njia ya malipo"), border: OutlineInputBorder()),
-              items: const [
+              items: [
                 DropdownMenuItem(value: 'mpesa', child: Text(tr("M-Pesa / Mobile Money"))),
                 DropdownMenuItem(value: 'card', child: Text(tr("Visa / Mastercard"))),
               ],
@@ -3299,13 +3299,13 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: teamA, decoration: InputDecoration(labelText: tr("Timu A")),
-            items: [const DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
+            items: [DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamA = v)),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: teamB, decoration: InputDecoration(labelText: tr("Timu B")),
-            items: [const DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
+            items: [DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamB = v)),
           const SizedBox(height: 8),
@@ -3325,7 +3325,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             value: status, decoration: InputDecoration(labelText: tr("Hali")),
-            items: const [
+            items: [
               DropdownMenuItem(value: 'scheduled', child: Text(tr("Imepangwa"))),
               DropdownMenuItem(value: 'live', child: Text(tr("LIVE"))),
               DropdownMenuItem(value: 'completed', child: Text(tr("Imekamilika"))),
@@ -3659,7 +3659,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
               DropdownButtonFormField<String>(
                 value: category,
                 decoration: InputDecoration(labelText: tr("Aina ya tatizo")),
-                items: const [
+                items: [
                   DropdownMenuItem(value: 'cheating', child: Text(tr("Udanganyifu / Cheat"))),
                   DropdownMenuItem(value: 'abuse', child: Text(tr("Matusi"))),
                   DropdownMenuItem(value: 'harassment', child: Text(tr("Unyanyasaji"))),
@@ -3786,7 +3786,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             final rows = snapshot.data ?? [];
             if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.');
             return Card(child: Column(children: [
-              const ListTile(title: Text(tr("Timu"), style: TextStyle(fontWeight: FontWeight.bold)),
+              ListTile(title: Text(tr("Timu"), style: TextStyle(fontWeight: FontWeight.bold)),
                 trailing: Text(tr("PTS"), style: TextStyle(fontWeight: FontWeight.bold))),
               ...rows.asMap().entries.map((entry) {
                 final row = entry.value;
@@ -3889,7 +3889,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
         title: Text(tr("ONGEZA ZAWADI")),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(value: type, decoration: InputDecoration(labelText: tr("Aina ya zawadi")),
-            items: const [DropdownMenuItem(value: 'cash', child: Text(tr("Fedha taslimu"))),
+            items: [DropdownMenuItem(value: 'cash', child: Text(tr("Fedha taslimu"))),
               DropdownMenuItem(value: 'item', child: Text(tr("Zawadi ya kitu")))],
             onChanged: (v) => setDialogState(() => type = v ?? 'cash')),
           TextField(controller: title, decoration: InputDecoration(labelText: tr("Jina la zawadi"))),
@@ -4095,7 +4095,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             DropdownButtonFormField<String>(
               value: game,
               decoration: InputDecoration(labelText: tr("Mchezo")),
-              items: const ['PUBG Mobile', 'Free Fire', 'Call of Duty', 'eFootball']
+              items: ['PUBG Mobile', 'Free Fire', 'Call of Duty', 'eFootball']
                   .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
               onChanged: saving ? null : (v) => setState(() => game = v ?? game),
             ),
@@ -4103,7 +4103,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             DropdownButtonFormField<String>(
               value: mode,
               decoration: InputDecoration(labelText: tr("Aina ya mchezo")),
-              items: const [
+              items: [
                 DropdownMenuItem(value: 'solo', child: Text(tr("Solo"))),
                 DropdownMenuItem(value: 'duo', child: Text(tr("Duo"))),
                 DropdownMenuItem(value: 'squad', child: Text(tr("Squad"))),
@@ -4115,7 +4115,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             DropdownButtonFormField<String>(
               value: format,
               decoration: InputDecoration(labelText: tr("Mpangilio wa mashindano")),
-              items: const [
+              items: [
                 DropdownMenuItem(value: 'knockout', child: Text(tr("Knockout"))),
                 DropdownMenuItem(value: 'round_robin', child: Text(tr("Round Robin"))),
                 DropdownMenuItem(value: 'league', child: Text(tr("League"))),
@@ -4319,7 +4319,7 @@ class BackupReportPage extends StatelessWidget {
                 title: Text(entry.key.replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
                 trailing: CircleAvatar(radius: 15, child: Text('${rows.length}', style: const TextStyle(fontSize: 12))),
                 children: rows.isEmpty
-                  ? [const Padding(padding: EdgeInsets.all(14), child: Text(tr("Hakuna taarifa zilizohifadhiwa.")))]
+                  ? [Padding(padding: EdgeInsets.all(14), child: Text(tr("Hakuna taarifa zilizohifadhiwa.")))]
                   : rows.asMap().entries.map((rowEntry) {
                       final row = Map<String, dynamic>.from(rowEntry.value as Map);
                       final visible = row.entries.where((field) =>
@@ -4343,7 +4343,7 @@ class BackupReportPage extends StatelessWidget {
               ),
             );
           }),
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(12),
             child: Text(tr("Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti."),
               textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
@@ -4552,7 +4552,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
             ]),
           )),
           const SizedBox(height: 14),
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(10),
             child: Text(tr("Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group."),
               style: TextStyle(color: Colors.white70, fontSize: 12)),
@@ -4781,7 +4781,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                 Text(tr("MATUKIO YA MASHINDANO"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 if (tournaments.isEmpty)
-                  const Card(child: ListTile(leading: Icon(Icons.event_busy), title: Text(tr("Hakuna mashindano bado")), subtitle: Text(tr("Tumia kitufe hapo juu kuunda mashindano ya group hili."))))
+                  Card(child: ListTile(leading: Icon(Icons.event_busy), title: Text(tr("Hakuna mashindano bado")), subtitle: Text(tr("Tumia kitufe hapo juu kuunda mashindano ya group hili."))))
                 else
                   ...tournaments.map((t) => Card(
                     child: ListTile(
@@ -4795,7 +4795,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                 Text(tr("MECHI ZINAZOFUATA / MATUKIO"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 if (matches.isEmpty)
-                  const Card(child: ListTile(leading: Icon(Icons.event_note), title: Text(tr("Hakuna mechi zilizopangwa")), subtitle: Text(tr("Mechi zitaonekana hapa zikishapangwa kwenye mashindano."))))
+                  Card(child: ListTile(leading: Icon(Icons.event_note), title: Text(tr("Hakuna mechi zilizopangwa")), subtitle: Text(tr("Mechi zitaonekana hapa zikishapangwa kwenye mashindano."))))
                 else
                   ...matches.map((m) => Card(
                     child: ListTile(
@@ -4825,7 +4825,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                       leading: Icon(memberRole == 'owner' ? Icons.verified_user : memberRole == 'admin' ? Icons.admin_panel_settings : Icons.person),
                       title: Text(memberLabel),
                       subtitle: Text('Nafasi: $memberRole • Alijiunga: ${m['joined_at'] ?? '-'}'),
-                      trailing: memberRole == 'owner' ? const Chip(label: Text(tr("OWNER"))) : IconButton(
+                      trailing: memberRole == 'owner' ? Chip(label: Text(tr("OWNER"))) : IconButton(
                         tooltip: tr("Ondoa mwanachama"),
                         icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFEF4444)),
                         onPressed: memberId.isEmpty ? null : () => removeDashboardMember(memberId, memberLabel),
@@ -5247,7 +5247,7 @@ class _GroupsPageState extends State<GroupsPage> {
     return Scaffold(
       appBar: AppBar(title: Text(tr("GROUPS ZANGU"))),
       body: !signedIn
-        ? const Padding(padding: EdgeInsets.all(18),
+        ? Padding(padding: EdgeInsets.all(18),
             child: EmptyState(message: 'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.'))
         : ListView(padding: const EdgeInsets.all(16), children: [
           Text(tr("CREATE GROUP"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
@@ -5280,7 +5280,7 @@ class _GroupsPageState extends State<GroupsPage> {
               .limit(10),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator());
+                return Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator());
               }
               if (snapshot.hasError) {
                 return Text('Backup history haijapatikana: ${snapshot.error}');
@@ -5387,7 +5387,7 @@ class _GroupsPageState extends State<GroupsPage> {
                         .order('joined_at'),
                       builder: (context, snapshot) {
                         if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Padding(
+                          return Padding(
                             padding: EdgeInsets.all(12),
                             child: CircularProgressIndicator(),
                           );
@@ -5414,7 +5414,7 @@ class _GroupsPageState extends State<GroupsPage> {
                                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                               ),
                             ),
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                               child: Text(tr("ORODHA YA WANACHAMA"),
                                 style: TextStyle(fontWeight: FontWeight.w900)),
@@ -5442,12 +5442,12 @@ class _GroupsPageState extends State<GroupsPage> {
                                     },
                                     itemBuilder: (_) => [
                                       if (memberRole == 'player')
-                                        const PopupMenuItem(value: 'promote', child: Text(tr("Mteue Admin"))),
+                                        PopupMenuItem(value: 'promote', child: Text(tr("Mteue Admin"))),
                                       if (memberRole == 'admin')
-                                        const PopupMenuItem(value: 'demote', child: Text(tr("Mshushe kuwa Player"))),
-                                      const PopupMenuItem(value: 'transfer', child: Text(tr("Hamisha umiliki hapa"))),
+                                        PopupMenuItem(value: 'demote', child: Text(tr("Mshushe kuwa Player"))),
+                                      PopupMenuItem(value: 'transfer', child: Text(tr("Hamisha umiliki hapa"))),
                                       if (memberRole != 'owner')
-                                        const PopupMenuItem(value: 'remove', child: Text(tr("Ondoa kwenye group"))),
+                                        PopupMenuItem(value: 'remove', child: Text(tr("Ondoa kwenye group"))),
                                     ],
                                   )
                                 : canRemove ? IconButton(
