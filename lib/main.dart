@@ -760,9 +760,196 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Password": "كلمة المرور",
   },
 };
+
+const Map<String, Map<String, String>> _extraScreenTranslations = {
+  'en': {
+    "Password mpya ya mechi": "New match password",
+    "Password ya mechi": "Match password",
+    "Refresh": "Refresh",
+    "Shiriki / Nakili taarifa": "Share / Copy information",
+    "Usalama wa akaunti / Badilisha password": "Account security / Change password",
+    "Futa mechi/tukio": "Delete match/event",
+    "Ondoa mwanachama": "Remove member",
+    "Simamia mwanachama": "Manage member",
+    "Weka password yako ya zamani kwanza.": "Enter your old password first.",
+    "Ingia tena kwenye akaunti yako kwanza.": "Please sign in to your account again first.",
+    "Password ya zamani imethibitishwa. Sasa weka password mpya.": "Old password verified. Now enter a new password.",
+    "Thibitisha password ya zamani kwanza.": "Verify the old password first.",
+    "Password mpya lazima iwe tofauti na ya zamani.": "The new password must be different from the old one.",
+    "Password ya akaunti imebadilishwa kikamilifu.": "Account password changed successfully.",
+    "Hatua ya 2: Weka password mpya": "Step 2: Enter a new password",
+    "Toka kwenye akaunti": "Sign out",
+    "Umeondolewa kwenye group hili.": "You have been removed from this group.",
+    "Weka jina la zawadi na kiasi sahihi cha fedha.": "Enter a prize name and a valid amount.",
+    "Hifadhi password": "Save password",
+    "Password kamili ya Admin": "Full Admin password",
+    "Invite code": "Invite code",
+    "Password ya akaunti yako ya Admin": "Your Admin account password",
+    "Password ya group": "Group password",
+    "Njia ya malipo": "Payment method",
+    "Namba ya simu ya kulipia": "Payment phone number",
+    "Round / Hatua": "Round / Stage",
+    "Namba ya mechi": "Match number",
+    "Timu A": "Team A",
+    "Timu B": "Team B",
+    "Hali": "Status",
+    "Score A": "Score A",
+    "Score B": "Score B",
+    "Maelezo (hiari)": "Notes (optional)",
+    "Aina ya tatizo": "Issue type",
+    "Player ID (si lazima)": "Player ID (optional)",
+    "Eleza kilichotokea (herufi 10+)": "Describe what happened (10+ characters)",
+    "Andika hatua au maelezo (si lazima)": "Enter stage or notes (optional)",
+    "Aina ya zawadi": "Prize type",
+    "Jina la zawadi": "Prize name",
+    "Kiasi (TZS)": "Amount (TZS)",
+    "Jina la mshindi (hiari)": "Winner name (optional)",
+    "Group unayosimamia": "Group you manage",
+    "Jina la mashindano": "Tournament name",
+    "Mchezo": "Game",
+    "Aina ya mchezo": "Game mode",
+    "Mpangilio wa mashindano": "Tournament format",
+    "Muda wa mechi (dakika 1–240)": "Match duration (1–240 minutes)",
+    "Ada ya kujiunga (TSh 0 = bure)": "Entry fee (TSh 0 = free)",
+    "Hatua ya 1: Password ya zamani": "Step 1: Old password",
+    "Password mpya (angalau herufi/namba 6)": "New password (at least 6 letters/numbers)",
+    "Rudia password mpya": "Repeat new password",
+    "PIN/Password ya sasa": "Current PIN/Password",
+    "PIN/Password mpya (herufi, namba au alama 6+)": "New PIN/Password (6+ letters, numbers or symbols)",
+    "Rudia PIN/Password mpya": "Repeat new PIN/Password",
+    "Jina la group": "Group name",
+    "Group Invite Code": "Group Invite Code",
+    "Jina la mchezaji": "Player name",
+    "Email": "Email",
+    "Password": "Password",
+  },
+  'fr': {
+    "Password mpya ya mechi": "Nouveau mot de passe du match",
+    "Password ya mechi": "Mot de passe du match",
+    "Refresh": "Actualiser",
+    "Shiriki / Nakili taarifa": "Partager / Copier les informations",
+    "Usalama wa akaunti / Badilisha password": "Sécurité du compte / Modifier le mot de passe",
+    "Futa mechi/tukio": "Supprimer le match/l’événement",
+    "Ondoa mwanachama": "Retirer le membre",
+    "Simamia mwanachama": "Gérer le membre",
+    "Weka password yako ya zamani kwanza.": "Saisissez d’abord votre ancien mot de passe.",
+    "Ingia tena kwenye akaunti yako kwanza.": "Veuillez d’abord vous reconnecter à votre compte.",
+    "Password ya zamani imethibitishwa. Sasa weka password mpya.": "Ancien mot de passe vérifié. Saisissez maintenant un nouveau mot de passe.",
+    "Thibitisha password ya zamani kwanza.": "Vérifiez d’abord l’ancien mot de passe.",
+    "Password mpya lazima iwe tofauti na ya zamani.": "Le nouveau mot de passe doit être différent de l’ancien.",
+    "Password ya akaunti imebadilishwa kikamilifu.": "Le mot de passe du compte a été modifié avec succès.",
+    "Hatua ya 2: Weka password mpya": "Étape 2 : Saisir un nouveau mot de passe",
+    "Toka kwenye akaunti": "Se déconnecter",
+    "Umeondolewa kwenye group hili.": "Vous avez été retiré de ce groupe.",
+    "Weka jina la zawadi na kiasi sahihi cha fedha.": "Saisissez le nom du prix et un montant valide.",
+    "Hifadhi password": "Enregistrer le mot de passe",
+    "Password kamili ya Admin": "Mot de passe complet de l’admin",
+    "Invite code": "Code d’invitation",
+    "Password ya akaunti yako ya Admin": "Mot de passe de votre compte admin",
+    "Password ya group": "Mot de passe du groupe",
+    "Njia ya malipo": "Mode de paiement",
+    "Namba ya simu ya kulipia": "Numéro de téléphone de paiement",
+    "Round / Hatua": "Manche / Étape",
+    "Namba ya mechi": "Numéro du match",
+    "Timu A": "Équipe A",
+    "Timu B": "Équipe B",
+    "Hali": "Statut",
+    "Score A": "Score A",
+    "Score B": "Score B",
+    "Maelezo (hiari)": "Notes (facultatif)",
+    "Aina ya tatizo": "Type de problème",
+    "Player ID (si lazima)": "ID du joueur (facultatif)",
+    "Eleza kilichotokea (herufi 10+)": "Décrivez ce qui s’est passé (10 caractères ou plus)",
+    "Andika hatua au maelezo (si lazima)": "Saisissez l’étape ou des notes (facultatif)",
+    "Aina ya zawadi": "Type de prix",
+    "Jina la zawadi": "Nom du prix",
+    "Kiasi (TZS)": "Montant (TZS)",
+    "Jina la mshindi (hiari)": "Nom du gagnant (facultatif)",
+    "Group unayosimamia": "Groupe que vous gérez",
+    "Jina la mashindano": "Nom du tournoi",
+    "Mchezo": "Jeu",
+    "Aina ya mchezo": "Mode de jeu",
+    "Mpangilio wa mashindano": "Format du tournoi",
+    "Muda wa mechi (dakika 1–240)": "Durée du match (1 à 240 minutes)",
+    "Ada ya kujiunga (TSh 0 = bure)": "Frais d’inscription (0 TSh = gratuit)",
+    "Hatua ya 1: Password ya zamani": "Étape 1 : ancien mot de passe",
+    "Password mpya (angalau herufi/namba 6)": "Nouveau mot de passe (au moins 6 lettres/chiffres)",
+    "Rudia password mpya": "Répétez le nouveau mot de passe",
+    "PIN/Password ya sasa": "Code / mot de passe actuel",
+    "PIN/Password mpya (herufi, namba au alama 6+)": "Nouveau code / mot de passe (6 caractères ou plus)",
+    "Rudia PIN/Password mpya": "Répétez le nouveau code / mot de passe",
+    "Jina la group": "Nom du groupe",
+    "Group Invite Code": "Code d’invitation du groupe",
+    "Jina la mchezaji": "Nom du joueur",
+    "Email": "E-mail",
+    "Password": "Mot de passe",
+  },
+  'ar': {
+    "Password mpya ya mechi": "كلمة مرور المباراة الجديدة",
+    "Password ya mechi": "كلمة مرور المباراة",
+    "Refresh": "تحديث",
+    "Shiriki / Nakili taarifa": "مشاركة / نسخ المعلومات",
+    "Usalama wa akaunti / Badilisha password": "أمان الحساب / تغيير كلمة المرور",
+    "Futa mechi/tukio": "حذف المباراة / الحدث",
+    "Ondoa mwanachama": "إزالة العضو",
+    "Simamia mwanachama": "إدارة العضو",
+    "Weka password yako ya zamani kwanza.": "أدخل كلمة المرور القديمة أولاً.",
+    "Ingia tena kwenye akaunti yako kwanza.": "يرجى تسجيل الدخول إلى حسابك مرة أخرى أولاً.",
+    "Password ya zamani imethibitishwa. Sasa weka password mpya.": "تم التحقق من كلمة المرور القديمة. أدخل كلمة مرور جديدة الآن.",
+    "Thibitisha password ya zamani kwanza.": "تحقق من كلمة المرور القديمة أولاً.",
+    "Password mpya lazima iwe tofauti na ya zamani.": "يجب أن تختلف كلمة المرور الجديدة عن القديمة.",
+    "Password ya akaunti imebadilishwa kikamilifu.": "تم تغيير كلمة مرور الحساب بنجاح.",
+    "Hatua ya 2: Weka password mpya": "الخطوة 2: أدخل كلمة مرور جديدة",
+    "Toka kwenye akaunti": "تسجيل الخروج",
+    "Umeondolewa kwenye group hili.": "تمت إزالتك من هذه المجموعة.",
+    "Weka jina la zawadi na kiasi sahihi cha fedha.": "أدخل اسم الجائزة ومبلغًا صحيحًا.",
+    "Hifadhi password": "حفظ كلمة المرور",
+    "Password kamili ya Admin": "كلمة مرور المشرف كاملة",
+    "Invite code": "رمز الدعوة",
+    "Password ya akaunti yako ya Admin": "كلمة مرور حساب المشرف",
+    "Password ya group": "كلمة مرور المجموعة",
+    "Njia ya malipo": "طريقة الدفع",
+    "Namba ya simu ya kulipia": "رقم هاتف الدفع",
+    "Round / Hatua": "الجولة / المرحلة",
+    "Namba ya mechi": "رقم المباراة",
+    "Timu A": "الفريق أ",
+    "Timu B": "الفريق ب",
+    "Hali": "الحالة",
+    "Score A": "نتيجة أ",
+    "Score B": "نتيجة ب",
+    "Maelezo (hiari)": "ملاحظات (اختياري)",
+    "Aina ya tatizo": "نوع المشكلة",
+    "Player ID (si lazima)": "معرّف اللاعب (اختياري)",
+    "Eleza kilichotokea (herufi 10+)": "اشرح ما حدث (10 أحرف أو أكثر)",
+    "Andika hatua au maelezo (si lazima)": "أدخل المرحلة أو ملاحظات (اختياري)",
+    "Aina ya zawadi": "نوع الجائزة",
+    "Jina la zawadi": "اسم الجائزة",
+    "Kiasi (TZS)": "المبلغ (شلن تنزاني)",
+    "Jina la mshindi (hiari)": "اسم الفائز (اختياري)",
+    "Group unayosimamia": "المجموعة التي تديرها",
+    "Jina la mashindano": "اسم البطولة",
+    "Mchezo": "اللعبة",
+    "Aina ya mchezo": "وضع اللعبة",
+    "Mpangilio wa mashindano": "نظام البطولة",
+    "Muda wa mechi (dakika 1–240)": "مدة المباراة (1–240 دقيقة)",
+    "Ada ya kujiunga (TSh 0 = bure)": "رسوم الاشتراك (0 شلن = مجاني)",
+    "Hatua ya 1: Password ya zamani": "الخطوة 1: كلمة المرور القديمة",
+    "Password mpya (angalau herufi/namba 6)": "كلمة مرور جديدة (6 أحرف/أرقام على الأقل)",
+    "Rudia password mpya": "أعد كلمة المرور الجديدة",
+    "PIN/Password ya sasa": "الرمز / كلمة المرور الحالية",
+    "PIN/Password mpya (herufi, namba au alama 6+)": "رمز / كلمة مرور جديدة (6 أحرف أو أرقام أو رموز فأكثر)",
+    "Rudia PIN/Password mpya": "أعد الرمز / كلمة المرور الجديدة",
+    "Jina la group": "اسم المجموعة",
+    "Group Invite Code": "رمز دعوة المجموعة",
+    "Jina la mchezaji": "اسم اللاعب",
+    "Email": "البريد الإلكتروني",
+    "Password": "كلمة المرور",
+  },
+};
 String tr(String key) =>
     _appTranslations[appLanguage.value]?[key] ??
     _screenTranslations[appLanguage.value]?[key] ??
+    _extraScreenTranslations[appLanguage.value]?[key] ??
     _appTranslations['sw']?[key] ??
     key;
 
@@ -861,7 +1048,7 @@ void _openPasswordRecoveryDialog() {
               controller: controller,
               obscureText: true,
               decoration: InputDecoration(
-                labelText: 'Password mpya',
+                labelText: tr("Password mpya"),
                 helperText: 'Tumia angalau herufi/namba 6.',
                 errorText: errorText,
               ),
@@ -1399,8 +1586,8 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 textCapitalization: TextCapitalization.none,
                 autocorrect: false,
                 enableSuggestions: false,
-                decoration: const InputDecoration(
-                  labelText: 'Password kamili ya Admin',
+                decoration: InputDecoration(
+                  labelText: tr("Password kamili ya Admin"),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -1625,8 +1812,8 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 child: TextField(
                   controller: joinCodeController,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Invite code',
+                  decoration: InputDecoration(
+                    labelText: tr("Invite code"),
                     hintText: 'KWG-XXXXXXXX',
                     prefixIcon: Icon(Icons.key),
                   ),
@@ -1911,7 +2098,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
       appBar: AppBar(
         title: const Text(tr("USIMAMIZI WA MALIPO")),
         actions: [
-          IconButton(onPressed: refreshPayments, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
+          IconButton(onPressed: refreshPayments, icon: const Icon(Icons.refresh), tooltip: tr("Refresh")),
         ],
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
@@ -2063,7 +2250,7 @@ Future<bool> _confirmCurrentAdminPassword(
                 enabled: !checking,
                 onChanged: (_) => updateDialog(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Password ya akaunti yako ya Admin',
+                  labelText: tr("Password ya akaunti yako ya Admin"),
                   errorText: error,
                 ),
                 onSubmitted: (_) async {
@@ -2206,7 +2393,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                   enabled: !checkingGroupPassword,
                   onChanged: (_) => updateDialog(() {}),
                   decoration: InputDecoration(
-                    labelText: 'Password ya group',
+                    labelText: tr("Password ya group"),
                     errorText: groupPasswordError,
                   ),
                   onSubmitted: (_) async {
@@ -2660,7 +2847,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: method,
-              decoration: const InputDecoration(labelText: 'Njia ya malipo', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr("Njia ya malipo"), border: OutlineInputBorder()),
               items: const [
                 DropdownMenuItem(value: 'mpesa', child: Text(tr("M-Pesa / Mobile Money"))),
                 DropdownMenuItem(value: 'card', child: Text(tr("Visa / Mastercard"))),
@@ -2673,8 +2860,8 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
                 controller: phoneController,
                 enabled: paymentId == null,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Namba ya simu ya kulipia',
+                decoration: InputDecoration(
+                  labelText: tr("Namba ya simu ya kulipia"),
                   hintText: '255712345678',
                   border: OutlineInputBorder(),
                 ),
@@ -2951,19 +3138,19 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
       StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
         title: Text(match == null ? 'PANGA MECHI' : 'HARIRI MECHI'),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: round, decoration: const InputDecoration(labelText: 'Round / Hatua')),
+          TextField(controller: round, decoration: InputDecoration(labelText: tr("Round / Hatua"))),
           const SizedBox(height: 8),
           TextField(controller: number, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Namba ya mechi')),
+            decoration: InputDecoration(labelText: tr("Namba ya mechi"))),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
-            value: teamA, decoration: const InputDecoration(labelText: 'Timu A'),
+            value: teamA, decoration: InputDecoration(labelText: tr("Timu A")),
             items: [const DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamA = v)),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
-            value: teamB, decoration: const InputDecoration(labelText: 'Timu B'),
+            value: teamB, decoration: InputDecoration(labelText: tr("Timu B")),
             items: [const DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamB = v)),
@@ -2983,7 +3170,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             }),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: status, decoration: const InputDecoration(labelText: 'Hali'),
+            value: status, decoration: InputDecoration(labelText: tr("Hali")),
             items: const [
               DropdownMenuItem(value: 'scheduled', child: Text(tr("Imepangwa"))),
               DropdownMenuItem(value: 'live', child: Text(tr("LIVE"))),
@@ -2994,14 +3181,14 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: TextField(controller: scoreA, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Score A'))),
+              decoration: InputDecoration(labelText: tr("Score A")))),
             const SizedBox(width: 8),
             Expanded(child: TextField(controller: scoreB, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Score B'))),
+              decoration: InputDecoration(labelText: tr("Score B")))),
           ]),
           const SizedBox(height: 8),
           TextField(controller: notes, maxLength: 1000, minLines: 2, maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Maelezo (hiari)')),
+            decoration: InputDecoration(labelText: tr("Maelezo (hiari)"))),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(tr("Ghairi"))),
@@ -3317,7 +3504,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             children: [
               DropdownButtonFormField<String>(
                 value: category,
-                decoration: const InputDecoration(labelText: 'Aina ya tatizo'),
+                decoration: InputDecoration(labelText: tr("Aina ya tatizo")),
                 items: const [
                   DropdownMenuItem(value: 'cheating', child: Text(tr("Udanganyifu / Cheat"))),
                   DropdownMenuItem(value: 'abuse', child: Text(tr("Matusi"))),
@@ -3330,14 +3517,14 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
               const SizedBox(height: 10),
               TextField(
                 controller: reportedUserController,
-                decoration: const InputDecoration(labelText: 'Player ID (si lazima)'),
+                decoration: InputDecoration(labelText: tr("Player ID (si lazima)")),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: descriptionController,
                 minLines: 3,
                 maxLines: 5,
-                decoration: const InputDecoration(labelText: 'Eleza kilichotokea (herufi 10+)'),
+                decoration: InputDecoration(labelText: tr("Eleza kilichotokea (herufi 10+)")),
               ),
             ],
           )),
@@ -3393,8 +3580,8 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
           minLines: 2,
           maxLines: 4,
           maxLength: 1000,
-          decoration: const InputDecoration(
-            labelText: 'Andika hatua au maelezo (si lazima)',
+          decoration: InputDecoration(
+            labelText: tr("Andika hatua au maelezo (si lazima)"),
           ),
         ),
         actions: [
@@ -3547,15 +3734,15 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
         title: const Text(tr("ONGEZA ZAWADI")),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Aina ya zawadi'),
+          DropdownButtonFormField<String>(value: type, decoration: InputDecoration(labelText: tr("Aina ya zawadi")),
             items: const [DropdownMenuItem(value: 'cash', child: Text(tr("Fedha taslimu"))),
               DropdownMenuItem(value: 'item', child: Text(tr("Zawadi ya kitu")))],
             onChanged: (v) => setDialogState(() => type = v ?? 'cash')),
-          TextField(controller: title, decoration: const InputDecoration(labelText: 'Jina la zawadi')),
-          TextField(controller: description, decoration: const InputDecoration(labelText: 'Maelezo (hiari)')),
+          TextField(controller: title, decoration: InputDecoration(labelText: tr("Jina la zawadi"))),
+          TextField(controller: description, decoration: InputDecoration(labelText: tr("Maelezo (hiari)"))),
           if (type == 'cash') TextField(controller: amount, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Kiasi (TZS)')),
-          TextField(controller: winner, decoration: const InputDecoration(labelText: 'Jina la mshindi (hiari)')),
+            decoration: InputDecoration(labelText: tr("Kiasi (TZS)"))),
+          TextField(controller: winner, decoration: InputDecoration(labelText: tr("Jina la mshindi (hiari)"))),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(tr("Ghairi"))),
@@ -3740,7 +3927,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: selectedGroupId,
-              decoration: const InputDecoration(labelText: 'Group unayosimamia'),
+              decoration: InputDecoration(labelText: tr("Group unayosimamia")),
               items: widget.adminGroups.map((g) => DropdownMenuItem<String>(
                 value: g['group_id'].toString(),
                 child: Text((g['groups'] as Map?)?['name']?.toString() ?? 'Group'),
@@ -3749,11 +3936,11 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             ),
             const SizedBox(height: 12),
             TextField(controller: titleController,
-              decoration: const InputDecoration(labelText: 'Jina la mashindano')),
+              decoration: InputDecoration(labelText: tr("Jina la mashindano"))),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: game,
-              decoration: const InputDecoration(labelText: 'Mchezo'),
+              decoration: InputDecoration(labelText: tr("Mchezo")),
               items: const ['PUBG Mobile', 'Free Fire', 'Call of Duty', 'eFootball']
                   .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
               onChanged: saving ? null : (v) => setState(() => game = v ?? game),
@@ -3761,7 +3948,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: mode,
-              decoration: const InputDecoration(labelText: 'Aina ya mchezo'),
+              decoration: InputDecoration(labelText: tr("Aina ya mchezo")),
               items: const [
                 DropdownMenuItem(value: 'solo', child: Text(tr("Solo"))),
                 DropdownMenuItem(value: 'duo', child: Text(tr("Duo"))),
@@ -3773,7 +3960,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: format,
-              decoration: const InputDecoration(labelText: 'Mpangilio wa mashindano'),
+              decoration: InputDecoration(labelText: tr("Mpangilio wa mashindano")),
               items: const [
                 DropdownMenuItem(value: 'knockout', child: Text(tr("Knockout"))),
                 DropdownMenuItem(value: 'round_robin', child: Text(tr("Round Robin"))),
@@ -3785,13 +3972,13 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             TextField(
               controller: durationController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Muda wa mechi (dakika 1–240)'),
+              decoration: InputDecoration(labelText: tr("Muda wa mechi (dakika 1–240)")),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: entryFeeController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Ada ya kujiunga (TSh 0 = bure)'),
+              decoration: InputDecoration(labelText: tr("Ada ya kujiunga (TSh 0 = bure)")),
             ),
             const SizedBox(height: 18),
             SizedBox(
@@ -3941,7 +4128,7 @@ class BackupReportPage extends StatelessWidget {
         title: const Text(tr("TAARIFA ZA GROUP")),
         actions: [
           IconButton(
-            tooltip: 'Shiriki / Nakili taarifa',
+            tooltip: tr("Shiriki / Nakili taarifa"),
             icon: const Icon(Icons.copy_all),
             onPressed: () {
               final summary = 'GROUP: ${group['name'] ?? groupName}\nWANACHAMA: ${members.length}\nMASHINDANO: ${tournaments.length}';
@@ -4177,7 +4364,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
                   newPassword.clear();
                   confirmPassword.clear();
                 }),
-                decoration: const InputDecoration(labelText: 'Hatua ya 1: Password ya zamani'),
+                decoration: InputDecoration(labelText: tr("Hatua ya 1: Password ya zamani")),
               ),
               const SizedBox(height: 10),
               SizedBox(width: double.infinity, child: OutlinedButton.icon(
@@ -4193,10 +4380,10 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
                 const Text(tr("Hatua ya 2: Weka password mpya"), style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF86EFAC))),
                 const SizedBox(height: 10),
                 TextField(controller: newPassword, obscureText: hideFields,
-                  decoration: const InputDecoration(labelText: 'Password mpya (angalau herufi/namba 6)')),
+                  decoration: InputDecoration(labelText: tr("Password mpya (angalau herufi/namba 6)"))),
                 const SizedBox(height: 10),
                 TextField(controller: confirmPassword, obscureText: hideFields,
-                  decoration: const InputDecoration(labelText: 'Rudia password mpya')),
+                  decoration: InputDecoration(labelText: tr("Rudia password mpya"))),
                 Align(alignment: Alignment.centerRight, child: TextButton.icon(
                   onPressed: () => setState(() => hideFields = !hideFields),
                   icon: Icon(hideFields ? Icons.visibility : Icons.visibility_off),
@@ -4358,14 +4545,14 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
         title: const Text(tr("ADMIN DASHBOARD")),
         actions: [
           IconButton(
-            tooltip: 'Usalama wa akaunti / Badilisha password',
+            tooltip: tr("Usalama wa akaunti / Badilisha password"),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AdminSecurityPage()),
             ),
             icon: const Icon(Icons.security),
           ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: tr("Refresh"),
             onPressed: refreshDashboard,
             icon: const Icon(Icons.refresh),
           ),
@@ -4463,7 +4650,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                       subtitle: Text('Muda: ${m['scheduled_at'] ?? 'Bado haujapangwa'}\nHali: ${m['status'] ?? 'Inasubiri'} • Matokeo: ${m['score_a'] ?? '-'} : ${m['score_b'] ?? '-'}'),
                       isThreeLine: true,
                       trailing: IconButton(
-                        tooltip: 'Futa mechi/tukio',
+                        tooltip: tr("Futa mechi/tukio"),
                         icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
                         onPressed: () => deleteMatch(
                           m['id'].toString(),
@@ -4485,7 +4672,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                       title: Text(memberLabel),
                       subtitle: Text('Nafasi: $memberRole • Alijiunga: ${m['joined_at'] ?? '-'}'),
                       trailing: memberRole == 'owner' ? const Chip(label: Text(tr("OWNER"))) : IconButton(
-                        tooltip: 'Ondoa mwanachama',
+                        tooltip: tr("Ondoa mwanachama"),
                         icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFEF4444)),
                         onPressed: memberId.isEmpty ? null : () => removeDashboardMember(memberId, memberLabel),
                       ),
@@ -4782,7 +4969,7 @@ class _GroupsPageState extends State<GroupsPage> {
                       enableSuggestions: false,
                       autocorrect: false,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(labelText: 'PIN/Password ya sasa'),
+                      decoration: InputDecoration(labelText: tr("PIN/Password ya sasa")),
                     ),
                     const SizedBox(height: 10),
                   ] else
@@ -4794,7 +4981,7 @@ class _GroupsPageState extends State<GroupsPage> {
                     enableSuggestions: false,
                     autocorrect: false,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'PIN/Password mpya (herufi, namba au alama 6+)'),
+                    decoration: InputDecoration(labelText: tr("PIN/Password mpya (herufi, namba au alama 6+)")),
                   ),
                   const SizedBox(height: 10),
                   TextField(
@@ -4804,7 +4991,7 @@ class _GroupsPageState extends State<GroupsPage> {
                     enableSuggestions: false,
                     autocorrect: false,
                     textInputAction: TextInputAction.done,
-                    decoration: const InputDecoration(labelText: 'Rudia PIN/Password mpya'),
+                    decoration: InputDecoration(labelText: tr("Rudia PIN/Password mpya")),
                   ),
                 ],
               ),
@@ -4911,10 +5098,10 @@ class _GroupsPageState extends State<GroupsPage> {
         : ListView(padding: const EdgeInsets.all(16), children: [
           const Text(tr("CREATE GROUP"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
-          TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Jina la group')),
+          TextField(controller: nameController, decoration: InputDecoration(labelText: tr("Jina la group"))),
           const SizedBox(height: 10),
           TextField(controller: descriptionController, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Maelezo (si lazima)')),
+            decoration: InputDecoration(labelText: tr("Maelezo (si lazima)"))),
           const SizedBox(height: 10),
           FilledButton.icon(onPressed: loading ? null : createGroup,
             icon: const Icon(Icons.add_circle_outline), label: const Text(tr("Create Group — kuwa Admin"))),
@@ -4922,7 +5109,7 @@ class _GroupsPageState extends State<GroupsPage> {
           const Text(tr("JOIN GROUP"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
           TextField(controller: codeController, textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'Group Invite Code', hintText: 'GRP-XXXXXXXX')),
+            decoration: InputDecoration(labelText: tr("Group Invite Code"), hintText: 'GRP-XXXXXXXX')),
           const SizedBox(height: 10),
           OutlinedButton.icon(onPressed: loading ? null : joinGroup,
             icon: const Icon(Icons.login), label: const Text(tr("Join Group"))),
@@ -5091,7 +5278,7 @@ class _GroupsPageState extends State<GroupsPage> {
                               subtitle: Text(memberRole.toUpperCase()),
                               trailing: isOwner && memberId != Supabase.instance.client.auth.currentUser?.id
                                 ? PopupMenuButton<String>(
-                                    tooltip: 'Simamia mwanachama',
+                                    tooltip: tr("Simamia mwanachama"),
                                     onSelected: (action) {
                                       if (action == 'promote') setGroupAdmin(groupId, memberId, true);
                                       if (action == 'demote') setGroupAdmin(groupId, memberId, false);
@@ -5110,7 +5297,7 @@ class _GroupsPageState extends State<GroupsPage> {
                                     ],
                                   )
                                 : canRemove ? IconButton(
-                                    tooltip: 'Ondoa mwanachama',
+                                    tooltip: tr("Ondoa mwanachama"),
                                     icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFF97316)),
                                     onPressed: () => removeMember(groupId, memberId),
                                   ) : null,
@@ -5266,7 +5453,7 @@ class _AccountPageState extends State<AccountPage> {
             controller: controller,
             obscureText: true,
             decoration: InputDecoration(
-              labelText: 'Password mpya',
+              labelText: tr("Password mpya"),
               helperText: 'Tumia angalau herufi/namba 6.',
               errorText: errorText,
             ),
@@ -5396,20 +5583,20 @@ class _AccountPageState extends State<AccountPage> {
             const Text(tr("Akaunti moja kwa mashindano, timu na Match Rooms.")),
             const SizedBox(height: 20),
             if (isSignUp) ...[
-              TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Jina la mchezaji')),
+              TextField(controller: nameController, decoration: InputDecoration(labelText: tr("Jina la mchezaji"))),
               const SizedBox(height: 12),
             ],
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: InputDecoration(labelText: tr("Email")),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: passwordController,
               obscureText: hidePassword,
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: tr("Password"),
                 suffixIcon: IconButton(
                   onPressed: () => setState(() => hidePassword = !hidePassword),
                   icon: Icon(hidePassword ? Icons.visibility : Icons.visibility_off),
