@@ -677,15 +677,43 @@ class _TournamentsPageState extends State<TournamentsPage> {
       });
       openTournamentMatchRoom(tournamentId, tournamentTitle);
     } on PostgrestException catch (error) {
-      // A duplicate insert can happen if two requests arrive together.
+      // A duplicate insert is not proof of payment or permission.
+      // Re-check the tournament fee and the current user's paid record
+      // before allowing an already-registered player into the room.
       final message = error.message.toLowerCase();
-      if (error.code == '23505' ||
+      final looksLikeDuplicate = error.code == '23505' ||
           message.contains('tayari umejiandikisha') ||
           message.contains('already registered') ||
-          message.contains('umejiandikisha')) {
-        openTournamentMatchRoom(tournamentId, tournamentTitle);
-      } else {
+          message.contains('umejiandikisha');
+      if (!looksLikeDuplicate) {
         showTournamentMessage('Usajili umeshindikana: ${error.message}');
+        return;
+      }
+
+      try {
+        final latestTournament = await Supabase.instance.client
+            .from('tournaments')
+            .select('entry_fee_tzs,title')
+            .eq('id', tournamentId)
+            .single();
+        final latestFee = (latestTournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+        if (latestFee > 0) {
+          final latestPaid = await Supabase.instance.client
+              .from('payment_intents')
+              .select('id')
+              .eq('tournament_id', tournamentId)
+              .eq('user_id', user.id)
+              .eq('status', 'paid')
+              .limit(1)
+              .maybeSingle();
+          if (latestPaid == null) {
+            showTournamentMessage('Usajili upo, lakini malipo hayajathibitishwa. Huwezi kuingia Match Room.');
+            return;
+          }
+        }
+        openTournamentMatchRoom(tournamentId, latestTournament['title'].toString());
+      } catch (verificationError) {
+        showTournamentMessage('Imeshindikana kuthibitisha malipo. Umezuiwa kuingia Match Room: $verificationError');
       }
     } catch (error) {
       showTournamentMessage('Hitilafu ya usajili: ${error}');
