@@ -22,10 +22,85 @@ Future<void> main() async {
     );
   }
 
+  Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    if (data.event == AuthChangeEvent.passwordRecovery) {
+      _pendingPasswordRecovery = true;
+      _openPasswordRecoveryDialog();
+    }
+  }, onError: (error, stackTrace) {
+    _showGlobalAuthMessage('Tatizo la uthibitisho wa akaunti: $error');
+  });
+
   runApp(const KickOffWinsApp());
 }
 
 bool get supabaseReady => supabasePublishableKey.isNotEmpty;
+
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
+bool _pendingPasswordRecovery = false;
+bool _recoveryDialogOpen = false;
+
+void _showGlobalAuthMessage(String message) {
+  final context = appNavigatorKey.currentContext;
+  if (context == null) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+void _openPasswordRecoveryDialog() {
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    final context = appNavigatorKey.currentContext;
+    if (context == null || !_pendingPasswordRecovery || _recoveryDialogOpen) return;
+    _pendingPasswordRecovery = false;
+    _recoveryDialogOpen = true;
+    final controller = TextEditingController();
+    String? errorText;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: const Text('Weka password mpya'),
+            content: TextField(
+              controller: controller,
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: 'Password mpya',
+                helperText: 'Tumia angalau herufi/namba 6.',
+                errorText: errorText,
+              ),
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () async {
+                  if (controller.text.length < 6) {
+                    updateDialog(() => errorText = 'Password iwe na angalau 6.');
+                    return;
+                  }
+                  try {
+                    await Supabase.instance.client.auth.updateUser(
+                      UserAttributes(password: controller.text),
+                    );
+                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                    _showGlobalAuthMessage('Password imebadilishwa kikamilifu. Sasa unaweza kuingia.');
+                  } on AuthException catch (error) {
+                    updateDialog(() => errorText = error.message);
+                  } catch (error) {
+                    updateDialog(() => errorText = 'Imeshindikana: $error');
+                  }
+                },
+                child: const Text('Hifadhi password'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      controller.dispose();
+      _recoveryDialogOpen = false;
+    }
+  });
+}
 
 class KickOffWinsApp extends StatelessWidget {
   const KickOffWinsApp({super.key});
@@ -34,6 +109,11 @@ class KickOffWinsApp extends StatelessWidget {
   Widget build(BuildContext context) {
     const green = Color(0xFF16A34A);
     return MaterialApp(
+      navigatorKey: appNavigatorKey,
+      builder: (context, child) {
+        if (_pendingPasswordRecovery) _openPasswordRecoveryDialog();
+        return child ?? const SizedBox.shrink();
+      },
       title: 'KICK OFF AND WINS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -1628,30 +1708,13 @@ class _AccountPageState extends State<AccountPage> {
   bool hidePassword = true;
   bool uploadingAvatar = false;
   String? avatarUrl;
-  StreamSubscription<AuthState>? authSubscription;
-
   @override
   void initState() {
     super.initState();
-    if (supabaseReady) {
-      authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen(
-        (data) {
-          if (data.event == AuthChangeEvent.passwordRecovery && mounted) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) showPasswordUpdateDialog();
-            });
-          }
-        },
-        onError: (error, stackTrace) {
-          if (mounted) showMessage('Tatizo la uthibitisho wa akaunti: $error');
-        },
-      );
-    }
   }
 
   @override
   void dispose() {
-    authSubscription?.cancel();
     emailController.dispose();
     passwordController.dispose();
     nameController.dispose();
