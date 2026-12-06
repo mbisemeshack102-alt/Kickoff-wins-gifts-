@@ -639,6 +639,15 @@ class _TournamentsPageState extends State<TournamentsPage> {
 
       final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
 
+      // A rejected/revoked Admin decision blocks entry even if an older payment exists.
+      final rejectedAccess = await Supabase.instance.client.from('tournament_access_requests')
+        .select('id').eq('tournament_id', tournamentId)
+        .eq('player_id', user.id).eq('status', 'rejected').maybeSingle();
+      if (rejectedAccess != null) {
+        showTournamentMessage('Admin amekuondoa/amekataa ruhusa yako ya kushiriki mashindano haya.');
+        return;
+      }
+
       // Enforce payment BEFORE opening the room, including for returning players
       // and the tournament creator. No unpaid account gets a Match Room bypass.
       if (fee > 0) {
@@ -1459,6 +1468,43 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
     await requests;
   }
 
+  Future<void> removeVerifiedPlayer(Map<String, dynamic> request) async {
+    final id = request['id'].toString();
+    final playerName = request['player_name']?.toString() ?? 'Mchezaji';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('MWONDOE MSHIRIKI?'),
+        content: Text('Unataka kumwondoa $playerName kwenye mashindano haya? Hatakuwa na ruhusa ya kuingia Match Room mpaka Admin amthibitishe tena.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('GHAIRI')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('NDIYO, MWONDOE'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => busyIds.add(id));
+    try {
+      await Supabase.instance.client.rpc('admin_remove_verified_tournament_player', params: {
+        'p_request_id': id,
+      });
+      await refreshRequests();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$playerName ameondolewa kwenye mashindano.')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Imeshindikana kumwondoa mshiriki: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => busyIds.remove(id));
+    }
+  }
+
   Future<void> reviewRequest(Map<String, dynamic> request, String decision) async {
     final id = request['id'].toString();
     setState(() => busyIds.add(id));
@@ -1543,10 +1589,27 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                           label: const Text('VERIFY / RUHUSU'),
                         )),
                       ]),
-                      if (status == 'approved') const Text(
-                        'Admin amemruhusu kuingia Match Room bila kujali malipo.',
-                        style: TextStyle(color: Color(0xFF86EFAC)),
-                      ),
+                      if (status == 'approved') ...[
+                        const Text(
+                          'Admin amemruhusu kuingia Match Room bila kujali malipo.',
+                          style: TextStyle(color: Color(0xFF86EFAC)),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFFCA5A5),
+                              side: const BorderSide(color: Color(0xFFDC2626)),
+                            ),
+                            onPressed: busy ? null : () => removeVerifiedPlayer(request),
+                            icon: busy
+                              ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.person_remove_alt_1),
+                            label: const Text('MWONDOE MSHIRIKI'),
+                          ),
+                        ),
+                      ],
                     ]),
                   ),
                 );
