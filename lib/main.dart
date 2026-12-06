@@ -621,13 +621,15 @@ class _TournamentsPageState extends State<TournamentsPage> {
     }
     try {
       final tournament = await Supabase.instance.client.from('tournaments')
-        .select('title,entry_fee_tzs,status').eq('id', tournamentId).single();
+        .select('title,entry_fee_tzs,status,created_by').eq('id', tournamentId).single();
       if (tournament['status'] != 'open') {
         showTournamentMessage('Mashindano haya hayapokei washiriki kwa sasa.');
         return;
       }
       final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
-      if (fee > 0) {
+      // The tournament creator can register without paying their own entry fee.
+      final isCreator = tournament['created_by']?.toString() == user.id;
+      if (fee > 0 && !isCreator) {
         final paid = await Supabase.instance.client.from('payment_intents')
           .select('id').eq('tournament_id', tournamentId)
           .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
