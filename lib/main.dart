@@ -1512,6 +1512,181 @@ class _ReportCount extends StatelessWidget {
   );
 }
 
+class GroupAdminDashboardPage extends StatefulWidget {
+  const GroupAdminDashboardPage({super.key, required this.groupId, required this.groupName});
+  final String groupId;
+  final String groupName;
+
+  @override
+  State<GroupAdminDashboardPage> createState() => _GroupAdminDashboardPageState();
+}
+
+class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
+  late Future<Map<String, dynamic>> dashboardFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    dashboardFuture = loadDashboard();
+  }
+
+  Future<Map<String, dynamic>> loadDashboard() async {
+    final client = Supabase.instance.client;
+    final members = await client.from('group_members')
+        .select('id,role,joined_at')
+        .eq('group_id', widget.groupId)
+        .order('joined_at', ascending: false);
+    final tournaments = await client.from('tournaments')
+        .select('id,title,game,status,created_at,join_code')
+        .eq('group_id', widget.groupId)
+        .order('created_at', ascending: false);
+    List<Map<String, dynamic>> matches = [];
+    if (tournaments.isNotEmpty) {
+      final ids = tournaments.map((item) => item['id'].toString()).toList();
+      final rows = await client.from('tournament_matches')
+          .select('id,tournament_id,round_name,match_number,scheduled_at,status,score_a,score_b')
+          .inFilter('tournament_id', ids)
+          .order('scheduled_at', ascending: true)
+          .limit(30);
+      matches = List<Map<String, dynamic>>.from(rows);
+    }
+    return {
+      'members': List<Map<String, dynamic>>.from(members),
+      'tournaments': List<Map<String, dynamic>>.from(tournaments),
+      'matches': matches,
+    };
+  }
+
+  Future<void> refreshDashboard() async {
+    setState(() => dashboardFuture = loadDashboard());
+    await dashboardFuture;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ADMIN DASHBOARD'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: refreshDashboard,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: dashboardFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline, size: 42, color: Colors.orange),
+                    const SizedBox(height: 10),
+                    Text('Imeshindikana kupakia taarifa za Admin: ${snapshot.error}'),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(onPressed: refreshDashboard, icon: const Icon(Icons.refresh), label: const Text('JARIBU TENA')),
+                  ],
+                ),
+              ),
+            );
+          }
+          final data = snapshot.data ?? {};
+          final members = data['members'] as List<Map<String, dynamic>>? ?? [];
+          final tournaments = data['tournaments'] as List<Map<String, dynamic>>? ?? [];
+          final matches = data['matches'] as List<Map<String, dynamic>>? ?? [];
+          final admins = members.where((m) => ['owner', 'admin'].contains(m['role'])).length;
+          final active = tournaments.where((t) => (t['status']?.toString() ?? '').toLowerCase() == 'active').length;
+          String tournamentName(dynamic id) {
+            final found = tournaments.where((t) => t['id'].toString() == id.toString());
+            return found.isEmpty ? 'Mashindano' : found.first['title']?.toString() ?? 'Mashindano';
+          }
+          return RefreshIndicator(
+            onRefresh: refreshDashboard,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('KARIBU KWENYE PANELI YA ADMIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                        const SizedBox(height: 6),
+                        Text('Group: ${widget.groupName}', style: const TextStyle(color: Colors.white70)),
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 10, runSpacing: 10, children: [
+                          _ReportCount(label: 'Wanachama', count: members.length, icon: Icons.groups),
+                          _ReportCount(label: 'Admins', count: admins, icon: Icons.admin_panel_settings),
+                          _ReportCount(label: 'Mashindano', count: tournaments.length, icon: Icons.emoji_events),
+                          _ReportCount(label: 'Yanayoendelea', count: active, icon: Icons.play_circle),
+                          _ReportCount(label: 'Mechi', count: matches.length, icon: Icons.sports_esports),
+                        ]),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TournamentsPage())),
+                  icon: const Icon(Icons.add),
+                  label: const Text('SIMAMIA / UNDA MASHINDANO'),
+                ),
+                const SizedBox(height: 18),
+                const Text('MATUKIO YA MASHINDANO', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (tournaments.isEmpty)
+                  const Card(child: ListTile(leading: Icon(Icons.event_busy), title: Text('Hakuna mashindano bado'), subtitle: Text('Tumia kitufe hapo juu kuunda mashindano ya group hili.')))
+                else
+                  ...tournaments.map((t) => Card(
+                    child: ListTile(
+                      leading: const CircleAvatar(child: Icon(Icons.emoji_events)),
+                      title: Text(t['title']?.toString() ?? 'Mashindano'),
+                      subtitle: Text('${t['game'] ?? 'Mchezo'} • Hali: ${t['status'] ?? 'Haijatajwa'} • Code: ${t['join_code'] ?? '-'}'),
+                      isThreeLine: true,
+                    ),
+                  )),
+                const SizedBox(height: 18),
+                const Text('MECHI ZINAZOFUATA / MATUKIO', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (matches.isEmpty)
+                  const Card(child: ListTile(leading: Icon(Icons.event_note), title: Text('Hakuna mechi zilizopangwa'), subtitle: Text('Mechi zitaonekana hapa zikishapangwa kwenye mashindano.')))
+                else
+                  ...matches.map((m) => Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.sports_esports),
+                      title: Text('${tournamentName(m['tournament_id'])} • ${m['round_name'] ?? 'Mechi'} #${m['match_number'] ?? ''}'),
+                      subtitle: Text('Muda: ${m['scheduled_at'] ?? 'Bado haujapangwa'}\nHali: ${m['status'] ?? 'Inasubiri'} • Matokeo: ${m['score_a'] ?? '-'} : ${m['score_b'] ?? '-'}'),
+                      isThreeLine: true,
+                    ),
+                  )),
+                const SizedBox(height: 18),
+                const Text('WANACHAMA WA GROUP', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                ...members.map((m) => Card(
+                  child: ListTile(
+                    leading: Icon(m['role'] == 'owner' ? Icons.verified_user : m['role'] == 'admin' ? Icons.admin_panel_settings : Icons.person),
+                    title: Text('Mwanachama • ${m['user_id']?.toString().substring(0, 8) ?? ''}'),
+                    subtitle: Text('Nafasi: ${m['role'] ?? 'player'} • Alijiunga: ${m['joined_at'] ?? '-'}'),
+                  ),
+                )),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class GroupsPage extends StatefulWidget {
   const GroupsPage({super.key});
   @override
@@ -1820,8 +1995,13 @@ class _GroupsPageState extends State<GroupsPage> {
       );
 
       if (verified == true && mounted) {
-        setState(() => unlockedAdminGroups.add(groupId));
-        message('Admin amefunguliwa kwa Group "$groupName".');
+        message('PIN imekubaliwa. Unafungua ukurasa wa Admin...');
+        await Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => GroupAdminDashboardPage(
+            groupId: groupId,
+            groupName: groupName,
+          ),
+        ));
       }
     } catch (e) {
       message('Imeshindikana kuthibitisha PIN: $e');
