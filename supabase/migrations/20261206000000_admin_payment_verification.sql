@@ -46,5 +46,8 @@ with check (
   )
 );
 
+-- Remove any broad table-level UPDATE grant before granting only the three
+-- fields needed by the admin approval action.
+revoke update on public.payment_intents from authenticated;
 grant update (status, provider_status, updated_at)
 on public.payment_intents to authenticated;
