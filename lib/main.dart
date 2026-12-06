@@ -1382,6 +1382,136 @@ class EmptyState extends StatelessWidget {
   );
 }
 
+class BackupReportPage extends StatelessWidget {
+  const BackupReportPage({super.key, required this.groupName, required this.reportData});
+  final String groupName;
+  final Map<String, dynamic> reportData;
+
+  String labelFor(String key) {
+    const labels = {
+      'name': 'Jina', 'description': 'Maelezo', 'invite_code': 'Invite Code',
+      'role': 'Cheo', 'joined_at': 'Tarehe ya kujiunga', 'title': 'Jina la mashindano',
+      'game': 'Mchezo', 'status': 'Hali', 'format': 'Muundo',
+      'game_mode': 'Aina ya mchezo', 'team_size': 'Ukubwa wa timu',
+      'match_duration_minutes': 'Muda wa mechi (dakika)', 'entry_fee_tzs': 'Ada (TSh)',
+      'join_code': 'Code ya kujiunga', 'created_at': 'Tarehe ya kuundwa',
+      'points_win': 'Pointi ushindi', 'points_draw': 'Pointi sare',
+      'points_loss': 'Pointi kushindwa',
+    };
+    return labels[key] ?? key.replaceAll('_', ' ');
+  }
+
+  String displayValue(dynamic value) {
+    if (value == null || value == '') return 'Haijawekwa';
+    if (value is bool) return value ? 'Ndiyo' : 'Hapana';
+    if (value is Map || value is List) return value.toString();
+    return value.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tables = Map<String, dynamic>.from(reportData['tables'] as Map? ?? {});
+    final group = (tables['groups'] as List? ?? const []).isNotEmpty
+        ? Map<String, dynamic>.from((tables['groups'] as List).first as Map)
+        : <String, dynamic>{};
+    final members = tables['group_members'] as List? ?? const [];
+    final tournaments = tables['tournaments'] as List? ?? const [];
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('TAARIFA ZA GROUP'),
+        actions: [
+          IconButton(
+            tooltip: 'Shiriki / Nakili taarifa',
+            icon: const Icon(Icons.copy_all),
+            onPressed: () {
+              final summary = 'GROUP: ${group['name'] ?? groupName}\\nWANACHAMA: ${members.length}\\nMASHINDANO: ${tournaments.length}';
+              Clipboard.setData(ClipboardData(text: summary));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Muhtasari umenakiliwa.')));
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('KICK OFF AND WINS 🏆', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+              const SizedBox(height: 6),
+              Text('Muhtasari wa Group: ${group['name'] ?? groupName}'),
+              const SizedBox(height: 14),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                _ReportCount(label: 'Wanachama waliojiunga', count: members.length, icon: Icons.groups),
+                _ReportCount(label: 'Mashindano', count: tournaments.length, icon: Icons.emoji_events),
+                _ReportCount(label: 'Timu', count: (tables['teams'] as List? ?? const []).length, icon: Icons.shield),
+                _ReportCount(label: 'Mechi', count: (tables['tournament_matches'] as List? ?? const []).length, icon: Icons.sports),
+                _ReportCount(label: 'Waliojisajili mashindano', count: (tables['tournament_registrations'] as List? ?? const []).length, icon: Icons.person_add),
+              ]),
+            ]),
+          )),
+          ...tables.entries.map((entry) {
+            final rows = entry.value is List ? List<dynamic>.from(entry.value as List) : <dynamic>[];
+            return Card(
+              child: ExpansionTile(
+                initiallyExpanded: entry.key == 'groups' || entry.key == 'group_members' || entry.key == 'tournaments',
+                title: Text(entry.key.replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
+                trailing: CircleAvatar(radius: 15, child: Text('${rows.length}', style: const TextStyle(fontSize: 12))),
+                children: rows.isEmpty
+                  ? [const Padding(padding: EdgeInsets.all(14), child: Text('Hakuna taarifa zilizohifadhiwa.'))]
+                  : rows.asMap().entries.map((rowEntry) {
+                      final row = Map<String, dynamic>.from(rowEntry.value as Map);
+                      final visible = row.entries.where((field) =>
+                        !field.key.endsWith('_hash') &&
+                        !['owner_id', 'user_id', 'generated_for', 'id'].contains(field.key)).toList();
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Text('Taarifa ${rowEntry.key + 1}', style: const TextStyle(color: Color(0xFF86EFAC), fontWeight: FontWeight.bold)),
+                          ...visible.map((field) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Expanded(flex: 4, child: Text(labelFor(field.key), style: const TextStyle(color: Colors.white60, fontSize: 12))),
+                              Expanded(flex: 6, child: SelectableText(displayValue(field.value), textAlign: TextAlign.end)),
+                            ]),
+                          )),
+                          const Divider(),
+                        ]),
+                      );
+                    }).toList(),
+              ),
+            );
+          }),
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.',
+              textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportCount extends StatelessWidget {
+  const _ReportCount({required this.label, required this.count, required this.icon});
+  final String label;
+  final int count;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 145,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: const Color(0xFF202329), borderRadius: BorderRadius.circular(12)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: const Color(0xFF86EFAC)),
+      const SizedBox(height: 8),
+      Text('$count', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+      Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+    ]),
+  );
+}
+
 class GroupsPage extends StatefulWidget {
   const GroupsPage({super.key});
   @override
@@ -1395,6 +1525,7 @@ class _GroupsPageState extends State<GroupsPage> {
   bool loading = false;
   List<Map<String, dynamic>> groups = [];
   final Set<String> backingUpGroups = {};
+  final Set<String> unlockedAdminGroups = {};
 
   @override
   void initState() { super.initState(); loadGroups(); }
@@ -1533,18 +1664,17 @@ class _GroupsPageState extends State<GroupsPage> {
       // Open the human-readable report instead of showing raw JSON.
       // The original JSON backup remains stored for the restore process.
       final viewLink = data['view_url']?.toString();
-      final url = Uri.parse(
-        viewLink != null && viewLink.isNotEmpty
-            ? viewLink
-            : data['download_url'].toString(),
-      );
-      final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
-      if (!opened) {
-        await Clipboard.setData(ClipboardData(text: url.toString()));
-        message('Muhtasari wa backup ya $groupName umetengenezwa. Kiungo kimenakiliwa; kifungue ndani ya saa 1.');
-      } else {
-        message('Muhtasari wa backup ya $groupName umefunguliwa. Faili ya JSON imehifadhiwa kwa ajili ya kurejesha taarifa.');
+      final reportData = data['report_data'];
+      if (reportData is! Map) {
+        throw Exception('Taarifa za jedwali hazijarudishwa na server. Tafadhali jaribu tena.');
       }
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => BackupReportPage(
+          groupName: groupName,
+          reportData: Map<String, dynamic>.from(reportData),
+        ),
+      ));
     } on FunctionException catch (e) {
       message('Backup imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
     } catch (e) {
@@ -1590,6 +1720,55 @@ class _GroupsPageState extends State<GroupsPage> {
       await loadGroups();
     } catch (e) {
       message('Imeshindikana kuhamisha umiliki: $e');
+    }
+  }
+
+  Future<void> unlockGroupAdmin(String groupId, String groupName) async {
+    final client = Supabase.instance.client;
+    try {
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPin) {
+        message('Owner bado hajaweka PIN ya Admin. Mwambie Owner aweke PIN kwanza.');
+        return;
+      }
+      final pinController = TextEditingController();
+      final pin = await showPassThroughDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text('Admin salama • $groupName'),
+          content: TextField(
+            controller: pinController,
+            autofocus: true,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'Ingiza PIN/Password ya Admin'),
+            onSubmitted: (_) => Navigator.pop(dialogContext, pinController.text),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, pinController.text),
+              child: const Text('FUNGUA ADMIN'),
+            ),
+          ],
+        ),
+      );
+      pinController.dispose();
+      if (pin == null || pin.isEmpty) return;
+      final valid = await client.rpc('verify_group_admin_pin', params: {
+        'p_group_id': groupId,
+        'p_pin': pin,
+      }) as bool;
+      if (!valid) {
+        message('PIN/Password si sahihi. Huwezi kuingia Admin.');
+        return;
+      }
+      if (mounted) setState(() => unlockedAdminGroups.add(groupId));
+      message('Admin amefunguliwa kwa Group "$groupName".');
+    } catch (e) {
+      message('Imeshindikana kuthibitisha PIN: $e');
     }
   }
 
@@ -1805,7 +1984,7 @@ class _GroupsPageState extends State<GroupsPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
                     ),
-                  if (isAdmin)
+                  if (isOwner)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                       child: SizedBox(
@@ -1814,11 +1993,33 @@ class _GroupsPageState extends State<GroupsPage> {
                           onPressed: () => manageGroupAdminPin(
                             groupId, group['name']?.toString() ?? 'Group'),
                           icon: const Icon(Icons.lock_outline),
-                          label: const Text('MIPANGILIO YA ADMIN • PIN/PASSWORD'),
+                          label: const Text('WEKA / BADILI PIN YA ADMIN (OWNER)'),
                         ),
                       ),
                     ),
-                  if (isAdmin)
+                  if (isAdmin && !unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => unlockGroupAdmin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_open),
+                          label: const Text('INGIA ADMIN • WEKA PIN'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() => unlockedAdminGroups.remove(groupId)),
+                        icon: const Icon(Icons.lock),
+                        label: const Text('FUNGA ADMIN'),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                       child: SizedBox(
@@ -1834,7 +2035,7 @@ class _GroupsPageState extends State<GroupsPage> {
                         ),
                       ),
                     ),
-                  if (isAdmin)
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
                     FutureBuilder<List<Map<String, dynamic>>>(
                       future: Supabase.instance.client.from('group_members')
                         .select('user_id,role')
