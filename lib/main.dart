@@ -3993,7 +3993,114 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
   }
   Future<void> refresh() async { setState(() => prizes = loadPrizes()); await prizes; }
 
+  Future<bool> _verifyPrizeAdminPassword() async {
+    final client = Supabase.instance.client;
+    final password = TextEditingController();
+    String? errorText;
+    bool checking = false;
+    try {
+      final tournament = await client.from('tournaments')
+          .select('group_id')
+          .eq('id', widget.tournamentId)
+          .maybeSingle();
+      final groupId = tournament?['group_id']?.toString();
+      if (groupId == null || groupId.isEmpty) {
+        throw Exception('Mashindano haya hayajaunganishwa na Group lenye password ya Admin.');
+      }
+
+      final verified = await showPassThroughDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: Text(tr("PASSWORD YA ADMIN WA GROUP")),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(tr("Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).")),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: password,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  autofocus: true,
+                  onSubmitted: (_) async {
+                    if (checking || password.text.isEmpty) return;
+                    updateDialog(() { checking = true; errorText = null; });
+                    try {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': password.text,
+                      }) as bool;
+                      if (dialogContext.mounted) {
+                        if (valid) {
+                          Navigator.of(dialogContext).pop(true);
+                        } else {
+                          updateDialog(() { checking = false; errorText = 'Password ya Admin si sahihi.'; });
+                        }
+                      }
+                    } catch (e) {
+                      if (dialogContext.mounted) {
+                        updateDialog(() { checking = false; errorText = 'Imeshindikana kuthibitisha: $e'; });
+                      }
+                    }
+                  },
+                  decoration: InputDecoration(
+                    labelText: tr("Password ya Admin"),
+                    errorText: errorText,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
+                child: Text(tr("Ghairi")),
+              ),
+              FilledButton(
+                onPressed: checking || password.text.isEmpty ? null : () async {
+                  updateDialog(() { checking = true; errorText = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': password.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() { checking = false; errorText = 'Password ya Admin si sahihi.'; });
+                    }
+                  } catch (e) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() { checking = false; errorText = 'Imeshindikana kuthibitisha: $e'; });
+                    }
+                  }
+                },
+                child: Text(checking ? tr("Inathibitisha...") : tr("THIBITISHA")),
+              ),
+            ],
+          ),
+        ),
+      );
+      return verified == true;
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kuthibitisha Admin: $e')),
+        );
+      }
+      return false;
+    } finally {
+      password.dispose();
+    }
+  }
+
   Future<void> addPrize() async {
+    final authorized = await _verifyPrizeAdminPassword();
+    if (!authorized || !mounted) return;
     final title = TextEditingController();
     final description = TextEditingController();
     final amount = TextEditingController();
