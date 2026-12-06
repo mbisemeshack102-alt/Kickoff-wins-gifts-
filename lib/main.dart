@@ -610,14 +610,17 @@ class _TournamentsPageState extends State<TournamentsPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Weka password/PIN ya Admin wa group ili kuthibitisha kufuta mashindano haya.'),
+              const Text('Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).'),
               const SizedBox(height: 12),
               TextField(
                 controller: pinController,
                 obscureText: true,
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.visiblePassword,
+                textCapitalization: TextCapitalization.none,
+                autocorrect: false,
+                enableSuggestions: false,
                 decoration: const InputDecoration(
-                  labelText: 'Password ya Admin',
+                  labelText: 'Password kamili ya Admin',
                   border: OutlineInputBorder(),
                 ),
               ),
