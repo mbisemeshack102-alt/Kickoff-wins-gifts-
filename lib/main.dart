@@ -1386,7 +1386,7 @@ class _HomePageState extends State<HomePage> {
                 border: Border.all(color: const Color(0xFF16A34A)),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.language, size: 18, color: Color(0xFF86EFAC)),
