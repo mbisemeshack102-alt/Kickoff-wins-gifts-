@@ -1589,27 +1589,26 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                           label: const Text('VERIFY / RUHUSU'),
                         )),
                       ]),
-                      if (status == 'approved') ...[
+                      if (status == 'approved')
                         const Text(
                           'Admin amemruhusu kuingia Match Room bila kujali malipo.',
                           style: TextStyle(color: Color(0xFF86EFAC)),
                         ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFFFCA5A5),
-                              side: const BorderSide(color: Color(0xFFDC2626)),
-                            ),
-                            onPressed: busy ? null : () => removeVerifiedPlayer(request),
-                            icon: busy
-                              ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.person_remove_alt_1),
-                            label: const Text('MWONDOE MSHIRIKI'),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFFCA5A5),
+                            side: const BorderSide(color: Color(0xFFDC2626)),
                           ),
+                          onPressed: busy ? null : () => removeVerifiedPlayer(request),
+                          icon: busy
+                            ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.person_remove_alt_1),
+                          label: Text(status == 'approved' ? 'MWONDOE MSHIRIKI' : 'ONDOA OMBI / MSHIRIKI'),
                         ),
-                      ],
+                      ),
                     ]),
                   ),
                 );
