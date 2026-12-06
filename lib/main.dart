@@ -1774,14 +1774,17 @@ class _GroupsPageState extends State<GroupsPage> {
 
   Future<void> manageGroupAdminPin(String groupId, String groupName) async {
     final client = Supabase.instance.client;
+    final oldPin = TextEditingController();
+    final newPin = TextEditingController();
+    final confirmPin = TextEditingController();
+    var saving = false;
+
     try {
       final hasPin = await client.rpc('has_group_admin_pin', params: {
         'p_group_id': groupId,
       }) as bool;
-      final oldPin = TextEditingController();
-      final newPin = TextEditingController();
-      final confirmPin = TextEditingController();
-      final values = await showPassThroughDialog<Map<String, String>>(
+
+      await showPassThroughDialog<bool>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, updateDialog) => AlertDialog(
@@ -1817,52 +1820,61 @@ class _GroupsPageState extends State<GroupsPage> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
+                onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
                 child: const Text('Ghairi'),
               ),
               FilledButton(
-                onPressed: () {
-                  if (newPin.text.length < 6 ||
+                onPressed: saving ? null : () async {
+                  if (newPin.text.trim().length < 6 ||
                       newPin.text != confirmPin.text ||
                       (hasPin && oldPin.text.isEmpty)) {
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      const SnackBar(content: Text('Hakikisha PIN mpya ina angalau herufi/namba 6 na zimelingana.')),
+                      const SnackBar(content: Text('PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane.')),
                     );
                     return;
                   }
-                  Navigator.pop(dialogContext, {
-                    'old': oldPin.text,
-                    'new': newPin.text,
-                  });
+
+                  updateDialog(() => saving = true);
+                  try {
+                    if (hasPin) {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': oldPin.text,
+                      }) as bool;
+                      if (!valid) {
+                        throw Exception('PIN/Password ya sasa si sahihi.');
+                      }
+                    }
+
+                    await client.rpc('set_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': newPin.text,
+                    });
+
+                    if (!dialogContext.mounted) return;
+                    Navigator.of(dialogContext).pop(true);
+                    message('PIN ya Admin wa "$groupName" imehifadhiwa kikamilifu.');
+                  } catch (e) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() => saving = false);
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        SnackBar(content: CopyableMessage('Imeshindikana kuhifadhi PIN: $e')),
+                      );
+                    }
+                  }
                 },
-                child: const Text('HIFADHI'),
+                child: Text(saving ? 'INAHIFADHI...' : 'HIFADHI'),
               ),
             ],
           ),
         ),
       );
+    } catch (e) {
+      message('Imeshindikana kufungua mipangilio ya PIN: $e');
+    } finally {
       oldPin.dispose();
       newPin.dispose();
       confirmPin.dispose();
-      if (values == null) return;
-
-      if (hasPin) {
-        final valid = await client.rpc('verify_group_admin_pin', params: {
-          'p_group_id': groupId,
-          'p_pin': values['old'],
-        }) as bool;
-        if (!valid) {
-          message('PIN/Password ya sasa si sahihi.');
-          return;
-        }
-      }
-      await client.rpc('set_group_admin_pin', params: {
-        'p_group_id': groupId,
-        'p_pin': values['new'],
-      });
-      message('Usalama wa Admin wa "$groupName" umehifadhiwa.');
-    } catch (e) {
-      message('Imeshindikana kuhifadhi PIN/Password: $e');
     }
   }
 
