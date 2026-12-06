@@ -865,7 +865,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                               label: const Text('JIUNGE / FUNGUA MATCH ROOM'),
                             ),
                           ),
-                          if ((item['entry_fee_tzs'] as num?)?.toInt() ?? 0 > 0)
+                          if (((item['entry_fee_tzs'] as num?)?.toInt() ?? 0) > 0)
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton.icon(
