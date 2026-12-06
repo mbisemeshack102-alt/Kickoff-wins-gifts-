@@ -39,6 +39,7 @@ bool get supabaseReady => supabasePublishableKey.isNotEmpty;
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 bool _pendingPasswordRecovery = false;
 bool _recoveryDialogOpen = false;
+bool _recoveryDialogScheduled = false;
 
 void _showGlobalAuthMessage(String message) {
   final context = appNavigatorKey.currentContext;
@@ -47,7 +48,10 @@ void _showGlobalAuthMessage(String message) {
 }
 
 void _openPasswordRecoveryDialog() {
+  if (_recoveryDialogScheduled || _recoveryDialogOpen || !_pendingPasswordRecovery) return;
+  _recoveryDialogScheduled = true;
   WidgetsBinding.instance.addPostFrameCallback((_) async {
+    _recoveryDialogScheduled = false;
     final context = appNavigatorKey.currentContext;
     if (context == null || !_pendingPasswordRecovery || _recoveryDialogOpen) return;
     _pendingPasswordRecovery = false;
