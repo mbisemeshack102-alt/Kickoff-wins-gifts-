@@ -5973,7 +5973,7 @@ class _GroupsPageState extends State<GroupsPage> {
     } catch (e) {
       message('Imeshindikana kufuta backup: $e');
     } finally {
-      if (mounted) setState(() => deletingBackups.remove(backupId));
+      if (mounted) setState(() => backupActionsInProgress.remove(backupId));
     }
   }
 
