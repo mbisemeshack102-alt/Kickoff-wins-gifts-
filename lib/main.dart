@@ -1752,6 +1752,7 @@ class _GroupsPageState extends State<GroupsPage> {
                   autofocus: true,
                   obscureText: true,
                   enabled: !checking,
+                  onChanged: (_) => updateDialog(() {}),
                   decoration: const InputDecoration(
                     labelText: 'Ingiza PIN/Password ya Admin',
                   ),
