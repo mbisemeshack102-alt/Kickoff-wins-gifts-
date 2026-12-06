@@ -4042,7 +4042,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       await Supabase.instance.client.from('tournament_prizes').insert({
         'tournament_id': widget.tournamentId, 'prize_type': form['type'], 'title': prizeTitle,
         'placement': int.parse(form['placement'] ?? '1'),
-        'currency_code': form['type'] == 'cash' ? (form['currency'] ?? 'TZS') : null,
+        'currency_code': form['currency'] ?? 'TZS',
         'description': form['description'], 'amount_tzs': form['type'] == 'cash' ? prizeAmount : null,
         'winner_name': (form['winner'] ?? '').isEmpty ? null : form['winner'],
         'fulfillment_status': 'pending',
