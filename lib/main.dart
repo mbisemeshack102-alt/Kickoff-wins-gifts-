@@ -614,7 +614,13 @@ class _TournamentsPageState extends State<TournamentsPage> {
   }
 
   void openTournamentMatchRoom(String tournamentId, String tournamentTitle) {
-    openTournamentMatchRoom(tournamentId, tournamentTitle);
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => TournamentMatchRoomPage(
+        tournamentId: tournamentId,
+        tournamentTitle: tournamentTitle,
+      ),
+    ));
   }
 
   Future<void> registerForTournament(String tournamentId) async {
