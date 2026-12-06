@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:crypto/crypto.dart';
+import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -964,7 +966,83 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
       .showSnackBar(SnackBar(content: CopyableMessage(value)));
   }
 
+  String _matchPasswordHash(String salt, String password) =>
+      sha256.convert(utf8.encode('$salt:$password')).toString();
+
+  Future<bool> _verifyMatchPassword(String matchId, String password) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return false;
+    final row = await Supabase.instance.client
+        .from('tournament_match_passwords')
+        .select('salt,password_hash')
+        .eq('match_id', matchId)
+        .eq('created_by', user.id)
+        .maybeSingle();
+    if (row == null) return false;
+    return _matchPasswordHash(row['salt'].toString(), password) ==
+        row['password_hash'].toString();
+  }
+
+  Future<String?> _askMatchPassword({required bool creating}) async {
+    final controller = TextEditingController();
+    String? errorText;
+    final result = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: Text(creating ? 'WEKA PASSWORD YA MECHI HII' : 'THIBITISHA PASSWORD YA MECHI'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: creating ? 'Password mpya ya mechi' : 'Password ya mechi',
+              helperText: creating
+                  ? 'Password hii itatumika kwa mechi hii pekee (angalau herufi 6).'
+                  : 'Ingiza password uliyoweka wakati wa kutengeneza mechi.',
+              errorText: errorText,
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('GHAIRI')),
+            FilledButton(
+              onPressed: () {
+                if (controller.text.trim().length < 6) {
+                  setDialog(() => errorText = 'Password iwe na angalau herufi 6.');
+                  return;
+                }
+                Navigator.pop(ctx, controller.text);
+              },
+              child: const Text('ENDELEA'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+    return result;
+  }
+
   Future<void> manageMatch({Map<String, dynamic>? match}) async {
+    if (!isAdmin) {
+      showMessage('Ni aliyeunda mashindano pekee anayeruhusiwa.');
+      return;
+    }
+    final password = await _askMatchPassword(creating: match == null);
+    if (password == null) return;
+    if (match != null) {
+      try {
+        if (!await _verifyMatchPassword(match['id'].toString(), password)) {
+          showMessage('Password ya mechi si sahihi.');
+          return;
+        }
+      } catch (e) {
+        showMessage('Imeshindikana kuthibitisha password: $e');
+        return;
+      }
+    }
+
     final teamRows = await teams;
     if (!mounted) return;
     final round = TextEditingController(text: match?['round_name']?.toString() ?? 'Round 1');
@@ -1048,6 +1126,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             }
             try {
               final user = Supabase.instance.client.auth.currentUser;
+              if (user == null) throw Exception('Ingia kwanza.');
               final data = <String, dynamic>{
                 'round_name': round.text.trim(), 'match_number': n,
                 'team_a_id': teamA, 'team_b_id': teamB,
@@ -1057,8 +1136,23 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
               };
               if (match == null) {
                 data['tournament_id'] = widget.tournamentId;
-                data['created_by'] = user?.id;
-                await Supabase.instance.client.from('tournament_matches').insert(data);
+                data['created_by'] = user.id;
+                final inserted = await Supabase.instance.client
+                    .from('tournament_matches').insert(data).select('id').single();
+                final salt = DateTime.now().microsecondsSinceEpoch.toString() +
+                    user.id.substring(0, 8);
+                try {
+                  await Supabase.instance.client.from('tournament_match_passwords').insert({
+                    'match_id': inserted['id'],
+                    'created_by': user.id,
+                    'salt': salt,
+                    'password_hash': _matchPasswordHash(salt, password),
+                  });
+                } catch (e) {
+                  await Supabase.instance.client.from('tournament_matches')
+                      .delete().eq('id', inserted['id'].toString());
+                  rethrow;
+                }
               } else {
                 await Supabase.instance.client.from('tournament_matches')
                   .update(data).eq('id', match['id'].toString());
@@ -1078,6 +1172,21 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
   }
 
   Future<void> deleteMatch(String id) async {
+    if (!isAdmin) {
+      showMessage('Ni aliyeunda mashindano pekee anayeruhusiwa.');
+      return;
+    }
+    final password = await _askMatchPassword(creating: false);
+    if (password == null) return;
+    try {
+      if (!await _verifyMatchPassword(id, password)) {
+        showMessage('Password ya mechi si sahihi. Mechi haijafutwa.');
+        return;
+      }
+    } catch (e) {
+      showMessage('Imeshindikana kuthibitisha password: $e');
+      return;
+    }
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Futa mechi?'),
       content: const Text('Mechi hii itaondolewa kwenye ratiba.'),
