@@ -68,9 +68,9 @@ Future<void> main() async {
 
 bool get supabaseReady => supabasePublishableKey.isNotEmpty;
 
-/// App-wide language preference. Swahili is the default; English can be selected
+/// App-wide language preference. English is the default; Swahili can be selected
 /// from the language menu in the main app bar.
-final ValueNotifier<String> appLanguage = ValueNotifier<String>('sw');
+final ValueNotifier<String> appLanguage = ValueNotifier<String>('en');
 
 const Map<String, Map<String, String>> _appTranslations = {
   'sw': {
@@ -1798,8 +1798,8 @@ class _HomePageState extends State<HomePage> {
             ),
             onSelected: (value) => appLanguage.value = value,
             itemBuilder: (context) => [
-              ('sw', '🇹🇿', 'Kiswahili'),
               ('en', '🇬🇧', 'English'),
+              ('sw', '🇹🇿', 'Kiswahili'),
               ('fr', '🇫🇷', 'Français'),
               ('ar', '🇸🇦', 'العربية'),
             ].map((item) => PopupMenuItem<String>(
