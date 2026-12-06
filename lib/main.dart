@@ -1327,13 +1327,105 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
       throw Exception('HUNA RUHUSA: Ukurasa wa maombi ya Admin ni wa Owner/Admin wa mashindano haya pekee.');
     }
 
-    // Require the currently signed-in group admin's own account password.
-    final accepted = await _confirmCurrentAdminPassword(
-      context,
-      title: 'THIBITISHA ADMIN',
-      description: 'Ingiza password ya akaunti yako ili kuona na kuhakiki maombi ya washiriki.',
-    );
-    if (accepted != true) throw Exception('Umeghairi uthibitisho wa password.');
+    // Verification applications are protected by this group's shared Admin password.
+    final groupId = tournament['group_id']?.toString();
+    if (groupId == null || groupId.isEmpty) {
+      throw Exception('Mashindano haya hayajaunganishwa na group. Password ya group haiwezi kuthibitishwa.');
+    }
+    final hasGroupPassword = await client.rpc('has_group_admin_pin', params: {
+      'p_group_id': groupId,
+    }) as bool;
+    if (!hasGroupPassword) {
+      throw Exception('Password ya Admin wa group haijawekwa. Owner aweke password kwenye Usalama wa Admin.');
+    }
+    final groupPassword = TextEditingController();
+    var checkingGroupPassword = false;
+    String? groupPasswordError;
+    try {
+      final accepted = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: const Text('THIBITISHA PASSWORD YA GROUP'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Ingiza password ya Admin iliyowekwa kwa group hili. Admin wa group ndiye mwenye ruhusa ya kuhakiki maombi ya washiriki.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: groupPassword,
+                  autofocus: true,
+                  obscureText: true,
+                  enabled: !checkingGroupPassword,
+                  onChanged: (_) => updateDialog(() {}),
+                  decoration: InputDecoration(
+                    labelText: 'Password ya group',
+                    errorText: groupPasswordError,
+                  ),
+                  onSubmitted: (_) async {
+                    if (checkingGroupPassword || groupPassword.text.isEmpty) return;
+                    updateDialog(() { checkingGroupPassword = true; groupPasswordError = null; });
+                    try {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': groupPassword.text,
+                      }) as bool;
+                      if (!dialogContext.mounted) return;
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Password ya group si sahihi.'; });
+                      }
+                    } catch (_) {
+                      if (dialogContext.mounted) {
+                        updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Imeshindikana kuthibitisha password ya group.'; });
+                      }
+                    }
+                  },
+                ),
+                if (checkingGroupPassword) const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checkingGroupPassword ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                onPressed: checkingGroupPassword || groupPassword.text.isEmpty ? null : () async {
+                  updateDialog(() { checkingGroupPassword = true; groupPasswordError = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': groupPassword.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Password ya group si sahihi.'; });
+                    }
+                  } catch (_) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Imeshindikana kuthibitisha password ya group.'; });
+                    }
+                  }
+                },
+                child: Text(checkingGroupPassword ? 'INATHIBITISHA...' : 'THIBITISHA'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (accepted != true) throw Exception('Umeghairi uthibitisho wa password ya group.');
+    } finally {
+      groupPassword.dispose();
+    }
 
     final data = await client.from('tournament_access_requests')
       .select('id,player_id,status,requested_at')
