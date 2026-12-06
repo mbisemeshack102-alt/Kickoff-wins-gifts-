@@ -2130,7 +2130,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 textCapitalization: TextCapitalization.none,
                 autocorrect: false,
                 enableSuggestions: false,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: tr('Password kamili ya Admin'),
                   border: OutlineInputBorder(),
                 ),
@@ -2356,7 +2356,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 child: TextField(
                   controller: joinCodeController,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: tr('Invite code'),
                     hintText: tr('KWG-XXXXXXXX'),
                     prefixIcon: Icon(Icons.key),
@@ -3395,7 +3395,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: method,
-              decoration: const InputDecoration(labelText: tr('Njia ya malipo'), border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('Njia ya malipo'), border: OutlineInputBorder()),
               items: const [
                 DropdownMenuItem(value: 'mpesa', child: Text('M-Pesa / Mobile Money')),
                 DropdownMenuItem(value: 'card', child: Text('Visa / Mastercard')),
@@ -3408,7 +3408,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
                 controller: phoneController,
                 enabled: paymentId == null,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: tr('Namba ya simu ya kulipia'),
                   hintText: tr('255712345678'),
                   border: OutlineInputBorder(),
@@ -3701,19 +3701,19 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
       StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
         title: Text(match == null ? 'PANGA MECHI' : 'HARIRI MECHI'),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: round, decoration: const InputDecoration(labelText: tr('Round / Hatua'))),
+          TextField(controller: round, decoration: InputDecoration(labelText: tr('Round / Hatua'))),
           const SizedBox(height: 8),
           TextField(controller: number, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: tr('Namba ya mechi'))),
+            decoration: InputDecoration(labelText: tr('Namba ya mechi'))),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
-            value: teamA, decoration: const InputDecoration(labelText: tr('Timu A')),
+            value: teamA, decoration: InputDecoration(labelText: tr('Timu A')),
             items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamA = v)),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
-            value: teamB, decoration: const InputDecoration(labelText: tr('Timu B')),
+            value: teamB, decoration: InputDecoration(labelText: tr('Timu B')),
             items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamB = v)),
@@ -3733,7 +3733,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             }),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: status, decoration: const InputDecoration(labelText: tr('Hali')),
+            value: status, decoration: InputDecoration(labelText: tr('Hali')),
             items: const [
               DropdownMenuItem(value: 'scheduled', child: Text('Imepangwa')),
               DropdownMenuItem(value: 'live', child: Text('LIVE')),
@@ -3744,14 +3744,14 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: TextField(controller: scoreA, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: tr('Score A')))),
+              decoration: InputDecoration(labelText: tr('Score A')))),
             const SizedBox(width: 8),
             Expanded(child: TextField(controller: scoreB, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: tr('Score B')))),
+              decoration: InputDecoration(labelText: tr('Score B')))),
           ]),
           const SizedBox(height: 8),
           TextField(controller: notes, maxLength: 1000, minLines: 2, maxLines: 3,
-            decoration: const InputDecoration(labelText: tr('Maelezo (hiari)'))),
+            decoration: InputDecoration(labelText: tr('Maelezo (hiari)'))),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
@@ -4083,7 +4083,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             children: [
               DropdownButtonFormField<String>(
                 value: category,
-                decoration: const InputDecoration(labelText: tr('Aina ya tatizo')),
+                decoration: InputDecoration(labelText: tr('Aina ya tatizo')),
                 items: const [
                   DropdownMenuItem(value: 'cheating', child: Text('Udanganyifu / Cheat')),
                   DropdownMenuItem(value: 'abuse', child: Text('Matusi')),
@@ -4096,14 +4096,14 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
               const SizedBox(height: 10),
               TextField(
                 controller: reportedUserController,
-                decoration: const InputDecoration(labelText: tr('Player ID (si lazima)')),
+                decoration: InputDecoration(labelText: tr('Player ID (si lazima)')),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: descriptionController,
                 minLines: 3,
                 maxLines: 5,
-                decoration: const InputDecoration(labelText: tr('Eleza kilichotokea (herufi 10+)')),
+                decoration: InputDecoration(labelText: tr('Eleza kilichotokea (herufi 10+)')),
               ),
             ],
           )),
@@ -4159,7 +4159,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
           minLines: 2,
           maxLines: 4,
           maxLength: 1000,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: tr('Andika hatua au maelezo (si lazima)'),
           ),
         ),
@@ -4444,7 +4444,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                 children: [
                   DropdownButtonFormField<String>(
                     value: type,
-                    decoration: const InputDecoration(labelText: tr('Aina ya zawadi')),
+                    decoration: InputDecoration(labelText: tr('Aina ya zawadi')),
                     items: const [
                       DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
                       DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu')),
@@ -4453,21 +4453,21 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                   ),
                   TextField(
                     controller: title,
-                    decoration: const InputDecoration(labelText: tr('Jina la zawadi')),
+                    decoration: InputDecoration(labelText: tr('Jina la zawadi')),
                   ),
                   TextField(
                     controller: description,
-                    decoration: const InputDecoration(labelText: tr('Maelezo (hiari)')),
+                    decoration: InputDecoration(labelText: tr('Maelezo (hiari)')),
                   ),
                   if (type == 'cash')
                     TextField(
                       controller: amount,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: tr('Kiasi (TZS)')),
+                      decoration: InputDecoration(labelText: tr('Kiasi (TZS)')),
                     ),
                   TextField(
                     controller: winner,
-                    decoration: const InputDecoration(labelText: tr('Jina la mshindi (hiari)')),
+                    decoration: InputDecoration(labelText: tr('Jina la mshindi (hiari)')),
                   ),
                 ],
               ),
@@ -4705,7 +4705,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: selectedGroupId,
-              decoration: const InputDecoration(labelText: tr('Group unayosimamia')),
+              decoration: InputDecoration(labelText: tr('Group unayosimamia')),
               items: widget.adminGroups.map((g) => DropdownMenuItem<String>(
                 value: g['group_id'].toString(),
                 child: Text((g['groups'] as Map?)?['name']?.toString() ?? 'Group'),
@@ -4714,11 +4714,11 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             ),
             const SizedBox(height: 12),
             TextField(controller: titleController,
-              decoration: const InputDecoration(labelText: tr('Jina la mashindano'))),
+              decoration: InputDecoration(labelText: tr('Jina la mashindano'))),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: game,
-              decoration: const InputDecoration(labelText: tr('Mchezo')),
+              decoration: InputDecoration(labelText: tr('Mchezo')),
               items: const ['PUBG Mobile', 'Free Fire', 'Call of Duty', 'eFootball']
                   .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
               onChanged: saving ? null : (v) => setState(() => game = v ?? game),
@@ -4726,7 +4726,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: mode,
-              decoration: const InputDecoration(labelText: tr('Aina ya mchezo')),
+              decoration: InputDecoration(labelText: tr('Aina ya mchezo')),
               items: const [
                 DropdownMenuItem(value: 'solo', child: Text('Solo')),
                 DropdownMenuItem(value: 'duo', child: Text('Duo')),
@@ -4738,7 +4738,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: format,
-              decoration: const InputDecoration(labelText: tr('Mpangilio wa mashindano')),
+              decoration: InputDecoration(labelText: tr('Mpangilio wa mashindano')),
               items: const [
                 DropdownMenuItem(value: 'knockout', child: Text('Knockout')),
                 DropdownMenuItem(value: 'round_robin', child: Text('Round Robin')),
@@ -4750,13 +4750,13 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             TextField(
               controller: durationController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: tr('Muda wa mechi (dakika 1–240)')),
+              decoration: InputDecoration(labelText: tr('Muda wa mechi (dakika 1–240)')),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: entryFeeController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: tr('Ada ya kujiunga (TSh 0 = bure)')),
+              decoration: InputDecoration(labelText: tr('Ada ya kujiunga (TSh 0 = bure)')),
             ),
             const SizedBox(height: 18),
             SizedBox(
@@ -5092,13 +5092,13 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
               Text('Akaunti: ${user?.email ?? 'Haijaingia'}', style: const TextStyle(color: Colors.white70)),
               const SizedBox(height: 14),
               TextField(controller: oldPassword, obscureText: hideFields,
-                decoration: const InputDecoration(labelText: tr('Password ya zamani'))),
+                decoration: InputDecoration(labelText: tr('Password ya zamani'))),
               const SizedBox(height: 10),
               TextField(controller: newPassword, obscureText: hideFields,
-                decoration: const InputDecoration(labelText: tr('Password mpya (angalau herufi/namba 6)'))),
+                decoration: InputDecoration(labelText: tr('Password mpya (angalau herufi/namba 6)'))),
               const SizedBox(height: 10),
               TextField(controller: confirmPassword, obscureText: hideFields,
-                decoration: const InputDecoration(labelText: tr('Rudia password mpya'))),
+                decoration: InputDecoration(labelText: tr('Rudia password mpya'))),
               Align(alignment: Alignment.centerRight, child: TextButton.icon(
                 onPressed: () => setState(() => hideFields = !hideFields),
                 icon: Icon(hideFields ? Icons.visibility : Icons.visibility_off),
@@ -5787,7 +5787,7 @@ class _GroupsPageState extends State<GroupsPage> {
                       enableSuggestions: false,
                       autocorrect: false,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(labelText: tr('PIN/Password ya sasa')),
+                      decoration: InputDecoration(labelText: tr('PIN/Password ya sasa')),
                     ),
                     const SizedBox(height: 10),
                   ] else
@@ -5799,7 +5799,7 @@ class _GroupsPageState extends State<GroupsPage> {
                     enableSuggestions: false,
                     autocorrect: false,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: tr('PIN/Password mpya (herufi, namba au alama 6+)')),
+                    decoration: InputDecoration(labelText: tr('PIN/Password mpya (herufi, namba au alama 6+)')),
                   ),
                   const SizedBox(height: 10),
                   TextField(
@@ -5809,7 +5809,7 @@ class _GroupsPageState extends State<GroupsPage> {
                     enableSuggestions: false,
                     autocorrect: false,
                     textInputAction: TextInputAction.done,
-                    decoration: const InputDecoration(labelText: tr('Rudia PIN/Password mpya')),
+                    decoration: InputDecoration(labelText: tr('Rudia PIN/Password mpya')),
                   ),
                 ],
               ),
@@ -5961,10 +5961,10 @@ class _GroupsPageState extends State<GroupsPage> {
         : ListView(padding: const EdgeInsets.all(16), children: [
           const Text('CREATE GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
-          TextField(controller: nameController, decoration: const InputDecoration(labelText: tr('Jina la group'))),
+          TextField(controller: nameController, decoration: InputDecoration(labelText: tr('Jina la group'))),
           const SizedBox(height: 10),
           TextField(controller: descriptionController, maxLines: 2,
-            decoration: const InputDecoration(labelText: tr('Maelezo (si lazima)'))),
+            decoration: InputDecoration(labelText: tr('Maelezo (si lazima)'))),
           const SizedBox(height: 10),
           FilledButton.icon(onPressed: loading ? null : createGroup,
             icon: const Icon(Icons.add_circle_outline), label: const Text('Create Group — kuwa Admin')),
@@ -5972,7 +5972,7 @@ class _GroupsPageState extends State<GroupsPage> {
           const Text('JOIN GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
           TextField(controller: codeController, textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: tr('Group Invite Code'), hintText: tr('GRP-XXXXXXXX'))),
+            decoration: InputDecoration(labelText: tr('Group Invite Code'), hintText: tr('GRP-XXXXXXXX'))),
           const SizedBox(height: 10),
           OutlinedButton.icon(onPressed: loading ? null : joinGroup,
             icon: const Icon(Icons.login), label: const Text('Join Group')),
@@ -6466,13 +6466,13 @@ class _AccountPageState extends State<AccountPage> {
             const Text('Akaunti moja kwa mashindano, timu na Match Rooms.'),
             const SizedBox(height: 20),
             if (isSignUp) ...[
-              TextField(controller: nameController, decoration: const InputDecoration(labelText: tr('Jina la mchezaji'))),
+              TextField(controller: nameController, decoration: InputDecoration(labelText: tr('Jina la mchezaji'))),
               const SizedBox(height: 12),
             ],
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: tr('Email')),
+              decoration: InputDecoration(labelText: tr('Email')),
             ),
             const SizedBox(height: 12),
             TextField(
