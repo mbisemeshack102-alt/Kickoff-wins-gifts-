@@ -1409,6 +1409,9 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                   controller: groupPassword,
                   autofocus: true,
                   obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
                   enabled: !checkingGroupPassword,
                   onChanged: (_) => updateDialog(() {}),
                   decoration: InputDecoration(
