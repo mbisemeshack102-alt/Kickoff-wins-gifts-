@@ -923,7 +923,24 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
         .select('id,user_id,status,provider,amount_minor,paid_amount,provider_status,customer_phone,created_at')
         .eq('tournament_id', widget.tournamentId)
         .order('created_at', ascending: false);
-    return List<Map<String, dynamic>>.from(rows);
+    final payments = List<Map<String, dynamic>>.from(rows);
+    final userIds = payments.map((row) => row['user_id'].toString()).toSet().toList();
+    if (userIds.isNotEmpty) {
+      final profiles = await Supabase.instance.client
+          .from('profiles')
+          .select('id,display_name')
+          .inFilter('id', userIds);
+      final names = <String, String>{
+        for (final profile in profiles)
+          profile['id'].toString(): (profile['display_name']?.toString().trim().isNotEmpty ?? false)
+              ? profile['display_name'].toString()
+              : 'Mchezaji',
+      };
+      for (final payment in payments) {
+        payment['player_name'] = names[payment['user_id'].toString()] ?? 'Mchezaji';
+      }
+    }
+    return payments;
   }
 
   Future<void> refreshPayments() async {
@@ -959,6 +976,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
       final updated = await Supabase.instance.client.from('payment_intents').update({
         'status': 'paid',
         'provider_status': 'admin_verified',
+        'paid_amount': (payment['amount_minor'] as num?)?.toInt() ?? 0,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }).eq('id', id).inFilter('status', ['pending', 'processing']).select('id').maybeSingle();
       if (updated == null) {
@@ -1056,7 +1074,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                         Row(children: [
                           Icon(isPaid ? Icons.verified : Icons.account_circle, color: isPaid ? const Color(0xFF86EFAC) : const Color(0xFFFDE68A)),
                           const SizedBox(width: 8),
-                          Expanded(child: Text('Mchezaji ' + userId.substring(0, 8) + '…', style: const TextStyle(fontWeight: FontWeight.bold))),
+                          Expanded(child: Text(payment['player_name']?.toString() ?? ('Mchezaji ' + userId.substring(0, 8) + '…'), style: const TextStyle(fontWeight: FontWeight.bold))),
                           Chip(label: Text(isPaid ? 'AMELIPA' : status.toUpperCase())),
                         ]),
                         Text('Njia: ' + (payment['provider']?.toString() ?? 'Haijulikani') + ' • Ada: TSh ' + widget.entryFeeTzs.toString()),
