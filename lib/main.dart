@@ -5416,9 +5416,33 @@ class _GroupsPageState extends State<GroupsPage> {
   List<Map<String, dynamic>> groups = [];
   final Set<String> backingUpGroups = {};
   final Set<String> unlockedAdminGroups = {};
+  final Set<String> backupActionsInProgress = <String>{};
+  late Future<List<Map<String, dynamic>>> backupHistoryFuture;
+
+  Future<List<Map<String, dynamic>>> _fetchBackupHistory() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return <Map<String, dynamic>>[];
+    final rows = await Supabase.instance.client.from('backup_export_requests')
+      .select('id,created_at,restored_at,restore_count')
+      .eq('requested_by', user.id)
+      .eq('scope', 'group')
+      .eq('status', 'ready')
+      .order('created_at', ascending: false)
+      .limit(10);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _refreshBackupHistory() {
+    if (!mounted) return;
+    setState(() => backupHistoryFuture = _fetchBackupHistory());
+  }
 
   @override
-  void initState() { super.initState(); loadGroups(); }
+  void initState() {
+    super.initState();
+    backupHistoryFuture = _fetchBackupHistory();
+    loadGroups();
+  }
   @override
   void dispose() {
     nameController.dispose(); descriptionController.dispose(); codeController.dispose(); super.dispose();
@@ -5887,8 +5911,8 @@ class _GroupsPageState extends State<GroupsPage> {
       ),
     );
     if (confirm != true || !mounted) return;
-    if (deletingBackups.contains(backupId)) return;
-    setState(() => deletingBackups.add(backupId));
+    if (backupActionsInProgress.contains(backupId)) return;
+    setState(() => backupActionsInProgress.add(backupId));
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'restore-backup',
@@ -5899,20 +5923,19 @@ class _GroupsPageState extends State<GroupsPage> {
         throw Exception(data is Map ? (data['error'] ?? 'Restore imeshindwa.') : 'Majibu ya restore si sahihi.');
       }
       message(data['message']?.toString() ?? 'Backup imerejeshwa.');
+      _refreshBackupHistory();
       await loadGroups();
     } on FunctionException catch (e) {
       message('Restore imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
     } catch (e) {
       message('Restore imeshindwa: $e');
     } finally {
-      if (mounted) setState(() => deletingBackups.remove(backupId));
+      if (mounted) setState(() => backupActionsInProgress.remove(backupId));
     }
   }
 
-  final Set<String> deletingBackups = <String>{};
-
   Future<void> deleteGroupBackup(String backupId) async {
-    if (deletingBackups.contains(backupId)) return;
+    if (backupActionsInProgress.contains(backupId)) return;
     final confirm = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -5932,8 +5955,8 @@ class _GroupsPageState extends State<GroupsPage> {
         ],
       ),
     );
-    if (confirm != true) return;
-    setState(() => deletingBackups.add(backupId));
+    if (confirm != true || !mounted) return;
+    setState(() => backupActionsInProgress.add(backupId));
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'delete-backup',
@@ -5944,7 +5967,7 @@ class _GroupsPageState extends State<GroupsPage> {
         throw Exception(data is Map ? (data['error'] ?? 'Kufuta backup kumeshindikana.') : 'Majibu ya server si sahihi.');
       }
       message(data['message']?.toString() ?? 'Backup imefutwa kabisa.');
-      if (mounted) setState(() {});
+      _refreshBackupHistory();
     } on FunctionException catch (e) {
       message('Imeshindikana kufuta backup: ${e.details ?? e.reasonPhrase ?? e.toString()}');
     } catch (e) {
@@ -5984,13 +6007,7 @@ class _GroupsPageState extends State<GroupsPage> {
           const SectionTitle(title: 'BACKUP ZILIZOHIFADHIWA'),
           const SizedBox(height: 8),
           FutureBuilder<List<Map<String, dynamic>>>(
-            future: Supabase.instance.client.from('backup_export_requests')
-              .select('id,created_at,restored_at,restore_count')
-              .eq('requested_by', Supabase.instance.client.auth.currentUser!.id)
-              .eq('scope', 'group')
-              .eq('status', 'ready')
-              .order('created_at', ascending: false)
-              .limit(10),
+            future: backupHistoryFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator());
@@ -6004,31 +6021,43 @@ class _GroupsPageState extends State<GroupsPage> {
                   style: TextStyle(color: Colors.white60));
               }
               return Column(children: backups.map((backup) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.backup, color: Color(0xFF86EFAC)),
-                  title: Text('Backup • ${backup['created_at']?.toString().substring(0, 10) ?? ''}'),
-                  subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
-                  trailing: Wrap(
-                    spacing: 6,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      FilledButton.tonal(
-                        onPressed: deletingBackups.contains(backup['id'].toString())
-                            ? null
-                            : () => restoreGroupBackup(backup['id'].toString()),
-                        child: const Text('REJESHA'),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.backup, color: Color(0xFF86EFAC)),
+                        title: Text('Backup • ${backup['created_at']?.toString().substring(0, 10) ?? ''}'),
+                        subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
                       ),
-                      IconButton(
-                        tooltip: 'FUTA BACKUP KABISA',
-                        color: const Color(0xFFEF4444),
-                        onPressed: deletingBackups.contains(backup['id'].toString())
-                            ? null
-                            : () => deleteGroupBackup(backup['id'].toString()),
-                        icon: deletingBackups.contains(backup['id'].toString())
-                            ? const SizedBox(
-                                width: 18, height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.delete_forever),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: backupActionsInProgress.contains(backup['id'].toString())
+                                  ? null
+                                  : () => restoreGroupBackup(backup['id'].toString()),
+                              icon: backupActionsInProgress.contains(backup['id'].toString())
+                                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                  : const Icon(Icons.restore),
+                              label: const Text('REJESHA'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFEF4444)),
+                              onPressed: backupActionsInProgress.contains(backup['id'].toString())
+                                  ? null
+                                  : () => deleteGroupBackup(backup['id'].toString()),
+                              icon: const Icon(Icons.delete_forever),
+                              label: const Text('FUTA KABISA'),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
