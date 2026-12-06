@@ -619,9 +619,28 @@ class _TournamentsPageState extends State<TournamentsPage> {
       showTournamentMessage('Ingia kwenye akaunti ili kujiandikisha.');
       return;
     }
+    String tournamentTitle = 'Match Room';
     try {
       final tournament = await Supabase.instance.client.from('tournaments')
         .select('title,entry_fee_tzs,status,created_by').eq('id', tournamentId).single();
+      tournamentTitle = tournament['title'].toString();
+
+      // Check existing registration first. Returning players must enter Match Room
+      // without attempting another insert or being blocked by a closed tournament.
+      final existing = await Supabase.instance.client.from('tournament_registrations')
+        .select('id').eq('tournament_id', tournamentId)
+        .eq('player_id', user.id).maybeSingle();
+      if (existing != null) {
+        if (!mounted) return;
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => TournamentMatchRoomPage(
+            tournamentId: tournamentId,
+            tournamentTitle: tournamentTitle,
+          ),
+        ));
+        return;
+      }
+
       if (tournament['status'] != 'open') {
         showTournamentMessage('Mashindano haya hayapokei washiriki kwa sasa.');
         return;
@@ -634,7 +653,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
           .select('id').eq('tournament_id', tournamentId)
           .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
         if (paid == null) {
-          await startTournamentPayment(tournamentId, tournament['title'].toString(), fee);
+          await startTournamentPayment(tournamentId, tournamentTitle, fee);
           return;
         }
       }
@@ -646,16 +665,17 @@ class _TournamentsPageState extends State<TournamentsPage> {
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => TournamentMatchRoomPage(
           tournamentId: tournamentId,
-          tournamentTitle: tournament['title'].toString(),
+          tournamentTitle: tournamentTitle,
         ),
       ));
     } on PostgrestException catch (error) {
+      // A duplicate insert can happen if two requests arrive together.
       if (error.code == '23505') {
         if (!mounted) return;
         Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => TournamentMatchRoomPage(
             tournamentId: tournamentId,
-            tournamentTitle: 'Match Room',
+            tournamentTitle: tournamentTitle,
           ),
         ));
       } else {
