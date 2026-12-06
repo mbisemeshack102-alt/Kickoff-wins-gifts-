@@ -642,18 +642,26 @@ class _TournamentsPageState extends State<TournamentsPage> {
       // Enforce payment BEFORE opening the room, including for returning players
       // and the tournament creator. No unpaid account gets a Match Room bypass.
       if (fee > 0) {
-        final paid = await Supabase.instance.client.from('payment_intents')
+        final approval = await Supabase.instance.client.from('tournament_access_requests')
           .select('id').eq('tournament_id', tournamentId)
-          .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
-        if (paid == null) {
-          final paymentCompleted = await startTournamentPayment(tournamentId, tournamentTitle, fee);
-          if (!paymentCompleted) return;
-          final confirmed = await Supabase.instance.client.from('payment_intents')
+          .eq('player_id', user.id).eq('status', 'approved').maybeSingle();
+        if (approval == null) {
+          final paid = await Supabase.instance.client.from('payment_intents')
             .select('id').eq('tournament_id', tournamentId)
             .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
-          if (confirmed == null) {
-            showTournamentMessage('Malipo bado hayajathibitishwa. Huwezi kuingia Match Room kabla ya kulipa.');
-            return;
+          if (paid == null) {
+            final paymentCompleted = await startTournamentPayment(tournamentId, tournamentTitle, fee);
+            if (!paymentCompleted) {
+              showTournamentMessage('Unaweza pia kutuma ombi kwa Admin akuruhusu kushiriki bila malipo.');
+              return;
+            }
+            final confirmed = await Supabase.instance.client.from('payment_intents')
+              .select('id').eq('tournament_id', tournamentId)
+              .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
+            if (confirmed == null) {
+              showTournamentMessage('Malipo hayajathibitishwa. Tuma ombi kwa Admin kama unahitaji ruhusa maalumu.');
+              return;
+            }
           }
         }
       }
@@ -706,8 +714,11 @@ class _TournamentsPageState extends State<TournamentsPage> {
               .eq('status', 'paid')
               .limit(1)
               .maybeSingle();
-          if (latestPaid == null) {
-            showTournamentMessage('Usajili upo, lakini malipo hayajathibitishwa. Huwezi kuingia Match Room.');
+          final approval = await Supabase.instance.client.from('tournament_access_requests')
+            .select('id').eq('tournament_id', tournamentId)
+            .eq('player_id', user.id).eq('status', 'approved').maybeSingle();
+          if (latestPaid == null && approval == null) {
+            showTournamentMessage('Usajili upo lakini malipo hayajathibitishwa na Admin hajakuruhusu kuingia.');
             return;
           }
         }
@@ -717,6 +728,26 @@ class _TournamentsPageState extends State<TournamentsPage> {
       }
     } catch (error) {
       showTournamentMessage('Hitilafu ya usajili: ${error}');
+    }
+  }
+
+  Future<void> requestAdminVerification(String tournamentId) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      showTournamentMessage('Ingia kwenye akaunti kwanza ili kutuma ombi.');
+      return;
+    }
+    try {
+      final result = await Supabase.instance.client.rpc('request_tournament_access', params: {
+        'p_tournament_id': tournamentId,
+      });
+      showTournamentMessage(result?.toString() == 'approved'
+          ? 'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.'
+          : 'Ombi lako limetumwa kwa Admin. Subiri uthibitisho.');
+    } on PostgrestException catch (error) {
+      showTournamentMessage('Imeshindikana kutuma ombi: ${error.message}');
+    } catch (error) {
+      showTournamentMessage('Hitilafu: $error');
     }
   }
 
@@ -834,6 +865,15 @@ class _TournamentsPageState extends State<TournamentsPage> {
                               label: const Text('JIUNGE / FUNGUA MATCH ROOM'),
                             ),
                           ),
+                          if ((item['entry_fee_tzs'] as num?)?.toInt() ?? 0 > 0)
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () => requestAdminVerification(item['id'].toString()),
+                                icon: const Icon(Icons.verified_user_outlined),
+                                label: const Text('TUMA OMBI LA ADMIN AKUVERIFY'),
+                              ),
+                            ),
                           if (item['created_by']?.toString() == Supabase.instance.client.auth.currentUser?.id ||
                               adminGroupIds.contains(item['group_id']?.toString()))
                             SizedBox(
@@ -1043,6 +1083,20 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => AdminTournamentVerificationsPage(
+                        tournamentId: widget.tournamentId,
+                        tournamentTitle: widget.tournamentTitle,
+                      ),
+                    )),
+                    icon: const Icon(Icons.verified_user),
+                    label: const Text('MAOMBI YA VERIFY YA WACHEZAJI'),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Card(child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1117,6 +1171,151 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
       ),
     );
   }
+}
+
+class AdminTournamentVerificationsPage extends StatefulWidget {
+  const AdminTournamentVerificationsPage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<AdminTournamentVerificationsPage> createState() => _AdminTournamentVerificationsPageState();
+}
+
+class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerificationsPage> {
+  late Future<List<Map<String, dynamic>>> requests;
+  final Set<String> busyIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    requests = loadRequests();
+  }
+
+  Future<List<Map<String, dynamic>>> loadRequests() async {
+    final data = await Supabase.instance.client.from('tournament_access_requests')
+      .select('id,player_id,status,requested_at')
+      .eq('tournament_id', widget.tournamentId)
+      .order('requested_at', ascending: false);
+    final rows = List<Map<String, dynamic>>.from(data);
+    final ids = rows.map((r) => r['player_id'].toString()).toSet().toList();
+    if (ids.isNotEmpty) {
+      final profiles = await Supabase.instance.client.from('profiles')
+        .select('id,display_name').inFilter('id', ids);
+      final names = <String, String>{
+        for (final p in profiles)
+          p['id'].toString(): (p['display_name']?.toString().trim().isNotEmpty ?? false)
+            ? p['display_name'].toString() : 'Mchezaji',
+      };
+      for (final row in rows) {
+        row['player_name'] = names[row['player_id'].toString()] ?? 'Mchezaji';
+      }
+    }
+    return rows;
+  }
+
+  Future<void> refreshRequests() async {
+    setState(() => requests = loadRequests());
+    await requests;
+  }
+
+  Future<void> reviewRequest(Map<String, dynamic> request, String decision) async {
+    final id = request['id'].toString();
+    setState(() => busyIds.add(id));
+    try {
+      await Supabase.instance.client.rpc('admin_review_tournament_access', params: {
+        'p_request_id': id, 'p_decision': decision,
+      });
+      await refreshRequests();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(decision == 'approved'
+          ? 'Mchezaji ameverifyiwa na kuruhusiwa kuingia Match Room hata kama hajalipa.'
+          : 'Ombi limekataliwa.'),
+      ));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Imeshindikana kushughulikia ombi: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => busyIds.remove(id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('MAOMBI YA VERIFY'),
+      actions: [IconButton(onPressed: refreshRequests, icon: const Icon(Icons.refresh))],
+    ),
+    body: FutureBuilder<List<Map<String, dynamic>>>(
+      future: requests,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) return Center(child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text('Imeshindikana kupakia maombi: ${snapshot.error}'),
+        ));
+        final rows = snapshot.data ?? [];
+        final pending = rows.where((r) => r['status'] == 'pending').toList();
+        return RefreshIndicator(
+          onRefresh: refreshRequests,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 6),
+              Text('Maombi mapya: ${pending.length} • Yote: ${rows.length}'),
+              const SizedBox(height: 12),
+              if (rows.isEmpty) const Card(child: Padding(
+                padding: EdgeInsets.all(18), child: Text('Bado hakuna maombi ya verify.'),
+              )),
+              ...rows.map((request) {
+                final id = request['id'].toString();
+                final playerId = request['player_id'].toString();
+                final status = request['status'].toString();
+                final busy = busyIds.contains(id);
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        const Icon(Icons.person, color: Color(0xFF86EFAC)),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(request['player_name']?.toString() ?? 'Mchezaji',
+                          style: const TextStyle(fontWeight: FontWeight.bold))),
+                        Chip(label: Text(status.toUpperCase())),
+                      ]),
+                      Text('ID: ${playerId.substring(0, 8)}…'),
+                      if (status == 'pending') Row(children: [
+                        Expanded(child: OutlinedButton(
+                          onPressed: busy ? null : () => reviewRequest(request, 'rejected'),
+                          child: const Text('KATAA'),
+                        )),
+                        const SizedBox(width: 8),
+                        Expanded(child: FilledButton.icon(
+                          onPressed: busy ? null : () => reviewRequest(request, 'approved'),
+                          icon: busy
+                            ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.verified),
+                          label: const Text('VERIFY / RUHUSU'),
+                        )),
+                      ]),
+                      if (status == 'approved') const Text(
+                        'Admin amemruhusu kuingia Match Room bila kujali malipo.',
+                        style: TextStyle(color: Color(0xFF86EFAC)),
+                      ),
+                    ]),
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }
 
 class _PaymentCountTile extends StatelessWidget {
