@@ -1622,6 +1622,46 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
     };
   }
 
+  Future<void> removeDashboardMember(String userId, String memberLabel) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ondoa mwanachama?'),
+        content: Text('Una uhakika unataka kumwondoa $memberLabel kwenye group hili?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('ONDOA MWANACHAMA'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    try {
+      await Supabase.instance.client.rpc('remove_group_member', params: {
+        'p_group_id': widget.groupId,
+        'p_user_id': userId,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$memberLabel ameondolewa kwenye group.')),
+      );
+      await refreshDashboard();
+    } on PostgrestException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Imeshindikana kuondoa mwanachama: ${error.message}')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Hitilafu wakati wa kuondoa mwanachama: $error')),
+      );
+    }
+  }
+
   Future<void> refreshDashboard() async {
     setState(() => dashboardFuture = loadDashboard());
     await dashboardFuture;
@@ -1783,13 +1823,23 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                 const SizedBox(height: 18),
                 const Text('WANACHAMA WA GROUP', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                ...members.map((m) => Card(
-                  child: ListTile(
-                    leading: Icon(m['role'] == 'owner' ? Icons.verified_user : m['role'] == 'admin' ? Icons.admin_panel_settings : Icons.person),
-                    title: Text('Mwanachama • ${m['user_id']?.toString().substring(0, 8) ?? ''}'),
-                    subtitle: Text('Nafasi: ${m['role'] ?? 'player'} • Alijiunga: ${m['joined_at'] ?? '-'}'),
-                  ),
-                )),
+                ...members.map((m) {
+                  final memberId = m['user_id']?.toString() ?? '';
+                  final memberRole = m['role']?.toString() ?? 'player';
+                  final memberLabel = 'Mwanachama • ${memberId.length > 8 ? memberId.substring(0, 8) : memberId}';
+                  return Card(
+                    child: ListTile(
+                      leading: Icon(memberRole == 'owner' ? Icons.verified_user : memberRole == 'admin' ? Icons.admin_panel_settings : Icons.person),
+                      title: Text(memberLabel),
+                      subtitle: Text('Nafasi: $memberRole • Alijiunga: ${m['joined_at'] ?? '-'}'),
+                      trailing: memberRole == 'owner' ? const Chip(label: Text('OWNER')) : IconButton(
+                        tooltip: 'Ondoa mwanachama',
+                        icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFEF4444)),
+                        onPressed: memberId.isEmpty ? null : () => removeDashboardMember(memberId, memberLabel),
+                      ),
+                    ),
+                  );
+                }),
               ],
             ),
           );
