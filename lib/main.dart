@@ -1512,14 +1512,10 @@ class _HomePageState extends State<HomePage> {
             ),
             onSelected: (value) => appLanguage.value = value,
             itemBuilder: (context) => [
-              ('sw', '🇹🇿', 'Kiswahili'), ('en', '🇬🇧', 'English'),
-              ('fr', '🇫🇷', 'Français'), ('ar', '🇸🇦', 'العربية'),
-              ('ha', '🇳🇬', 'Hausa'), ('zh', '🇨🇳', '中文'),
-              ('pt', '🇵🇹', 'Português'), ('es', '🇪🇸', 'Español'),
-              ('de', '🇩🇪', 'Deutsch'), ('ru', '🇷🇺', 'Русский'),
-              ('hi', '🇮🇳', 'हिन्दी'), ('ja', '🇯🇵', '日本語'),
-              ('ko', '🇰🇷', '한국어'), ('tr', '🇹🇷', 'Türkçe'),
-              ('id', '🇮🇩', 'Bahasa Indonesia'),
+              ('sw', '🇹🇿', 'Kiswahili'),
+              ('en', '🇬🇧', 'English'),
+              ('fr', '🇫🇷', 'Français'),
+              ('ar', '🇸🇦', 'العربية'),
             ].map((item) => PopupMenuItem<String>(
               value: item.$1,
               child: Row(children: [
