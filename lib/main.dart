@@ -1777,6 +1777,618 @@ class _GroupsPageState extends State<GroupsPage> {
               FilledButton(
                 onPressed: () {
                   if (!RegExp(r'^[0-9]{6}
+                      const SnackBar(content: Text('PIN iwe tarakimu 6 kamili na zirudiwe sawa.')),
+                    );
+                    return;
+                  }
+                  Navigator.pop(dialogContext, {
+                    'old': oldPin.text,
+                    'new': newPin.text,
+                  });
+                },
+                child: const Text('HIFADHI'),
+              ),
+            ],
+          ),
+        ),
+      );
+      oldPin.dispose();
+      newPin.dispose();
+      confirmPin.dispose();
+      if (values == null) return;
+
+      if (hasPin) {
+        final valid = await client.rpc('verify_group_admin_pin', params: {
+          'p_group_id': groupId,
+          'p_pin': values['old'],
+        }) as bool;
+        if (!valid) {
+          message('PIN/Password ya sasa si sahihi.');
+          return;
+        }
+      }
+      await client.rpc('set_group_admin_pin', params: {
+        'p_group_id': groupId,
+        'p_pin': values['new'],
+      });
+      message('Usalama wa Admin wa "$groupName" umehifadhiwa.');
+    } catch (e) {
+      message('Imeshindikana kuhifadhi PIN/Password: $e');
+    }
+  }
+
+  Future<void> restoreGroupBackup(String backupId) async {
+    final confirm = await showPassThroughDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rejesha backup ya Group?'),
+        content: const Text('Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Rejesha sasa')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'restore-backup',
+        body: {'backup_id': backupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map ? (data['error'] ?? 'Restore imeshindwa.') : 'Majibu ya restore si sahihi.');
+      }
+      message(data['message']?.toString() ?? 'Backup imerejeshwa.');
+      await loadGroups();
+    } on FunctionException catch (e) {
+      message('Restore imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Restore imeshindwa: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('GROUPS ZANGU')),
+      body: !signedIn
+        ? const Padding(padding: EdgeInsets.all(18),
+            child: EmptyState(message: 'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.'))
+        : ListView(padding: const EdgeInsets.all(16), children: [
+          const Text('CREATE GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Jina la group')),
+          const SizedBox(height: 10),
+          TextField(controller: descriptionController, maxLines: 2,
+            decoration: const InputDecoration(labelText: 'Maelezo (si lazima)')),
+          const SizedBox(height: 10),
+          FilledButton.icon(onPressed: loading ? null : createGroup,
+            icon: const Icon(Icons.add_circle_outline), label: const Text('Create Group — kuwa Admin')),
+          const Divider(height: 30),
+          const Text('JOIN GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          TextField(controller: codeController, textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(labelText: 'Group Invite Code', hintText: 'GRP-XXXXXXXX')),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(onPressed: loading ? null : joinGroup,
+            icon: const Icon(Icons.login), label: const Text('Join Group')),
+          const Divider(height: 30),
+          const SectionTitle(title: 'BACKUP ZILIZOHIFADHIWA'),
+          const SizedBox(height: 8),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: Supabase.instance.client.from('backup_export_requests')
+              .select('id,created_at,restored_at,restore_count')
+              .eq('requested_by', Supabase.instance.client.auth.currentUser!.id)
+              .eq('scope', 'group')
+              .eq('status', 'ready')
+              .order('created_at', ascending: false)
+              .limit(10),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Text('Backup history haijapatikana: ${snapshot.error}');
+              }
+              final backups = snapshot.data ?? [];
+              if (backups.isEmpty) {
+                return const Text('Hakuna backup za Group zilizohifadhiwa bado.',
+                  style: TextStyle(color: Colors.white60));
+              }
+              return Column(children: backups.map((backup) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.backup, color: Color(0xFF86EFAC)),
+                  title: Text('Backup • ${backup['created_at']?.toString().substring(0, 10) ?? ''}'),
+                  subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
+                  trailing: FilledButton.tonal(
+                    onPressed: () => restoreGroupBackup(backup['id'].toString()),
+                    child: const Text('REJESHA'),
+                  ),
+                ),
+              )).toList());
+            },
+          ),
+          const Divider(height: 28),
+          const SectionTitle(title: 'GROUPS ULIZOJIUNGA'),
+          const SizedBox(height: 10),
+          if (loading) const Center(child: CircularProgressIndicator()),
+          if (!loading && groups.isEmpty) const EmptyState(message: 'Bado hujaunda au kujiunga na group.'),
+          ...groups.map((entry) {
+            final group = entry['groups'] as Map<String, dynamic>? ?? {};
+            final groupId = entry['group_id'].toString();
+            final role = entry['role']?.toString() ?? 'player';
+            final isAdmin = role == 'owner' || role == 'admin';
+            final isOwner = role == 'owner';
+            return Card(
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFF16A34A).withValues(alpha: .18),
+                  child: Icon(isAdmin ? Icons.admin_panel_settings : Icons.groups,
+                    color: const Color(0xFF86EFAC))),
+                title: Text(group['name']?.toString() ?? 'Group'),
+                subtitle: Text(isAdmin ? 'OWNER / ADMIN' : role.toUpperCase()),
+                children: [
+                  if (isAdmin)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
+                    ),
+                  if (isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => manageGroupAdminPin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_outline),
+                          label: const Text('WEKA / BADILI PIN YA ADMIN (OWNER)'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && !unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => unlockGroupAdmin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_open),
+                          label: const Text('INGIA ADMIN • WEKA PIN'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() => unlockedAdminGroups.remove(groupId)),
+                        icon: const Icon(Icons.lock),
+                        label: const Text('FUNGA ADMIN'),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: backingUpGroups.contains(groupId)
+                              ? null
+                              : () => createGroupBackup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: backingUpGroups.contains(groupId)
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.cloud_download_outlined),
+                          label: Text(backingUpGroups.contains(groupId) ? 'INATENGENEZA BACKUP...' : 'ANGALIA TAARIFA ZA BACKUP'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: Supabase.instance.client.from('group_members')
+                        .select('user_id,role')
+                        .eq('group_id', groupId)
+                        .order('joined_at'),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        if (snapshot.hasError) {
+                          return Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text('Imeshindikana kupakia wanachama: ${snapshot.error}'),
+                          );
+                        }
+                        final members = snapshot.data ?? [];
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Card(
+                              margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                              child: ListTile(
+                                leading: const CircleAvatar(
+                                  child: Icon(Icons.groups_2, color: Color(0xFF86EFAC)),
+                                ),
+                                title: const Text('Wachezaji waliojisajili kwenye group'),
+                                subtitle: Text('${members.length} wanachama'),
+                                trailing: Text('${members.length}',
+                                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                              ),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text('ORODHA YA WANACHAMA',
+                                style: TextStyle(fontWeight: FontWeight.w900)),
+                            ),
+                            ...members.map((member) {
+                            final memberId = member['user_id'].toString();
+                            final memberRole = member['role'].toString();
+                            final canRemove = memberId != Supabase.instance.client.auth.currentUser?.id &&
+                              memberRole != 'owner' &&
+                              (isOwner || memberRole == 'player');
+                            return ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.person_outline),
+                              title: Text('Mchezaji ${memberId.substring(0, 8)}…'),
+                              subtitle: Text(memberRole.toUpperCase()),
+                              trailing: isOwner && memberId != Supabase.instance.client.auth.currentUser?.id
+                                ? PopupMenuButton<String>(
+                                    tooltip: 'Simamia mwanachama',
+                                    onSelected: (action) {
+                                      if (action == 'promote') setGroupAdmin(groupId, memberId, true);
+                                      if (action == 'demote') setGroupAdmin(groupId, memberId, false);
+                                      if (action == 'transfer') transferOwnership(
+                                        groupId, memberId, group['name']?.toString() ?? 'Group');
+                                      if (action == 'remove') removeMember(groupId, memberId);
+                                    },
+                                    itemBuilder: (_) => [
+                                      if (memberRole == 'player')
+                                        const PopupMenuItem(value: 'promote', child: Text('Mteue Admin')),
+                                      if (memberRole == 'admin')
+                                        const PopupMenuItem(value: 'demote', child: Text('Mshushe kuwa Player')),
+                                      const PopupMenuItem(value: 'transfer', child: Text('Hamisha umiliki hapa')),
+                                      if (memberRole != 'owner')
+                                        const PopupMenuItem(value: 'remove', child: Text('Ondoa kwenye group')),
+                                    ],
+                                  )
+                                : canRemove ? IconButton(
+                                    tooltip: 'Ondoa mwanachama',
+                                    icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFF97316)),
+                                    onPressed: () => removeMember(groupId, memberId),
+                                  ) : null,
+                            );
+                          }),
+                          ],
+                        );
+                      },
+                    ),
+                  if (!isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => leaveGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.logout, color: Color(0xFFF97316)),
+                          label: const Text('LEAVE GROUP', style: TextStyle(color: Color(0xFFF97316))),
+                        ),
+                      ),
+                    ),
+                  if (isOwner && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => deleteGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.delete_forever, color: Color(0xFFEF4444)),
+                          label: const Text('FUTA GROUP ZIMA', style: TextStyle(color: Color(0xFFEF4444))),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ]),
+    );
+  }
+}
+class AccountPage extends StatefulWidget {
+  const AccountPage({super.key});
+
+  @override
+  State<AccountPage> createState() => _AccountPageState();
+}
+
+class _AccountPageState extends State<AccountPage> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final nameController = TextEditingController();
+  bool isSignUp = true;
+  bool loading = false;
+  bool hidePassword = true;
+  bool uploadingAvatar = false;
+  String? avatarUrl;
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final playerName = nameController.text.trim();
+
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email sahihi.');
+      return;
+    }
+    if (password.length < 6) {
+      showMessage('Password iwe na angalau herufi/namba 6.');
+      return;
+    }
+    if (isSignUp && playerName.length < 2) {
+      showMessage('Weka jina la mchezaji lenye angalau herufi 2.');
+      return;
+    }
+
+    setState(() => loading = true);
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (isSignUp) {
+        final response = await auth.signUp(
+          email: email,
+          password: password,
+          data: {'display_name': playerName},
+        );
+        if (response.session != null) {
+          showMessage('Akaunti imefunguliwa na umeingia. Karibu KICK OFF AND WINS!');
+          if (mounted) setState(() => isSignUp = false);
+        } else {
+          showMessage('Usajili umepokelewa. Fungua email yako uthibitishe akaunti, kisha ingia.');
+        }
+      } else {
+        await auth.signInWithPassword(email: email, password: password);
+        showMessage('Umeingia kikamilifu.');
+      }
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kuwasiliana na server: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> sendPasswordReset() async {
+    final email = emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email yako kwanza ili tutume link ya kubadilisha password.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: Uri.base.origin + Uri.base.path,
+      );
+      showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kutuma link: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> showPasswordUpdateDialog() async {
+    final controller = TextEditingController();
+    String? errorText;
+    await showPassThroughDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: const Text('Weka password mpya'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: 'Password mpya',
+              helperText: 'Tumia angalau herufi/namba 6.',
+              errorText: errorText,
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () async {
+                if (controller.text.length < 6) {
+                  updateDialog(() => errorText = 'Password iwe na angalau 6.');
+                  return;
+                }
+                try {
+                  await Supabase.instance.client.auth.updateUser(
+                    UserAttributes(password: controller.text),
+                  );
+                  if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                  showMessage('Password imebadilishwa kikamilifu. Sasa unaweza kuingia.');
+                } on AuthException catch (error) {
+                  updateDialog(() => errorText = error.message);
+                } catch (error) {
+                  updateDialog(() => errorText = 'Imeshindikana: $error');
+                }
+              },
+              child: const Text('Hifadhi password'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+  }
+
+  Future<void> uploadAvatar() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null) return;
+      setState(() => uploadingAvatar = true);
+      final extension = picked.path.split('.').last.toLowerCase();
+      final mimeType = switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+      final safeExtension = ['png', 'webp'].contains(extension) ? extension : 'jpg';
+      final path = '${user.id}/avatar.$safeExtension';
+      await Supabase.instance.client.storage.from('game-assets').uploadBinary(
+        path,
+        await picked.readAsBytes(),
+        fileOptions: FileOptions(
+          upsert: true,
+          contentType: mimeType,
+          cacheControl: '3600',
+        ),
+      );
+      final url = Supabase.instance.client.storage.from('game-assets').getPublicUrl(path);
+      if (mounted) setState(() => avatarUrl = url);
+      showMessage('Picha imehifadhiwa kwenye cloud.');
+    } on StorageException catch (error) {
+      showMessage('Storage: ${error.message}');
+    } catch (error) {
+      showMessage('Imeshindikana kupakia picha: $error');
+    } finally {
+      if (mounted) setState(() => uploadingAvatar = false);
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = supabaseReady ? Supabase.instance.client.auth.currentUser : null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Akaunti')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          if (user != null) ...[
+            Center(
+              child: CircleAvatar(
+                radius: 42,
+                backgroundColor: const Color(0xFF16A34A),
+                backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl!),
+                child: avatarUrl == null
+                    ? const Icon(Icons.person, size: 44, color: Colors.white)
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(child: Text(user.email ?? 'Mchezaji')),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: uploadingAvatar ? null : uploadAvatar,
+              icon: uploadingAvatar
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.cloud_upload_outlined),
+              label: Text(uploadingAvatar ? 'Inapakia picha...' : 'Pakia picha ya profile'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GroupsPage()),
+              ),
+              icon: const Icon(Icons.groups_2),
+              label: const Text('Groups zangu / Create Group'),
+            ),
+            const SizedBox(height: 10),
+            FilledButton(
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+                if (mounted) setState(() {});
+              },
+              child: const Text('Toka kwenye akaunti'),
+            ),
+          ] else ...[
+            Text(isSignUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti',
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            const Text('Akaunti moja kwa mashindano, timu na Match Rooms.'),
+            const SizedBox(height: 20),
+            if (isSignUp) ...[
+              TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Jina la mchezaji')),
+              const SizedBox(height: 12),
+            ],
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordController,
+              obscureText: hidePassword,
+              decoration: InputDecoration(
+                labelText: 'Password',
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => hidePassword = !hidePassword),
+                  icon: Icon(hidePassword ? Icons.visibility : Icons.visibility_off),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              onPressed: loading ? null : submit,
+              child: Text(loading ? 'Subiri...' : (isSignUp ? 'Jisajili' : 'Ingia')),
+            ),
+            TextButton(
+              onPressed: () => setState(() => isSignUp = !isSignUp),
+              child: Text(isSignUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),
+            ),
+            if (!isSignUp)
+              TextButton(
+                onPressed: loading ? null : sendPasswordReset,
+                child: const Text('Umesahau password? / Forgot Password'),
+              ),
+            if (!supabaseReady)
+              const Text('Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.',
+                style: TextStyle(color: Color(0xFFFDE68A), fontSize: 12)),
+          ],
+        ],
+      ),
+    );
+  }
+).hasMatch(newPin.text) ||
+                      newPin.text != confirmPin.text ||
+                      (hasPin && oldPin.text.isEmpty)) {
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
                       const SnackBar(content: Text('PIN iwe tarakimu 6 kamili na zirudiwe sawa.')),
                     );
