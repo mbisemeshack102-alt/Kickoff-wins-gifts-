@@ -1212,7 +1212,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
     if (user == null) throw Exception('Ingia kwanza. Ukurasa huu ni wa Admin pekee.');
 
     final tournament = await client.from('tournaments')
-      .select('created_by')
+      .select('created_by,group_id')
       .eq('id', widget.tournamentId)
       .maybeSingle();
     if (tournament == null) throw Exception('Mashindano hayajapatikana.');
@@ -1224,6 +1224,104 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
     ) as bool;
     if (!isCreator && !isGroupAdmin) {
       throw Exception('HUNA RUHUSA: Ukurasa wa maombi ya Admin ni wa Owner/Admin wa mashindano haya pekee.');
+    }
+
+    // Require the group's Admin PIN before displaying any verification requests.
+    final groupId = tournament['group_id']?.toString();
+    if (groupId != null && groupId.isNotEmpty) {
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPin) {
+        throw Exception('PIN ya Admin haijawekwa kwenye kundi hili. Owner aweke PIN kupitia Usalama wa Admin kwanza.');
+      }
+      final pinController = TextEditingController();
+      var checking = false;
+      String? pinError;
+      try {
+        final accepted = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => StatefulBuilder(
+            builder: (dialogContext, updateDialog) => AlertDialog(
+              title: const Text('THIBITISHA PIN YA ADMIN'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Ingiza PIN/Password ya Admin ili kuona maombi ya verification.'),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: pinController,
+                    autofocus: true,
+                    obscureText: true,
+                    enabled: !checking,
+                    decoration: InputDecoration(
+                      labelText: 'PIN / Password ya Admin',
+                      errorText: pinError,
+                    ),
+                    onSubmitted: (_) async {
+                      if (checking || pinController.text.isEmpty) return;
+                      updateDialog(() { checking = true; pinError = null; });
+                      try {
+                        final valid = await client.rpc('verify_group_admin_pin', params: {
+                          'p_group_id': groupId,
+                          'p_pin': pinController.text,
+                        }) as bool;
+                        if (!dialogContext.mounted) return;
+                        if (valid) {
+                          Navigator.of(dialogContext).pop(true);
+                        } else {
+                          updateDialog(() { checking = false; pinError = 'PIN si sahihi.'; });
+                        }
+                      } catch (e) {
+                        if (dialogContext.mounted) {
+                          updateDialog(() { checking = false; pinError = 'Imeshindikana kuthibitisha PIN.'; });
+                        }
+                      }
+                    },
+                  ),
+                  if (checking) const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('GHAIRI'),
+                ),
+                FilledButton(
+                  onPressed: checking || pinController.text.isEmpty ? null : () async {
+                    updateDialog(() { checking = true; pinError = null; });
+                    try {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': pinController.text,
+                      }) as bool;
+                      if (!dialogContext.mounted) return;
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        updateDialog(() { checking = false; pinError = 'PIN si sahihi.'; });
+                      }
+                    } catch (e) {
+                      if (dialogContext.mounted) {
+                        updateDialog(() { checking = false; pinError = 'Imeshindikana kuthibitisha PIN.'; });
+                      }
+                    }
+                  },
+                  child: Text(checking ? 'INATHIBITISHA...' : 'THIBITISHA'),
+                ),
+              ],
+            ),
+          ),
+        );
+        if (accepted != true) throw Exception('Umeghairi uthibitisho wa PIN.');
+      } finally {
+        pinController.dispose();
+      }
     }
 
     final data = await client.from('tournament_access_requests')
