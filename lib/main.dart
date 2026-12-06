@@ -1081,14 +1081,34 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
   late Future<List<Map<String, dynamic>>> teams;
   bool isAdmin = false;
   bool checkingAdmin = true;
+  late Future<bool> accessCheck;
 
   @override
   void initState() {
     super.initState();
+    accessCheck = verifyRoomPayment();
     matchRows = loadMatches();
     playerCount = loadPlayerCount();
     teams = loadTeams();
     checkAdmin();
+  }
+
+  Future<bool> verifyRoomPayment() async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return false;
+      final tournament = await Supabase.instance.client.from('tournaments')
+        .select('entry_fee_tzs').eq('id', widget.tournamentId).single();
+      final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+      if (fee <= 0) return true;
+      final paid = await Supabase.instance.client.from('payment_intents')
+        .select('id').eq('tournament_id', widget.tournamentId)
+        .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
+      return paid != null;
+    } catch (error) {
+      debugPrint('Match Room payment verification denied: $error');
+      return false;
+    }
   }
 
   Future<List<Map<String, dynamic>>> loadMatches() async {
@@ -1404,7 +1424,31 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: accessCheck,
+    builder: (context, access) {
+      if (access.connectionState != ConnectionState.done) {
+        return Scaffold(appBar: AppBar(title: const Text('MATCH ROOM')),
+          body: const Center(child: CircularProgressIndicator()));
+      }
+      if (access.data != true) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('MALIPO YANAHITAJIKA')),
+          body: Center(child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.lock, size: 56),
+              const SizedBox(height: 12),
+              const Text('Huwezi kuingia Match Room. Malipo ya dau hayajathibitishwa.',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: () => Navigator.of(context).pop(),
+                child: const Text('RUDI NA LIPA')),
+            ]),
+          )),
+        );
+      }
+      return Scaffold(
     appBar: AppBar(title: const Text('MATCH ROOM')),
     body: RefreshIndicator(onRefresh: refreshRoom, child: ListView(
       padding: const EdgeInsets.all(16), children: [
@@ -1472,6 +1516,8 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
         }),
       ],
     )),
+      );
+    },
   );
 }
 
