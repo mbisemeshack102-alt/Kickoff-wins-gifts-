@@ -5558,7 +5558,6 @@ class _GroupsPageState extends State<GroupsPage> {
       final hasPin = await client.rpc('has_group_admin_pin', params: {
         'p_group_id': groupId,
       }) as bool;
-      verifiedGroupId = groupId;
       if (!hasPin) {
         message('PIN/Password ya Admin haijawekwa kwenye group hili. Owner aiweke kwanza.');
         return;
@@ -6070,6 +6069,7 @@ class _GroupsPageState extends State<GroupsPage> {
         message('Backup haijapatikana au si yako. Hakuna kilichofutwa.');
         return;
       }
+      verifiedGroupId = groupId;
 
       final hasPin = await client.rpc('has_group_admin_pin', params: {
         'p_group_id': groupId,
