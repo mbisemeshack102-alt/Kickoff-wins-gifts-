@@ -4016,7 +4016,14 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
             decoration: InputDecoration(labelText: tr("Sarafu")),
             items: const [
               DropdownMenuItem(value: 'TZS', child: Text('TZS — TSh')),
-              DropdownMenuItem(value: 'USD', child: Text('USD — 
+              DropdownMenuItem(value: 'USD', child: Text('USD')),
+              DropdownMenuItem(value: 'KSH', child: Text('KSH — KSh')),
+            ],
+            onChanged: (v) => setDialogState(() => currency = v ?? 'TZS')),
+          TextField(controller: title, decoration: InputDecoration(labelText: tr("Jina la zawadi"))),
+          TextField(controller: description, decoration: InputDecoration(labelText: tr("Maelezo (hiari)"))),
+          if (type == 'cash') TextField(controller: amount, keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: tr("Kiasi") + " (" + currency + ")")),
           TextField(controller: winner, decoration: InputDecoration(labelText: tr("Jina la mshindi (hiari)"))),
         ])),
         actions: [
