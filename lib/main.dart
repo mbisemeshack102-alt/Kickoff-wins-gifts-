@@ -1784,8 +1784,9 @@ class _GroupsPageState extends State<GroupsPage> {
         'p_group_id': groupId,
       }) as bool;
 
-      await showPassThroughDialog<bool>(
+      await showDialog<bool>(
         context: context,
+        barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, updateDialog) => AlertDialog(
             title: Text('Usalama wa Admin • $groupName'),
