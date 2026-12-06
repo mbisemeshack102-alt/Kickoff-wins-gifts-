@@ -1396,7 +1396,14 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                 child: const Text('GHAIRI'),
               ),
               FilledButton(
-                onPressed: checkingGroupPassword || groupPassword.text.isEmpty ? null : () async {
+                // Keep the action tappable after typing on Flutter Web/mobile;
+                // validate the field inside the callback instead of disabling it
+                // based on a controller value during a dialog rebuild.
+                onPressed: checkingGroupPassword ? null : () async {
+                  if (groupPassword.text.trim().isEmpty) {
+                    updateDialog(() { groupPasswordError = 'Weka password ya Admin wa group kwanza.'; });
+                    return;
+                  }
                   updateDialog(() { checkingGroupPassword = true; groupPasswordError = null; });
                   try {
                     final valid = await client.rpc('verify_group_admin_pin', params: {
