@@ -6,6 +6,66 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+
+const escapeHtml = (value: unknown) => String(value ?? "")
+  .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+  .replaceAll("'", "&#39;");
+
+const fieldLabels: Record<string, string> = {
+  id: "Kitambulisho", name: "Jina", description: "Maelezo",
+  invite_code: "Invite Code", owner_id: "Mmiliki", user_id: "Mwanachama",
+  role: "Cheo", created_at: "Tarehe ya kuundwa", joined_at: "Tarehe ya kujiunga",
+  title: "Jina la mashindano", game: "Mchezo", status: "Hali",
+  format: "Muundo", game_mode: "Aina ya mchezo", team_size: "Ukubwa wa timu",
+  match_duration_minutes: "Muda wa mechi (dakika)", entry_fee_tzs: "Ada (TSh)",
+  join_code: "Code ya kujiunga", group_id: "Group", tournament_id: "Mashindano",
+  player_id: "Mchezaji", team_id: "Timu", restored_at: "Tarehe ya kurejesha",
+};
+const prettyValue = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return "Haijawekwa";
+  if (typeof value === "boolean") return value ? "Ndiyo" : "Hapana";
+  if (typeof value === "object") return JSON.stringify(value, null, 2) ?? "";
+  return String(value);
+};
+const makeHtmlReport = (data: Record<string, any>) => {
+  const tables = data.tables as Record<string, any[]>;
+  const cards = Object.entries(tables).map(([table, rows]) => {
+    const count = Array.isArray(rows) ? rows.length : 0;
+    const title = table.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const records = (rows ?? []).map((row, index) => {
+      const fields = Object.entries(row as Record<string, unknown>).map(([key, value]) =>
+        `<div class="field"><span>${escapeHtml(fieldLabels[key] ?? key.replaceAll("_", " "))}</span><strong>${escapeHtml(prettyValue(value))}</strong></div>`
+      ).join("");
+      return `<article class="record"><h3>Taarifa ${index + 1}</h3>${fields}</article>`;
+    }).join("");
+    return `<section class="section"><header><h2>${escapeHtml(title)}</h2><b>${count}</b></header>${count ? records : '<p class="empty">Hakuna taarifa zilizohifadhiwa.</p>'}</section>`;
+  }).join("");
+  const group = (tables.groups ?? [])[0] ?? {};
+  return `<!doctype html><html lang="sw"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KICK OFF AND WINS • Taarifa za Backup</title>
+  <style>
+  *{box-sizing:border-box}body{margin:0;background:#101114;color:#f8fafc;font:15px system-ui, sans-serif}
+  main{max-width:850px;margin:auto;padding:22px 15px 50px}.hero{padding:22px;border-radius:18px;background:linear-gradient(135deg,#14532d,#172554,#3b0764)}
+  h1{margin:0 0 8px;font-size:23px}.muted{color:#cbd5e1}.pill{display:inline-block;background:#166534;color:#dcfce7;border-radius:20px;padding:5px 11px;font-size:12px}
+  .summary,.section{background:#1b1d22;border:1px solid #30333a;border-radius:16px;padding:16px;margin-top:14px}
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+  .summary-item{background:#202329;padding:12px;border-radius:12px;overflow-wrap:anywhere}.summary-item span,.field span{display:block;color:#a1a1aa;font-size:12px;margin-bottom:5px}
+  .section header{display:flex;align-items:center;justify-content:space-between;gap:10px}.section h2{font-size:17px;margin:0;text-transform:capitalize}
+  .section header b{background:#14532d;color:#dcfce7;border-radius:20px;padding:4px 10px}
+  .record{margin-top:12px;padding:13px;border-radius:12px;background:#202329}.record h3{font-size:13px;color:#86efac;margin:0 0 10px}
+  .field{padding:8px 0;border-bottom:1px solid #343740;overflow-wrap:anywhere}.field:last-child{border:0}.field strong{font-weight:600;white-space:pre-wrap;word-break:break-word}
+  .empty{color:#a1a1aa;margin:12px 0 2px}.foot{color:#94a3b8;font-size:12px;text-align:center;margin-top:22px}
+  </style><main><div class="hero"><span class="pill">BACKUP IMETENGENEZWA</span><h1>KICK OFF AND WINS 🏆</h1>
+  <div class="muted">Muhtasari wa taarifa za Group</div></div>
+  <div class="summary"><h2>Muhtasari wa Group</h2><div class="summary-grid">
+  <div class="summary-item"><span>Jina la Group</span><strong>${escapeHtml(group.name ?? "Group")}</strong></div>
+  <div class="summary-item"><span>Invite Code</span><strong>${escapeHtml(group.invite_code ?? "Haipo")}</strong></div>
+  <div class="summary-item"><span>Tarehe ya backup</span><strong>${escapeHtml(data.generated_at ?? "")}</strong></div>
+  <div class="summary-item"><span>Scope</span><strong>${escapeHtml(data.scope ?? "")}</strong></div>
+  </div></div>${cards}<div class="foot">Imetengenezwa na KICK OFF AND WINS • Faili hili ni mwonekano wa kusomeka wa backup.</div></main></html>`;
+};
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -172,6 +232,17 @@ Deno.serve(async (req: Request) => {
       });
     if (uploadError) throw uploadError;
 
+    // Create a readable HTML report alongside the original JSON backup.
+    // The JSON file remains unchanged and is still used for restoring data.
+    const reportPath = `${user.id}/${backupLabel}/${requestId}.html`;
+    const reportHtml = makeHtmlReport(exportData);
+    const { error: reportUploadError } = await admin.storage.from("private-backups")
+      .upload(reportPath, new Blob([reportHtml], { type: "text/html" }), {
+        contentType: "text/html; charset=utf-8",
+        upsert: false,
+      });
+    if (reportUploadError) throw reportUploadError;
+
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
     const { error: updateError } = await admin.from("backup_export_requests")
       .update({ status: "ready", storage_path: path, expires_at: expiresAt })
@@ -181,6 +252,9 @@ Deno.serve(async (req: Request) => {
     const { data: signed, error: signedError } = await admin.storage
       .from("private-backups").createSignedUrl(path, 60 * 60);
     if (signedError) throw signedError;
+    const { data: reportSigned, error: reportSignedError } = await admin.storage
+      .from("private-backups").createSignedUrl(reportPath, 60 * 60);
+    if (reportSignedError) throw reportSignedError;
 
     return json({
       success: true,
@@ -189,6 +263,7 @@ Deno.serve(async (req: Request) => {
       file_name: `${backupLabel}.json`,
       expires_at: expiresAt,
       download_url: signed.signedUrl,
+      view_url: reportSigned.signedUrl,
     });
   } catch (error) {
     if (requestId) {
