@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter/services.dart';
 import 'package:crypto/crypto.dart';
 import 'dart:convert';
@@ -13,6 +14,35 @@ const String supabasePublishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
   defaultValue: 'sb_publishable_wEsKbJU1SvggtGJGPNeVew_uNquBwOI',
 );
+
+
+// App-wide translated Text widget. Keeping a const constructor means existing
+// const widget trees remain valid; translation happens when each widget builds.
+class Text extends StatelessWidget {
+  final String data;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  const Text(
+    this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  });
+
+  @override
+  Widget build(BuildContext context) => material.Text(
+        tr(data),
+        style: style,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+      );
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1211,17 +1241,193 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
   },
 };
 
-String tr(String key) =>
-    _completeUiTranslations[appLanguage.value]?[key] ??
-    _appTranslations[appLanguage.value]?[key] ??
-    _screenTranslations[appLanguage.value]?[key] ??
-    _extraScreenTranslations[appLanguage.value]?[key] ??
-    _actionTranslations[appLanguage.value]?[key] ??
-    _appTranslations['sw']?[key] ??
-    key;
 
+const Map<String, Map<String, String>> _runtimeTextTranslations = {
+  'sw': {
+    'KICK OFF AND WINS': 'KICK OFF AND WINS',
+    'CHEZA. SHINDANA. SHINDA.': 'CHEZA. SHINDANA. SHINDA.',
+    'Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.': 'Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.',
+    'Hifadhi': 'Hifadhi',
+    'Ingia kwenye akaunti ya Group Admin kwanza.': 'Ingia kwenye akaunti ya Admin wa Group kwanza.',
+    'THIBITISHA PASSWORD YA ADMIN WA GROUP': 'THIBITISHA PASSWORD YA ADMIN WA GROUP',
+    'Zawadi imehifadhiwa kikamilifu.': 'Zawadi imehifadhiwa kikamilifu.',
+    'Hali ya zawadi imebadilishwa.': 'Hali ya zawadi imebadilishwa.',
+    'Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.': 'Hizi ni taarifa za backup za kusomeka. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.',
+    'Weka password ya zamani, password mpya ya angalau herufi/namba 6, na zirudie zifanane.': 'Weka password ya zamani, password mpya yenye angalau herufi/namba 6, kisha irudie.',
+    'Ondoa mwanachama?': 'Ondoa mwanachama?',
+    'ONDOA MWANACHAMA': 'ONDOA MWANACHAMA',
+    'Futa mechi/tukio?': 'Futa mechi/tukio?',
+    'FUTA': 'FUTA',
+    'Mechi/tukio limefutwa.': 'Mechi/tukio limefutwa.',
+    'Tumia kitufe hapo juu kuunda mashindano ya group hili.': 'Tumia kitufe hapo juu kuunda mashindano ya group hili.',
+    'Mechi zitaonekana hapa zikishapangwa kwenye mashindano.': 'Mechi zitaonekana hapa baada ya kupangwa kwenye mashindano.',
+    'Mwanachama huyu ataondolewa kwenye group hili.': 'Mwanachama huyu ataondolewa kwenye group hili.',
+    'Ingiza password ya Group iliyowekwa kwenye Usalama wa Admin.': 'Ingiza password ya Group iliyowekwa kwenye Usalama wa Admin.',
+    'Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.': 'Tumia keyboard ya kawaida: herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.',
+    'Weka PIN au password ya kwanza ya Admin wa group hili.': 'Weka PIN au password ya kwanza ya Admin wa group hili.',
+    'PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane.': 'PIN mpya iwe na angalau herufi/namba 6 na sehemu zote mbili zifanane.',
+    'Rejesha backup ya Group?': 'Rejesha backup ya Group?',
+    'Rejesha sasa': 'Rejesha sasa',
+    'Create Group — kuwa Admin': 'Tengeneza Group — kuwa Admin',
+    'Join Group': 'Jiunge na Group',
+    'FUNGA ADMIN': 'FUNGA ADMIN',
+    'Wachezaji waliojisajili kwenye group': 'Wachezaji waliojisajili kwenye group',
+    'Akaunti moja kwa mashindano, timu na Match Rooms.': 'Akaunti moja kwa mashindano, timu na Match Rooms.',
+    'Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.': 'Supabase itaunganishwa baada ya kuweka Publishable Key salama wakati wa kutengeneza programu.',
+  },
+  'en': {
+    'CHEZA. SHINDANA. SHINDA.': 'PLAY. COMPETE. WIN.',
+    'Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.': 'Join players, create teams and track results in one place.',
+    'Je, umepokea na kuthibitisha TSh ': 'Have you received and verified TSh ',
+    'Imeshindikana kupakia washiriki: ': 'Could not load participants: ',
+    'Ada ya kushiriki: TSh ': 'Entry fee: TSh ',
+    'Maombi ya malipo: ': 'Payment requests: ',
+    'Njia: ': 'Method: ',
+    'Simu: ': 'Phone: ',
+    'Washiriki: ': 'Participants: ',
+    'Hifadhi': 'Save',
+    'Ingia kwenye akaunti ya Group Admin kwanza.': 'Sign in to the Group Admin account first.',
+    'THIBITISHA PASSWORD YA ADMIN WA GROUP': 'CONFIRM GROUP ADMIN PASSWORD',
+    'Zawadi imehifadhiwa kikamilifu.': 'Prize saved successfully.',
+    'Hali ya zawadi imebadilishwa.': 'Prize status updated.',
+    'Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.': 'This is a readable backup report. The JSON restore file is stored separately.',
+    'Weka password ya zamani, password mpya ya angalau herufi/namba 6, na zirudie zifanane.': 'Enter your old password, a new password of at least 6 letters/numbers, and confirm it.',
+    'Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group.': 'Note: This password is for signing in to your account. The Group Admin PIN is separate and is managed in Group Security.',
+    'Ondoa mwanachama?': 'Remove member?',
+    'ONDOA MWANACHAMA': 'REMOVE MEMBER',
+    'Futa mechi/tukio?': 'Delete match/event?',
+    'FUTA': 'DELETE',
+    'Mechi/tukio limefutwa.': 'Match/event deleted.',
+    'Tumia kitufe hapo juu kuunda mashindano ya group hili.': 'Use the button above to create a tournament for this group.',
+    'Mechi zitaonekana hapa zikishapangwa kwenye mashindano.': 'Matches will appear here once scheduled in a tournament.',
+    'Mwanachama huyu ataondolewa kwenye group hili.': 'This member will be removed from this group.',
+    'Ingiza password ya Group iliyowekwa kwenye Usalama wa Admin.': 'Enter the Group password set in Admin Security.',
+    'Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.': 'Use the regular keyboard: uppercase/lowercase letters, numbers and symbols. At least 6 characters.',
+    'Weka PIN au password ya kwanza ya Admin wa group hili.': 'Set the first PIN or password for this Group Admin.',
+    'PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane.': 'The new PIN must contain at least 6 letters/numbers and both entries must match.',
+    'Rejesha backup ya Group?': 'Restore group backup?',
+    'Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.': 'Backup data will be merged into the database. If the group was deleted, it will be recreated with you as Owner; previous Admin roles will not automatically be restored.',
+    'Rejesha sasa': 'Restore now',
+    'Create Group — kuwa Admin': 'Create Group — become Admin',
+    'Join Group': 'Join Group',
+    'FUNGA ADMIN': 'LOCK ADMIN',
+    'Wachezaji waliojisajili kwenye group': 'Players registered in this group',
+    'Akaunti moja kwa mashindano, timu na Match Rooms.': 'One account for tournaments, teams and Match Rooms.',
+    'Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.': 'Supabase connection will be enabled after adding a secure Publishable Key during the build.',
+  },
+  'fr': {
+    'CHEZA. SHINDANA. SHINDA.': 'JOUEZ. AFFRONTEZ. GAGNEZ.',
+    'Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.': 'Rejoignez des joueurs, créez des équipes et suivez les résultats au même endroit.',
+    'Je, umepokea na kuthibitisha TSh ': 'Avez-vous reçu et confirmé TSh ',
+    'Imeshindikana kupakia washiriki: ': 'Impossible de charger les participants : ',
+    'Ada ya kushiriki: TSh ': 'Frais de participation : TSh ',
+    'Maombi ya malipo: ': 'Demandes de paiement : ',
+    'Njia: ': 'Méthode : ',
+    'Simu: ': 'Téléphone : ',
+    'Washiriki: ': 'Participants : ',
+    'Hifadhi': 'Enregistrer',
+    'Ingia kwenye akaunti ya Group Admin kwanza.': 'Connectez-vous d’abord au compte administrateur du groupe.',
+    'THIBITISHA PASSWORD YA ADMIN WA GROUP': 'CONFIRMER LE MOT DE PASSE ADMIN DU GROUPE',
+    'Zawadi imehifadhiwa kikamilifu.': 'Le prix a été enregistré.',
+    'Hali ya zawadi imebadilishwa.': 'Le statut du prix a été mis à jour.',
+    'Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.': 'Ceci est un rapport de sauvegarde lisible. Le fichier JSON de restauration est enregistré séparément.',
+    'Weka password ya zamani, password mpya ya angalau herufi/namba 6, na zirudie zifanane.': 'Saisissez l’ancien mot de passe, un nouveau mot de passe de 6 caractères minimum, puis confirmez-le.',
+    'Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group.': 'Remarque : ce mot de passe sert à vous connecter. Le code PIN administrateur du groupe est distinct et reste géré dans la sécurité du groupe.',
+    'Ondoa mwanachama?': 'Retirer ce membre ?',
+    'ONDOA MWANACHAMA': 'RETIRER LE MEMBRE',
+    'Futa mechi/tukio?': 'Supprimer le match/l’événement ?',
+    'FUTA': 'SUPPRIMER',
+    'Mechi/tukio limefutwa.': 'Match/événement supprimé.',
+    'Tumia kitufe hapo juu kuunda mashindano ya group hili.': 'Utilisez le bouton ci-dessus pour créer un tournoi pour ce groupe.',
+    'Mechi zitaonekana hapa zikishapangwa kwenye mashindano.': 'Les matchs apparaîtront ici une fois programmés dans un tournoi.',
+    'Mwanachama huyu ataondolewa kwenye group hili.': 'Ce membre sera retiré de ce groupe.',
+    'Ingiza password ya Group iliyowekwa kwenye Usalama wa Admin.': 'Saisissez le mot de passe du groupe défini dans la sécurité administrateur.',
+    'Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.': 'Utilisez le clavier normal : majuscules, minuscules, chiffres et symboles. Au moins 6 caractères.',
+    'Weka PIN au password ya kwanza ya Admin wa group hili.': 'Définissez le premier code PIN ou mot de passe de l’administrateur du groupe.',
+    'PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane.': 'Le nouveau code PIN doit contenir au moins 6 caractères et les deux saisies doivent correspondre.',
+    'Rejesha backup ya Group?': 'Restaurer la sauvegarde du groupe ?',
+    'Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.': 'Les données de sauvegarde seront fusionnées dans la base. Si le groupe a été supprimé, il sera recréé avec vous comme propriétaire ; les anciens rôles administrateur ne seront pas rétablis automatiquement.',
+    'Rejesha sasa': 'Restaurer maintenant',
+    'Create Group — kuwa Admin': 'Créer un groupe — devenir administrateur',
+    'Join Group': 'Rejoindre un groupe',
+    'FUNGA ADMIN': 'VERROUILLER ADMIN',
+    'Wachezaji waliojisajili kwenye group': 'Joueurs inscrits dans ce groupe',
+    'Akaunti moja kwa mashindano, timu na Match Rooms.': 'Un seul compte pour les tournois, les équipes et les salons de match.',
+    'Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.': 'La connexion Supabase sera activée après l’ajout d’une clé publique sécurisée lors de la compilation.',
+  },
+  'ar': {
+    'CHEZA. SHINDANA. SHINDA.': 'العب. نافس. اربح.',
+    'Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.': 'انضم إلى اللاعبين وأنشئ الفرق وتابع النتائج في مكان واحد.',
+    'Je, umepokea na kuthibitisha TSh ': 'هل استلمت وأكدت مبلغ TSh ',
+    'Imeshindikana kupakia washiriki: ': 'تعذر تحميل المشاركين: ',
+    'Ada ya kushiriki: TSh ': 'رسوم المشاركة: TSh ',
+    'Maombi ya malipo: ': 'طلبات الدفع: ',
+    'Njia: ': 'الطريقة: ',
+    'Simu: ': 'الهاتف: ',
+    'Washiriki: ': 'المشاركون: ',
+    'Hifadhi': 'حفظ',
+    'Ingia kwenye akaunti ya Group Admin kwanza.': 'سجّل الدخول أولاً إلى حساب مشرف المجموعة.',
+    'THIBITISHA PASSWORD YA ADMIN WA GROUP': 'تأكيد كلمة مرور مشرف المجموعة',
+    'Zawadi imehifadhiwa kikamilifu.': 'تم حفظ الجائزة بنجاح.',
+    'Hali ya zawadi imebadilishwa.': 'تم تحديث حالة الجائزة.',
+    'Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.': 'هذا تقرير مقروء للنسخة الاحتياطية. ملف JSON للاستعادة محفوظ بشكل منفصل.',
+    'Weka password ya zamani, password mpya ya angalau herufi/namba 6, na zirudie zifanane.': 'أدخل كلمة المرور القديمة وكلمة مرور جديدة من 6 أحرف أو أرقام على الأقل ثم أكدها.',
+    'Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group.': 'ملاحظة: كلمة المرور هذه لتسجيل الدخول إلى حسابك. رمز مشرف المجموعة منفصل ويُدار من إعدادات أمان المجموعة.',
+    'Ondoa mwanachama?': 'إزالة العضو؟',
+    'ONDOA MWANACHAMA': 'إزالة العضو',
+    'Futa mechi/tukio?': 'حذف المباراة/الحدث؟',
+    'FUTA': 'حذف',
+    'Mechi/tukio limefutwa.': 'تم حذف المباراة/الحدث.',
+    'Tumia kitufe hapo juu kuunda mashindano ya group hili.': 'استخدم الزر أعلاه لإنشاء بطولة لهذه المجموعة.',
+    'Mechi zitaonekana hapa zikishapangwa kwenye mashindano.': 'ستظهر المباريات هنا بعد جدولتها في البطولة.',
+    'Mwanachama huyu ataondolewa kwenye group hili.': 'ستتم إزالة هذا العضو من المجموعة.',
+    'Ingiza password ya Group iliyowekwa kwenye Usalama wa Admin.': 'أدخل كلمة مرور المجموعة المحددة في إعدادات أمان المشرف.',
+    'Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.': 'استخدم لوحة المفاتيح العادية: أحرف كبيرة وصغيرة وأرقام ورموز. 6 أحرف على الأقل.',
+    'Weka PIN au password ya kwanza ya Admin wa group hili.': 'عيّن أول رمز أو كلمة مرور لمشرف هذه المجموعة.',
+    'PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane.': 'يجب أن يتكون الرمز الجديد من 6 أحرف أو أرقام على الأقل وأن يتطابق الإدخالان.',
+    'Rejesha backup ya Group?': 'استعادة نسخة المجموعة الاحتياطية؟',
+    'Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.': 'ستُدمج بيانات النسخة الاحتياطية في قاعدة البيانات. إذا حُذفت المجموعة فستُنشأ مجدداً وستصبح أنت المالك؛ ولن تُستعاد أدوار المشرفين السابقة تلقائياً.',
+    'Rejesha sasa': 'استعد الآن',
+    'Create Group — kuwa Admin': 'إنشاء مجموعة — كن مشرفاً',
+    'Join Group': 'انضم إلى مجموعة',
+    'FUNGA ADMIN': 'قفل المشرف',
+    'Wachezaji waliojisajili kwenye group': 'اللاعبون المسجلون في المجموعة',
+    'Akaunti moja kwa mashindano, timu na Match Rooms.': 'حساب واحد للبطولات والفرق وغرف المباريات.',
+    'Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.': 'سيتم تفعيل اتصال Supabase بعد إضافة المفتاح العام الآمن أثناء البناء.',
+  },
+};
 
+String tr(String key) {
+  final language = appLanguage.value;
+  final maps = <Map<String, String>?>[
+    _runtimeTextTranslations[language],
+    _completeUiTranslations[language],
+    _appTranslations[language],
+    _screenTranslations[language],
+    _extraScreenTranslations[language],
+    _actionTranslations[language],
+  ];
+  for (final map in maps) {
+    final exact = map?[key];
+    if (exact != null) return exact;
+  }
 
+  // Translate known fragments too, so labels containing dynamic values
+  // (amounts, names, counts and status text) are localized as they rebuild.
+  var result = key;
+  final fragments = <MapEntry<String, String>>[];
+  for (final map in maps) {
+    if (map == null) continue;
+    fragments.addAll(map.entries.where((entry) => entry.key.trim().length > 1));
+  }
+  fragments.sort((a, b) => b.key.length.compareTo(a.key.length));
+  for (final entry in fragments) {
+    if (result.contains(entry.key)) {
+      result = result.replaceAll(entry.key, entry.value);
+    }
+  }
+  return result;
+}
 
 /// A transparent non-modal dialog: uncovered page areas remain interactive,
 /// allowing text selection behind the open dialog.
