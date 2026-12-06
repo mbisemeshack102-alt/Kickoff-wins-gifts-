@@ -5316,14 +5316,115 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> unlockGroupAdmin(String groupId, String groupName) async {
+    final client = Supabase.instance.client;
+    final controller = TextEditingController();
+    var checking = false;
+    String? errorText;
     try {
-      final verified = await _confirmCurrentAdminPassword(
-        context,
-        title: 'ADMIN SALAMA • $groupName',
-        description: 'Ingiza password ya akaunti yako ya Admin ili kufungua dashboard ya group hili.',
+      // The group dashboard must use the shared Group Admin password,
+      // not the member's separate Supabase account password.
+      final hasPassword = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPassword) {
+        message('Password ya Admin haijawekwa. Owner afungue Usalama wa Admin na kuiweka kwanza.');
+        return;
+      }
+
+      final verified = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: Text('INGIA ADMIN • $groupName'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Ingiza password ya Group iliyowekwa kwenye Usalama wa Admin.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  textCapitalization: TextCapitalization.none,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enabled: !checking,
+                  onChanged: (_) => updateDialog(() {}),
+                  onSubmitted: (_) async {
+                    if (checking || controller.text.isEmpty) return;
+                    updateDialog(() { checking = true; errorText = null; });
+                    try {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': controller.text,
+                      }) as bool;
+                      if (!dialogContext.mounted) return;
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        updateDialog(() {
+                          checking = false;
+                          errorText = 'Password ya Group si sahihi.';
+                        });
+                      }
+                    } catch (e) {
+                      if (!dialogContext.mounted) return;
+                      updateDialog(() {
+                        checking = false;
+                        errorText = 'Imeshindikana kuthibitisha: $e';
+                      });
+                    }
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Password ya Group',
+                    errorText: errorText,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                onPressed: checking || controller.text.isEmpty ? null : () async {
+                  updateDialog(() { checking = true; errorText = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': controller.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() {
+                        checking = false;
+                        errorText = 'Password ya Group si sahihi.';
+                      });
+                    }
+                  } catch (e) {
+                    if (!dialogContext.mounted) return;
+                    updateDialog(() {
+                      checking = false;
+                      errorText = 'Imeshindikana kuthibitisha: $e';
+                    });
+                  }
+                },
+                child: Text(checking ? 'INATHIBITISHA...' : 'FUNGUA ADMIN'),
+              ),
+            ],
+          ),
+        ),
       );
+
       if (verified == true && mounted) {
-        message('Password imekubaliwa. Unafungua ukurasa wa Admin...');
+        message('Password ya Group imekubaliwa. Unafungua dashboard...');
         await Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => GroupAdminDashboardPage(
             groupId: groupId,
@@ -5332,7 +5433,9 @@ class _GroupsPageState extends State<GroupsPage> {
         ));
       }
     } catch (e) {
-      message('Imeshindikana kuthibitisha password: $e');
+      message('Imeshindikana kuthibitisha password ya Group: $e');
+    } finally {
+      controller.dispose();
     }
   }
 
