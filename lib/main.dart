@@ -574,21 +574,15 @@ class _TournamentsPageState extends State<TournamentsPage> {
   }
 
   Future<void> deleteTournament(String tournamentId, String title) async {
-    final item = await Supabase.instance.client.from('tournaments')
-        .select('group_id').eq('id', tournamentId).maybeSingle();
-    final groupId = item?['group_id']?.toString();
-    if (groupId == null || !adminGroupIds.contains(groupId)) {
-      showTournamentMessage('Ni Owner/Admin wa group husika pekee anayeruhusiwa kufuta mashindano.');
-      return;
-    }
     try {
-      // Keep the financial audit trail: tournaments with payment records cannot be deleted.
-      final paymentRows = await Supabase.instance.client.from('tournament_payments')
-          .select('id').eq('tournament_id', tournamentId).limit(1);
-      if (paymentRows.isNotEmpty) {
-        showTournamentMessage('Mashindano haya yana rekodi za malipo. Hatuwezi kuyafuta ili kulinda historia ya malipo.');
+      final item = await Supabase.instance.client.from('tournaments')
+          .select('group_id').eq('id', tournamentId).maybeSingle();
+      final groupId = item?['group_id']?.toString();
+      if (groupId == null || !adminGroupIds.contains(groupId)) {
+        showTournamentMessage('Ni Owner/Admin wa group husika pekee anayeruhusiwa kufuta mashindano.');
         return;
       }
+
       final confirm = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -599,14 +593,60 @@ class _TournamentsPageState extends State<TournamentsPage> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('FUTA MASHINDANO'),
+              child: const Text('ENDELEA'),
             ),
           ],
         ),
       );
-      if (confirm != true) return;
-      await Supabase.instance.client.from('tournaments').delete().eq('id', tournamentId);
-      showTournamentMessage('Mashindano yamefutwa.');
+      if (confirm != true || !mounted) return;
+
+      final pinController = TextEditingController();
+      final pin = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('PASSWORD YA ADMIN WA GROUP'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Weka password/PIN ya Admin wa group ili kuthibitisha kufuta mashindano haya.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: pinController,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Password ya Admin',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('GHAIRI'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+              onPressed: () {
+                final value = pinController.text.trim();
+                if (value.isNotEmpty) Navigator.pop(dialogContext, value);
+              },
+              child: const Text('THIBITISHA NA FUTA'),
+            ),
+          ],
+        ),
+      );
+      pinController.dispose();
+      if (pin == null || pin.isEmpty || !mounted) return;
+
+      await Supabase.instance.client.rpc('delete_tournament_with_admin_pin', params: {
+        'p_tournament_id': tournamentId,
+        'p_pin': pin,
+      });
+      showTournamentMessage('Mashindano yamefutwa baada ya password ya Admin kuthibitishwa.');
       await refreshTournaments();
     } on PostgrestException catch (error) {
       showTournamentMessage('Imeshindikana kufuta mashindano: ${error.message}');
