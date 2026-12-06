@@ -6021,7 +6021,7 @@ class _GroupsPageState extends State<GroupsPage> {
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'restore-backup',
-        body: {'backup_id': backupId, 'p_pin': verifiedPin},
+        body: {'backup_id': backupId},
       );
       final data = response.data;
       if (data is! Map || data['success'] != true) {
@@ -6186,7 +6186,7 @@ class _GroupsPageState extends State<GroupsPage> {
     try {
       final response = await client.functions.invoke(
         'delete-backup',
-        body: {'backup_id': backupId},
+        body: {'backup_id': backupId, 'p_pin': verifiedPin},
       );
       final data = response.data;
       if (data is! Map || data['success'] != true) {
