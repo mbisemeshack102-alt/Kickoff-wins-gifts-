@@ -239,6 +239,7 @@ Deno.serve(async (req: Request) => {
     const { error: reportUploadError } = await admin.storage.from("private-backups")
       .upload(reportPath, new Blob([reportHtml], { type: "text/html" }), {
         contentType: "text/html; charset=utf-8",
+        cacheControl: "0",
         upsert: false,
       });
     if (reportUploadError) throw reportUploadError;
@@ -253,7 +254,7 @@ Deno.serve(async (req: Request) => {
       .from("private-backups").createSignedUrl(path, 60 * 60);
     if (signedError) throw signedError;
     const { data: reportSigned, error: reportSignedError } = await admin.storage
-      .from("private-backups").createSignedUrl(reportPath, 60 * 60);
+      .from("private-backups").createSignedUrl(reportPath, 60 * 60, { download: false });
     if (reportSignedError) throw reportSignedError;
 
     return json({
