@@ -182,7 +182,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_ready': 'Supabase conectado',
     'supabase_waiting': 'Supabase: aguardando chave pública',
   },
-;
+};
 
 String tr(String key) =>
     _appTranslations[appLanguage.value]?[key] ??
