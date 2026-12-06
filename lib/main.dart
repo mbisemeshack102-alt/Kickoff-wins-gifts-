@@ -4008,7 +4008,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
         throw Exception('Mashindano haya hayajaunganishwa na Group lenye password ya Admin.');
       }
 
-      final verified = await showPassThroughDialog<bool>(
+      final verified = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
