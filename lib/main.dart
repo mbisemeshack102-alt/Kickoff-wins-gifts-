@@ -500,7 +500,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
     }
     final rows = await client
         .from('tournaments')
-        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,entry_fee_tzs,join_code,created_at,group_id')
+        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,entry_fee_tzs,join_code,created_at,group_id,created_by')
         .order('created_at', ascending: false)
         .limit(50);
     return List<Map<String, dynamic>>.from(rows);
@@ -834,6 +834,22 @@ class _TournamentsPageState extends State<TournamentsPage> {
                               label: const Text('JIUNGE / FUNGUA MATCH ROOM'),
                             ),
                           ),
+                          if (item['created_by']?.toString() == Supabase.instance.client.auth.currentUser?.id ||
+                              adminGroupIds.contains(item['group_id']?.toString()))
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => AdminTournamentPaymentsPage(
+                                    tournamentId: item['id'].toString(),
+                                    tournamentTitle: item['title']?.toString() ?? 'Mashindano',
+                                    entryFeeTzs: (item['entry_fee_tzs'] as num?)?.toInt() ?? 0,
+                                  )),
+                                ),
+                                icon: const Icon(Icons.verified_user),
+                                label: const Text('USIMAMIZI WA MALIPO • ADMIN'),
+                              ),
+                            ),
                           const SizedBox(height: 8),
                           SizedBox(
                             width: double.infinity,
@@ -871,6 +887,228 @@ class _TournamentsPageState extends State<TournamentsPage> {
       ),
     );
   }
+}
+
+
+
+class AdminTournamentPaymentsPage extends StatefulWidget {
+  const AdminTournamentPaymentsPage({
+    super.key,
+    required this.tournamentId,
+    required this.tournamentTitle,
+    required this.entryFeeTzs,
+  });
+
+  final String tournamentId;
+  final String tournamentTitle;
+  final int entryFeeTzs;
+
+  @override
+  State<AdminTournamentPaymentsPage> createState() => _AdminTournamentPaymentsPageState();
+}
+
+class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPage> {
+  late Future<List<Map<String, dynamic>>> paymentRows;
+  final Set<String> approving = {};
+
+  @override
+  void initState() {
+    super.initState();
+    paymentRows = loadPayments();
+  }
+
+  Future<List<Map<String, dynamic>>> loadPayments() async {
+    final rows = await Supabase.instance.client
+        .from('payment_intents')
+        .select('id,user_id,status,provider,amount_minor,paid_amount,provider_status,customer_phone,created_at')
+        .eq('tournament_id', widget.tournamentId)
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> refreshPayments() async {
+    setState(() => paymentRows = loadPayments());
+    await paymentRows;
+  }
+
+  Future<void> approvePayment(Map<String, dynamic> payment) async {
+    final id = payment['id'].toString();
+    final status = payment['status']?.toString();
+    if (status != 'pending' && status != 'processing') {
+      showMessage('Malipo hayawezi kuthibitishwa katika hali hii.');
+      return;
+    }
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('THIBITISHA MALIPO'),
+        content: Text(
+          'Je, umepokea na kuthibitisha TSh ' + widget.entryFeeTzs.toString() +
+          ' kutoka kwa mchezaji ' + payment['user_id'].toString().substring(0, 8) +
+          '...? Thibitisha tu baada ya kuona muamala halisi.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('GHAIRI')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('NDIYO, THIBITISHA')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    setState(() => approving.add(id));
+    try {
+      await Supabase.instance.client.from('payment_intents').update({
+        'status': 'paid',
+        'provider_status': 'admin_verified',
+        'paid_amount': widget.entryFeeTzs * 100,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', id).inFilter('status', ['pending', 'processing']);
+      await refreshPayments();
+      showMessage('Malipo yamethibitishwa. Mchezaji anaweza kubonyeza Jiunge tena kuingia Match Room.');
+    } on PostgrestException catch (error) {
+      showMessage('Imeshindikana kuthibitisha. Hakikisha migration ya Admin payments imetekelezwa: ' + error.message);
+    } catch (error) {
+      showMessage('Hitilafu: ' + error.toString());
+    } finally {
+      if (mounted) setState(() => approving.remove(id));
+    }
+  }
+
+  void showMessage(String value) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: CopyableMessage(value)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('USIMAMIZI WA MALIPO'),
+        actions: [
+          IconButton(onPressed: refreshPayments, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
+        ],
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: paymentRows,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('Imeshindikana kupakia washiriki: ' + snapshot.error.toString()),
+            ));
+          }
+          final rows = snapshot.data ?? [];
+          final paidCount = rows.where((r) => r['status'] == 'paid').length;
+          final unpaidCount = rows.where((r) => r['status'] != 'paid').length;
+          return RefreshIndicator(
+            onRefresh: refreshPayments,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    Text('Ada ya kushiriki: TSh ' + widget.entryFeeTzs.toString()),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      Expanded(child: _PaymentCountTile(label: 'MAOMBI YOTE', count: rows.length, icon: Icons.groups)),
+                      const SizedBox(width: 8),
+                      Expanded(child: _PaymentCountTile(label: 'WAMELIPA', count: paidCount, icon: Icons.verified, color: const Color(0xFF16A34A))),
+                      const SizedBox(width: 8),
+                      Expanded(child: _PaymentCountTile(label: 'HAWJALIPA', count: unpaidCount, icon: Icons.pending_actions, color: const Color(0xFFF97316))),
+                    ]),
+                  ]),
+                )),
+                const SizedBox(height: 12),
+                const Text('ORODHA YA WASHIRIKI NA MALIPO', style: TextStyle(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (rows.isEmpty)
+                  const Card(child: Padding(
+                    padding: EdgeInsets.all(18),
+                    child: Text('Bado hakuna mchezaji aliyeanzisha ombi la malipo.'),
+                  )),
+                ...rows.map((payment) {
+                  final isPaid = payment['status'] == 'paid';
+                  final userId = payment['user_id'].toString();
+                  final status = payment['status']?.toString() ?? 'pending';
+                  final phone = payment['customer_phone']?.toString();
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 9),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Icon(isPaid ? Icons.verified : Icons.account_circle, color: isPaid ? const Color(0xFF86EFAC) : const Color(0xFFFDE68A)),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text('Mchezaji ' + userId.substring(0, 8) + '…', style: const TextStyle(fontWeight: FontWeight.bold))),
+                          Chip(label: Text(isPaid ? 'AMELIPA' : status.toUpperCase())),
+                        ]),
+                        Text('Njia: ' + (payment['provider']?.toString() ?? 'Haijulikani') + ' • Ada: TSh ' + widget.entryFeeTzs.toString()),
+                        if (phone != null && phone.isNotEmpty) Text('Simu: ' + phone),
+                        if (payment['provider_status'] == 'admin_verified')
+                          const Text('Imethibitishwa na Admin', style: TextStyle(color: Color(0xFF86EFAC))),
+                        if (!isPaid && (status == 'pending' || status == 'processing'))
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.icon(
+                              onPressed: approving.contains(payment['id'].toString()) ? null : () => approvePayment(payment),
+                              icon: approving.contains(payment['id'].toString())
+                                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                  : const Icon(Icons.verified),
+                              label: const Text('THIBITISHA MALIPO'),
+                            ),
+                          ),
+                      ]),
+                    ),
+                  );
+                }),
+                const SizedBox(height: 12),
+                const Text(
+                  'Muhimu: Admin athibitishe tu baada ya kuona muamala halisi. Usithibitishe kwa kutegemea picha au ujumbe usiothibitishwa.',
+                  style: TextStyle(fontSize: 12, color: Colors.white70),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PaymentCountTile extends StatelessWidget {
+  const _PaymentCountTile({
+    required this.label,
+    required this.count,
+    required this.icon,
+    this.color,
+  });
+
+  final String label;
+  final int count;
+  final IconData icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(children: [
+      Icon(icon, color: color ?? Colors.white70),
+      const SizedBox(height: 6),
+      Text(count.toString(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+      Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+    ]),
+  );
 }
 
 
