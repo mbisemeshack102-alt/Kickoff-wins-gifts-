@@ -216,6 +216,23 @@ class KickOffWinsApp extends StatelessWidget {
         // Allow users to select and copy text throughout the app.
         // TextField keeps Flutter's native cut/copy/paste controls enabled.
         return SelectionArea(
+          // Show an explicit "Select all" action in the text-selection menu,
+          // including on mobile browsers where the default menu can omit it.
+          contextMenuBuilder: (context, selectableRegionState) {
+            final buttonItems = selectableRegionState.contextMenuButtonItems
+                .where((item) => item.type != ContextMenuButtonType.selectAll)
+                .toList();
+            buttonItems.add(
+              ContextMenuButtonItem(
+                type: ContextMenuButtonType.selectAll,
+                onPressed: selectableRegionState.selectAll,
+              ),
+            );
+            return AdaptiveTextSelectionToolbar.buttonItems(
+              anchors: selectableRegionState.contextMenuAnchors,
+              buttonItems: buttonItems,
+            );
+          },
           child: child ?? const SizedBox.shrink(),
         );
       },
