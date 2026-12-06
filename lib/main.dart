@@ -3594,8 +3594,22 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
 
     final teamRows = await teams;
     if (!mounted) return;
+    // Choose the first unused match number for this tournament. Previously every
+    // new match defaulted to 1, which violated the unique tournament/number key.
+    var nextMatchNumber = 1;
+    if (match == null) {
+      final existing = await Supabase.instance.client
+          .from('tournament_matches').select('match_number')
+          .eq('tournament_id', widget.tournamentId);
+      final usedNumbers = (existing as List)
+          .map((row) => (row['match_number'] as num?)?.toInt())
+          .whereType<int>().toSet();
+      while (usedNumbers.contains(nextMatchNumber)) {
+        nextMatchNumber++;
+      }
+    }
     final round = TextEditingController(text: match?['round_name']?.toString() ?? 'Round 1');
-    final number = TextEditingController(text: match?['match_number']?.toString() ?? '1');
+    final number = TextEditingController(text: match?['match_number']?.toString() ?? nextMatchNumber.toString());
     final scoreA = TextEditingController(text: match?['score_a']?.toString() ?? '');
     final scoreB = TextEditingController(text: match?['score_b']?.toString() ?? '');
     final notes = TextEditingController(text: match?['notes']?.toString() ?? '');
@@ -3686,6 +3700,15 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
               if (match == null) {
                 data['tournament_id'] = widget.tournamentId;
                 data['created_by'] = user.id;
+                // Guard against another admin saving the same number at the same time.
+                final duplicate = await Supabase.instance.client
+                    .from('tournament_matches').select('id')
+                    .eq('tournament_id', widget.tournamentId)
+                    .eq('match_number', n).maybeSingle();
+                if (duplicate != null) {
+                  showMessage('Namba ya mechi $n tayari imetumika. Tumia namba nyingine.');
+                  return;
+                }
                 final inserted = await Supabase.instance.client
                     .from('tournament_matches').insert(data).select('id').single();
                 final salt = DateTime.now().microsecondsSinceEpoch.toString() +
@@ -3707,6 +3730,13 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
                   .update(data).eq('id', match['id'].toString());
               }
               if (ctx.mounted) Navigator.pop(ctx, true);
+            } on PostgrestException catch (e) {
+              if (e.code == '23505' &&
+                  e.message.contains('tournament_matches_tournament_id_match_number_key')) {
+                showMessage('Namba hiyo ya mechi imetumika tayari. Badili namba kisha hifadhi tena.');
+              } else {
+                showMessage('Imeshindikana kuhifadhi: ' + e.message);
+              }
             } catch (e) {
               showMessage('Imeshindikana kuhifadhi: ' + e.toString());
             }
