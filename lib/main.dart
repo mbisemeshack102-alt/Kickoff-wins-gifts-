@@ -209,8 +209,560 @@ const Map<String, Map<String, String>> _appTranslations = {
   },
 };
 
+
+// Screen-wide UI translations. Keys are the original Swahili labels so existing
+// screens can be localized without changing their business logic.
+const Map<String, Map<String, String>> _screenTranslations = {
+  'en': {
+    "Weka password mpya": "Enter new password",
+    "Hifadhi password": "Save password",
+    "Ujumbe umenakiliwa.": "Message copied.",
+    "NAKILI": "COPY",
+    "LUGHA": "LANGUAGE",
+    "Mashindano yako,\nushindi wako!": "Your tournaments,\nyour victory!",
+    "Futa mashindano?": "Delete tournament?",
+    "Ghairi": "Cancel",
+    "ENDELEA": "CONTINUE",
+    "PASSWORD YA ADMIN WA GROUP": "GROUP ADMIN PASSWORD",
+    "Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).": "Enter the group's Admin password exactly as set, including letters, numbers and symbols.",
+    "GHAIRI": "CANCEL",
+    "THIBITISHA NA FUTA": "CONFIRM AND DELETE",
+    "Tengeneza": "Create",
+    "Jiunge": "Join",
+    "JIUNGE / FUNGUA MATCH ROOM": "JOIN / OPEN MATCH ROOM",
+    "OMBA VERIFICATION KWA ADMIN": "REQUEST ADMIN VERIFICATION",
+    "ANGALIA MAOMBI YA VERIFY • ADMIN": "VIEW VERIFICATION REQUESTS • ADMIN",
+    "USIMAMIZI WA MALIPO • ADMIN": "PAYMENT MANAGEMENT • ADMIN",
+    "USIMAMIZI WA ZAWADI • ADMIN": "PRIZE MANAGEMENT • ADMIN",
+    "RANKINGS NA REPORTS": "RANKINGS AND REPORTS",
+    "FUTA MASHINDANO": "DELETE TOURNAMENT",
+    "THIBITISHA MALIPO": "CONFIRM PAYMENT",
+    "NDIYO, THIBITISHA": "YES, CONFIRM",
+    "USIMAMIZI WA MALIPO": "PAYMENT MANAGEMENT",
+    "MAOMBI YA VERIFY YA WACHEZAJI": "PLAYER VERIFICATION REQUESTS",
+    "ORODHA YA WASHIRIKI NA MALIPO": "PLAYERS AND PAYMENTS LIST",
+    "Bado hakuna mchezaji aliyeanzisha ombi la malipo.": "No player has submitted a payment request yet.",
+    "Imethibitishwa na Admin": "Verified by Admin",
+    "Muhimu: Admin athibitishe tu baada ya kuona muamala halisi. Usithibitishe kwa kutegemea picha au ujumbe usiothibitishwa.": "Important: Admins should confirm only after seeing the actual transaction. Do not rely on screenshots or unverified messages.",
+    "THIBITISHA PASSWORD YA GROUP": "CONFIRM GROUP PASSWORD",
+    "Ingiza password ya Admin iliyowekwa kwa group hili. Admin wa group ndiye mwenye ruhusa ya kuhakiki maombi ya washiriki.": "Enter the Admin password set for this group. Only the group Admin can review player requests.",
+    "MWONDOE MSHIRIKI?": "REMOVE PLAYER?",
+    "NDIYO, MWONDOE": "YES, REMOVE",
+    "MAOMBI YA VERIFY": "VERIFICATION REQUESTS",
+    "Bado hakuna maombi ya verify.": "There are no verification requests yet.",
+    "KATAA": "REJECT",
+    "VERIFY / RUHUSU": "VERIFY / ALLOW",
+    "Admin amemruhusu kuingia Match Room bila kujali malipo.": "The Admin has allowed entry to the Match Room regardless of payment.",
+    "KAMILISHA MALIPO": "COMPLETE PAYMENT",
+    "Ada ya kujiunga": "Entry fee",
+    "CHAGUA NJIA YA MALIPO": "CHOOSE PAYMENT METHOD",
+    "M-Pesa / Mobile Money": "M-Pesa / Mobile Money",
+    "Visa / Mastercard": "Visa / Mastercard",
+    "ANGALIA HALI YA MALIPO": "CHECK PAYMENT STATUS",
+    "Utaingia Match Room baada tu ya mfumo kuthibitisha malipo. Usitume PIN au nenosiri lako kwa mtu yeyote.": "You can enter the Match Room only after the system confirms payment. Never share your PIN or password.",
+    "Haijachaguliwa": "Not selected",
+    "Imepangwa": "Scheduled",
+    "LIVE": "LIVE",
+    "Imekamilika": "Completed",
+    "Imeahirishwa": "Postponed",
+    "Imefutwa": "Cancelled",
+    "HIFADHI": "SAVE",
+    "Futa mechi?": "Delete match?",
+    "Mechi hii itaondolewa kwenye ratiba.": "This match will be removed from the schedule.",
+    "Futa": "Delete",
+    "MATCH ROOM": "MATCH ROOM",
+    "MALIPO YANAHITAJIKA": "PAYMENT REQUIRED",
+    "Huwezi kuingia Match Room. Malipo ya dau hayajathibitishwa.": "You cannot enter the Match Room. The entry-fee payment has not been verified.",
+    "RUDI NA LIPA": "GO BACK AND PAY",
+    "UMEINGIA MATCH ROOM": "YOU HAVE ENTERED THE MATCH ROOM",
+    "Ratiba na matokeo ya mashindano yataonekana hapa.": "Tournament schedules and results will appear here.",
+    "Panga mechi": "Schedule match",
+    "Weka password": "Set password",
+    "Hariri": "Edit",
+    "Ripoti mchezaji": "Report player",
+    "Udanganyifu / Cheat": "Cheating",
+    "Matusi": "Insults",
+    "Unyanyasaji": "Harassment",
+    "Spam": "Spam",
+    "Nyingine": "Other",
+    "Tuma ripoti": "Submit report",
+    "Maelezo ya Admin": "Admin notes",
+    "Timu": "Team",
+    "PTS": "PTS",
+    "Ripoti": "Reports",
+    "Inachunguzwa": "Under review",
+    "Tatua": "Resolve",
+    "Funga": "Close",
+    "ONGEZA ZAWADI": "ADD PRIZE",
+    "Fedha taslimu": "Cash",
+    "Zawadi ya kitu": "Physical prize",
+    "USIMAMIZI WA ZAWADI": "PRIZE MANAGEMENT",
+    "Ongeza zawadi": "Add prize",
+    "Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.": "The tournament Admin can add cash or physical prizes and update their payout status.",
+    "Thibitisha mshindi": "Confirm winner",
+    "Weka imetolewa": "Mark as awarded",
+    "TENGENEZA MASHINDANO": "CREATE TOURNAMENT",
+    "Solo": "Solo",
+    "Duo": "Duo",
+    "Squad": "Squad",
+    "Custom": "Custom",
+    "Knockout": "Knockout",
+    "Round Robin": "Round Robin",
+    "League": "League",
+    "Wachezaji waliopo online": "Players online",
+    "TAARIFA ZA GROUP": "GROUP INFORMATION",
+    "Muhtasari umenakiliwa.": "Summary copied.",
+    "Hakuna taarifa zilizohifadhiwa.": "No saved information.",
+    "USALAMA WA AKAUNTI YA ADMIN": "ADMIN ACCOUNT SECURITY",
+    "BADILISHA PASSWORD": "CHANGE PASSWORD",
+    "Hatua ya 2: Weka password mpya": "Step 2: Set a new password",
+    "ADMIN DASHBOARD": "ADMIN DASHBOARD",
+    "JARIBU TENA": "TRY AGAIN",
+    "KARIBU KWENYE PANELI YA ADMIN": "WELCOME TO THE ADMIN PANEL",
+    "SIMAMIA / UNDA MASHINDANO": "MANAGE / CREATE TOURNAMENTS",
+    "MATUKIO YA MASHINDANO": "TOURNAMENT EVENTS",
+    "Hakuna mashindano bado": "No tournaments yet",
+    "MECHI ZINAZOFUATA / MATUKIO": "UPCOMING MATCHES / EVENTS",
+    "Hakuna mechi zilizopangwa": "No matches scheduled",
+    "WANACHAMA WA GROUP": "GROUP MEMBERS",
+    "OWNER": "OWNER",
+    "Ondoa": "Remove",
+    "Ondoka kwenye group?": "Leave group?",
+    "Ondoka": "Leave",
+    "Futa group lote?": "Delete the entire group?",
+    "Futa kabisa": "Delete permanently",
+    "Hamisha umiliki wa group?": "Transfer group ownership?",
+    "Hamisha umiliki": "Transfer ownership",
+    "GROUPS ZANGU": "MY GROUPS",
+    "CREATE GROUP": "CREATE GROUP",
+    "JOIN GROUP": "JOIN GROUP",
+    "Hakuna backup za Group zilizohifadhiwa bado.": "No group backups have been saved yet.",
+    "REJESHA": "RESTORE",
+    "WEKA / BADILI PIN YA ADMIN (OWNER)": "SET / CHANGE ADMIN PIN (OWNER)",
+    "INGIA ADMIN • WEKA PIN": "ADMIN LOGIN • ENTER PIN",
+    "FUNGUA ADMIN": "UNLOCK ADMIN",
+    "ORODHA YA WANACHAMA": "MEMBER LIST",
+    "Mteue Admin": "Make Admin",
+    "Mshushe kuwa Player": "Change to Player",
+    "Hamisha umiliki hapa": "Transfer ownership here",
+    "Ondoa kwenye group": "Remove from group",
+    "LEAVE GROUP": "LEAVE GROUP",
+    "FUTA GROUP ZIMA": "DELETE ENTIRE GROUP",
+    "Akaunti": "Account",
+    "Groups zangu / Create Group": "My Groups / Create Group",
+    "Toka kwenye akaunti": "Sign out",
+    "Umesahau password? / Forgot Password": "Forgot password?",
+    "Password mpya": "New password",
+    "Password kamili ya Admin": "Full Admin password",
+    "Invite code": "Invite code",
+    "Password ya akaunti yako ya Admin": "Your Admin account password",
+    "Password ya group": "Group password",
+    "Njia ya malipo": "Payment method",
+    "Namba ya simu ya kulipia": "Payment phone number",
+    "Round / Hatua": "Round / Stage",
+    "Namba ya mechi": "Match number",
+    "Timu A": "Team A",
+    "Timu B": "Team B",
+    "Hali": "Status",
+    "Score A": "Score A",
+    "Score B": "Score B",
+    "Maelezo (hiari)": "Notes (optional)",
+    "Aina ya tatizo": "Issue type",
+    "Player ID (si lazima)": "Player ID (optional)",
+    "Eleza kilichotokea (herufi 10+)": "Describe what happened (10+ characters)",
+    "Andika hatua au maelezo (si lazima)": "Enter stage or notes (optional)",
+    "Aina ya zawadi": "Prize type",
+    "Jina la zawadi": "Prize name",
+    "Kiasi (TZS)": "Amount (TZS)",
+    "Jina la mshindi (hiari)": "Winner name (optional)",
+    "Group unayosimamia": "Group you manage",
+    "Jina la mashindano": "Tournament name",
+    "Mchezo": "Game",
+    "Aina ya mchezo": "Game mode",
+    "Mpangilio wa mashindano": "Tournament format",
+    "Muda wa mechi (dakika 1–240)": "Match duration (1–240 minutes)",
+    "Ada ya kujiunga (TSh 0 = bure)": "Entry fee (TSh 0 = free)",
+    "Hatua ya 1: Password ya zamani": "Step 1: Old password",
+    "Password mpya (angalau herufi/namba 6)": "New password (at least 6 letters/numbers)",
+    "Rudia password mpya": "Repeat new password",
+    "PIN/Password ya sasa": "Current PIN/Password",
+    "PIN/Password mpya (herufi, namba au alama 6+)": "New PIN/Password (6+ letters, numbers or symbols)",
+    "Rudia PIN/Password mpya": "Repeat new PIN/Password",
+    "Jina la group": "Group name",
+    "Maelezo (si lazima)": "Description (optional)",
+    "Group Invite Code": "Group Invite Code",
+    "Jina la mchezaji": "Player name",
+    "Email": "Email",
+    "Password": "Password",
+  },
+  'fr': {
+    "Weka password mpya": "Saisissez un nouveau mot de passe",
+    "Hifadhi password": "Enregistrer le mot de passe",
+    "Ujumbe umenakiliwa.": "Message copié.",
+    "NAKILI": "COPIER",
+    "LUGHA": "LANGUE",
+    "Mashindano yako,\nushindi wako!": "Vos tournois,\nvotre victoire !",
+    "Futa mashindano?": "Supprimer le tournoi ?",
+    "Ghairi": "Annuler",
+    "ENDELEA": "CONTINUER",
+    "PASSWORD YA ADMIN WA GROUP": "MOT DE PASSE DE L’ADMIN DU GROUPE",
+    "Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).": "Saisissez exactement le mot de passe de l’administrateur du groupe, avec lettres, chiffres et symboles.",
+    "GHAIRI": "ANNULER",
+    "THIBITISHA NA FUTA": "CONFIRMER ET SUPPRIMER",
+    "Tengeneza": "Créer",
+    "Jiunge": "Rejoindre",
+    "JIUNGE / FUNGUA MATCH ROOM": "REJOINDRE / OUVRIR LE SALON DE MATCH",
+    "OMBA VERIFICATION KWA ADMIN": "DEMANDER LA VÉRIFICATION DE L’ADMIN",
+    "ANGALIA MAOMBI YA VERIFY • ADMIN": "VOIR LES DEMANDES DE VÉRIFICATION • ADMIN",
+    "USIMAMIZI WA MALIPO • ADMIN": "GESTION DES PAIEMENTS • ADMIN",
+    "USIMAMIZI WA ZAWADI • ADMIN": "GESTION DES PRIX • ADMIN",
+    "RANKINGS NA REPORTS": "CLASSEMENTS ET RAPPORTS",
+    "FUTA MASHINDANO": "SUPPRIMER LE TOURNOI",
+    "THIBITISHA MALIPO": "CONFIRMER LE PAIEMENT",
+    "NDIYO, THIBITISHA": "OUI, CONFIRMER",
+    "USIMAMIZI WA MALIPO": "GESTION DES PAIEMENTS",
+    "MAOMBI YA VERIFY YA WACHEZAJI": "DEMANDES DE VÉRIFICATION DES JOUEURS",
+    "ORODHA YA WASHIRIKI NA MALIPO": "LISTE DES JOUEURS ET DES PAIEMENTS",
+    "Bado hakuna mchezaji aliyeanzisha ombi la malipo.": "Aucun joueur n’a encore envoyé de demande de paiement.",
+    "Imethibitishwa na Admin": "Vérifié par l’admin",
+    "Muhimu: Admin athibitishe tu baada ya kuona muamala halisi. Usithibitishe kwa kutegemea picha au ujumbe usiothibitishwa.": "Important : l’admin ne doit confirmer qu’après avoir vu la transaction réelle. Ne vous fiez pas aux captures d’écran ni aux messages non vérifiés.",
+    "THIBITISHA PASSWORD YA GROUP": "CONFIRMER LE MOT DE PASSE DU GROUPE",
+    "Ingiza password ya Admin iliyowekwa kwa group hili. Admin wa group ndiye mwenye ruhusa ya kuhakiki maombi ya washiriki.": "Saisissez le mot de passe administrateur de ce groupe. Seul l’admin du groupe peut examiner les demandes des joueurs.",
+    "MWONDOE MSHIRIKI?": "RETIRER LE JOUEUR ?",
+    "NDIYO, MWONDOE": "OUI, RETIRER",
+    "MAOMBI YA VERIFY": "DEMANDES DE VÉRIFICATION",
+    "Bado hakuna maombi ya verify.": "Il n’y a pas encore de demandes de vérification.",
+    "KATAA": "REFUSER",
+    "VERIFY / RUHUSU": "VÉRIFIER / AUTORISER",
+    "Admin amemruhusu kuingia Match Room bila kujali malipo.": "L’admin a autorisé l’accès au salon de match, indépendamment du paiement.",
+    "KAMILISHA MALIPO": "EFFECTUER LE PAIEMENT",
+    "Ada ya kujiunga": "Frais d’inscription",
+    "CHAGUA NJIA YA MALIPO": "CHOISIR LE MODE DE PAIEMENT",
+    "M-Pesa / Mobile Money": "M-Pesa / paiement mobile",
+    "Visa / Mastercard": "Visa / Mastercard",
+    "ANGALIA HALI YA MALIPO": "VÉRIFIER L’ÉTAT DU PAIEMENT",
+    "Utaingia Match Room baada tu ya mfumo kuthibitisha malipo. Usitume PIN au nenosiri lako kwa mtu yeyote.": "Vous pourrez entrer dans le salon de match uniquement après confirmation du paiement par le système. Ne partagez jamais votre code PIN ni votre mot de passe.",
+    "Haijachaguliwa": "Non sélectionné",
+    "Imepangwa": "Programmé",
+    "LIVE": "EN DIRECT",
+    "Imekamilika": "Terminé",
+    "Imeahirishwa": "Reporté",
+    "Imefutwa": "Annulé",
+    "HIFADHI": "ENREGISTRER",
+    "Futa mechi?": "Supprimer le match ?",
+    "Mechi hii itaondolewa kwenye ratiba.": "Ce match sera supprimé du calendrier.",
+    "Futa": "Supprimer",
+    "MATCH ROOM": "SALON DE MATCH",
+    "MALIPO YANAHITAJIKA": "PAIEMENT REQUIS",
+    "Huwezi kuingia Match Room. Malipo ya dau hayajathibitishwa.": "Vous ne pouvez pas entrer dans le salon de match. Le paiement des frais d’inscription n’a pas été vérifié.",
+    "RUDI NA LIPA": "RETOUR ET PAIEMENT",
+    "UMEINGIA MATCH ROOM": "VOUS ÊTES ENTRÉ DANS LE SALON DE MATCH",
+    "Ratiba na matokeo ya mashindano yataonekana hapa.": "Les calendriers et résultats des tournois apparaîtront ici.",
+    "Panga mechi": "Programmer un match",
+    "Weka password": "Définir le mot de passe",
+    "Hariri": "Modifier",
+    "Ripoti mchezaji": "Signaler un joueur",
+    "Udanganyifu / Cheat": "Tricherie",
+    "Matusi": "Insultes",
+    "Unyanyasaji": "Harcèlement",
+    "Spam": "Spam",
+    "Nyingine": "Autre",
+    "Tuma ripoti": "Envoyer le signalement",
+    "Maelezo ya Admin": "Notes de l’admin",
+    "Timu": "Équipe",
+    "PTS": "PTS",
+    "Ripoti": "Signalements",
+    "Inachunguzwa": "En cours d’examen",
+    "Tatua": "Résoudre",
+    "Funga": "Fermer",
+    "ONGEZA ZAWADI": "AJOUTER UN PRIX",
+    "Fedha taslimu": "Espèces",
+    "Zawadi ya kitu": "Prix matériel",
+    "USIMAMIZI WA ZAWADI": "GESTION DES PRIX",
+    "Ongeza zawadi": "Ajouter un prix",
+    "Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.": "L’admin du tournoi peut ajouter des prix en espèces ou matériels et mettre à jour leur remise.",
+    "Thibitisha mshindi": "Confirmer le gagnant",
+    "Weka imetolewa": "Marquer comme remis",
+    "TENGENEZA MASHINDANO": "CRÉER UN TOURNOI",
+    "Solo": "Solo",
+    "Duo": "Duo",
+    "Squad": "Escouade",
+    "Custom": "Personnalisé",
+    "Knockout": "Élimination directe",
+    "Round Robin": "Toutes rondes",
+    "League": "Ligue",
+    "Wachezaji waliopo online": "Joueurs en ligne",
+    "TAARIFA ZA GROUP": "INFORMATIONS DU GROUPE",
+    "Muhtasari umenakiliwa.": "Résumé copié.",
+    "Hakuna taarifa zilizohifadhiwa.": "Aucune information enregistrée.",
+    "USALAMA WA AKAUNTI YA ADMIN": "SÉCURITÉ DU COMPTE ADMIN",
+    "BADILISHA PASSWORD": "CHANGER LE MOT DE PASSE",
+    "Hatua ya 2: Weka password mpya": "Étape 2 : définir un nouveau mot de passe",
+    "ADMIN DASHBOARD": "TABLEAU DE BORD ADMIN",
+    "JARIBU TENA": "RÉESSAYER",
+    "KARIBU KWENYE PANELI YA ADMIN": "BIENVENUE DANS LE PANNEAU ADMIN",
+    "SIMAMIA / UNDA MASHINDANO": "GÉRER / CRÉER DES TOURNOIS",
+    "MATUKIO YA MASHINDANO": "ÉVÉNEMENTS DU TOURNOI",
+    "Hakuna mashindano bado": "Aucun tournoi pour le moment",
+    "MECHI ZINAZOFUATA / MATUKIO": "MATCHS / ÉVÉNEMENTS À VENIR",
+    "Hakuna mechi zilizopangwa": "Aucun match programmé",
+    "WANACHAMA WA GROUP": "MEMBRES DU GROUPE",
+    "OWNER": "PROPRIÉTAIRE",
+    "Ondoa": "Retirer",
+    "Ondoka kwenye group?": "Quitter le groupe ?",
+    "Ondoka": "Quitter",
+    "Futa group lote?": "Supprimer tout le groupe ?",
+    "Futa kabisa": "Supprimer définitivement",
+    "Hamisha umiliki wa group?": "Transférer la propriété du groupe ?",
+    "Hamisha umiliki": "Transférer la propriété",
+    "GROUPS ZANGU": "MES GROUPES",
+    "CREATE GROUP": "CRÉER UN GROUPE",
+    "JOIN GROUP": "REJOINDRE UN GROUPE",
+    "Hakuna backup za Group zilizohifadhiwa bado.": "Aucune sauvegarde de groupe n’a encore été enregistrée.",
+    "REJESHA": "RESTAURER",
+    "WEKA / BADILI PIN YA ADMIN (OWNER)": "DÉFINIR / MODIFIER LE CODE ADMIN (PROPRIÉTAIRE)",
+    "INGIA ADMIN • WEKA PIN": "CONNEXION ADMIN • SAISIR LE CODE",
+    "FUNGUA ADMIN": "DÉVERROUILLER ADMIN",
+    "ORODHA YA WANACHAMA": "LISTE DES MEMBRES",
+    "Mteue Admin": "Nommer administrateur",
+    "Mshushe kuwa Player": "Rétrograder en joueur",
+    "Hamisha umiliki hapa": "Transférer la propriété ici",
+    "Ondoa kwenye group": "Retirer du groupe",
+    "LEAVE GROUP": "QUITTER LE GROUPE",
+    "FUTA GROUP ZIMA": "SUPPRIMER TOUT LE GROUPE",
+    "Akaunti": "Compte",
+    "Groups zangu / Create Group": "Mes groupes / Créer un groupe",
+    "Toka kwenye akaunti": "Se déconnecter",
+    "Umesahau password? / Forgot Password": "Mot de passe oublié ?",
+    "Password mpya": "Nouveau mot de passe",
+    "Password kamili ya Admin": "Mot de passe complet de l’admin",
+    "Invite code": "Code d’invitation",
+    "Password ya akaunti yako ya Admin": "Mot de passe de votre compte admin",
+    "Password ya group": "Mot de passe du groupe",
+    "Njia ya malipo": "Mode de paiement",
+    "Namba ya simu ya kulipia": "Numéro de téléphone de paiement",
+    "Round / Hatua": "Manche / Étape",
+    "Namba ya mechi": "Numéro du match",
+    "Timu A": "Équipe A",
+    "Timu B": "Équipe B",
+    "Hali": "Statut",
+    "Score A": "Score A",
+    "Score B": "Score B",
+    "Maelezo (hiari)": "Notes (facultatif)",
+    "Aina ya tatizo": "Type de problème",
+    "Player ID (si lazima)": "ID du joueur (facultatif)",
+    "Eleza kilichotokea (herufi 10+)": "Décrivez ce qui s’est passé (10 caractères ou plus)",
+    "Andika hatua au maelezo (si lazima)": "Saisissez l’étape ou des notes (facultatif)",
+    "Aina ya zawadi": "Type de prix",
+    "Jina la zawadi": "Nom du prix",
+    "Kiasi (TZS)": "Montant (TZS)",
+    "Jina la mshindi (hiari)": "Nom du gagnant (facultatif)",
+    "Group unayosimamia": "Groupe que vous gérez",
+    "Jina la mashindano": "Nom du tournoi",
+    "Mchezo": "Jeu",
+    "Aina ya mchezo": "Mode de jeu",
+    "Mpangilio wa mashindano": "Format du tournoi",
+    "Muda wa mechi (dakika 1–240)": "Durée du match (1 à 240 minutes)",
+    "Ada ya kujiunga (TSh 0 = bure)": "Frais d’inscription (0 TSh = gratuit)",
+    "Hatua ya 1: Password ya zamani": "Étape 1 : ancien mot de passe",
+    "Password mpya (angalau herufi/namba 6)": "Nouveau mot de passe (au moins 6 lettres/chiffres)",
+    "Rudia password mpya": "Répétez le nouveau mot de passe",
+    "PIN/Password ya sasa": "Code / mot de passe actuel",
+    "PIN/Password mpya (herufi, namba au alama 6+)": "Nouveau code / mot de passe (6 caractères ou plus)",
+    "Rudia PIN/Password mpya": "Répétez le nouveau code / mot de passe",
+    "Jina la group": "Nom du groupe",
+    "Maelezo (si lazima)": "Description (facultatif)",
+    "Group Invite Code": "Code d’invitation du groupe",
+    "Jina la mchezaji": "Nom du joueur",
+    "Email": "E-mail",
+    "Password": "Mot de passe",
+  },
+  'ar': {
+    "Weka password mpya": "أدخل كلمة مرور جديدة",
+    "Hifadhi password": "احفظ كلمة المرور",
+    "Ujumbe umenakiliwa.": "تم نسخ الرسالة.",
+    "NAKILI": "نسخ",
+    "LUGHA": "اللغة",
+    "Mashindano yako,\nushindi wako!": "بطولاتك،\nانتصارك!",
+    "Futa mashindano?": "حذف البطولة؟",
+    "Ghairi": "إلغاء",
+    "ENDELEA": "متابعة",
+    "PASSWORD YA ADMIN WA GROUP": "كلمة مرور مشرف المجموعة",
+    "Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).": "أدخل كلمة مرور مشرف المجموعة تمامًا كما تم تعيينها، بما في ذلك الأحرف والأرقام والرموز.",
+    "GHAIRI": "إلغاء",
+    "THIBITISHA NA FUTA": "تأكيد وحذف",
+    "Tengeneza": "إنشاء",
+    "Jiunge": "انضم",
+    "JIUNGE / FUNGUA MATCH ROOM": "انضم / افتح غرفة المباراة",
+    "OMBA VERIFICATION KWA ADMIN": "اطلب تحقق المشرف",
+    "ANGALIA MAOMBI YA VERIFY • ADMIN": "عرض طلبات التحقق • المشرف",
+    "USIMAMIZI WA MALIPO • ADMIN": "إدارة المدفوعات • المشرف",
+    "USIMAMIZI WA ZAWADI • ADMIN": "إدارة الجوائز • المشرف",
+    "RANKINGS NA REPORTS": "التصنيفات والتقارير",
+    "FUTA MASHINDANO": "حذف البطولة",
+    "THIBITISHA MALIPO": "تأكيد الدفع",
+    "NDIYO, THIBITISHA": "نعم، تأكيد",
+    "USIMAMIZI WA MALIPO": "إدارة المدفوعات",
+    "MAOMBI YA VERIFY YA WACHEZAJI": "طلبات التحقق من اللاعبين",
+    "ORODHA YA WASHIRIKI NA MALIPO": "قائمة اللاعبين والمدفوعات",
+    "Bado hakuna mchezaji aliyeanzisha ombi la malipo.": "لم يرسل أي لاعب طلب دفع بعد.",
+    "Imethibitishwa na Admin": "تم التحقق بواسطة المشرف",
+    "Muhimu: Admin athibitishe tu baada ya kuona muamala halisi. Usithibitishe kwa kutegemea picha au ujumbe usiothibitishwa.": "مهم: يجب على المشرف التأكيد بعد رؤية المعاملة الفعلية فقط. لا تعتمد على لقطات الشاشة أو الرسائل غير المؤكدة.",
+    "THIBITISHA PASSWORD YA GROUP": "تأكيد كلمة مرور المجموعة",
+    "Ingiza password ya Admin iliyowekwa kwa group hili. Admin wa group ndiye mwenye ruhusa ya kuhakiki maombi ya washiriki.": "أدخل كلمة مرور المشرف المحددة لهذه المجموعة. مشرف المجموعة فقط يمكنه مراجعة طلبات اللاعبين.",
+    "MWONDOE MSHIRIKI?": "إزالة اللاعب؟",
+    "NDIYO, MWONDOE": "نعم، إزالة",
+    "MAOMBI YA VERIFY": "طلبات التحقق",
+    "Bado hakuna maombi ya verify.": "لا توجد طلبات تحقق حتى الآن.",
+    "KATAA": "رفض",
+    "VERIFY / RUHUSU": "تحقق / سماح",
+    "Admin amemruhusu kuingia Match Room bila kujali malipo.": "سمح المشرف بالدخول إلى غرفة المباراة بغض النظر عن الدفع.",
+    "KAMILISHA MALIPO": "إكمال الدفع",
+    "Ada ya kujiunga": "رسوم الاشتراك",
+    "CHAGUA NJIA YA MALIPO": "اختر طريقة الدفع",
+    "M-Pesa / Mobile Money": "M-Pesa / الدفع عبر الهاتف",
+    "Visa / Mastercard": "Visa / ماستركارد",
+    "ANGALIA HALI YA MALIPO": "تحقق من حالة الدفع",
+    "Utaingia Match Room baada tu ya mfumo kuthibitisha malipo. Usitume PIN au nenosiri lako kwa mtu yeyote.": "لن تتمكن من دخول غرفة المباراة إلا بعد تأكيد النظام للدفع. لا تشارك رقمك السري أو كلمة مرورك مع أي شخص.",
+    "Haijachaguliwa": "غير محدد",
+    "Imepangwa": "مجدول",
+    "LIVE": "مباشر",
+    "Imekamilika": "مكتمل",
+    "Imeahirishwa": "مؤجل",
+    "Imefutwa": "ملغى",
+    "HIFADHI": "حفظ",
+    "Futa mechi?": "حذف المباراة؟",
+    "Mechi hii itaondolewa kwenye ratiba.": "ستتم إزالة هذه المباراة من الجدول.",
+    "Futa": "حذف",
+    "MATCH ROOM": "غرفة المباراة",
+    "MALIPO YANAHITAJIKA": "الدفع مطلوب",
+    "Huwezi kuingia Match Room. Malipo ya dau hayajathibitishwa.": "لا يمكنك دخول غرفة المباراة. لم يتم التحقق من دفع رسوم الاشتراك.",
+    "RUDI NA LIPA": "العودة والدفع",
+    "UMEINGIA MATCH ROOM": "لقد دخلت غرفة المباراة",
+    "Ratiba na matokeo ya mashindano yataonekana hapa.": "ستظهر جداول البطولة ونتائجها هنا.",
+    "Panga mechi": "جدولة مباراة",
+    "Weka password": "تعيين كلمة المرور",
+    "Hariri": "تعديل",
+    "Ripoti mchezaji": "الإبلاغ عن لاعب",
+    "Udanganyifu / Cheat": "غش",
+    "Matusi": "إهانات",
+    "Unyanyasaji": "مضايقة",
+    "Spam": "رسائل مزعجة",
+    "Nyingine": "أخرى",
+    "Tuma ripoti": "إرسال البلاغ",
+    "Maelezo ya Admin": "ملاحظات المشرف",
+    "Timu": "فريق",
+    "PTS": "النقاط",
+    "Ripoti": "البلاغات",
+    "Inachunguzwa": "قيد المراجعة",
+    "Tatua": "حل",
+    "Funga": "إغلاق",
+    "ONGEZA ZAWADI": "إضافة جائزة",
+    "Fedha taslimu": "نقدًا",
+    "Zawadi ya kitu": "جائزة عينية",
+    "USIMAMIZI WA ZAWADI": "إدارة الجوائز",
+    "Ongeza zawadi": "إضافة جائزة",
+    "Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.": "يمكن لمشرف البطولة إضافة جوائز نقدية أو عينية وتحديث حالة تسليمها.",
+    "Thibitisha mshindi": "تأكيد الفائز",
+    "Weka imetolewa": "تحديد كتم تسليمه",
+    "TENGENEZA MASHINDANO": "إنشاء بطولة",
+    "Solo": "فردي",
+    "Duo": "ثنائي",
+    "Squad": "فريق",
+    "Custom": "مخصص",
+    "Knockout": "خروج المغلوب",
+    "Round Robin": "دوري من دور واحد",
+    "League": "دوري",
+    "Wachezaji waliopo online": "اللاعبون المتصلون",
+    "TAARIFA ZA GROUP": "معلومات المجموعة",
+    "Muhtasari umenakiliwa.": "تم نسخ الملخص.",
+    "Hakuna taarifa zilizohifadhiwa.": "لا توجد معلومات محفوظة.",
+    "USALAMA WA AKAUNTI YA ADMIN": "أمان حساب المشرف",
+    "BADILISHA PASSWORD": "تغيير كلمة المرور",
+    "Hatua ya 2: Weka password mpya": "الخطوة 2: تعيين كلمة مرور جديدة",
+    "ADMIN DASHBOARD": "لوحة تحكم المشرف",
+    "JARIBU TENA": "حاول مرة أخرى",
+    "KARIBU KWENYE PANELI YA ADMIN": "مرحبًا بك في لوحة المشرف",
+    "SIMAMIA / UNDA MASHINDANO": "إدارة / إنشاء البطولات",
+    "MATUKIO YA MASHINDANO": "أحداث البطولة",
+    "Hakuna mashindano bado": "لا توجد بطولات بعد",
+    "MECHI ZINAZOFUATA / MATUKIO": "المباريات / الفعاليات القادمة",
+    "Hakuna mechi zilizopangwa": "لا توجد مباريات مجدولة",
+    "WANACHAMA WA GROUP": "أعضاء المجموعة",
+    "OWNER": "المالك",
+    "Ondoa": "إزالة",
+    "Ondoka kwenye group?": "مغادرة المجموعة؟",
+    "Ondoka": "مغادرة",
+    "Futa group lote?": "حذف المجموعة بالكامل؟",
+    "Futa kabisa": "حذف نهائي",
+    "Hamisha umiliki wa group?": "نقل ملكية المجموعة؟",
+    "Hamisha umiliki": "نقل الملكية",
+    "GROUPS ZANGU": "مجموعاتي",
+    "CREATE GROUP": "إنشاء مجموعة",
+    "JOIN GROUP": "الانضمام إلى مجموعة",
+    "Hakuna backup za Group zilizohifadhiwa bado.": "لم يتم حفظ أي نسخ احتياطية للمجموعة بعد.",
+    "REJESHA": "استعادة",
+    "WEKA / BADILI PIN YA ADMIN (OWNER)": "تعيين / تغيير رمز المشرف (المالك)",
+    "INGIA ADMIN • WEKA PIN": "دخول المشرف • أدخل الرمز",
+    "FUNGUA ADMIN": "فتح لوحة المشرف",
+    "ORODHA YA WANACHAMA": "قائمة الأعضاء",
+    "Mteue Admin": "تعيين مشرف",
+    "Mshushe kuwa Player": "تغيير إلى لاعب",
+    "Hamisha umiliki hapa": "نقل الملكية هنا",
+    "Ondoa kwenye group": "إزالة من المجموعة",
+    "LEAVE GROUP": "مغادرة المجموعة",
+    "FUTA GROUP ZIMA": "حذف المجموعة بالكامل",
+    "Akaunti": "الحساب",
+    "Groups zangu / Create Group": "مجموعاتي / إنشاء مجموعة",
+    "Toka kwenye akaunti": "تسجيل الخروج",
+    "Umesahau password? / Forgot Password": "هل نسيت كلمة المرور؟",
+    "Password mpya": "كلمة مرور جديدة",
+    "Password kamili ya Admin": "كلمة مرور المشرف كاملة",
+    "Invite code": "رمز الدعوة",
+    "Password ya akaunti yako ya Admin": "كلمة مرور حساب المشرف",
+    "Password ya group": "كلمة مرور المجموعة",
+    "Njia ya malipo": "طريقة الدفع",
+    "Namba ya simu ya kulipia": "رقم هاتف الدفع",
+    "Round / Hatua": "الجولة / المرحلة",
+    "Namba ya mechi": "رقم المباراة",
+    "Timu A": "الفريق أ",
+    "Timu B": "الفريق ب",
+    "Hali": "الحالة",
+    "Score A": "نتيجة أ",
+    "Score B": "نتيجة ب",
+    "Maelezo (hiari)": "ملاحظات (اختياري)",
+    "Aina ya tatizo": "نوع المشكلة",
+    "Player ID (si lazima)": "معرّف اللاعب (اختياري)",
+    "Eleza kilichotokea (herufi 10+)": "اشرح ما حدث (10 أحرف أو أكثر)",
+    "Andika hatua au maelezo (si lazima)": "أدخل المرحلة أو ملاحظات (اختياري)",
+    "Aina ya zawadi": "نوع الجائزة",
+    "Jina la zawadi": "اسم الجائزة",
+    "Kiasi (TZS)": "المبلغ (شلن تنزاني)",
+    "Jina la mshindi (hiari)": "اسم الفائز (اختياري)",
+    "Group unayosimamia": "المجموعة التي تديرها",
+    "Jina la mashindano": "اسم البطولة",
+    "Mchezo": "اللعبة",
+    "Aina ya mchezo": "وضع اللعبة",
+    "Mpangilio wa mashindano": "نظام البطولة",
+    "Muda wa mechi (dakika 1–240)": "مدة المباراة (1–240 دقيقة)",
+    "Ada ya kujiunga (TSh 0 = bure)": "رسوم الاشتراك (0 شلن = مجاني)",
+    "Hatua ya 1: Password ya zamani": "الخطوة 1: كلمة المرور القديمة",
+    "Password mpya (angalau herufi/namba 6)": "كلمة مرور جديدة (6 أحرف/أرقام على الأقل)",
+    "Rudia password mpya": "أعد كلمة المرور الجديدة",
+    "PIN/Password ya sasa": "الرمز / كلمة المرور الحالية",
+    "PIN/Password mpya (herufi, namba au alama 6+)": "رمز / كلمة مرور جديدة (6 أحرف أو أرقام أو رموز فأكثر)",
+    "Rudia PIN/Password mpya": "أعد الرمز / كلمة المرور الجديدة",
+    "Jina la group": "اسم المجموعة",
+    "Maelezo (si lazima)": "الوصف (اختياري)",
+    "Group Invite Code": "رمز دعوة المجموعة",
+    "Jina la mchezaji": "اسم اللاعب",
+    "Email": "البريد الإلكتروني",
+    "Password": "كلمة المرور",
+  },
+};
 String tr(String key) =>
     _appTranslations[appLanguage.value]?[key] ??
+    _screenTranslations[appLanguage.value]?[key] ??
     _appTranslations['sw']?[key] ??
     key;
 
@@ -304,7 +856,7 @@ void _openPasswordRecoveryDialog() {
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, updateDialog) => AlertDialog(
-            title: const Text('Weka password mpya'),
+            title: const Text(tr("Weka password mpya")),
             content: TextField(
               controller: controller,
               obscureText: true,
@@ -333,7 +885,7 @@ void _openPasswordRecoveryDialog() {
                     updateDialog(() => errorText = 'Imeshindikana: $error');
                   }
                 },
-                child: const Text('Hifadhi password'),
+                child: const Text(tr("Hifadhi password")),
               ),
             ],
           ),
@@ -366,11 +918,11 @@ class CopyableMessage extends StatelessWidget {
             Clipboard.setData(ClipboardData(text: message));
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Ujumbe umenakiliwa.')),
+              const SnackBar(content: Text(tr("Ujumbe umenakiliwa."))),
             );
           },
           icon: const Icon(Icons.copy, size: 17),
-          label: const Text('NAKILI'),
+          label: const Text(tr("NAKILI")),
           style: TextButton.styleFrom(
             foregroundColor: const Color(0xFF86EFAC),
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -498,7 +1050,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Icon(Icons.language, size: 18, color: Color(0xFF86EFAC)),
                   SizedBox(width: 6),
-                  Text('LUGHA', style: TextStyle(
+                  Text(tr("LUGHA"), style: TextStyle(
                     color: Color(0xFF86EFAC), fontWeight: FontWeight.w900,
                     fontSize: 12,
                   )),
@@ -518,12 +1070,12 @@ class _HomePageState extends State<HomePage> {
                 if (appLanguage.value == 'en') const Icon(Icons.check, size: 18),
               ])),
               PopupMenuItem(value: 'fr', child: Row(children: [
-                const Text('🇫🇷  '), const Text('Français'),
+                const Text('🇫🇷  '), const Text(tr("Français")),
                 if (appLanguage.value == 'fr') const Spacer(),
                 if (appLanguage.value == 'fr') const Icon(Icons.check, size: 18),
               ])),
               PopupMenuItem(value: 'ar', child: Row(children: [
-                const Text('🇸🇦  '), const Text('العربية'),
+                const Text('🇸🇦  '), const Text(tr("العربية")),
                 if (appLanguage.value == 'ar') const Spacer(),
                 if (appLanguage.value == 'ar') const Icon(Icons.check, size: 18),
               ])),
@@ -587,7 +1139,7 @@ class DiscoverPage extends StatelessWidget {
                 letterSpacing: 1.1,
               )),
               SizedBox(height: 12),
-              Text('Mashindano yako,\nushindi wako!',
+              Text(tr("Mashindano yako,\nushindi wako!"),
                 style: TextStyle(fontSize: 29, height: 1.12, fontWeight: FontWeight.w900)),
               SizedBox(height: 10),
               Text(tr('join_players')),
@@ -814,14 +1366,14 @@ class _TournamentsPageState extends State<TournamentsPage> {
       final confirm = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Futa mashindano?'),
-          content: Text('Una uhakika unataka kufuta "$title"? Mechi, usajili na taarifa zinazohusiana nazo zitafutwa.'),
+          title: const Text(tr("Futa mashindano?")),
+          content: Text(tr("Una uhakika unataka kufuta \"$title\"? Mechi, usajili na taarifa zinazohusiana nazo zitafutwa.")),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(tr("Ghairi"))),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('ENDELEA'),
+              child: const Text(tr("ENDELEA")),
             ),
           ],
         ),
@@ -833,12 +1385,12 @@ class _TournamentsPageState extends State<TournamentsPage> {
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('PASSWORD YA ADMIN WA GROUP'),
+          title: const Text(tr("PASSWORD YA ADMIN WA GROUP")),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).'),
+              const Text(tr("Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).")),
               const SizedBox(height: 12),
               TextField(
                 controller: pinController,
@@ -857,7 +1409,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('GHAIRI'),
+              child: const Text(tr("GHAIRI")),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
@@ -865,7 +1417,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 final value = pinController.text.trim();
                 if (value.isNotEmpty) Navigator.pop(dialogContext, value);
               },
-              child: const Text('THIBITISHA NA FUTA'),
+              child: const Text(tr("THIBITISHA NA FUTA")),
             ),
           ],
         ),
@@ -1062,7 +1614,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
               FilledButton.icon(
                 onPressed: creating ? null : createTournament,
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Tengeneza'),
+                label: const Text(tr("Tengeneza")),
               ),
             ],
           ),
@@ -1083,7 +1635,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: joinByCode,
-                child: const Text('Jiunge'),
+                child: const Text(tr("Jiunge")),
               ),
             ],
           ),
@@ -1142,7 +1694,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   ? () => registerForTournament(item['id'].toString())
                                   : null,
                               icon: const Icon(Icons.how_to_reg),
-                              label: const Text('JIUNGE / FUNGUA MATCH ROOM'),
+                              label: const Text(tr("JIUNGE / FUNGUA MATCH ROOM")),
                             ),
                           ),
                           SizedBox(
@@ -1150,7 +1702,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                             child: OutlinedButton.icon(
                               onPressed: () => requestAdminVerification(item['id'].toString()),
                               icon: const Icon(Icons.verified_user_outlined),
-                              label: const Text('OMBA VERIFICATION KWA ADMIN'),
+                              label: const Text(tr("OMBA VERIFICATION KWA ADMIN")),
                             ),
                           ),
                           if (item['created_by']?.toString() == Supabase.instance.client.auth.currentUser?.id ||
@@ -1165,7 +1717,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   )),
                                 ),
                                 icon: const Icon(Icons.admin_panel_settings),
-                                label: const Text('ANGALIA MAOMBI YA VERIFY • ADMIN'),
+                                label: const Text(tr("ANGALIA MAOMBI YA VERIFY • ADMIN")),
                               ),
                             ),
                             SizedBox(
@@ -1179,7 +1731,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   )),
                                 ),
                                 icon: const Icon(Icons.verified_user),
-                                label: const Text('USIMAMIZI WA MALIPO • ADMIN'),
+                                label: const Text(tr("USIMAMIZI WA MALIPO • ADMIN")),
                               ),
                             ),
                             SizedBox(
@@ -1192,7 +1744,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   )),
                                 ),
                                 icon: const Icon(Icons.emoji_events),
-                                label: const Text('USIMAMIZI WA ZAWADI • ADMIN'),
+                                label: const Text(tr("USIMAMIZI WA ZAWADI • ADMIN")),
                               ),
                             ),
                           ],
@@ -1207,7 +1759,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 )),
                               ),
                               icon: const Icon(Icons.leaderboard),
-                              label: const Text('RANKINGS NA REPORTS'),
+                              label: const Text(tr("RANKINGS NA REPORTS")),
                             ),
                           ),
                           if (adminGroupIds.contains(item['group_id']?.toString()))
@@ -1219,7 +1771,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   item['title']?.toString() ?? 'Mashindano',
                                 ),
                                 icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
-                                label: const Text('FUTA MASHINDANO', style: TextStyle(color: Color(0xFFEF4444))),
+                                label: const Text(tr("FUTA MASHINDANO"), style: TextStyle(color: Color(0xFFEF4444))),
                               ),
                             ),
                         ],
@@ -1310,15 +1862,14 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('THIBITISHA MALIPO'),
-        content: Text(
-          'Je, umepokea na kuthibitisha TSh ' + widget.entryFeeTzs.toString() +
+        title: const Text(tr("THIBITISHA MALIPO")),
+        content: Text(tr("Je, umepokea na kuthibitisha TSh ") + widget.entryFeeTzs.toString() +
           ' kutoka kwa mchezaji ' + payment['user_id'].toString().substring(0, 8) +
           '...? Thibitisha tu baada ya kuona muamala halisi.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('GHAIRI')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('NDIYO, THIBITISHA')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(tr("GHAIRI"))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(tr("NDIYO, THIBITISHA"))),
         ],
       ),
     );
@@ -1358,7 +1909,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('USIMAMIZI WA MALIPO'),
+        title: const Text(tr("USIMAMIZI WA MALIPO")),
         actions: [
           IconButton(onPressed: refreshPayments, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
         ],
@@ -1372,7 +1923,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
           if (snapshot.hasError) {
             return Center(child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Text('Imeshindikana kupakia washiriki: ' + snapshot.error.toString()),
+              child: Text(tr("Imeshindikana kupakia washiriki: ") + snapshot.error.toString()),
             ));
           }
           final rows = snapshot.data ?? [];
@@ -1399,7 +1950,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                       ),
                     )),
                     icon: const Icon(Icons.verified_user),
-                    label: const Text('MAOMBI YA VERIFY YA WACHEZAJI'),
+                    label: const Text(tr("MAOMBI YA VERIFY YA WACHEZAJI")),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1408,7 +1959,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 6),
-                    Text('Ada ya kushiriki: TSh ' + widget.entryFeeTzs.toString()),
+                    Text(tr("Ada ya kushiriki: TSh ") + widget.entryFeeTzs.toString()),
                     const SizedBox(height: 14),
                     Row(children: [
                       Expanded(child: _PaymentCountTile(label: 'WASHIRIKI', count: registeredCount, icon: Icons.groups)),
@@ -1420,15 +1971,15 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                   ]),
                 )),
                 const SizedBox(height: 12),
-                Text('Maombi ya malipo: ' + players.length.toString(),
+                Text(tr("Maombi ya malipo: ") + players.length.toString(),
                   style: const TextStyle(color: Colors.white70, fontSize: 12)),
                 const SizedBox(height: 4),
-                const Text('ORODHA YA WASHIRIKI NA MALIPO', style: TextStyle(fontWeight: FontWeight.w900)),
+                const Text(tr("ORODHA YA WASHIRIKI NA MALIPO"), style: TextStyle(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 if (rows.isEmpty)
                   const Card(child: Padding(
                     padding: EdgeInsets.all(18),
-                    child: Text('Bado hakuna mchezaji aliyeanzisha ombi la malipo.'),
+                    child: Text(tr("Bado hakuna mchezaji aliyeanzisha ombi la malipo.")),
                   )),
                 ...players.map((payment) {
                   final isPaid = payment['status'] == 'paid';
@@ -1446,10 +1997,10 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                           Expanded(child: Text(payment['player_name']?.toString() ?? ('Mchezaji ' + userId.substring(0, 8) + '…'), style: const TextStyle(fontWeight: FontWeight.bold))),
                           Chip(label: Text(isPaid ? 'AMELIPA' : status.toUpperCase())),
                         ]),
-                        Text('Njia: ' + (payment['provider']?.toString() ?? 'Haijulikani') + ' • Ada: TSh ' + widget.entryFeeTzs.toString()),
-                        if (phone != null && phone.isNotEmpty) Text('Simu: ' + phone),
+                        Text(tr("Njia: ") + (payment['provider']?.toString() ?? 'Haijulikani') + ' • Ada: TSh ' + widget.entryFeeTzs.toString()),
+                        if (phone != null && phone.isNotEmpty) Text(tr("Simu: ") + phone),
                         if (payment['provider_status'] == 'admin_verified')
-                          const Text('Imethibitishwa na Admin', style: TextStyle(color: Color(0xFF86EFAC))),
+                          const Text(tr("Imethibitishwa na Admin"), style: TextStyle(color: Color(0xFF86EFAC))),
                         if (!isPaid && (status == 'pending' || status == 'processing'))
                           Align(
                             alignment: Alignment.centerRight,
@@ -1458,7 +2009,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                               icon: approving.contains(payment['id'].toString())
                                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                                   : const Icon(Icons.verified),
-                              label: const Text('THIBITISHA MALIPO'),
+                              label: const Text(tr("THIBITISHA MALIPO")),
                             ),
                           ),
                       ]),
@@ -1466,8 +2017,7 @@ class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPag
                   );
                 }),
                 const SizedBox(height: 12),
-                const Text(
-                  'Muhimu: Admin athibitishe tu baada ya kuona muamala halisi. Usithibitishe kwa kutegemea picha au ujumbe usiothibitishwa.',
+                const Text(tr("Muhimu: Admin athibitishe tu baada ya kuona muamala halisi. Usithibitishe kwa kutegemea picha au ujumbe usiothibitishwa."),
                   style: TextStyle(fontSize: 12, color: Colors.white70),
                 ),
               ],
@@ -1546,7 +2096,7 @@ Future<bool> _confirmCurrentAdminPassword(
           actions: [
             TextButton(
               onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
-              child: const Text('GHAIRI'),
+              child: const Text(tr("GHAIRI")),
             ),
             FilledButton(
               onPressed: checking || controller.text.isEmpty ? null : () async {
@@ -1639,12 +2189,12 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, updateDialog) => AlertDialog(
-            title: const Text('THIBITISHA PASSWORD YA GROUP'),
+            title: const Text(tr("THIBITISHA PASSWORD YA GROUP")),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Ingiza password ya Admin iliyowekwa kwa group hili. Admin wa group ndiye mwenye ruhusa ya kuhakiki maombi ya washiriki.'),
+                const Text(tr("Ingiza password ya Admin iliyowekwa kwa group hili. Admin wa group ndiye mwenye ruhusa ya kuhakiki maombi ya washiriki.")),
                 const SizedBox(height: 12),
                 TextField(
                   controller: groupPassword,
@@ -1689,7 +2239,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
             actions: [
               TextButton(
                 onPressed: checkingGroupPassword ? null : () => Navigator.of(dialogContext).pop(false),
-                child: const Text('GHAIRI'),
+                child: const Text(tr("GHAIRI")),
               ),
               FilledButton(
                 // Keep the action tappable after typing on Flutter Web/mobile;
@@ -1761,14 +2311,14 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('MWONDOE MSHIRIKI?'),
-        content: Text('Unataka kumwondoa $playerName kwenye mashindano haya? Hatakuwa na ruhusa ya kuingia Match Room mpaka Admin amthibitishe tena.'),
+        title: const Text(tr("MWONDOE MSHIRIKI?")),
+        content: Text(tr("Unataka kumwondoa $playerName kwenye mashindano haya? Hatakuwa na ruhusa ya kuingia Match Room mpaka Admin amthibitishe tena.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('GHAIRI')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(tr("GHAIRI"))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('NDIYO, MWONDOE'),
+            child: const Text(tr("NDIYO, MWONDOE")),
           ),
         ],
       ),
@@ -1781,7 +2331,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
       });
       await refreshRequests();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$playerName ameondolewa kwenye mashindano.')),
+        SnackBar(content: Text(tr("$playerName ameondolewa kwenye mashindano."))),
       );
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -1817,7 +2367,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('MAOMBI YA VERIFY'),
+      title: const Text(tr("MAOMBI YA VERIFY")),
       actions: [IconButton(onPressed: refreshRequests, icon: const Icon(Icons.refresh))],
     ),
     body: FutureBuilder<List<Map<String, dynamic>>>(
@@ -1842,7 +2392,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
               Text('Maombi mapya: ${pending.length} • Yote: ${rows.length}'),
               const SizedBox(height: 12),
               if (rows.isEmpty) const Card(child: Padding(
-                padding: EdgeInsets.all(18), child: Text('Bado hakuna maombi ya verify.'),
+                padding: EdgeInsets.all(18), child: Text(tr("Bado hakuna maombi ya verify.")),
               )),
               ...rows.map((request) {
                 final id = request['id'].toString();
@@ -1865,7 +2415,7 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                       if (status == 'pending') Row(children: [
                         Expanded(child: OutlinedButton(
                           onPressed: busy ? null : () => reviewRequest(request, 'rejected'),
-                          child: const Text('KATAA'),
+                          child: const Text(tr("KATAA")),
                         )),
                         const SizedBox(width: 8),
                         Expanded(child: FilledButton.icon(
@@ -1873,12 +2423,11 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
                           icon: busy
                             ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
                             : const Icon(Icons.verified),
-                          label: const Text('VERIFY / RUHUSU'),
+                          label: const Text(tr("VERIFY / RUHUSU")),
                         )),
                       ]),
                       if (status == 'approved')
-                        const Text(
-                          'Admin amemruhusu kuingia Match Room bila kujali malipo.',
+                        const Text(tr("Admin amemruhusu kuingia Match Room bila kujali malipo."),
                           style: TextStyle(color: Color(0xFF86EFAC)),
                         ),
                       const SizedBox(height: 8),
@@ -2078,7 +2627,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('KAMILISHA MALIPO'),
+        title: const Text(tr("KAMILISHA MALIPO")),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(false),
@@ -2098,9 +2647,8 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
                     const SizedBox(height: 12),
                     Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
-                    const Text('Ada ya kujiunga'),
-                    Text(
-                      'TSh ' + widget.amountTzs.toString(),
+                    const Text(tr("Ada ya kujiunga")),
+                    Text(tr("TSh ") + widget.amountTzs.toString(),
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -2108,14 +2656,14 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
               ),
             ),
             const SizedBox(height: 18),
-            const Text('CHAGUA NJIA YA MALIPO', style: TextStyle(fontWeight: FontWeight.w900)),
+            const Text(tr("CHAGUA NJIA YA MALIPO"), style: TextStyle(fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: method,
               decoration: const InputDecoration(labelText: 'Njia ya malipo', border: OutlineInputBorder()),
               items: const [
-                DropdownMenuItem(value: 'mpesa', child: Text('M-Pesa / Mobile Money')),
-                DropdownMenuItem(value: 'card', child: Text('Visa / Mastercard')),
+                DropdownMenuItem(value: 'mpesa', child: Text(tr("M-Pesa / Mobile Money"))),
+                DropdownMenuItem(value: 'card', child: Text(tr("Visa / Mastercard"))),
               ],
               onChanged: paymentId == null ? (value) => setState(() => method = value ?? 'mpesa') : null,
             ),
@@ -2149,7 +2697,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
                 icon: checking
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.refresh),
-                label: const Text('ANGALIA HALI YA MALIPO'),
+                label: const Text(tr("ANGALIA HALI YA MALIPO")),
               ),
             ],
             const SizedBox(height: 16),
@@ -2169,8 +2717,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Utaingia Match Room baada tu ya mfumo kuthibitisha malipo. Usitume PIN au nenosiri lako kwa mtu yeyote.',
+            const Text(tr("Utaingia Match Room baada tu ya mfumo kuthibitisha malipo. Usitume PIN au nenosiri lako kwa mtu yeyote."),
               style: TextStyle(fontSize: 12),
             ),
           ],
@@ -2327,7 +2874,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('GHAIRI')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(tr("GHAIRI"))),
             FilledButton(
               onPressed: () {
                 if (controller.text.trim().length < 6) {
@@ -2336,7 +2883,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
                 }
                 Navigator.pop(ctx, controller.text);
               },
-              child: const Text('ENDELEA'),
+              child: const Text(tr("ENDELEA")),
             ),
           ],
         ),
@@ -2411,13 +2958,13 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: teamA, decoration: const InputDecoration(labelText: 'Timu A'),
-            items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
+            items: [const DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamA = v)),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: teamB, decoration: const InputDecoration(labelText: 'Timu B'),
-            items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
+            items: [const DropdownMenuItem<String?>(value: null, child: Text(tr("Haijachaguliwa"))),
               ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
             onChanged: (v) => setDialog(() => teamB = v)),
           const SizedBox(height: 8),
@@ -2438,11 +2985,11 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           DropdownButtonFormField<String>(
             value: status, decoration: const InputDecoration(labelText: 'Hali'),
             items: const [
-              DropdownMenuItem(value: 'scheduled', child: Text('Imepangwa')),
-              DropdownMenuItem(value: 'live', child: Text('LIVE')),
-              DropdownMenuItem(value: 'completed', child: Text('Imekamilika')),
-              DropdownMenuItem(value: 'postponed', child: Text('Imeahirishwa')),
-              DropdownMenuItem(value: 'cancelled', child: Text('Imefutwa')),
+              DropdownMenuItem(value: 'scheduled', child: Text(tr("Imepangwa"))),
+              DropdownMenuItem(value: 'live', child: Text(tr("LIVE"))),
+              DropdownMenuItem(value: 'completed', child: Text(tr("Imekamilika"))),
+              DropdownMenuItem(value: 'postponed', child: Text(tr("Imeahirishwa"))),
+              DropdownMenuItem(value: 'cancelled', child: Text(tr("Imefutwa"))),
             ], onChanged: (v) => setDialog(() => status = v ?? status)),
           const SizedBox(height: 8),
           Row(children: [
@@ -2457,7 +3004,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             decoration: const InputDecoration(labelText: 'Maelezo (hiari)')),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(tr("Ghairi"))),
           FilledButton(onPressed: () async {
             final n = int.tryParse(number.text.trim());
             final aText = scoreA.text.trim(), bText = scoreB.text.trim();
@@ -2507,7 +3054,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             } catch (e) {
               showMessage('Imeshindikana kuhifadhi: ' + e.toString());
             }
-          }, child: const Text('HIFADHI')),
+          }, child: const Text(tr("HIFADHI"))),
         ],
       )));
     if (saved == true) {
@@ -2534,11 +3081,11 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
       return;
     }
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Futa mechi?'),
-      content: const Text('Mechi hii itaondolewa kwenye ratiba.'),
+      title: const Text(tr("Futa mechi?")),
+      content: const Text(tr("Mechi hii itaondolewa kwenye ratiba.")),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Futa')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(tr("Ghairi"))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(tr("Futa"))),
       ],
     ));
     if (ok != true) return;
@@ -2554,39 +3101,39 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
     future: accessCheck,
     builder: (context, access) {
       if (access.connectionState != ConnectionState.done) {
-        return Scaffold(appBar: AppBar(title: const Text('MATCH ROOM')),
+        return Scaffold(appBar: AppBar(title: const Text(tr("MATCH ROOM"))),
           body: const Center(child: CircularProgressIndicator()));
       }
       if (access.data != true) {
         return Scaffold(
-          appBar: AppBar(title: const Text('MALIPO YANAHITAJIKA')),
+          appBar: AppBar(title: const Text(tr("MALIPO YANAHITAJIKA"))),
           body: Center(child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.lock, size: 56),
               const SizedBox(height: 12),
-              const Text('Huwezi kuingia Match Room. Malipo ya dau hayajathibitishwa.',
+              const Text(tr("Huwezi kuingia Match Room. Malipo ya dau hayajathibitishwa."),
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
               FilledButton(onPressed: () => Navigator.of(context).pop(),
-                child: const Text('RUDI NA LIPA')),
+                child: const Text(tr("RUDI NA LIPA"))),
             ]),
           )),
         );
       }
       return Scaffold(
-    appBar: AppBar(title: const Text('MATCH ROOM')),
+    appBar: AppBar(title: const Text(tr("MATCH ROOM"))),
     body: RefreshIndicator(onRefresh: refreshRoom, child: ListView(
       padding: const EdgeInsets.all(16), children: [
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
           crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('UMEINGIA MATCH ROOM', style: TextStyle(fontWeight: FontWeight.w900)),
+            const Text(tr("UMEINGIA MATCH ROOM"), style: TextStyle(fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             FutureBuilder<int>(future: playerCount, builder: (c, s) =>
-              Text('Washiriki: ' + (s.data?.toString() ?? '...'))),
-            const Text('Ratiba na matokeo ya mashindano yataonekana hapa.',
+              Text(tr("Washiriki: ") + (s.data?.toString() ?? '...'))),
+            const Text(tr("Ratiba na matokeo ya mashindano yataonekana hapa."),
               style: TextStyle(color: Colors.white70)),
           ]))),
         const SizedBox(height: 18),
@@ -2594,7 +3141,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
           if (!checkingAdmin && isAdmin)
             FilledButton.icon(onPressed: () => manageMatch(),
-              icon: const Icon(Icons.add), label: const Text('Panga mechi')),
+              icon: const Icon(Icons.add), label: const Text(tr("Panga mechi"))),
         ]),
         const SizedBox(height: 8),
         FutureBuilder<List<Map<String, dynamic>>>(future: matchRows, builder: (context, snapshot) {
@@ -2631,11 +3178,11 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
                   alignment: WrapAlignment.end, children: [
                     TextButton.icon(
                       onPressed: () => setMatchPassword(m['id'].toString()),
-                      icon: const Icon(Icons.lock_reset), label: const Text('Weka password')),
+                      icon: const Icon(Icons.lock_reset), label: const Text(tr("Weka password"))),
                     TextButton.icon(onPressed: () => manageMatch(match: m),
-                      icon: const Icon(Icons.edit_outlined), label: const Text('Hariri')),
+                      icon: const Icon(Icons.edit_outlined), label: const Text(tr("Hariri"))),
                     TextButton.icon(onPressed: () => deleteMatch(m['id'].toString()),
-                      icon: const Icon(Icons.delete_outline), label: const Text('Futa')),
+                      icon: const Icon(Icons.delete_outline), label: const Text(tr("Futa"))),
                   ])),
               ])));
           }).toList());
@@ -2764,7 +3311,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, updateDialog) => AlertDialog(
-          title: const Text('Ripoti mchezaji'),
+          title: const Text(tr("Ripoti mchezaji")),
           content: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -2772,11 +3319,11 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
                 value: category,
                 decoration: const InputDecoration(labelText: 'Aina ya tatizo'),
                 items: const [
-                  DropdownMenuItem(value: 'cheating', child: Text('Udanganyifu / Cheat')),
-                  DropdownMenuItem(value: 'abuse', child: Text('Matusi')),
-                  DropdownMenuItem(value: 'harassment', child: Text('Unyanyasaji')),
-                  DropdownMenuItem(value: 'spam', child: Text('Spam')),
-                  DropdownMenuItem(value: 'other', child: Text('Nyingine')),
+                  DropdownMenuItem(value: 'cheating', child: Text(tr("Udanganyifu / Cheat"))),
+                  DropdownMenuItem(value: 'abuse', child: Text(tr("Matusi"))),
+                  DropdownMenuItem(value: 'harassment', child: Text(tr("Unyanyasaji"))),
+                  DropdownMenuItem(value: 'spam', child: Text(tr("Spam"))),
+                  DropdownMenuItem(value: 'other', child: Text(tr("Nyingine"))),
                 ],
                 onChanged: (value) { if (value != null) updateDialog(() => category = value); },
               ),
@@ -2795,8 +3342,8 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             ],
           )),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Tuma ripoti')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(tr("Ghairi"))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text(tr("Tuma ripoti"))),
           ],
         ),
       ),
@@ -2840,7 +3387,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
     final note = await showPassThroughDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Maelezo ya Admin'),
+        title: const Text(tr("Maelezo ya Admin")),
         content: TextField(
           controller: noteController,
           minLines: 2,
@@ -2851,10 +3398,10 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(tr("Ghairi"))),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, noteController.text.trim()),
-            child: const Text('Hifadhi'),
+            child: const Text(tr("Hifadhi")),
           ),
         ],
       ),
@@ -2898,8 +3445,8 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             final rows = snapshot.data ?? [];
             if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.');
             return Card(child: Column(children: [
-              const ListTile(title: Text('Timu', style: TextStyle(fontWeight: FontWeight.bold)),
-                trailing: Text('PTS', style: TextStyle(fontWeight: FontWeight.bold))),
+              const ListTile(title: Text(tr("Timu"), style: TextStyle(fontWeight: FontWeight.bold)),
+                trailing: Text(tr("PTS"), style: TextStyle(fontWeight: FontWeight.bold))),
               ...rows.asMap().entries.map((entry) {
                 final row = entry.value;
                 return ListTile(
@@ -2934,7 +3481,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
         const SizedBox(height: 22),
         Row(children: [
           const Expanded(child: SectionTitle(title: 'PLAYER REPORTS')),
-          FilledButton.tonalIcon(onPressed: sendReport, icon: const Icon(Icons.flag_outlined), label: const Text('Ripoti')),
+          FilledButton.tonalIcon(onPressed: sendReport, icon: const Icon(Icons.flag_outlined), label: const Text(tr("Ripoti"))),
         ]),
         const SizedBox(height: 8),
         FutureBuilder<List<Map<String, dynamic>>>(
@@ -2955,9 +3502,9 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
                 if (row['admin_note'] != null) Text('Admin: ${row['admin_note']}'),
                 if (!checkingRole && isGroupAdmin && !['resolved', 'dismissed'].contains(row['status']))
                   Wrap(spacing: 8, children: [
-                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'reviewing'), child: const Text('Inachunguzwa')),
-                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'resolved'), child: const Text('Tatua')),
-                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'dismissed'), child: const Text('Funga')),
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'reviewing'), child: const Text(tr("Inachunguzwa"))),
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'resolved'), child: const Text(tr("Tatua"))),
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'dismissed'), child: const Text(tr("Funga"))),
                   ]),
               ]),
             ))).toList());
@@ -2998,11 +3545,11 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
     String type = 'cash';
     final form = await showDialog<Map<String, String>>(context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-        title: const Text('ONGEZA ZAWADI'),
+        title: const Text(tr("ONGEZA ZAWADI")),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Aina ya zawadi'),
-            items: const [DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
-              DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu'))],
+            items: const [DropdownMenuItem(value: 'cash', child: Text(tr("Fedha taslimu"))),
+              DropdownMenuItem(value: 'item', child: Text(tr("Zawadi ya kitu")))],
             onChanged: (v) => setDialogState(() => type = v ?? 'cash')),
           TextField(controller: title, decoration: const InputDecoration(labelText: 'Jina la zawadi')),
           TextField(controller: description, decoration: const InputDecoration(labelText: 'Maelezo (hiari)')),
@@ -3011,10 +3558,10 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
           TextField(controller: winner, decoration: const InputDecoration(labelText: 'Jina la mshindi (hiari)')),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(tr("Ghairi"))),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, {'type': type, 'title': title.text.trim(),
             'description': description.text.trim(), 'amount': amount.text.trim(), 'winner': winner.text.trim()}),
-            child: const Text('Hifadhi')),
+            child: const Text(tr("Hifadhi"))),
         ],
       )));
     if (form == null) return;
@@ -3022,7 +3569,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
     final prizeAmount = int.tryParse(form['amount'] ?? '');
     if (prizeTitle.length < 2 || (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weka jina la zawadi na kiasi sahihi cha fedha.')));
+        const SnackBar(content: Text(tr("Weka jina la zawadi na kiasi sahihi cha fedha."))));
       return;
     }
     setState(() => saving = true);
@@ -3050,13 +3597,13 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('USIMAMIZI WA ZAWADI')),
+    appBar: AppBar(title: const Text(tr("USIMAMIZI WA ZAWADI"))),
     floatingActionButton: FloatingActionButton.extended(onPressed: saving ? null : addPrize,
-      icon: const Icon(Icons.add), label: const Text('Ongeza zawadi')),
+      icon: const Icon(Icons.add), label: const Text(tr("Ongeza zawadi"))),
     body: ListView(padding: const EdgeInsets.all(16), children: [
       Text(widget.tournamentTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
-      const Text('Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.'),
+      const Text(tr("Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.")),
       const SizedBox(height: 12),
       FutureBuilder<List<Map<String, dynamic>>>(future: prizes, builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
@@ -3078,9 +3625,9 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
               const SizedBox(height: 8),
               Wrap(spacing: 8, children: [
                 OutlinedButton(onPressed: status == 'awarded' ? null : () => updatePrize(p['id'].toString(), 'awarded'),
-                  child: const Text('Thibitisha mshindi')),
+                  child: const Text(tr("Thibitisha mshindi"))),
                 FilledButton.tonal(onPressed: status == 'delivered' ? null : () => updatePrize(p['id'].toString(), 'delivered'),
-                  child: const Text('Weka imetolewa')),
+                  child: const Text(tr("Weka imetolewa"))),
               ]),
             ])));
         }).toList());
@@ -3188,7 +3735,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('TENGENEZA MASHINDANO',
+            const Text(tr("TENGENEZA MASHINDANO"),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
@@ -3216,10 +3763,10 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
               value: mode,
               decoration: const InputDecoration(labelText: 'Aina ya mchezo'),
               items: const [
-                DropdownMenuItem(value: 'solo', child: Text('Solo')),
-                DropdownMenuItem(value: 'duo', child: Text('Duo')),
-                DropdownMenuItem(value: 'squad', child: Text('Squad')),
-                DropdownMenuItem(value: 'custom', child: Text('Custom')),
+                DropdownMenuItem(value: 'solo', child: Text(tr("Solo"))),
+                DropdownMenuItem(value: 'duo', child: Text(tr("Duo"))),
+                DropdownMenuItem(value: 'squad', child: Text(tr("Squad"))),
+                DropdownMenuItem(value: 'custom', child: Text(tr("Custom"))),
               ],
               onChanged: saving ? null : (v) => setState(() => mode = v ?? mode),
             ),
@@ -3228,9 +3775,9 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
               value: format,
               decoration: const InputDecoration(labelText: 'Mpangilio wa mashindano'),
               items: const [
-                DropdownMenuItem(value: 'knockout', child: Text('Knockout')),
-                DropdownMenuItem(value: 'round_robin', child: Text('Round Robin')),
-                DropdownMenuItem(value: 'league', child: Text('League')),
+                DropdownMenuItem(value: 'knockout', child: Text(tr("Knockout"))),
+                DropdownMenuItem(value: 'round_robin', child: Text(tr("Round Robin"))),
+                DropdownMenuItem(value: 'league', child: Text(tr("League"))),
               ],
               onChanged: saving ? null : (v) => setState(() => format = v ?? format),
             ),
@@ -3328,7 +3875,7 @@ class _RoomsPageState extends State<RoomsPage> {
       Card(
         child: ListTile(
           leading: Icon(Icons.circle, color: presenceConnected ? const Color(0xFF16A34A) : Colors.grey, size: 14),
-          title: const Text('Wachezaji waliopo online'),
+          title: const Text(tr("Wachezaji waliopo online")),
           subtitle: Text(presenceConnected
             ? '$onlineCount wameunganishwa sasa hivi'
             : 'Ingia kwenye akaunti ili kuona hali ya online'),
@@ -3391,7 +3938,7 @@ class BackupReportPage extends StatelessWidget {
     final tournaments = tables['tournaments'] as List? ?? const [];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TAARIFA ZA GROUP'),
+        title: const Text(tr("TAARIFA ZA GROUP")),
         actions: [
           IconButton(
             tooltip: 'Shiriki / Nakili taarifa',
@@ -3399,7 +3946,7 @@ class BackupReportPage extends StatelessWidget {
             onPressed: () {
               final summary = 'GROUP: ${group['name'] ?? groupName}\nWANACHAMA: ${members.length}\nMASHINDANO: ${tournaments.length}';
               Clipboard.setData(ClipboardData(text: summary));
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Muhtasari umenakiliwa.')));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(tr("Muhtasari umenakiliwa."))));
             },
           ),
         ],
@@ -3431,7 +3978,7 @@ class BackupReportPage extends StatelessWidget {
                 title: Text(entry.key.replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
                 trailing: CircleAvatar(radius: 15, child: Text('${rows.length}', style: const TextStyle(fontSize: 12))),
                 children: rows.isEmpty
-                  ? [const Padding(padding: EdgeInsets.all(14), child: Text('Hakuna taarifa zilizohifadhiwa.'))]
+                  ? [const Padding(padding: EdgeInsets.all(14), child: Text(tr("Hakuna taarifa zilizohifadhiwa.")))]
                   : rows.asMap().entries.map((rowEntry) {
                       final row = Map<String, dynamic>.from(rowEntry.value as Map);
                       final visible = row.entries.where((field) =>
@@ -3457,7 +4004,7 @@ class BackupReportPage extends StatelessWidget {
           }),
           const Padding(
             padding: EdgeInsets.all(12),
-            child: Text('Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.',
+            child: Text(tr("Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti."),
               textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
           ),
         ],
@@ -3479,7 +4026,7 @@ class _ReportCount extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(icon, color: const Color(0xFF86EFAC)),
       const SizedBox(height: 8),
-      Text('$count', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+      Text(tr("$count"), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
       Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
     ]),
   );
@@ -3515,13 +4062,13 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
     final user = auth.currentUser;
     if (user == null || (user.email ?? '').isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ingia tena kwenye akaunti yako kwanza.')),
+        const SnackBar(content: Text(tr("Ingia tena kwenye akaunti yako kwanza."))),
       );
       return;
     }
     if (oldPassword.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weka password yako ya zamani kwanza.')),
+        const SnackBar(content: Text(tr("Weka password yako ya zamani kwanza."))),
       );
       return;
     }
@@ -3531,7 +4078,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
       if (!mounted) return;
       setState(() => oldPasswordVerified = true);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password ya zamani imethibitishwa. Sasa weka password mpya.')),
+        const SnackBar(content: Text(tr("Password ya zamani imethibitishwa. Sasa weka password mpya."))),
       );
     } on AuthException catch (e) {
       if (!mounted) return;
@@ -3542,7 +4089,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Imeshindikana kuthibitisha password ya zamani: $e')),
+        SnackBar(content: Text(tr("Imeshindikana kuthibitisha password ya zamani: $e"))),
       );
     } finally {
       if (mounted) setState(() => verifyingOldPassword = false);
@@ -3554,26 +4101,26 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
     final user = auth.currentUser;
     if (user == null || (user.email ?? '').isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ingia tena kwenye akaunti yako kwanza.')),
+        const SnackBar(content: Text(tr("Ingia tena kwenye akaunti yako kwanza."))),
       );
       return;
     }
     if (!oldPasswordVerified) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thibitisha password ya zamani kwanza.')),
+        const SnackBar(content: Text(tr("Thibitisha password ya zamani kwanza."))),
       );
       return;
     }
     if (newPassword.text.length < 6 ||
         newPassword.text != confirmPassword.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weka password mpya ya angalau herufi/namba 6 na zirudie zifanane.')),
+        const SnackBar(content: Text(tr("Weka password mpya ya angalau herufi/namba 6 na zirudie zifanane."))),
       );
       return;
     }
     if (oldPassword.text == newPassword.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password mpya lazima iwe tofauti na ya zamani.')),
+        const SnackBar(content: Text(tr("Password mpya lazima iwe tofauti na ya zamani."))),
       );
       return;
     }
@@ -3586,7 +4133,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
       newPassword.clear();
       confirmPassword.clear();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password ya akaunti imebadilishwa kikamilifu.')),
+        const SnackBar(content: Text(tr("Password ya akaunti imebadilishwa kikamilifu."))),
       );
     } on AuthException catch (e) {
       if (mounted) {
@@ -3597,7 +4144,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Imeshindikana kubadilisha password: $e')),
+          SnackBar(content: Text(tr("Imeshindikana kubadilisha password: $e"))),
         );
       }
     } finally {
@@ -3609,7 +4156,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
   Widget build(BuildContext context) {
     final user = Supabase.instance.client.auth.currentUser;
     return Scaffold(
-      appBar: AppBar(title: const Text('USALAMA WA AKAUNTI YA ADMIN')),
+      appBar: AppBar(title: const Text(tr("USALAMA WA AKAUNTI YA ADMIN"))),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -3618,7 +4165,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.lock_outline, size: 34, color: Color(0xFF86EFAC)),
               const SizedBox(height: 8),
-              const Text('BADILISHA PASSWORD', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+              const Text(tr("BADILISHA PASSWORD"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
               const SizedBox(height: 6),
               Text('Akaunti: ${user?.email ?? 'Haijaingia'}', style: const TextStyle(color: Colors.white70)),
               const SizedBox(height: 14),
@@ -3643,7 +4190,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
               if (oldPasswordVerified) ...[
                 const SizedBox(height: 14),
                 const Divider(),
-                const Text('Hatua ya 2: Weka password mpya', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF86EFAC))),
+                const Text(tr("Hatua ya 2: Weka password mpya"), style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF86EFAC))),
                 const SizedBox(height: 10),
                 TextField(controller: newPassword, obscureText: hideFields,
                   decoration: const InputDecoration(labelText: 'Password mpya (angalau herufi/namba 6)')),
@@ -3666,7 +4213,7 @@ class _AdminSecurityPageState extends State<AdminSecurityPage> {
           const SizedBox(height: 14),
           const Padding(
             padding: EdgeInsets.all(10),
-            child: Text('Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group.',
+            child: Text(tr("Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group."),
               style: TextStyle(color: Colors.white70, fontSize: 12)),
           ),
         ],
@@ -3724,14 +4271,14 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Ondoa mwanachama?'),
-        content: Text('Una uhakika unataka kumwondoa $memberLabel kwenye group hili?'),
+        title: const Text(tr("Ondoa mwanachama?")),
+        content: Text(tr("Una uhakika unataka kumwondoa $memberLabel kwenye group hili?")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(tr("Ghairi"))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('ONDOA MWANACHAMA'),
+            child: const Text(tr("ONDOA MWANACHAMA")),
           ),
         ],
       ),
@@ -3744,7 +4291,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$memberLabel ameondolewa kwenye group.')),
+        SnackBar(content: Text(tr("$memberLabel ameondolewa kwenye group."))),
       );
       await refreshDashboard();
     } on PostgrestException catch (error) {
@@ -3769,14 +4316,14 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Futa mechi/tukio?'),
-        content: Text('Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.'),
+        title: const Text(tr("Futa mechi/tukio?")),
+        content: Text(tr("Una uhakika unataka kufuta \"$matchLabel\"? Hatua hii haiwezi kurudishwa.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(tr("Ghairi"))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('FUTA'),
+            child: const Text(tr("FUTA")),
           ),
         ],
       ),
@@ -3786,7 +4333,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
       await Supabase.instance.client.from('tournament_matches').delete().eq('id', matchId);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mechi/tukio limefutwa.')),
+        const SnackBar(content: Text(tr("Mechi/tukio limefutwa."))),
       );
       await refreshDashboard();
     } on PostgrestException catch (error) {
@@ -3808,7 +4355,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ADMIN DASHBOARD'),
+        title: const Text(tr("ADMIN DASHBOARD")),
         actions: [
           IconButton(
             tooltip: 'Usalama wa akaunti / Badilisha password',
@@ -3841,7 +4388,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                     const SizedBox(height: 10),
                     Text('Imeshindikana kupakia taarifa za Admin: ${snapshot.error}'),
                     const SizedBox(height: 12),
-                    FilledButton.icon(onPressed: refreshDashboard, icon: const Icon(Icons.refresh), label: const Text('JARIBU TENA')),
+                    FilledButton.icon(onPressed: refreshDashboard, icon: const Icon(Icons.refresh), label: const Text(tr("JARIBU TENA"))),
                   ],
                 ),
               ),
@@ -3868,7 +4415,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('KARIBU KWENYE PANELI YA ADMIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                        const Text(tr("KARIBU KWENYE PANELI YA ADMIN"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                         const SizedBox(height: 6),
                         Text('Group: ${widget.groupName}', style: const TextStyle(color: Colors.white70)),
                         const SizedBox(height: 12),
@@ -3887,13 +4434,13 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                 FilledButton.icon(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TournamentsPage())),
                   icon: const Icon(Icons.add),
-                  label: const Text('SIMAMIA / UNDA MASHINDANO'),
+                  label: const Text(tr("SIMAMIA / UNDA MASHINDANO")),
                 ),
                 const SizedBox(height: 18),
-                const Text('MATUKIO YA MASHINDANO', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const Text(tr("MATUKIO YA MASHINDANO"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 if (tournaments.isEmpty)
-                  const Card(child: ListTile(leading: Icon(Icons.event_busy), title: Text('Hakuna mashindano bado'), subtitle: Text('Tumia kitufe hapo juu kuunda mashindano ya group hili.')))
+                  const Card(child: ListTile(leading: Icon(Icons.event_busy), title: Text(tr("Hakuna mashindano bado")), subtitle: Text(tr("Tumia kitufe hapo juu kuunda mashindano ya group hili."))))
                 else
                   ...tournaments.map((t) => Card(
                     child: ListTile(
@@ -3904,10 +4451,10 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                     ),
                   )),
                 const SizedBox(height: 18),
-                const Text('MECHI ZINAZOFUATA / MATUKIO', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const Text(tr("MECHI ZINAZOFUATA / MATUKIO"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 if (matches.isEmpty)
-                  const Card(child: ListTile(leading: Icon(Icons.event_note), title: Text('Hakuna mechi zilizopangwa'), subtitle: Text('Mechi zitaonekana hapa zikishapangwa kwenye mashindano.')))
+                  const Card(child: ListTile(leading: Icon(Icons.event_note), title: Text(tr("Hakuna mechi zilizopangwa")), subtitle: Text(tr("Mechi zitaonekana hapa zikishapangwa kwenye mashindano."))))
                 else
                   ...matches.map((m) => Card(
                     child: ListTile(
@@ -3926,7 +4473,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                     ),
                   )),
                 const SizedBox(height: 18),
-                const Text('WANACHAMA WA GROUP', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const Text(tr("WANACHAMA WA GROUP"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 ...members.map((m) {
                   final memberId = m['user_id']?.toString() ?? '';
@@ -3937,7 +4484,7 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
                       leading: Icon(memberRole == 'owner' ? Icons.verified_user : memberRole == 'admin' ? Icons.admin_panel_settings : Icons.person),
                       title: Text(memberLabel),
                       subtitle: Text('Nafasi: $memberRole • Alijiunga: ${m['joined_at'] ?? '-'}'),
-                      trailing: memberRole == 'owner' ? const Chip(label: Text('OWNER')) : IconButton(
+                      trailing: memberRole == 'owner' ? const Chip(label: Text(tr("OWNER"))) : IconButton(
                         tooltip: 'Ondoa mwanachama',
                         icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFEF4444)),
                         onPressed: memberId.isEmpty ? null : () => removeDashboardMember(memberId, memberLabel),
@@ -4021,14 +4568,14 @@ class _GroupsPageState extends State<GroupsPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Ondoa mwanachama?'),
-        content: const Text('Mwanachama huyu ataondolewa kwenye group hili.'),
+        title: const Text(tr("Ondoa mwanachama?")),
+        content: const Text(tr("Mwanachama huyu ataondolewa kwenye group hili.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(tr("Ghairi"))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ondoa'),
+            child: const Text(tr("Ondoa")),
           ),
         ],
       ),
@@ -4047,14 +4594,14 @@ class _GroupsPageState extends State<GroupsPage> {
     final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Ondoka kwenye group?'),
-        content: SelectableText('Utaondolewa kwenye "$groupName" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.'),
+        title: const Text(tr("Ondoka kwenye group?")),
+        content: SelectableText(tr("Utaondolewa kwenye \"$groupName\" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(tr("Ghairi"))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF97316)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ondoka'),
+            child: const Text(tr("Ondoka")),
           ),
         ],
       ),
@@ -4075,19 +4622,18 @@ class _GroupsPageState extends State<GroupsPage> {
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Futa group lote?'),
-          content: SelectableText(
-            'Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa.',
+          title: const Text(tr("Futa group lote?")),
+          content: SelectableText(tr("Una uhakika unataka kufuta \"$groupName\"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. Hatua hii haiwezi kurudishwa."),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Ghairi'),
+              child: const Text(tr("Ghairi")),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Futa kabisa'),
+              child: const Text(tr("Futa kabisa")),
             ),
           ],
         ),
@@ -4162,11 +4708,11 @@ class _GroupsPageState extends State<GroupsPage> {
     final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hamisha umiliki wa group?'),
-        content: SelectableText('Unahamisha umiliki wa "$groupName" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.'),
+        title: const Text(tr("Hamisha umiliki wa group?")),
+        content: SelectableText(tr("Unahamisha umiliki wa \"$groupName\" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hamisha umiliki')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(tr("Ghairi"))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(tr("Hamisha umiliki"))),
         ],
       ),
     );
@@ -4221,13 +4767,13 @@ class _GroupsPageState extends State<GroupsPage> {
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, updateDialog) => AlertDialog(
-            title: Text('Usalama wa Admin • $groupName'),
+            title: Text(tr("Usalama wa Admin • $groupName")),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (hasPin) ...[
-                    const Text('Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.'),
+                    const Text(tr("Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.")),
                     const SizedBox(height: 10),
                     TextField(
                       controller: oldPin,
@@ -4240,7 +4786,7 @@ class _GroupsPageState extends State<GroupsPage> {
                     ),
                     const SizedBox(height: 10),
                   ] else
-                    const Text('Weka PIN au password ya kwanza ya Admin wa group hili.'),
+                    const Text(tr("Weka PIN au password ya kwanza ya Admin wa group hili.")),
                   TextField(
                     controller: newPin,
                     obscureText: true,
@@ -4266,7 +4812,7 @@ class _GroupsPageState extends State<GroupsPage> {
             actions: [
               TextButton(
                 onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Ghairi'),
+                child: const Text(tr("Ghairi")),
               ),
               FilledButton(
                 onPressed: saving ? null : () async {
@@ -4274,7 +4820,7 @@ class _GroupsPageState extends State<GroupsPage> {
                       newPin.text != confirmPin.text ||
                       (hasPin && oldPin.text.isEmpty)) {
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      const SnackBar(content: Text('PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane.')),
+                      const SnackBar(content: Text(tr("PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane."))),
                     );
                     return;
                   }
@@ -4327,11 +4873,11 @@ class _GroupsPageState extends State<GroupsPage> {
     final confirm = await showPassThroughDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rejesha backup ya Group?'),
-        content: const Text('Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.'),
+        title: const Text(tr("Rejesha backup ya Group?")),
+        content: const Text(tr("Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Rejesha sasa')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(tr("Ghairi"))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(tr("Rejesha sasa"))),
         ],
       ),
     );
@@ -4358,12 +4904,12 @@ class _GroupsPageState extends State<GroupsPage> {
   Widget build(BuildContext context) {
     final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('GROUPS ZANGU')),
+      appBar: AppBar(title: const Text(tr("GROUPS ZANGU"))),
       body: !signedIn
         ? const Padding(padding: EdgeInsets.all(18),
             child: EmptyState(message: 'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.'))
         : ListView(padding: const EdgeInsets.all(16), children: [
-          const Text('CREATE GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const Text(tr("CREATE GROUP"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
           TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Jina la group')),
           const SizedBox(height: 10),
@@ -4371,15 +4917,15 @@ class _GroupsPageState extends State<GroupsPage> {
             decoration: const InputDecoration(labelText: 'Maelezo (si lazima)')),
           const SizedBox(height: 10),
           FilledButton.icon(onPressed: loading ? null : createGroup,
-            icon: const Icon(Icons.add_circle_outline), label: const Text('Create Group — kuwa Admin')),
+            icon: const Icon(Icons.add_circle_outline), label: const Text(tr("Create Group — kuwa Admin"))),
           const Divider(height: 30),
-          const Text('JOIN GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const Text(tr("JOIN GROUP"), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
           TextField(controller: codeController, textCapitalization: TextCapitalization.characters,
             decoration: const InputDecoration(labelText: 'Group Invite Code', hintText: 'GRP-XXXXXXXX')),
           const SizedBox(height: 10),
           OutlinedButton.icon(onPressed: loading ? null : joinGroup,
-            icon: const Icon(Icons.login), label: const Text('Join Group')),
+            icon: const Icon(Icons.login), label: const Text(tr("Join Group"))),
           const Divider(height: 30),
           const SectionTitle(title: 'BACKUP ZILIZOHIFADHIWA'),
           const SizedBox(height: 8),
@@ -4400,7 +4946,7 @@ class _GroupsPageState extends State<GroupsPage> {
               }
               final backups = snapshot.data ?? [];
               if (backups.isEmpty) {
-                return const Text('Hakuna backup za Group zilizohifadhiwa bado.',
+                return const Text(tr("Hakuna backup za Group zilizohifadhiwa bado."),
                   style: TextStyle(color: Colors.white60));
               }
               return Column(children: backups.map((backup) => Card(
@@ -4410,7 +4956,7 @@ class _GroupsPageState extends State<GroupsPage> {
                   subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
                   trailing: FilledButton.tonal(
                     onPressed: () => restoreGroupBackup(backup['id'].toString()),
-                    child: const Text('REJESHA'),
+                    child: const Text(tr("REJESHA")),
                   ),
                 ),
               )).toList());
@@ -4450,7 +4996,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           onPressed: () => manageGroupAdminPin(
                             groupId, group['name']?.toString() ?? 'Group'),
                           icon: const Icon(Icons.lock_outline),
-                          label: const Text('WEKA / BADILI PIN YA ADMIN (OWNER)'),
+                          label: const Text(tr("WEKA / BADILI PIN YA ADMIN (OWNER)")),
                         ),
                       ),
                     ),
@@ -4463,7 +5009,7 @@ class _GroupsPageState extends State<GroupsPage> {
                           onPressed: () => unlockGroupAdmin(
                             groupId, group['name']?.toString() ?? 'Group'),
                           icon: const Icon(Icons.lock_open),
-                          label: const Text('INGIA ADMIN • WEKA PIN'),
+                          label: const Text(tr("INGIA ADMIN • WEKA PIN")),
                         ),
                       ),
                     ),
@@ -4473,7 +5019,7 @@ class _GroupsPageState extends State<GroupsPage> {
                       child: OutlinedButton.icon(
                         onPressed: () => setState(() => unlockedAdminGroups.remove(groupId)),
                         icon: const Icon(Icons.lock),
-                        label: const Text('FUNGA ADMIN'),
+                        label: const Text(tr("FUNGA ADMIN")),
                       ),
                     ),
                   if (isAdmin && unlockedAdminGroups.contains(groupId))
@@ -4521,7 +5067,7 @@ class _GroupsPageState extends State<GroupsPage> {
                                 leading: const CircleAvatar(
                                   child: Icon(Icons.groups_2, color: Color(0xFF86EFAC)),
                                 ),
-                                title: const Text('Wachezaji waliojisajili kwenye group'),
+                                title: const Text(tr("Wachezaji waliojisajili kwenye group")),
                                 subtitle: Text('${members.length} wanachama'),
                                 trailing: Text('${members.length}',
                                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
@@ -4529,7 +5075,7 @@ class _GroupsPageState extends State<GroupsPage> {
                             ),
                             const Padding(
                               padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-                              child: Text('ORODHA YA WANACHAMA',
+                              child: Text(tr("ORODHA YA WANACHAMA"),
                                 style: TextStyle(fontWeight: FontWeight.w900)),
                             ),
                             ...members.map((member) {
@@ -4555,12 +5101,12 @@ class _GroupsPageState extends State<GroupsPage> {
                                     },
                                     itemBuilder: (_) => [
                                       if (memberRole == 'player')
-                                        const PopupMenuItem(value: 'promote', child: Text('Mteue Admin')),
+                                        const PopupMenuItem(value: 'promote', child: Text(tr("Mteue Admin"))),
                                       if (memberRole == 'admin')
-                                        const PopupMenuItem(value: 'demote', child: Text('Mshushe kuwa Player')),
-                                      const PopupMenuItem(value: 'transfer', child: Text('Hamisha umiliki hapa')),
+                                        const PopupMenuItem(value: 'demote', child: Text(tr("Mshushe kuwa Player"))),
+                                      const PopupMenuItem(value: 'transfer', child: Text(tr("Hamisha umiliki hapa"))),
                                       if (memberRole != 'owner')
-                                        const PopupMenuItem(value: 'remove', child: Text('Ondoa kwenye group')),
+                                        const PopupMenuItem(value: 'remove', child: Text(tr("Ondoa kwenye group"))),
                                     ],
                                   )
                                 : canRemove ? IconButton(
@@ -4582,7 +5128,7 @@ class _GroupsPageState extends State<GroupsPage> {
                         child: OutlinedButton.icon(
                           onPressed: () => leaveGroup(groupId, group['name']?.toString() ?? 'Group'),
                           icon: const Icon(Icons.logout, color: Color(0xFFF97316)),
-                          label: const Text('LEAVE GROUP', style: TextStyle(color: Color(0xFFF97316))),
+                          label: const Text(tr("LEAVE GROUP"), style: TextStyle(color: Color(0xFFF97316))),
                         ),
                       ),
                     ),
@@ -4594,7 +5140,7 @@ class _GroupsPageState extends State<GroupsPage> {
                         child: OutlinedButton.icon(
                           onPressed: () => deleteGroup(groupId, group['name']?.toString() ?? 'Group'),
                           icon: const Icon(Icons.delete_forever, color: Color(0xFFEF4444)),
-                          label: const Text('FUTA GROUP ZIMA', style: TextStyle(color: Color(0xFFEF4444))),
+                          label: const Text(tr("FUTA GROUP ZIMA"), style: TextStyle(color: Color(0xFFEF4444))),
                         ),
                       ),
                     ),
@@ -4715,7 +5261,7 @@ class _AccountPageState extends State<AccountPage> {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, updateDialog) => AlertDialog(
-          title: const Text('Weka password mpya'),
+          title: const Text(tr("Weka password mpya")),
           content: TextField(
             controller: controller,
             obscureText: true,
@@ -4744,7 +5290,7 @@ class _AccountPageState extends State<AccountPage> {
                   updateDialog(() => errorText = 'Imeshindikana: $error');
                 }
               },
-              child: const Text('Hifadhi password'),
+              child: const Text(tr("Hifadhi password")),
             ),
           ],
         ),
@@ -4802,7 +5348,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     final user = supabaseReady ? Supabase.instance.client.auth.currentUser : null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Akaunti')),
+      appBar: AppBar(title: const Text(tr("Akaunti"))),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -4833,7 +5379,7 @@ class _AccountPageState extends State<AccountPage> {
                 MaterialPageRoute(builder: (_) => const GroupsPage()),
               ),
               icon: const Icon(Icons.groups_2),
-              label: const Text('Groups zangu / Create Group'),
+              label: const Text(tr("Groups zangu / Create Group")),
             ),
             const SizedBox(height: 10),
             FilledButton(
@@ -4841,13 +5387,13 @@ class _AccountPageState extends State<AccountPage> {
                 await Supabase.instance.client.auth.signOut();
                 if (mounted) setState(() {});
               },
-              child: const Text('Toka kwenye akaunti'),
+              child: const Text(tr("Toka kwenye akaunti")),
             ),
           ] else ...[
             Text(isSignUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti',
               style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            const Text('Akaunti moja kwa mashindano, timu na Match Rooms.'),
+            const Text(tr("Akaunti moja kwa mashindano, timu na Match Rooms.")),
             const SizedBox(height: 20),
             if (isSignUp) ...[
               TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Jina la mchezaji')),
@@ -4882,10 +5428,10 @@ class _AccountPageState extends State<AccountPage> {
             if (!isSignUp)
               TextButton(
                 onPressed: loading ? null : sendPasswordReset,
-                child: const Text('Umesahau password? / Forgot Password'),
+                child: const Text(tr("Umesahau password? / Forgot Password")),
               ),
             if (!supabaseReady)
-              const Text('Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.',
+              const Text(tr("Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build."),
                 style: TextStyle(color: Color(0xFFFDE68A), fontSize: 12)),
           ],
         ],
