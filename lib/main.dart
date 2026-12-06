@@ -181,7 +181,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     'track_progress': 'Acompanhe a classificação e o progresso do torneio.',
     'supabase_ready': 'Supabase conectado',
     'supabase_waiting': 'Supabase: aguardando chave pública',
-  },,
+  },
 
   'es': {
     'account':'Cuenta','home':'Inicio','tournaments':'Torneos','match_rooms':'Salas de partida','language':'Idioma','swahili':'Suajili','english':'Inglés','choose_language':'Elegir idioma','play_compete_win':'JUEGA. COMPITE. GANA.','your_tournaments':'Tus torneos,\n¡tu victoria!','join_players':'Únete a jugadores, crea equipos y sigue los resultados en un solo lugar.','choose_game':'ELIGE UN JUEGO','main_features':'FUNCIONES PRINCIPALES','solo_duo_squad':'Solo, Dúo y Escuadrón','play_alone_team':'Juega solo o en equipo.','match_rooms_invite':'Salas de partida y códigos de invitación','join_with_code':'Únete a una sala con un código.','live_chat_voice':'Chat en vivo y salas de voz','communicate_players':'Comunícate con los jugadores de tu sala.','results_rankings':'Resultados y clasificaciones','track_progress':'Sigue la clasificación y el progreso del torneo.','supabase_ready':'Supabase conectado','supabase_waiting':'Supabase: esperando la clave pública',
