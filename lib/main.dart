@@ -3995,7 +3995,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
 
   Future<bool> _verifyPrizeAdminPassword() async {
     final client = Supabase.instance.client;
-    final password = TextEditingController();
+    final passwordController = TextEditingController();
     String? errorText;
     bool checking = false;
     try {
@@ -4007,47 +4007,25 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       if (groupId == null || groupId.isEmpty) {
         throw Exception('Mashindano haya hayajaunganishwa na Group lenye password ya Admin.');
       }
-
       final verified = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, updateDialog) => AlertDialog(
+          builder: (dialogContext, setDialogState) => AlertDialog(
             title: Text(tr("PASSWORD YA ADMIN WA GROUP")),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(tr("Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).")),
+                Text(tr("Weka password kamili ya Admin wa group.")),
                 const SizedBox(height: 12),
                 TextField(
-                  controller: password,
+                  controller: passwordController,
                   obscureText: true,
                   keyboardType: TextInputType.visiblePassword,
                   enableSuggestions: false,
                   autocorrect: false,
                   autofocus: true,
-                  onChanged: (_) => updateDialog(() {}),
-                  onSubmitted: (_) async {
-                    if (checking || password.text.isEmpty) return;
-                    updateDialog(() { checking = true; errorText = null; });
-                    try {
-                      final valid = await client.rpc('verify_group_admin_pin', params: {
-                        'p_group_id': groupId,
-                        'p_pin': password.text,
-                      }) as bool;
-                      if (dialogContext.mounted) {
-                        if (valid) {
-                          Navigator.of(dialogContext).pop(true);
-                        } else {
-                          updateDialog(() { checking = false; errorText = 'Password ya Admin si sahihi.'; });
-                        }
-                      }
-                    } catch (e) {
-                      if (dialogContext.mounted) {
-                        updateDialog(() { checking = false; errorText = 'Imeshindikana kuthibitisha: $e'; });
-                      }
-                    }
-                  },
+                  onChanged: (_) => setDialogState(() {}),
                   decoration: InputDecoration(
                     labelText: tr("Password ya Admin"),
                     errorText: errorText,
@@ -4061,22 +4039,22 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                 child: Text(tr("Ghairi")),
               ),
               FilledButton(
-                onPressed: checking || password.text.isEmpty ? null : () async {
-                  updateDialog(() { checking = true; errorText = null; });
+                onPressed: checking || passwordController.text.isEmpty ? null : () async {
+                  setDialogState(() { checking = true; errorText = null; });
                   try {
                     final valid = await client.rpc('verify_group_admin_pin', params: {
                       'p_group_id': groupId,
-                      'p_pin': password.text,
+                      'p_pin': passwordController.text,
                     }) as bool;
                     if (!dialogContext.mounted) return;
                     if (valid) {
                       Navigator.of(dialogContext).pop(true);
                     } else {
-                      updateDialog(() { checking = false; errorText = 'Password ya Admin si sahihi.'; });
+                      setDialogState(() { checking = false; errorText = 'Password ya Admin si sahihi.'; });
                     }
                   } catch (e) {
                     if (dialogContext.mounted) {
-                      updateDialog(() { checking = false; errorText = 'Imeshindikana kuthibitisha: $e'; });
+                      setDialogState(() { checking = false; errorText = 'Imeshindikana kuthibitisha: $e'; });
                     }
                   }
                 },
@@ -4095,7 +4073,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       }
       return false;
     } finally {
-      password.dispose();
+      passwordController.dispose();
     }
   }
 
