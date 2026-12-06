@@ -37,6 +37,68 @@ Future<void> main() async {
 }
 
 bool get supabaseReady => supabasePublishableKey.isNotEmpty;
+/// App-wide language preference. Swahili is the default; English can be selected
+/// from the language menu in the main app bar.
+final ValueNotifier<String> appLanguage = ValueNotifier<String>('sw');
+
+const Map<String, Map<String, String>> _appTranslations = {
+  'sw': {
+    'account': 'Akaunti',
+    'home': 'Nyumbani',
+    'tournaments': 'Mashindano',
+    'match_rooms': 'Match Rooms',
+    'language': 'Lugha',
+    'swahili': 'Kiswahili',
+    'english': 'English',
+    'choose_language': 'Chagua lugha',
+    'play_compete_win': 'CHEZA. SHINDANA. SHINDA.',
+    'your_tournaments': 'Mashindano yako,\\nushindi wako!',
+    'join_players': 'Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.',
+    'choose_game': 'CHAGUA MCHEZO',
+    'main_features': 'VIPENGELE VIKUU',
+    'solo_duo_squad': 'Solo, Duo na Squad',
+    'play_alone_team': 'Cheza mwenyewe au kwa timu.',
+    'match_rooms_invite': 'Match Rooms na Invite Codes',
+    'join_with_code': 'Jiunge kwenye chumba kwa kutumia code.',
+    'live_chat_voice': 'Live Chat na Voice Rooms',
+    'communicate_players': 'Wasiliana na washiriki wa chumba chako.',
+    'results_rankings': 'Matokeo na Rankings',
+    'track_progress': 'Fuatilia nafasi na maendeleo ya mashindano.',
+    'supabase_ready': 'Supabase imeanzishwa',
+    'supabase_waiting': 'Supabase: inasubiri Publishable Key',
+  },
+  'en': {
+    'account': 'Account',
+    'home': 'Home',
+    'tournaments': 'Tournaments',
+    'match_rooms': 'Match Rooms',
+    'language': 'Language',
+    'swahili': 'Swahili',
+    'english': 'English',
+    'choose_language': 'Choose language',
+    'play_compete_win': 'PLAY. COMPETE. WIN.',
+    'your_tournaments': 'Your tournaments,\\nyour victory!',
+    'join_players': 'Join players, create teams and track results in one place.',
+    'choose_game': 'CHOOSE A GAME',
+    'main_features': 'KEY FEATURES',
+    'solo_duo_squad': 'Solo, Duo and Squad',
+    'play_alone_team': 'Play alone or as a team.',
+    'match_rooms_invite': 'Match Rooms and Invite Codes',
+    'join_with_code': 'Join a room using an invite code.',
+    'live_chat_voice': 'Live Chat and Voice Rooms',
+    'communicate_players': 'Communicate with players in your room.',
+    'results_rankings': 'Results and Rankings',
+    'track_progress': 'Track tournament standings and progress.',
+    'supabase_ready': 'Supabase connected',
+    'supabase_waiting': 'Supabase: waiting for Publishable Key',
+  },
+};
+
+String tr(String key) =>
+    _appTranslations[appLanguage.value]?[key] ??
+    _appTranslations['sw']?[key] ??
+    key;
+
 
 /// A transparent non-modal dialog: uncovered page areas remain interactive,
 /// allowing text selection behind the open dialog.
@@ -211,7 +273,9 @@ class KickOffWinsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const green = Color(0xFF16A34A);
-    return MaterialApp(
+    return ValueListenableBuilder<String>(
+      valueListenable: appLanguage,
+      builder: (context, language, _) => MaterialApp(
       navigatorKey: appNavigatorKey,
       builder: (context, child) {
         if (_pendingPasswordRecovery) _openPasswordRecoveryDialog();
@@ -273,6 +337,7 @@ class KickOffWinsApp extends StatelessWidget {
         ),
       ),
       home: const HomePage(),
+    ),
     );
   }
 }
@@ -301,8 +366,25 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: tr('language'),
+            icon: const Icon(Icons.translate),
+            onSelected: (value) => appLanguage.value = value,
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'sw', child: Row(children: [
+                const Text('🇹🇿  '), Text(tr('swahili')),
+                if (appLanguage.value == 'sw') const Spacer(),
+                if (appLanguage.value == 'sw') const Icon(Icons.check, size: 18),
+              ])),
+              PopupMenuItem(value: 'en', child: Row(children: [
+                const Text('🇬🇧  '), Text(tr('english')),
+                if (appLanguage.value == 'en') const Spacer(),
+                if (appLanguage.value == 'en') const Icon(Icons.check, size: 18),
+              ])),
+            ],
+          ),
           IconButton(
-            tooltip: 'Akaunti',
+            tooltip: tr('account'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AccountPage()),
             ),
@@ -324,9 +406,9 @@ class _HomePageState extends State<HomePage> {
         selectedIndex: selectedTab,
         onDestinationSelected: (value) => setState(() => selectedTab = value),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Nyumbani'),
-          NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: 'Mashindano'),
-          NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: 'Match Rooms'),
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tr('home')),
+          NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: tr('tournaments')),
+          NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: tr('match_rooms')),
         ],
       ),
     );
@@ -354,7 +436,7 @@ class DiscoverPage extends StatelessWidget {
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('CHEZA. SHINDANA. SHINDA.', style: TextStyle(
+              Text(tr('play_compete_win'), style: TextStyle(
                 color: Color(0xFFFDE68A), fontWeight: FontWeight.bold,
                 letterSpacing: 1.1,
               )),
@@ -362,14 +444,14 @@ class DiscoverPage extends StatelessWidget {
               Text('Mashindano yako,\nushindi wako!',
                 style: TextStyle(fontSize: 29, height: 1.12, fontWeight: FontWeight.w900)),
               SizedBox(height: 10),
-              Text('Jiunge na wachezaji, tengeneza timu na fuatilia matokeo sehemu moja.'),
+              Text(tr('join_players')),
               SizedBox(height: 18),
               _ConnectionStatus(),
             ],
           ),
         ),
         const SizedBox(height: 24),
-        const SectionTitle(title: 'CHAGUA MCHEZO'),
+        const SectionTitle(title: tr('choose_game')),
         const SizedBox(height: 12),
         const Wrap(
           spacing: 10,
@@ -382,12 +464,12 @@ class DiscoverPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        const SectionTitle(title: 'VIPENGELE VIKUU'),
+        const SectionTitle(title: tr('main_features')),
         const SizedBox(height: 10),
-        const FeatureTile(icon: Icons.groups_2, title: 'Solo, Duo na Squad', subtitle: 'Cheza mwenyewe au kwa timu.'),
-        const FeatureTile(icon: Icons.meeting_room, title: 'Match Rooms na Invite Codes', subtitle: 'Jiunge kwenye chumba kwa kutumia code.'),
-        const FeatureTile(icon: Icons.chat_bubble_outline, title: 'Live Chat na Voice Rooms', subtitle: 'Wasiliana na washiriki wa chumba chako.'),
-        const FeatureTile(icon: Icons.leaderboard, title: 'Matokeo na Rankings', subtitle: 'Fuatilia nafasi na maendeleo ya mashindano.'),
+        const FeatureTile(icon: Icons.groups_2, title: tr('solo_duo_squad'), subtitle: tr('play_alone_team')),
+        const FeatureTile(icon: Icons.meeting_room, title: tr('match_rooms_invite'), subtitle: tr('join_with_code')),
+        const FeatureTile(icon: Icons.chat_bubble_outline, title: tr('live_chat_voice'), subtitle: tr('communicate_players')),
+        const FeatureTile(icon: Icons.leaderboard, title: tr('results_rankings'), subtitle: tr('track_progress')),
       ],
     );
   }
@@ -406,7 +488,7 @@ class _ConnectionStatus extends StatelessWidget {
         const SizedBox(width: 7),
         Flexible(
           child: Text(
-            connected ? 'Supabase imeanzishwa' : 'Supabase: inasubiri Publishable Key',
+            connected ? tr('supabase_ready') : tr('supabase_waiting'),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ),
