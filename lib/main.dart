@@ -1205,7 +1205,28 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
   }
 
   Future<List<Map<String, dynamic>>> loadRequests() async {
-    final data = await Supabase.instance.client.from('tournament_access_requests')
+    // Route-level protection: a normal player must not open the Admin
+    // verification page, even by navigating to it directly.
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception('Ingia kwanza. Ukurasa huu ni wa Admin pekee.');
+
+    final tournament = await client.from('tournaments')
+      .select('created_by')
+      .eq('id', widget.tournamentId)
+      .maybeSingle();
+    if (tournament == null) throw Exception('Mashindano hayajapatikana.');
+
+    final isCreator = tournament['created_by']?.toString() == user.id;
+    final isGroupAdmin = await client.rpc(
+      'is_group_admin_for_tournament',
+      params: {'p_tournament_id': widget.tournamentId},
+    ) as bool;
+    if (!isCreator && !isGroupAdmin) {
+      throw Exception('HUNA RUHUSA: Ukurasa wa maombi ya Admin ni wa Owner/Admin wa mashindano haya pekee.');
+    }
+
+    final data = await client.from('tournament_access_requests')
       .select('id,player_id,status,requested_at')
       .eq('tournament_id', widget.tournamentId)
       .order('requested_at', ascending: false);
