@@ -1958,6 +1958,7 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'Stake',
     'FREE • Hakuna dau': 'FREE • No stake',
     'JIUNGE': 'JOIN',
+    'JIUNGE / TUMA OMBI TENA': 'JOIN / RESUBMIT REQUEST',
     'Weka Dau (TSh 0 = bure)': 'Set Stake (TSh 0 = free)',
     'Weka 0 kama mashindano ni bure.': 'Enter 0 if the tournament is free.',
   },
@@ -1976,6 +1977,7 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'Weka Dau',
     'FREE • Hakuna dau': 'BURE • Hakuna dau',
     'JIUNGE': 'JIUNGE',
+    'JIUNGE / TUMA OMBI TENA': 'JIUNGE / TUMA OMBI TENA',
     'Weka Dau (TSh 0 = bure)': 'Weka Dau (TSh 0 = bure)',
     'Weka 0 kama mashindano ni bure.': 'Weka 0 kama mashindano ni bure.',
   },
@@ -1994,6 +1996,7 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'Mise',
     'FREE • Hakuna dau': 'GRATUIT • Sans mise',
     'JIUNGE': 'REJOINDRE',
+    'JIUNGE / TUMA OMBI TENA': 'REJOINDRE / RENVOYER LA DEMANDE',
     'Weka Dau (TSh 0 = bure)': 'Définir la mise (0 TSh = gratuit)',
     'Weka 0 kama mashindano ni bure.': 'Saisissez 0 si le tournoi est gratuit.',
   },
@@ -2012,6 +2015,7 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'الرهان',
     'FREE • Hakuna dau': 'مجاناً • بدون رهان',
     'JIUNGE': 'انضم',
+    'JIUNGE / TUMA OMBI TENA': 'انضم / أعد إرسال الطلب',
     'Weka Dau (TSh 0 = bure)': 'تحديد الرهان (0 شلن = مجاني)',
     'Weka 0 kama mashindano ni bure.': 'أدخل 0 إذا كانت البطولة مجانية.',
   },
@@ -2879,7 +2883,10 @@ class _TournamentsPageState extends State<TournamentsPage> {
             .maybeSingle();
 
         if (access?['status'] == 'rejected') {
-          showTournamentMessage(tr('Ombi lako limekataliwa na Admin wa match hii.'));
+          // The player may submit a fresh request after a previous rejection.
+          // The RPC changes rejected -> pending; only this tournament's Admin
+          // can approve it, and the player still cannot enter before approval.
+          await requestAdminVerification(tournamentId);
           return;
         }
         if (access?['status'] != 'approved') {
@@ -3106,7 +3113,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   ? () => registerForTournament(item['id'].toString())
                                   : null,
                               icon: const Icon(Icons.sports_esports),
-                              label: Text(tr('JIUNGE')),
+                              label: Text(tr('JIUNGE / TUMA OMBI TENA')),
                             ),
                           ),
                           if (item['created_by']?.toString() == Supabase.instance.client.auth.currentUser?.id ||
