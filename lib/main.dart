@@ -5710,6 +5710,7 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
   bool _connecting = false;
   bool _connected = false;
   bool _micEnabled = false;
+  bool _pttHeld = false;
   String _voiceScope = 'room';
   int _remoteCount = 0;
   String? _error;
@@ -5777,6 +5778,20 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
       if (mounted) {
         setState(() => _error = '${tr('Ruhusu matumizi ya kipaza sauti')}: $error');
       }
+    }
+  }
+
+  void _startPushToTalk() {
+    if (!_micEnabled && !_pttHeld) {
+      _pttHeld = true;
+      _setMicrophone(true);
+    }
+  }
+
+  void _stopPushToTalk() {
+    if (_pttHeld) {
+      _pttHeld = false;
+      _setMicrophone(false);
     }
   }
 
@@ -5864,9 +5879,9 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
               ]),
               const SizedBox(height: 8),
               Center(child: GestureDetector(
-                onLongPressStart: (_) { if (!_micEnabled) _setMicrophone(true); },
-                onLongPressEnd: (_) { if (!_micEnabled) _setMicrophone(false); },
-                onLongPressCancel: () { if (!_micEnabled) _setMicrophone(false); },
+                onLongPressStart: (_) => _startPushToTalk(),
+                onLongPressEnd: (_) => _stopPushToTalk(),
+                onLongPressCancel: _stopPushToTalk,
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 12),
