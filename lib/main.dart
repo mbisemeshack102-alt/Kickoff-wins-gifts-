@@ -366,6 +366,16 @@ const Map<String, Map<String, String>> _appTranslations = {
 // screens can be localized without changing their business logic.
 const Map<String, Map<String, String>> _screenTranslations = {
   'en': {
+    "WEKA MAPATO": "ADD INCOME",
+    "BADILISHA MAPATO": "EDIT INCOME",
+    "BADILISHA": "EDIT",
+    "HIFADHI MABADILIKO": "SAVE CHANGES",
+    "GHAIRI MABADILIKO": "CANCEL CHANGES",
+    "TAARIFA ZA FEDHA ZILIZOWEKWA": "SAVED FINANCIAL ENTRIES",
+    "Bado hakuna taarifa za fedha.": "No financial entries yet.",
+    "FUTA TAARIFA YA FEDHA": "DELETE FINANCIAL ENTRY",
+    "Una uhakika unataka kufuta taarifa hii?": "Are you sure you want to delete this entry?",
+    "FUTA": "DELETE",
     "USIMAMIZI WA MASHINDANO • ADMIN": "TOURNAMENT MANAGEMENT • ADMIN",
     "BEI YA KUINGIA": "ENTRY PRICE",
     "NAMBA YA MALIPO YA ADMIN": "ADMIN PAYMENT NUMBER",
@@ -575,6 +585,16 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Password": "Password",
   },
   'fr': {
+    "WEKA MAPATO": "AJOUTER UN REVENU",
+    "BADILISHA MAPATO": "MODIFIER LE REVENU",
+    "BADILISHA": "MODIFIER",
+    "HIFADHI MABADILIKO": "ENREGISTRER LES MODIFICATIONS",
+    "GHAIRI MABADILIKO": "ANNULER LES MODIFICATIONS",
+    "TAARIFA ZA FEDHA ZILIZOWEKWA": "ENTRÉES FINANCIÈRES ENREGISTRÉES",
+    "Bado hakuna taarifa za fedha.": "Aucune entrée financière pour le moment.",
+    "FUTA TAARIFA YA FEDHA": "SUPPRIMER L’ENTRÉE FINANCIÈRE",
+    "Una uhakika unataka kufuta taarifa hii?": "Voulez-vous vraiment supprimer cette entrée ?",
+    "FUTA": "SUPPRIMER",
     "Weka password mpya": "Saisissez un nouveau mot de passe",
     "Hifadhi password": "Enregistrer le mot de passe",
     "Ujumbe umenakiliwa.": "Message copié.",
@@ -757,6 +777,16 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Password": "Mot de passe",
   },
   'ar': {
+    "WEKA MAPATO": "إضافة الإيرادات",
+    "BADILISHA MAPATO": "تعديل الإيرادات",
+    "BADILISHA": "تعديل",
+    "HIFADHI MABADILIKO": "حفظ التغييرات",
+    "GHAIRI MABADILIKO": "إلغاء التغييرات",
+    "TAARIFA ZA FEDHA ZILIZOWEKWA": "السجلات المالية المحفوظة",
+    "Bado hakuna taarifa za fedha.": "لا توجد سجلات مالية بعد.",
+    "FUTA TAARIFA YA FEDHA": "حذف السجل المالي",
+    "Una uhakika unataka kufuta taarifa hii?": "هل أنت متأكد أنك تريد حذف هذا السجل؟",
+    "FUTA": "حذف",
     "Weka password mpya": "أدخل كلمة مرور جديدة",
     "Hifadhi password": "احفظ كلمة المرور",
     "Ujumbe umenakiliwa.": "تم نسخ الرسالة.",
@@ -1316,7 +1346,17 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     'Ombi lako limetumwa kwa Admin. Subiri uthibitisho.':'Your request has been sent to the Admin. Please wait for approval.',
     'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.':'The Admin has approved you. Select Join / Open Match Room.',
   },
-  'sw': {},
+  'sw': {
+    "WEKA MAPATO": "WEKA MAPATO",
+    "BADILISHA MAPATO": "BADILISHA MAPATO",
+    "BADILISHA": "BADILISHA",
+    "HIFADHI MABADILIKO": "HIFADHI MABADILIKO",
+    "GHAIRI MABADILIKO": "GHAIRI MABADILIKO",
+    "TAARIFA ZA FEDHA ZILIZOWEKWA": "TAARIFA ZA FEDHA ZILIZOWEKWA",
+    "Bado hakuna taarifa za fedha.": "Bado hakuna taarifa za fedha.",
+    "FUTA TAARIFA YA FEDHA": "FUTA TAARIFA YA FEDHA",
+    "Una uhakika unataka kufuta taarifa hii?": "Una uhakika unataka kufuta taarifa hii?",
+    "FUTA": "FUTA",},
   'fr': {
     'Français':'Français','العربية':'Arabe','MASHINDANO':'TOURNOIS','MECHI NA RATIBA':'MATCHS ET CALENDRIER',
     'LEADERBOARD / RANKINGS':'CLASSEMENT','MATCH TIMER':'MINUTEUR DU MATCH','PLAYER REPORTS':'RAPPORTS DES JOUEURS',
@@ -6156,6 +6196,8 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   String accountType = 'mobile_money';
   String entryType = 'budget';
   String currency = 'TZS';
+  String? editingFinanceEntryId;
+  List<Map<String, dynamic>> financeEntries = [];
 
   @override
   void initState() { super.initState(); _load(); }
@@ -6202,6 +6244,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
       } else { allowed = admin; }
       fee.text = (t['entry_fee_tzs'] ?? 0).toString();
       if (allowed) {
+        await _loadFinanceEntries();
         final existing = await c.from('tournament_admin_payment_accounts')
           .select('payment_type,provider_name,account_holder,account_number,phone_number')
           .eq('admin_user_id', u!.id).eq('is_active', true).limit(1).maybeSingle();
@@ -6244,20 +6287,81 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     });
   }
 
+  Future<void> _loadFinanceEntries() async {
+    final rows = await Supabase.instance.client
+      .from('tournament_financial_entries')
+      .select('id,entry_type,title,description,amount,currency_code,created_at')
+      .eq('tournament_id', widget.tournamentId)
+      .order('created_at', ascending: false);
+    financeEntries = List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _editFinanceEntry(Map<String, dynamic> row) {
+    setState(() {
+      editingFinanceEntryId = row['id'].toString();
+      entryType = row['entry_type']?.toString() ?? 'income';
+      title.text = row['title']?.toString() ?? '';
+      description.text = row['description']?.toString() ?? '';
+      amount.text = row['amount']?.toString() ?? '';
+      currency = row['currency_code']?.toString() ?? 'TZS';
+    });
+    _message('Badilisha taarifa kisha bonyeza kitufe cha kuhifadhi.');
+  }
+
   Future<void> _addFinanceEntry() async {
     final n = double.tryParse(amount.text.trim());
     if (title.text.trim().length < 2 || n == null || n < 0) {
       _message('Weka jina na kiasi sahihi.'); return;
     }
     await _run(() async {
-      await Supabase.instance.client.from('tournament_financial_entries').insert({
-        'tournament_id': widget.tournamentId, 'entry_type': entryType,
-        'title': title.text.trim(), 'description': description.text.trim(),
-        'amount': n, 'currency_code': currency,
-        'created_by': Supabase.instance.client.auth.currentUser!.id,
-      });
+      final c = Supabase.instance.client;
+      final values = {
+        'entry_type': entryType,
+        'title': title.text.trim(),
+        'description': description.text.trim(),
+        'amount': n,
+        'currency_code': currency,
+      };
+      if (editingFinanceEntryId != null) {
+        await c.from('tournament_financial_entries').update(values)
+          .eq('id', editingFinanceEntryId!)
+          .eq('tournament_id', widget.tournamentId);
+      } else {
+        await c.from('tournament_financial_entries').insert({
+          ...values,
+          'tournament_id': widget.tournamentId,
+          'created_by': c.auth.currentUser!.id,
+        });
+      }
+      await _loadFinanceEntries();
       title.clear(); description.clear(); amount.clear();
-      _message('Taarifa ya fedha imechapishwa kwa wanachama.');
+      setState(() => editingFinanceEntryId = null);
+      _message(entryType == 'income'
+        ? 'Mapato yamehifadhiwa na kuonyeshwa kwa wanachama.'
+        : 'Taarifa ya fedha imehifadhiwa na kuonyeshwa kwa wanachama.');
+    });
+  }
+
+  Future<void> _deleteFinanceEntry(String id) async {
+    final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(tr('FUTA TAARIFA YA FEDHA')),
+      content: Text(tr('Una uhakika unataka kufuta taarifa hii?')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Ghairi'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Futa'))),
+      ],
+    ));
+    if (confirm != true) return;
+    await _run(() async {
+      await Supabase.instance.client.from('tournament_financial_entries')
+        .delete().eq('id', id).eq('tournament_id', widget.tournamentId);
+      await _loadFinanceEntries();
+      if (editingFinanceEntryId == id) {
+        title.clear(); description.clear(); amount.clear();
+        editingFinanceEntryId = null;
+      }
+      setState(() {});
+      _message('Taarifa imefutwa.');
     });
   }
 
@@ -6325,8 +6429,40 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
             onChanged: (v) => setState(() => currency = v ?? 'TZS')),
           const SizedBox(height: 10),
           FilledButton.icon(onPressed: saving ? null : _addFinanceEntry,
-            icon: const Icon(Icons.publish), label: Text(tr('HIFADHI NA ONYESHA KWA MEMBA'))),
+            icon: Icon(editingFinanceEntryId != null ? Icons.save_as : Icons.publish),
+            label: Text(tr(editingFinanceEntryId != null
+              ? (entryType == 'income' ? 'BADILISHA MAPATO' : 'HIFADHI MABADILIKO')
+              : (entryType == 'income' ? 'WEKA MAPATO' : 'HIFADHI NA ONYESHA KWA MEMBA')))),
+          if (editingFinanceEntryId != null)
+            TextButton(onPressed: () => setState(() {
+              editingFinanceEntryId = null; title.clear(); description.clear(); amount.clear();
+            }), child: Text(tr('GHAIRI MABADILIKO'))),
         ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('TAARIFA ZA FEDHA ZILIZOWEKWA'), style: Theme.of(context).textTheme.titleMedium),
+            if (financeEntries.isEmpty) Text(tr('Bado hakuna taarifa za fedha.')),
+            ...financeEntries.map((row) => Card(
+              child: ListTile(
+                title: Text(row['title']?.toString() ?? ''),
+                subtitle: Text(tr(row['entry_type'] == 'income' ? 'Mapato' :
+                  row['entry_type'] == 'budget' ? 'Bajeti' :
+                  row['entry_type'] == 'expense' ? 'Matumizi' : 'Zawadi') +
+                  ' • ' + (row['created_at']?.toString() ?? '')),
+                trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(tooltip: tr(row['entry_type'] == 'income' ? 'BADILISHA MAPATO' : 'BADILISHA'),
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: saving ? null : () => _editFinanceEntry(row)),
+                  IconButton(tooltip: tr('FUTA'),
+                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    onPressed: saving ? null : () => _deleteFinanceEntry(row['id'].toString())),
+                ]),
+                isThreeLine: true,
+              ),
+            )),
+          ],
+        ))),
+
         OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => AdminTournamentPrizesPage(tournamentId: widget.tournamentId, tournamentTitle: widget.tournamentTitle)),
           ), icon: const Icon(Icons.emoji_events), label: Text(tr('USIMAMIZI WA ZAWADI • ADMIN'))),
