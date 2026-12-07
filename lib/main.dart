@@ -1652,22 +1652,11 @@ const Map<String, Map<String, String>> _paymentTranslations = {
 
 
 String tournamentDeleteConfirmation(String title) {
-  const messages = <String, String>{
+  final messages = <String, String>{
     'en': 'Are you sure you want to delete "$title"? Matches, registrations and related information will also be deleted.',
     'sw': 'Una uhakika unataka kufuta "$title"? Mechi, usajili na taarifa zote zinazohusiana nazo pia zitafutwa.',
     'ar': 'هل أنت متأكد أنك تريد حذف "$title"؟ سيتم أيضًا حذف المباريات والتسجيلات والمعلومات المرتبطة بها.',
     'fr': 'Voulez-vous vraiment supprimer « $title » ? Les matchs, les inscriptions et les informations associées seront également supprimés.',
-    'ha': 'Ka tabbata kana son goge "$title"? Za a kuma goge wasanni, rajista da bayanan da suka danganta da shi.',
-    'zh': '确定要删除“$title”吗？相关比赛、报名记录和信息也将被删除。',
-    'pt': 'Tem certeza de que deseja excluir "$title"? As partidas, inscrições e informações relacionadas também serão excluídas.',
-    'es': '¿Seguro que quieres eliminar "$title"? También se eliminarán los partidos, las inscripciones y la información relacionada.',
-    'de': 'Möchtest du „$title“ wirklich löschen? Spiele, Anmeldungen und zugehörige Informationen werden ebenfalls gelöscht.',
-    'ru': 'Вы уверены, что хотите удалить «$title»? Матчи, регистрации и связанные данные также будут удалены.',
-    'hi': 'क्या आप वाकई "$title" हटाना चाहते हैं? मैच, पंजीकरण और संबंधित जानकारी भी हटा दी जाएगी।',
-    'ja': '「$title」を削除してもよろしいですか？関連する試合、登録情報、その他の情報も削除されます。',
-    'ko': '정말 "$title"을(를) 삭제하시겠습니까? 관련 경기, 등록 및 정보도 함께 삭제됩니다.',
-    'tr': '"$title" adlı turnuvayı silmek istediğinizden emin misiniz? İlgili maçlar, kayıtlar ve bilgiler de silinecektir.',
-    'id': 'Yakin ingin menghapus "$title"? Pertandingan, pendaftaran, dan informasi terkait juga akan dihapus.',
   };
   return messages[appLanguage.value] ?? messages['en']!;
 }
@@ -4474,8 +4463,8 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             final rows = snapshot.data ?? [];
             if (rows.isEmpty) return const EmptyState(message: 'no_results_yet');
             return Card(child: Column(children: [
-              const ListTile(title: Text(tr('team_label'), style: TextStyle(fontWeight: FontWeight.bold)),
-                trailing: Text(tr('points_label'), style: TextStyle(fontWeight: FontWeight.bold))),
+              ListTile(title: Text(tr('team_label'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                trailing: Text(tr('points_label'), style: const TextStyle(fontWeight: FontWeight.bold))),
               ...rows.asMap().entries.map((entry) {
                 final row = entry.value;
                 return ListTile(
