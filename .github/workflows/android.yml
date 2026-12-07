@@ -37,7 +37,7 @@ jobs:
               "BLUETOOTH_CONNECT",
           ]
           for name in permissions:
-              permission = f'    <uses-permission android:name="android.permission.{name}" />\\n'
+              permission = f'    <uses-permission android:name="android.permission.{name}" />\n'
               if f"android.permission.{name}" not in content:
                   content = content.replace("    <application", permission + "    <application", 1)
           manifest.write_text(content)
