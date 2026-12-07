@@ -5843,7 +5843,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       );
     }
     return Scaffold(
-    appBar: AppBar(title: const Text('USIMAMIZI WA ZAWADI'))
+    appBar: AppBar(title: const Text('USIMAMIZI WA ZAWADI')),
     floatingActionButton: FloatingActionButton.extended(onPressed: saving ? null : addPrize,
       icon: const Icon(Icons.add), label: const Text('Ongeza zawadi')),
     body: ListView(padding: const EdgeInsets.all(16), children: [
