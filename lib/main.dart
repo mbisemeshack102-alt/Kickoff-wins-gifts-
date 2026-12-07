@@ -5719,7 +5719,6 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
   bool _connecting = false;
   bool _connected = false;
   bool _micEnabled = false;
-  bool _pttHeld = false;
   String _voiceScope = 'group';
   int _remoteCount = 0;
   String? _error;
@@ -5795,20 +5794,6 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
       if (mounted) {
         setState(() => _error = '${tr('Ruhusu matumizi ya kipaza sauti')}: $error');
       }
-    }
-  }
-
-  void _startPushToTalk() {
-    if (!_micEnabled && !_pttHeld) {
-      _pttHeld = true;
-      _setMicrophone(true);
-    }
-  }
-
-  void _stopPushToTalk() {
-    if (_pttHeld) {
-      _pttHeld = false;
-      _setMicrophone(false);
     }
   }
 
@@ -5896,23 +5881,30 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
               ]),
               const SizedBox(height: 8),
               Center(child: GestureDetector(
-                onLongPressStart: (_) => _startPushToTalk(),
-                onLongPressEnd: (_) => _stopPushToTalk(),
-                onLongPressCancel: _stopPushToTalk,
+                onTap: () => _setMicrophone(!_micEnabled),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF166534),
+                    color: _micEnabled ? const Color(0xFF166534) : const Color(0xFF374151),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.greenAccent.withValues(alpha: .55)),
+                    border: Border.all(
+                      color: _micEnabled
+                          ? Colors.greenAccent.withValues(alpha: .75)
+                          : Colors.orangeAccent.withValues(alpha: .65),
+                    ),
                   ),
                   child: Column(children: [
-                    const Icon(Icons.mic, size: 28, color: Colors.white),
+                    Icon(_micEnabled ? Icons.mic : Icons.mic_off,
+                      size: 28, color: Colors.white),
                     const SizedBox(height: 5),
-                    Text(tr(_micEnabled ? 'Achia ili kunyamazisha' : 'Bonyeza na ushikilie kuzungumza'),
+                    Text(tr(_micEnabled ? 'Zima kipaza sauti' : 'Washa kipaza sauti'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 2),
+                    Text(tr('Bonyeza mara moja kuwasha au kuzima'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white70, fontSize: 11)),
                   ]),
                 ),
               )),
