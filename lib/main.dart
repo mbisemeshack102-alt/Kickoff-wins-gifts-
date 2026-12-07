@@ -3033,6 +3033,20 @@ class _TournamentsPageState extends State<TournamentsPage> {
                           const SizedBox(height: 8),
                           SizedBox(
                             width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => MemberTournamentFinancePage(
+                                  tournamentId: item['id'].toString(),
+                                  tournamentTitle: item['title']?.toString() ?? 'Mashindano',
+                                )),
+                              ),
+                              icon: const Icon(Icons.account_balance_wallet_outlined),
+                              label: Text(tr('TAARIFA ZA FEDHA • MEMBA')),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
                             child: TextButton.icon(
                               onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute(builder: (_) => TournamentInsightsPage(
@@ -3070,6 +3084,154 @@ class _TournamentsPageState extends State<TournamentsPage> {
 }
 
 
+
+
+
+class MemberTournamentFinancePage extends StatefulWidget {
+  const MemberTournamentFinancePage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<MemberTournamentFinancePage> createState() => _MemberTournamentFinancePageState();
+}
+
+class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePage> {
+  late Future<Map<String, dynamic>> finance;
+  @override
+  void initState() { super.initState(); finance = _loadFinance(); }
+
+  Future<Map<String, dynamic>> _loadFinance() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception(tr('Ingia kwenye akaunti kwanza.'));
+    final registration = await client.from('tournament_registrations').select('id')
+      .eq('tournament_id', widget.tournamentId).eq('player_id', user.id).maybeSingle();
+    if (registration == null) throw Exception(tr('Taarifa hizi zinaonekana kwa memba aliyejiunga na mashindano haya pekee.'));
+
+    final tournament = await client.from('tournaments').select('created_by,group_id,entry_fee_tzs')
+      .eq('id', widget.tournamentId).single();
+    final prizeRows = await client.from('tournament_prizes')
+      .select('id,title,prize_type,amount_tzs,winner_name,fulfillment_status')
+      .eq('tournament_id', widget.tournamentId).order('created_at');
+    final registrations = await client.from('tournament_registrations').select('id')
+      .eq('tournament_id', widget.tournamentId);
+
+    final adminIds = <String>{};
+    final creatorId = tournament['created_by']?.toString();
+    if (creatorId != null && creatorId.isNotEmpty) adminIds.add(creatorId);
+    final groupId = tournament['group_id']?.toString();
+    if (groupId != null && groupId.isNotEmpty) {
+      try {
+        final admins = await client.from('group_members').select('user_id')
+          .eq('group_id', groupId).inFilter('role', ['owner', 'admin']);
+        for (final row in admins) {
+          final id = row['user_id']?.toString();
+          if (id != null && id.isNotEmpty) adminIds.add(id);
+        }
+      } catch (_) {}
+    }
+
+    List<Map<String, dynamic>> accounts = [];
+    if (adminIds.isNotEmpty) {
+      final rows = await client.from('tournament_admin_payment_accounts')
+        .select('payment_type,provider_name,account_holder,account_number,phone_number')
+        .inFilter('admin_user_id', adminIds.toList()).eq('is_active', true);
+      accounts = List<Map<String, dynamic>>.from(rows);
+    }
+    List<Map<String, dynamic>> payouts = [];
+    try {
+      final rows = await client.from('tournament_prize_payouts')
+        .select('prize_id,winner_name,amount,currency_code,payment_method,transaction_reference,status,paid_at')
+        .eq('tournament_id', widget.tournamentId).eq('status', 'paid').order('paid_at', ascending: false);
+      payouts = List<Map<String, dynamic>>.from(rows);
+    } catch (_) {}
+
+    final fee = (tournament['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
+    final prizeList = List<Map<String, dynamic>>.from(prizeRows);
+    final prizeTotal = prizeList.fold<double>(0, (sum, row) =>
+      sum + ((row['amount_tzs'] as num?)?.toDouble() ?? 0));
+    return {
+      'fee': fee, 'registration_count': registrations.length,
+      'estimated_collection': fee * registrations.length,
+      'prizes': prizeList, 'prize_total': prizeTotal,
+      'accounts': accounts, 'payouts': payouts,
+    };
+  }
+
+  String _money(dynamic value) {
+    final amount = (value as num?)?.toDouble() ?? 0;
+    return amount.toStringAsFixed(0) + ' TZS';
+  }
+
+  Widget _tile(String label, String value, IconData icon) => Card(
+    child: ListTile(leading: Icon(icon), title: Text(label),
+      subtitle: Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr('TAARIFA ZA FEDHA'))),
+    body: FutureBuilder<Map<String, dynamic>>(
+      future: finance,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Center(child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(tr('Taarifa hazijapatikana') + ': ' + snapshot.error.toString(), textAlign: TextAlign.center),
+        ));
+        final data = snapshot.data!;
+        final prizes = data['prizes'] as List<Map<String, dynamic>>;
+        final accounts = data['accounts'] as List<Map<String, dynamic>>;
+        final payouts = data['payouts'] as List<Map<String, dynamic>>;
+        return ListView(padding: const EdgeInsets.all(16), children: [
+          Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(tr('TAARIFA ZA KUANGALIA PEKEE'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          _tile(tr('Ada ya kuingia'), _money(data['fee']), Icons.confirmation_number_outlined),
+          _tile(tr('Washiriki waliosajiliwa'), data['registration_count'].toString(), Icons.groups_outlined),
+          _tile(tr('Makusanyo yanayotarajiwa (kadirio)'), _money(data['estimated_collection']), Icons.account_balance_wallet_outlined),
+          _tile(tr('Jumla ya zawadi zilizotengwa'), _money(data['prize_total']), Icons.emoji_events_outlined),
+          const SizedBox(height: 16),
+          Text(tr('AKAUNTI YA MALIPO YA ADMIN'), style: Theme.of(context).textTheme.titleMedium),
+          if (accounts.isEmpty) Text(tr('Admin bado hajaweka akaunti ya malipo.')),
+          ...accounts.map((account) => Card(child: ListTile(
+            leading: const Icon(Icons.account_balance),
+            title: Text(account['provider_name']?.toString() ?? ''),
+            subtitle: Text([
+              account['account_holder']?.toString() ?? '',
+              account['account_number']?.toString() ?? '',
+              account['phone_number']?.toString() ?? '',
+              account['payment_type'] == 'bank' ? tr('Benki') : tr('Malipo ya simu'),
+            ].where((v) => v.trim().isNotEmpty).join('\n')),
+          ))),
+          const SizedBox(height: 16),
+          Text(tr('ZAWADI ZA MASHINDANO'), style: Theme.of(context).textTheme.titleMedium),
+          if (prizes.isEmpty) Text(tr('Hakuna zawadi zilizowekwa bado.')),
+          ...prizes.map((prize) => Card(child: ListTile(
+            leading: const Icon(Icons.emoji_events),
+            title: Text(prize['title']?.toString() ?? ''),
+            subtitle: Text([
+              if ((prize['winner_name']?.toString() ?? '').isNotEmpty) tr('Mshindi') + ': ' + prize['winner_name'].toString(),
+              if (prize['prize_type'] == 'cash') tr('Kiasi') + ': ' + _money(prize['amount_tzs']),
+              tr('Hali') + ': ' + (prize['fulfillment_status']?.toString() ?? tr('Inasubiri')),
+            ].join('\n')),
+          ))),
+          const SizedBox(height: 16),
+          Text(tr('HISTORIA YA ZAWADI ZILIZOLIPWA'), style: Theme.of(context).textTheme.titleMedium),
+          if (payouts.isEmpty) Text(tr('Hakuna malipo ya zawadi yaliyorekodiwa bado.')),
+          ...payouts.map((payout) => Card(child: ListTile(
+            leading: const Icon(Icons.verified_outlined),
+            title: Text(payout['winner_name'].toString() + ' • ' + payout['amount'].toString() + ' ' + payout['currency_code'].toString()),
+            subtitle: Text(tr('Njia') + ': ' + payout['payment_method'].toString() + '\n' + tr('Rejea') + ': ' + payout['transaction_reference'].toString()),
+          ))),
+          const SizedBox(height: 20),
+          Text(tr('Huu ni ukurasa wa kuangalia tu. Memba hawezi kuongeza, kubadilisha, kufuta au kurekodi taarifa za fedha.'),
+            textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
+        ]);
+      },
+    ),
+  );
+}
 
 
 class AdminWalletPage extends StatefulWidget {
