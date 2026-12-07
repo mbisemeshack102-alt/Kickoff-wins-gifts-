@@ -810,6 +810,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Jina la mchezaji": "Nom du joueur",
     "Email": "E-mail",
     "Password": "Mot de passe",
+    "HIFADHI NA ONYESHA KWA MEMBA": "ENREGISTRER ET AFFICHER AUX MEMBRES",
+    "HIFADHI BEI": "ENREGISTRER LE TARIF",
+    "HIFADHI NAMBA YA MALIPO": "ENREGISTRER LES COORDONNÉES DE PAIEMENT",
+    "USIMAMIZI WA MASHINDANO • ADMIN": "GESTION DU TOURNOI • ADMIN",
   },
   'ar': {
     "Password / PIN ya Admin": "كلمة مرور / رمز PIN المشرف",
@@ -1025,6 +1029,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Jina la mchezaji": "اسم اللاعب",
     "Email": "البريد الإلكتروني",
     "Password": "كلمة المرور",
+    "HIFADHI NA ONYESHA KWA MEMBA": "حفظ وعرض للأعضاء",
+    "HIFADHI BEI": "حفظ رسوم الدخول",
+    "HIFADHI NAMBA YA MALIPO": "حفظ بيانات الدفع",
+    "USIMAMIZI WA MASHINDANO • ADMIN": "إدارة البطولة • المسؤول",
   },
 };
 
@@ -1458,6 +1466,12 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     'Ingia kwenye akaunti kwanza ili kutuma ombi.':'Connectez-vous pour envoyer une demande.',
     'Ombi lako limetumwa kwa Admin. Subiri uthibitisho.':'Votre demande a été envoyée à l’administrateur. Attendez son approbation.',
     'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.':'L’administrateur vous a approuvé. Sélectionnez Rejoindre / Ouvrir le salon.',
+    "THIBITISHA PASSWORD YA ADMIN": "THIBITISHA PASSWORD YA ADMIN",
+    "THIBITISHA": "THIBITISHA",
+    "HIFADHI NA ONYESHA KWA MEMBA": "HIFADHI NA ONYESHA KWA MEMBA",
+    "HIFADHI BEI": "HIFADHI BEI",
+    "HIFADHI NAMBA YA MALIPO": "HIFADHI NAMBA YA MALIPO",
+    "USIMAMIZI WA MASHINDANO • ADMIN": "USIMAMIZI WA MASHINDANO • ADMIN",
   },
   'ar': {
     'Français':'الفرنسية','العربية':'العربية','MASHINDANO':'البطولات','MECHI NA RATIBA':'المباريات والجدول',
