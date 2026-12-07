@@ -42,7 +42,6 @@ using (
     select 1 from public.tournaments t
     join public.tournament_registrations r on r.tournament_id = t.id
     where r.player_id = (select auth.uid())
-      and public.is_group_admin(t.group_id)
       and exists (
         select 1 from public.group_members gm
         where gm.group_id = t.group_id
@@ -85,6 +84,11 @@ using (
     where t.id = tournament_prize_payouts.tournament_id
       and (t.created_by = (select auth.uid()) or public.is_group_admin(t.group_id))
   )
+  or exists (
+    select 1 from public.tournament_registrations r
+    where r.tournament_id = tournament_prize_payouts.tournament_id
+      and r.player_id = (select auth.uid())
+  )
 );
 
 drop policy if exists "Tournament admins record prize payouts" on public.tournament_prize_payouts;
@@ -110,3 +114,18 @@ grant select, insert on public.tournament_prize_payouts to authenticated;
 
 -- No UPDATE or DELETE policy: payout evidence is append-only and duplicate payouts
 -- are blocked by UNIQUE(prize_id). Reversal requires a separately audited process.
+
+
+-- Members who are registered in a tournament may view its prize list and
+-- confirmed payout history. They receive SELECT only; admin writes stay protected.
+drop policy if exists "Registered players view tournament prizes" on public.tournament_prizes;
+create policy "Registered players view tournament prizes"
+on public.tournament_prizes for select to authenticated
+using (
+  exists (
+    select 1 from public.tournament_registrations r
+    where r.tournament_id = tournament_prizes.tournament_id
+      and r.player_id = (select auth.uid())
+  )
+);
+grant select on public.tournament_prizes to authenticated;
