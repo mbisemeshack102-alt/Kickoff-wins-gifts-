@@ -2476,6 +2476,8 @@ final Map<String, Map<String, String>> _voiceChatTranslations = {
     'Tayari uko kwenye voice chat': 'You are already in voice chat',
     'Sauti ya timu': 'Team voice',
     'Sauti ya chumba': 'Room voice',
+    'Sauti ya kikundi': 'Group only',
+    'Watumiaji wote': 'All app users',
   },
   'sw': {
     'VOICE CHAT': 'MAZUNGUMZO YA SAUTI',
@@ -2495,6 +2497,8 @@ final Map<String, Map<String, String>> _voiceChatTranslations = {
     'Tayari uko kwenye voice chat': 'Tayari uko kwenye mazungumzo ya sauti',
     'Sauti ya timu': 'Sauti ya timu',
     'Sauti ya chumba': 'Sauti ya chumba',
+    'Sauti ya kikundi': 'Kikundi pekee',
+    'Watumiaji wote': 'Watumiaji wote wa programu',
   },
   'fr': {
     'VOICE CHAT': 'DISCUSSION VOCALE',
@@ -2514,6 +2518,8 @@ final Map<String, Map<String, String>> _voiceChatTranslations = {
     'Tayari uko kwenye voice chat': 'Vous êtes déjà dans le chat vocal',
     'Sauti ya timu': 'Voix de l’équipe',
     'Sauti ya chumba': 'Voix du salon',
+    'Sauti ya kikundi': 'Groupe uniquement',
+    'Watumiaji wote': 'Tous les utilisateurs de l’application',
   },
   'ar': {
     'VOICE CHAT': 'محادثة صوتية',
@@ -2533,6 +2539,8 @@ final Map<String, Map<String, String>> _voiceChatTranslations = {
     'Tayari uko kwenye voice chat': 'أنت بالفعل في المحادثة الصوتية',
     'Sauti ya timu': 'صوت الفريق',
     'Sauti ya chumba': 'صوت الغرفة',
+    'Sauti ya kikundi': 'المجموعة فقط',
+    'Watumiaji wote': 'جميع مستخدمي التطبيق',
   },
 };
 
@@ -5712,7 +5720,7 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
   bool _connected = false;
   bool _micEnabled = false;
   bool _pttHeld = false;
-  String _voiceScope = 'room';
+  String _voiceScope = 'group';
   int _remoteCount = 0;
   String? _error;
 
@@ -5850,14 +5858,14 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
             if (!_connected) ...[
               Wrap(spacing: 8, children: [
                 ChoiceChip(
-                  selected: _voiceScope == 'room',
-                  label: Text(tr('Sauti ya chumba')),
-                  onSelected: (_) => setState(() => _voiceScope = 'room'),
+                  selected: _voiceScope == 'group',
+                  label: Text(tr('Sauti ya kikundi')),
+                  onSelected: (_) => setState(() => _voiceScope = 'group'),
                 ),
                 ChoiceChip(
-                  selected: _voiceScope == 'team',
-                  label: Text(tr('Sauti ya timu')),
-                  onSelected: (_) => setState(() => _voiceScope = 'team'),
+                  selected: _voiceScope == 'everyone',
+                  label: Text(tr('Watumiaji wote')),
+                  onSelected: (_) => setState(() => _voiceScope = 'everyone'),
                 ),
               ]),
               const SizedBox(height: 8),
@@ -5873,7 +5881,7 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
               ),
             ] else ...[
               Row(children: [
-                Expanded(child: Text(tr(_voiceScope == 'team' ? 'Sauti ya timu' : 'Sauti ya chumba'), style: const TextStyle(fontWeight: FontWeight.bold))),
+                Expanded(child: Text(tr(_voiceScope == 'everyone' ? 'Watumiaji wote' : 'Sauti ya kikundi'), style: const TextStyle(fontWeight: FontWeight.bold))),
               ]),
               Row(children: [
                 const Icon(Icons.people_alt_outlined, size: 19),
