@@ -1922,7 +1922,7 @@ class DiscoverPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const SectionTitle(title: 'CHAGUA MCHEZO'),
+        const SectionTitle(title: 'choose_game'),
         const SizedBox(height: 12),
         const Wrap(
           spacing: 10,
@@ -1935,12 +1935,12 @@ class DiscoverPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        const SectionTitle(title: 'VIPENGELE VIKUU'),
+        const SectionTitle(title: 'main_features'),
         const SizedBox(height: 10),
-        const FeatureTile(icon: Icons.groups_2, title: 'Solo, Duo na Squad', subtitle: 'Cheza mwenyewe au kwa timu.'),
-        const FeatureTile(icon: Icons.meeting_room, title: 'Match Rooms na Invite Codes', subtitle: 'Jiunge kwenye chumba kwa kutumia code.'),
-        const FeatureTile(icon: Icons.chat_bubble_outline, title: 'Live Chat na Voice Rooms', subtitle: 'Wasiliana na washiriki wa chumba chako.'),
-        const FeatureTile(icon: Icons.leaderboard, title: 'Matokeo na Rankings', subtitle: 'Fuatilia nafasi na maendeleo ya mashindano.'),
+        const FeatureTile(icon: Icons.groups_2, title: 'solo_duo_squad', subtitle: 'play_alone_team'),
+        const FeatureTile(icon: Icons.meeting_room, title: 'match_rooms_invite', subtitle: 'join_with_code'),
+        const FeatureTile(icon: Icons.chat_bubble_outline, title: 'live_chat_voice', subtitle: 'communicate_players'),
+        const FeatureTile(icon: Icons.leaderboard, title: 'results_rankings', subtitle: 'track_progress'),
       ],
     );
   }
@@ -1989,7 +1989,7 @@ class SectionTitle extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Text(title, style: const TextStyle(
+  Widget build(BuildContext context) => Text(tr(title), style: const TextStyle(
     fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 14,
   ));
 }
@@ -2008,8 +2008,8 @@ class FeatureTile extends StatelessWidget {
         backgroundColor: const Color(0xFF16A34A).withValues(alpha: .16),
         child: Icon(icon, color: const Color(0xFF86EFAC)),
       ),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(subtitle),
+      title: Text(tr(title), style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(tr(subtitle)),
     ),
   );
 }
