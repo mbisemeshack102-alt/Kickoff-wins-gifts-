@@ -5268,7 +5268,17 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
   late Future<List<Map<String, dynamic>>> prizes;
   bool saving = false;
   @override
-  void initState() { super.initState(); prizes = loadPrizes(); }
+  bool _dashboardUnlocked = false;
+  void initState() {
+    super.initState();
+    prizes = Future.value([]);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ok = await _verifyPrizeAdminPassword();
+      if (!mounted) return;
+      setState(() => _dashboardUnlocked = ok);
+      if (ok) await refresh();
+    });
+  }
 
   Future<List<Map<String, dynamic>>> loadPrizes() async {
     final rows = await Supabase.instance.client.from('tournament_prizes').select()
@@ -5535,8 +5545,35 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('USIMAMIZI WA ZAWADI')),
+  Widget build(BuildContext context) {
+    if (!_dashboardUnlocked) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('ADMIN DASHBOARD')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.lock, size: 48),
+              const SizedBox(height: 12),
+              const Text('Dashboard imefungwa. Thibitisha password ya Admin ili kuendelea.'),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () async {
+                  final ok = await _verifyPrizeAdminPassword();
+                  if (!mounted) return;
+                  setState(() => _dashboardUnlocked = ok);
+                  if (ok) await refresh();
+                },
+                icon: const Icon(Icons.lock_open),
+                label: const Text('Fungua Dashboard'),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+    appBar: AppBar(title: const Text('USIMAMIZI WA ZAWADI'))
     floatingActionButton: FloatingActionButton.extended(onPressed: saving ? null : addPrize,
       icon: const Icon(Icons.add), label: const Text('Ongeza zawadi')),
     body: ListView(padding: const EdgeInsets.all(16), children: [
@@ -5573,6 +5610,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       }),
     ]),
   );
+  }
 }
 
 class CreateTournamentSheet extends StatefulWidget {
