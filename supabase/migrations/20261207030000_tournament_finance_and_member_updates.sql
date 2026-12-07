@@ -12,6 +12,7 @@ create table if not exists public.tournament_financial_entries (
 create index if not exists tournament_financial_entries_tournament_idx
   on public.tournament_financial_entries(tournament_id, created_at desc);
 alter table public.tournament_financial_entries enable row level security;
+drop policy if exists "Tournament members view financial entries" on public.tournament_financial_entries;
 create policy "Tournament members view financial entries"
 on public.tournament_financial_entries for select to authenticated
 using (
@@ -22,6 +23,7 @@ using (
     where t.id = tournament_financial_entries.tournament_id
       and (t.created_by = (select auth.uid()) or public.is_group_admin(t.group_id)))
 );
+drop policy if exists "Tournament admins manage financial entries" on public.tournament_financial_entries;
 create policy "Tournament admins manage financial entries"
 on public.tournament_financial_entries for all to authenticated
 using (exists (select 1 from public.tournaments t
@@ -46,6 +48,7 @@ create table if not exists public.tournament_member_updates (
 create index if not exists tournament_member_updates_player_idx
   on public.tournament_member_updates(tournament_id, player_id, created_at desc);
 alter table public.tournament_member_updates enable row level security;
+drop policy if exists "Players view own tournament updates" on public.tournament_member_updates;
 create policy "Players view own tournament updates"
 on public.tournament_member_updates for select to authenticated
 using (
@@ -57,6 +60,7 @@ using (
       where t.id = tournament_member_updates.tournament_id
         and (t.created_by = (select auth.uid()) or public.is_group_admin(t.group_id)))
 );
+drop policy if exists "Tournament admins create member updates" on public.tournament_member_updates;
 create policy "Tournament admins create member updates"
 on public.tournament_member_updates for insert to authenticated
 with check (
