@@ -5742,7 +5742,11 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
         token,
         roomOptions: const livekit.RoomOptions(adaptiveStream: true, dynacast: true),
       );
-      await room.localParticipant.setMicrophoneEnabled(false);
+      final localParticipant = room.localParticipant;
+      if (localParticipant == null) {
+        throw Exception(tr('Imeshindikana kupata kipaza sauti'));
+      }
+      await localParticipant.setMicrophoneEnabled(false);
       if (!mounted) {
         await room.disconnect();
         return;
@@ -5773,7 +5777,11 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
     final room = _room;
     if (room == null || !_connected) return;
     try {
-      await room.localParticipant.setMicrophoneEnabled(enabled);
+      final localParticipant = room.localParticipant;
+      if (localParticipant == null) {
+        throw Exception(tr('Imeshindikana kupata kipaza sauti'));
+      }
+      await localParticipant.setMicrophoneEnabled(enabled);
       if (mounted) setState(() => _micEnabled = enabled);
     } catch (error) {
       if (mounted) {
