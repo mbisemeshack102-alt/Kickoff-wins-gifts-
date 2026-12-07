@@ -146,7 +146,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     'no_results_yet': 'Bado hakuna matokeo yaliyowekwa.',
     'reports_title': 'RIPOTI ZA WACHEZAJI',
     'account': 'Akaunti', 'home': 'Nyumbani', 'tournaments': 'Mashindano',
-    'match_rooms': 'Match Rooms', 'language': 'Lugha',
+    'match_rooms': 'Vyumba vya Mechi', 'language': 'Lugha',
     'swahili': 'Kiswahili', 'english': 'English', 'choose_language': 'Chagua lugha',
     'play_compete_win': 'CHEZA. SHINDANA. SHINDA.',
     'your_tournaments': 'Mashindano yako,\nushindi wako!',
@@ -2029,10 +2029,10 @@ class _HomePageState extends State<HomePage> {
         indicatorColor: const Color(0xFF16A34A).withValues(alpha: .22),
         selectedIndex: selectedTab,
         onDestinationSelected: (value) => setState(() => selectedTab = value),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Nyumbani'),
-          NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: 'Mashindano'),
-          NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: 'Match Rooms'),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: tr('home')),
+          NavigationDestination(icon: const Icon(Icons.emoji_events_outlined), selectedIcon: const Icon(Icons.emoji_events), label: tr('tournaments')),
+          NavigationDestination(icon: const Icon(Icons.meeting_room_outlined), selectedIcon: const Icon(Icons.meeting_room), label: tr('match_rooms')),
         ],
       ),
     );
