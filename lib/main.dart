@@ -1093,6 +1093,15 @@ const Map<String, Map<String, String>> _extraScreenTranslations = {
     "Jina la mchezaji": "Player name",
     "Email": "Email",
     "Password": "Password",
+    "MAZUNGUMZO YA PAPO HAPO": "LIVE CHAT",
+    "Andika ujumbe hapa...": "Write a message...",
+    "Tuma": "Send",
+    "Bado hakuna ujumbe. Anza mazungumzo!": "No messages yet. Start the conversation!",
+    "Wewe": "You",
+    "Mshiriki": "Player",
+    "Ujumbe usizidi herufi 2,000.": "Message must not exceed 2,000 characters.",
+    "Ujumbe haujatumwa": "Message was not sent",
+    "Imeshindikana kupakia chat": "Could not load chat",
   },
   'fr': {
     "Password mpya ya mechi": "Nouveau mot de passe du match",
@@ -1154,6 +1163,15 @@ const Map<String, Map<String, String>> _extraScreenTranslations = {
     "Jina la mchezaji": "Nom du joueur",
     "Email": "E-mail",
     "Password": "Mot de passe",
+    "MAZUNGUMZO YA PAPO HAPO": "DISCUSSION EN DIRECT",
+    "Andika ujumbe hapa...": "Écrivez un message...",
+    "Tuma": "Envoyer",
+    "Bado hakuna ujumbe. Anza mazungumzo!": "Aucun message. Lancez la conversation !",
+    "Wewe": "Vous",
+    "Mshiriki": "Joueur",
+    "Ujumbe usizidi herufi 2,000.": "Le message ne doit pas dépasser 2 000 caractères.",
+    "Ujumbe haujatumwa": "Le message n’a pas été envoyé",
+    "Imeshindikana kupakia chat": "Impossible de charger la discussion",
   },
   'ar': {
     "Password mpya ya mechi": "كلمة مرور المباراة الجديدة",
@@ -1215,6 +1233,15 @@ const Map<String, Map<String, String>> _extraScreenTranslations = {
     "Jina la mchezaji": "اسم اللاعب",
     "Email": "البريد الإلكتروني",
     "Password": "كلمة المرور",
+    "MAZUNGUMZO YA PAPO HAPO": "محادثة مباشرة",
+    "Andika ujumbe hapa...": "اكتب رسالة...",
+    "Tuma": "إرسال",
+    "Bado hakuna ujumbe. Anza mazungumzo!": "لا توجد رسائل بعد. ابدأ المحادثة!",
+    "Wewe": "أنت",
+    "Mshiriki": "لاعب",
+    "Ujumbe usizidi herufi 2,000.": "يجب ألا تتجاوز الرسالة 2000 حرف.",
+    "Ujumbe haujatumwa": "لم يتم إرسال الرسالة",
+    "Imeshindikana kupakia chat": "تعذر تحميل المحادثة",
   },
 };
 
@@ -1469,6 +1496,15 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     "HIFADHI NAMBA YA MALIPO": "HIFADHI NAMBA YA MALIPO",
     "USIMAMIZI WA MASHINDANO • ADMIN": "USIMAMIZI WA MASHINDANO • ADMIN",
     "SIMAMIA MAPATO NA UJUMBE • ADMIN": "SIMAMIA MAPATO NA UJUMBE • ADMIN",
+    "MAZUNGUMZO YA PAPO HAPO": "MAZUNGUMZO YA PAPO HAPO",
+    "Andika ujumbe hapa...": "Andika ujumbe hapa...",
+    "Tuma": "Tuma",
+    "Bado hakuna ujumbe. Anza mazungumzo!": "Bado hakuna ujumbe. Anza mazungumzo!",
+    "Wewe": "Wewe",
+    "Mshiriki": "Mshiriki",
+    "Ujumbe usizidi herufi 2,000.": "Ujumbe usizidi herufi 2,000.",
+    "Ujumbe haujatumwa": "Ujumbe haujatumwa",
+    "Imeshindikana kupakia chat": "Imeshindikana kupakia chat",
   },
   'ar': {
     'Français':'الفرنسية','العربية':'العربية','MASHINDANO':'البطولات','MECHI NA RATIBA':'المباريات والجدول',
@@ -5514,6 +5550,8 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             const Text('Ratiba na matokeo ya mashindano yataonekana hapa.',
               style: TextStyle(color: Colors.white70)),
           ]))),
+        const SizedBox(height: 14),
+        TournamentLiveChat(tournamentId: widget.tournamentId),
         const SizedBox(height: 18),
         Row(children: [
           const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
@@ -5571,6 +5609,256 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
     },
   );
 }
+
+
+class TournamentLiveChat extends StatefulWidget {
+  const TournamentLiveChat({super.key, required this.tournamentId});
+  final String tournamentId;
+  @override
+  State<TournamentLiveChat> createState() => _TournamentLiveChatState();
+}
+
+class _TournamentLiveChatState extends State<TournamentLiveChat> {
+  final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final List<Map<String, dynamic>> _messages = [];
+  RealtimeChannel? _channel;
+  bool _loading = true;
+  bool _sending = false;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _channel = Supabase.instance.client
+        .channel('tournament-chat-\${widget.tournamentId}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'tournament_chat_messages',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'tournament_id',
+            value: widget.tournamentId,
+          ),
+          callback: (payload) {
+            final row = Map<String, dynamic>.from(payload.newRecord);
+            if (!mounted) return;
+            setState(() {
+              if (!_messages.any((item) => item['id'] == row['id'])) {
+                _messages.add(row);
+                _messages.sort((a, b) => (a['created_at'] ?? '')
+                    .toString().compareTo((b['created_at'] ?? '').toString()));
+              }
+            });
+            _scrollToLatest();
+          },
+        )
+        .subscribe();
+    _loadMessages();
+  }
+
+  Future<void> _loadMessages() async {
+    try {
+      final rows = await Supabase.instance.client
+          .from('tournament_chat_messages')
+          .select('id,sender_id,message,created_at')
+          .eq('tournament_id', widget.tournamentId)
+          .order('created_at', ascending: false)
+          .limit(100);
+      if (!mounted) return;
+      final loaded = (rows as List)
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList()
+          .reversed
+          .toList();
+      setState(() {
+        for (final liveMessage in _messages) {
+          if (!loaded.any((item) => item['id'] == liveMessage['id'])) {
+            loaded.add(liveMessage);
+          }
+        }
+        loaded.sort((a, b) => (a['created_at'] ?? '')
+            .toString().compareTo((b['created_at'] ?? '').toString()));
+        _messages..clear()..addAll(loaded);
+        _loading = false;
+        _loadError = null;
+      });
+      _scrollToLatest();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = error.toString();
+      });
+    }
+  }
+
+  void _scrollToLatest() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _sendMessage() async {
+    final text = _messageController.text.trim();
+    final user = Supabase.instance.client.auth.currentUser;
+    if (text.isEmpty || _sending || user == null) return;
+    if (text.length > 2000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Ujumbe usizidi herufi 2,000.'))),
+      );
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await Supabase.instance.client.from('tournament_chat_messages').insert({
+        'tournament_id': widget.tournamentId,
+        'sender_id': user.id,
+        'message': text,
+      });
+      _messageController.clear();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('\${tr('Ujumbe haujatumwa')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  String _timeLabel(dynamic value) {
+    final date = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
+    if (date == null) return '';
+    return '\${date.hour.toString().padLeft(2, '0')}:\${date.minute.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    final channel = _channel;
+    if (channel != null) {
+      Supabase.instance.client.removeChannel(channel);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentUserId = Supabase.instance.client.auth.currentUser?.id;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.forum_outlined, color: Color(0xFF86EFAC)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(tr('MAZUNGUMZO YA PAPO HAPO'),
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+              const Icon(Icons.circle, size: 9, color: Colors.greenAccent),
+              const SizedBox(width: 5),
+              Text(tr('LIVE'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            ]),
+            const SizedBox(height: 12),
+            Container(
+              height: 280,
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: .18),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _loadError != null
+                      ? Center(child: Text('\${tr('Imeshindikana kupakia chat')}: $_loadError'))
+                      : _messages.isEmpty
+                          ? Center(child: Text(tr('Bado hakuna ujumbe. Anza mazungumzo!'),
+                              textAlign: TextAlign.center))
+                          : ListView.builder(
+                              controller: _scrollController,
+                              itemCount: _messages.length,
+                              itemBuilder: (context, index) {
+                                final message = _messages[index];
+                                final senderId = message['sender_id']?.toString() ?? '';
+                                final mine = senderId == currentUserId;
+                                final sender = mine ? tr('Wewe') :
+                                  '\${tr('Mshiriki')} \${senderId.length >= 6 ? senderId.substring(0, 6) : senderId}';
+                                return Align(
+                                  alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                                  child: Container(
+                                    constraints: const BoxConstraints(maxWidth: 280),
+                                    margin: const EdgeInsets.symmetric(vertical: 4),
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: mine ? const Color(0xFF166534) : const Color(0xFF263449),
+                                      borderRadius: BorderRadius.circular(13),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(sender, style: const TextStyle(fontSize: 10,
+                                          fontWeight: FontWeight.bold, color: Color(0xFFBBF7D0))),
+                                        const SizedBox(height: 3),
+                                        SelectableText(message['message']?.toString() ?? '',
+                                          style: const TextStyle(color: Colors.white)),
+                                        Align(alignment: Alignment.bottomRight,
+                                          child: Text(_timeLabel(message['created_at']),
+                                            style: const TextStyle(fontSize: 9, color: Colors.white60))),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+            ),
+            const SizedBox(height: 10),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(child: TextField(
+                controller: _messageController,
+                minLines: 1,
+                maxLines: 4,
+                maxLength: 2000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: tr('Andika ujumbe hapa...'),
+                  counterText: '',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+                onSubmitted: (_) => _sendMessage(),
+              )),
+              const SizedBox(width: 8),
+              SizedBox(height: 48, child: FilledButton(
+                onPressed: _sending ? null : _sendMessage,
+                child: _sending
+                    ? const SizedBox(width: 18, height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.send, size: 17),
+                        const SizedBox(width: 5),
+                        Text(tr('Tuma')),
+                      ]),
+              )),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 
 class TournamentInsightsPage extends StatefulWidget {
   const TournamentInsightsPage({
