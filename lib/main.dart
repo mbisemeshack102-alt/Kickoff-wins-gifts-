@@ -366,6 +366,11 @@ const Map<String, Map<String, String>> _appTranslations = {
 // screens can be localized without changing their business logic.
 const Map<String, Map<String, String>> _screenTranslations = {
   'en': {
+    "ANDIKA UJUMBE KWA WANACHAMA": "WRITE A MESSAGE TO MEMBERS",
+    "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Write an announcement, update or instructions for all members...",
+    "TUMA UJUMBE KWA MEMBA": "SEND MESSAGE TO MEMBERS",
+    "Andika ujumbe wenye maelezo ya kutosha.": "Please write a meaningful message.",
+    "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "Message sent to members of this tournament.",
     "WEKA MAPATO": "ADD INCOME",
     "BADILISHA MAPATO": "EDIT INCOME",
     "BADILISHA": "EDIT",
@@ -585,6 +590,11 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Password": "Password",
   },
   'fr': {
+    "ANDIKA UJUMBE KWA WANACHAMA": "ÉCRIRE AUX MEMBRES",
+    "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Rédigez une annonce, une information ou des instructions pour tous les membres...",
+    "TUMA UJUMBE KWA MEMBA": "ENVOYER AUX MEMBRES",
+    "Andika ujumbe wenye maelezo ya kutosha.": "Veuillez rédiger un message suffisamment détaillé.",
+    "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "Le message a été envoyé aux membres de ce tournoi.",
     "WEKA MAPATO": "AJOUTER UN REVENU",
     "BADILISHA MAPATO": "MODIFIER LE REVENU",
     "BADILISHA": "MODIFIER",
@@ -777,6 +787,11 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Password": "Mot de passe",
   },
   'ar': {
+    "ANDIKA UJUMBE KWA WANACHAMA": "اكتب رسالة للأعضاء",
+    "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "اكتب إعلانًا أو تحديثًا أو تعليمات لجميع الأعضاء...",
+    "TUMA UJUMBE KWA MEMBA": "إرسال رسالة للأعضاء",
+    "Andika ujumbe wenye maelezo ya kutosha.": "يرجى كتابة رسالة واضحة ومفصلة.",
+    "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "تم إرسال الرسالة إلى أعضاء هذه البطولة.",
     "WEKA MAPATO": "إضافة الإيرادات",
     "BADILISHA MAPATO": "تعديل الإيرادات",
     "BADILISHA": "تعديل",
@@ -1347,6 +1362,11 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.':'The Admin has approved you. Select Join / Open Match Room.',
   },
   'sw': {
+    "ANDIKA UJUMBE KWA WANACHAMA": "ANDIKA UJUMBE KWA WANACHAMA",
+    "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Andika tangazo, taarifa au maelekezo kwa wanachama wote...",
+    "TUMA UJUMBE KWA MEMBA": "TUMA UJUMBE KWA MEMBA",
+    "Andika ujumbe wenye maelezo ya kutosha.": "Andika ujumbe wenye maelezo ya kutosha.",
+    "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "Ujumbe umetumwa kwa wanachama wa mashindano haya.",
     "WEKA MAPATO": "WEKA MAPATO",
     "BADILISHA MAPATO": "BADILISHA MAPATO",
     "BADILISHA": "BADILISHA",
@@ -3462,7 +3482,8 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
       .eq('tournament_id', widget.tournamentId).eq('player_id', user.id).maybeSingle();
     final memberUpdates = await client.from('tournament_member_updates')
       .select('update_type,message,created_at')
-      .eq('tournament_id', widget.tournamentId).eq('player_id', user.id)
+      .eq('tournament_id', widget.tournamentId)
+      .or('player_id.eq.${user.id},player_id.is.null')
       .order('created_at', ascending: false).limit(30);
     if (registration == null && (memberUpdates as List).isEmpty) {
       throw Exception(tr('Taarifa hizi zinaonekana kwa memba aliyejiunga na mashindano haya pekee.'));
@@ -3563,7 +3584,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
             Text(tr('Hakuna ujumbe mpya wa Admin.')),
           ...((data['member_updates'] as List<Map<String, dynamic>>).map((u) => Card(
             child: ListTile(
-              leading: Icon(u['update_type'] == 'approved' ? Icons.check_circle : u['update_type'] == 'removed' ? Icons.person_remove : Icons.info_outline),
+              leading: Icon(u['update_type'] == 'approved' ? Icons.check_circle : u['update_type'] == 'removed' ? Icons.person_remove : Icons.campaign_outlined),
               title: Text(u['update_type'] == 'approved'
                 ? tr('Admin amekuruhusu kuendelea na mashindano.')
                 : u['update_type'] == 'removed'
@@ -6193,6 +6214,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   final title = TextEditingController();
   final description = TextEditingController();
   final amount = TextEditingController();
+  final memberMessage = TextEditingController();
   String accountType = 'mobile_money';
   String entryType = 'budget';
   String currency = 'TZS';
@@ -6205,7 +6227,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   @override
   void dispose() {
     fee.dispose(); provider.dispose(); holder.dispose(); account.dispose(); phone.dispose();
-    title.dispose(); description.dispose(); amount.dispose(); super.dispose();
+    title.dispose(); description.dispose(); amount.dispose(); memberMessage.dispose(); super.dispose();
   }
 
   Future<void> _load() async {
@@ -6284,6 +6306,26 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         'is_active': true,
       }, onConflict: 'admin_user_id,payment_type,provider_name,account_number');
       _message('Namba ya malipo imehifadhiwa.');
+    });
+  }
+
+  Future<void> _sendMemberMessage() async {
+    final message = memberMessage.text.trim();
+    if (message.length < 3) {
+      _message('Andika ujumbe wenye maelezo ya kutosha.');
+      return;
+    }
+    await _run(() async {
+      final c = Supabase.instance.client;
+      await c.from('tournament_member_updates').insert({
+        'tournament_id': widget.tournamentId,
+        'player_id': null,
+        'update_type': 'notice',
+        'message': message,
+        'created_by': c.auth.currentUser!.id,
+      });
+      memberMessage.clear();
+      _message('Ujumbe umetumwa kwa wanachama wa mashindano haya.');
     });
   }
 
@@ -6391,6 +6433,23 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     return Scaffold(appBar: AppBar(title: Text(tr('USIMAMIZI WA MASHINDANO • ADMIN'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('UJUMBE WA ADMIN KWA MEMBA'), style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            TextField(controller: memberMessage, minLines: 3, maxLines: 6,
+              decoration: InputDecoration(
+                labelText: tr('ANDIKA UJUMBE KWA WANACHAMA'),
+                hintText: tr('Andika tangazo, taarifa au maelekezo kwa wanachama wote...'),
+                border: const OutlineInputBorder())),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              onPressed: saving ? null : _sendMemberMessage,
+              icon: const Icon(Icons.send),
+              label: Text(tr('TUMA UJUMBE KWA MEMBA')),
+            ),
+          ],
+        ))),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('BEI YA KUINGIA'), style: Theme.of(context).textTheme.titleMedium),
           _field(fee, 'Bei ya kuingia (TZS)', numeric: true),
