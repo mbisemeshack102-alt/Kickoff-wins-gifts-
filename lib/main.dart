@@ -366,6 +366,9 @@ const Map<String, Map<String, String>> _appTranslations = {
 // screens can be localized without changing their business logic.
 const Map<String, Map<String, String>> _screenTranslations = {
   'en': {
+    "Password / PIN ya Admin": "Admin password / PIN",
+    "THIBITISHA PASSWORD YA ADMIN": "VERIFY ADMIN PASSWORD",
+    "THIBITISHA": "VERIFY",
     "ANDIKA UJUMBE KWA WANACHAMA": "WRITE A MESSAGE TO MEMBERS",
     "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Write an announcement, update or instructions for all members...",
     "TUMA UJUMBE KWA MEMBA": "SEND MESSAGE TO MEMBERS",
