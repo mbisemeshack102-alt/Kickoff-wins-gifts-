@@ -112,6 +112,9 @@ final ValueNotifier<String> appLanguage = ValueNotifier<String>('en');
 
 const Map<String, Map<String, String>> _appTranslations = {
   'en': {
+    "Admin amekuruhusu kuendelea na mashindano.": "The Admin has approved you to continue in this tournament.",
+    "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "The Admin has removed you or rejected your participation request. Contact the Admin if you need clarification.",
+
     "MATOKEO NA MAPATO": "RESULTS & INCOME",
     "WEKA MATOKEO": "ENTER RESULTS",
     "MAPATO HALISI YALIYOTHIBITISHWA": "CONFIRMED ACTUAL INCOME",
@@ -151,6 +154,9 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: waiting for Publishable Key',
   },
   'sw': {
+    "Admin amekuruhusu kuendelea na mashindano.": "Admin amekuruhusu kuendelea na mashindano.",
+    "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.",
+
     "USIMAMIZI WA MASHINDANO • ADMIN": "USIMAMIZI WA MASHINDANO • ADMIN",
     "BEI YA KUINGIA": "BEI YA KUINGIA",
     "NAMBA YA MALIPO YA ADMIN": "NAMBA YA MALIPO YA ADMIN",
@@ -217,6 +223,9 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: inasubiri Publishable Key',
   },
   'fr': {
+    "Admin amekuruhusu kuendelea na mashindano.": "L’administrateur vous autorise à continuer dans ce tournoi.",
+    "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "L’administrateur vous a retiré du tournoi ou a refusé votre demande. Contactez-le pour plus de précisions.",
+
     "USIMAMIZI WA MASHINDANO • ADMIN": "GESTION DU TOURNOI • ADMIN",
     "BEI YA KUINGIA": "FRAIS D’INSCRIPTION",
     "NAMBA YA MALIPO YA ADMIN": "NUMÉRO DE PAIEMENT ADMIN",
@@ -283,6 +292,9 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase : clé publique en attente',
   },
   'ar': {
+    "Admin amekuruhusu kuendelea na mashindano.": "وافق المسؤول على استمرارك في هذه البطولة.",
+    "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "أزالك المسؤول من البطولة أو رفض طلب مشاركتك. تواصل مع المسؤول لمزيد من التوضيح.",
+
     "USIMAMIZI WA MASHINDANO • ADMIN": "إدارة البطولة • المسؤول",
     "BEI YA KUINGIA": "رسوم الدخول",
     "NAMBA YA MALIPO YA ADMIN": "رقم دفع المسؤول",
@@ -3512,7 +3524,11 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
           ...((data['member_updates'] as List<Map<String, dynamic>>).map((u) => Card(
             child: ListTile(
               leading: Icon(u['update_type'] == 'approved' ? Icons.check_circle : u['update_type'] == 'removed' ? Icons.person_remove : Icons.info_outline),
-              title: Text(u['message']?.toString() ?? ''),
+              title: Text(u['update_type'] == 'approved'
+                ? tr('Admin amekuruhusu kuendelea na mashindano.')
+                : u['update_type'] == 'removed'
+                  ? tr('Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.')
+                  : (u['message']?.toString() ?? '')),
               subtitle: Text(u['created_at']?.toString() ?? ''),
             ),
           ))),
@@ -3527,7 +3543,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
                 entry['entry_type'] == 'prize' ? Icons.emoji_events : Icons.account_balance_wallet),
               title: Text(entry['title']?.toString() ?? ''),
               subtitle: Text((entry['description']?.toString() ?? '') + '\n' +
-                (entry['entry_type']?.toString() ?? '').toUpperCase() + ' • ' +
+                tr(entry['entry_type'] == 'budget' ? 'Bajeti' : entry['entry_type'] == 'income' ? 'Mapato' : entry['entry_type'] == 'expense' ? 'Matumizi' : 'Zawadi') + ' • ' +
                 (entry['created_at']?.toString() ?? '')),
               trailing: Text((entry['amount']?.toString() ?? '0') + ' ' + (entry['currency_code']?.toString() ?? 'TZS')),
             ),
