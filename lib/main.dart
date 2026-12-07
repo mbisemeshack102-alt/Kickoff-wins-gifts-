@@ -5642,9 +5642,9 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
               style: TextStyle(color: Colors.white70)),
           ]))),
         const SizedBox(height: 14),
-        TournamentLiveChat(tournamentId: widget.tournamentId),
-        const SizedBox(height: 12),
         TournamentVoiceChat(tournamentId: widget.tournamentId),
+        const SizedBox(height: 12),
+        TournamentLiveChat(tournamentId: widget.tournamentId),
         const SizedBox(height: 18),
         Row(children: [
           const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
@@ -5875,8 +5875,8 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
                   onPressed: _connecting ? null : _joinVoice,
                   icon: _connecting
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.headset_mic),
-                  label: Text(_connecting ? tr('Unaunganisha...') : tr('Jiunge na mazungumzo ya sauti')),
+                      : const Icon(Icons.mic, size: 22),
+                  label: Text(_connecting ? tr('Unaunganisha...') : tr('Washa kipaza sauti')),
                 ),
               ),
             ] else ...[
