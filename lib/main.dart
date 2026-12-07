@@ -5631,7 +5631,7 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
   void initState() {
     super.initState();
     _channel = Supabase.instance.client
-        .channel('tournament-chat-\${widget.tournamentId}')
+        .channel('tournament-chat-${widget.tournamentId}')
         .onPostgresChanges(
           event: PostgresChangeEvent.insert,
           schema: 'public',
@@ -5727,7 +5727,7 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('\${tr('Ujumbe haujatumwa')}: $error')),
+          SnackBar(content: Text('${tr('Ujumbe haujatumwa')}: $error')),
         );
       }
     } finally {
@@ -5738,7 +5738,7 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
   String _timeLabel(dynamic value) {
     final date = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
     if (date == null) return '';
-    return '\${date.hour.toString().padLeft(2, '0')}:\${date.minute.toString().padLeft(2, '0')}';
+    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -5782,7 +5782,7 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : _loadError != null
-                      ? Center(child: Text('\${tr('Imeshindikana kupakia chat')}: $_loadError'))
+                      ? Center(child: Text('${tr('Imeshindikana kupakia chat')}: $_loadError'))
                       : _messages.isEmpty
                           ? Center(child: Text(tr('Bado hakuna ujumbe. Anza mazungumzo!'),
                               textAlign: TextAlign.center))
@@ -5794,7 +5794,7 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
                                 final senderId = message['sender_id']?.toString() ?? '';
                                 final mine = senderId == currentUserId;
                                 final sender = mine ? tr('Wewe') :
-                                  '\${tr('Mshiriki')} \${senderId.length >= 6 ? senderId.substring(0, 6) : senderId}';
+                                  '${tr('Mshiriki')} ${senderId.length >= 6 ? senderId.substring(0, 6) : senderId}';
                                 return Align(
                                   alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
                                   child: Container(
