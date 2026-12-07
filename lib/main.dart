@@ -3408,7 +3408,13 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
     if (user == null) throw Exception(tr('Ingia kwenye akaunti kwanza.'));
     final registration = await client.from('tournament_registrations').select('id')
       .eq('tournament_id', widget.tournamentId).eq('player_id', user.id).maybeSingle();
-    if (registration == null) throw Exception(tr('Taarifa hizi zinaonekana kwa memba aliyejiunga na mashindano haya pekee.'));
+    final memberUpdates = await client.from('tournament_member_updates')
+      .select('update_type,message,created_at')
+      .eq('tournament_id', widget.tournamentId).eq('player_id', user.id)
+      .order('created_at', ascending: false).limit(30);
+    if (registration == null && (memberUpdates as List).isEmpty) {
+      throw Exception(tr('Taarifa hizi zinaonekana kwa memba aliyejiunga na mashindano haya pekee.'));
+    }
 
     final tournament = await client.from('tournaments').select('created_by,group_id,entry_fee_tzs')
       .eq('id', widget.tournamentId).single();
@@ -3417,14 +3423,10 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
       .eq('tournament_id', widget.tournamentId).order('created_at');
     final registrations = await client.from('tournament_registrations').select('id')
       .eq('tournament_id', widget.tournamentId);
-    final financialRows = await client.from('tournament_financial_entries')
-      .select('entry_type,title,description,amount,currency_code,created_at')
-      .eq('tournament_id', widget.tournamentId).order('created_at', ascending: false);
-    final memberUpdates = await client.from('tournament_member_updates')
-      .select('update_type,message,created_at')
-      .eq('tournament_id', widget.tournamentId)
-      .or('player_id.eq.${user.id},player_id.is.null')
-      .order('created_at', ascending: false).limit(30);
+    final financialRows = registration == null ? <Map<String, dynamic>>[] :
+      List<Map<String, dynamic>>.from(await client.from('tournament_financial_entries')
+        .select('entry_type,title,description,amount,currency_code,created_at')
+        .eq('tournament_id', widget.tournamentId).order('created_at', ascending: false));
 
     final adminIds = <String>{};
     final creatorId = tournament['created_by']?.toString();
