@@ -151,6 +151,33 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: waiting for Publishable Key',
   },
   'sw': {
+    "USIMAMIZI WA MASHINDANO • ADMIN": "USIMAMIZI WA MASHINDANO • ADMIN",
+    "BEI YA KUINGIA": "BEI YA KUINGIA",
+    "NAMBA YA MALIPO YA ADMIN": "NAMBA YA MALIPO YA ADMIN",
+    "BAJETI, MAPATO NA MATUMIZI": "BAJETI, MAPATO NA MATUMIZI",
+    "UJUMBE WA ADMIN KWA MEMBA": "UJUMBE WA ADMIN KWA MEMBA",
+    "HIFADHI BEI": "HIFADHI BEI",
+    "HIFADHI NAMBA YA MALIPO": "HIFADHI NAMBA YA MALIPO",
+    "HIFADHI NA ONYESHA KWA MEMBA": "HIFADHI NA ONYESHA KWA MEMBA",
+    "APPROVE / ONDOA WASHIRIKI • ADMIN": "IDHINISHA / ONDOA WASHIRIKI • ADMIN",
+    "FUTA POINTI / MATOKEO": "FUTA POINTI / MATOKEO",
+    "Una uhakika unataka kufuta matokeo haya?": "Una uhakika unataka kufuta matokeo haya?",
+    "Admin bado hajaweka taarifa za bajeti au mapato.": "Admin bado hajaweka taarifa za bajeti au mapato.",
+    "Hakuna ujumbe mpya wa Admin.": "Hakuna ujumbe mpya wa Admin.",
+    "Mtoa huduma (M-Pesa/Airtel Money/Tigo Pesa/Benki)": "Mtoa huduma (M-Pesa/Airtel Money/Tigo Pesa/Benki)",
+    "Jina la mmiliki wa akaunti": "Jina la mmiliki wa akaunti",
+    "Namba ya malipo / akaunti": "Namba ya malipo / akaunti",
+    "Namba ya simu (hiari)": "Namba ya simu (hiari)",
+    "Bei ya kuingia (TZS)": "Bei ya kuingia (TZS)",
+    "Jina / kichwa cha taarifa": "Jina / kichwa cha taarifa",
+    "Maelezo ya ziada (hiari)": "Maelezo ya ziada (hiari)",
+    "Aina ya taarifa": "Aina ya taarifa",
+    "Aina ya akaunti": "Aina ya akaunti",
+    "Sarafu": "Sarafu",
+    "Bajeti": "Bajeti", "Mapato": "Mapato", "Matumizi": "Matumizi", "Zawadi": "Zawadi",
+    "Malipo ya simu": "Malipo ya simu", "Benki": "Benki",
+    "Huna ruhusa ya kusimamia mashindano haya.": "Huna ruhusa ya kusimamia mashindano haya.",
+
     "MATOKEO NA MAPATO": "MATOKEO NA MAPATO",
     "WEKA MATOKEO": "WEKA MATOKEO",
     "MAPATO HALISI YALIYOTHIBITISHWA": "MAPATO HALISI YALIYOTHIBITISHWA",
@@ -190,6 +217,33 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: inasubiri Publishable Key',
   },
   'fr': {
+    "USIMAMIZI WA MASHINDANO • ADMIN": "GESTION DU TOURNOI • ADMIN",
+    "BEI YA KUINGIA": "FRAIS D’INSCRIPTION",
+    "NAMBA YA MALIPO YA ADMIN": "NUMÉRO DE PAIEMENT ADMIN",
+    "BAJETI, MAPATO NA MATUMIZI": "BUDGET, REVENUS ET DÉPENSES",
+    "UJUMBE WA ADMIN KWA MEMBA": "MESSAGES DE L’ADMIN AUX MEMBRES",
+    "HIFADHI BEI": "ENREGISTRER LE TARIF",
+    "HIFADHI NAMBA YA MALIPO": "ENREGISTRER LE PAIEMENT",
+    "HIFADHI NA ONYESHA KWA MEMBA": "ENREGISTRER ET AFFICHER AUX MEMBRES",
+    "APPROVE / ONDOA WASHIRIKI • ADMIN": "APPROUVER / RETIRER DES JOUEURS • ADMIN",
+    "FUTA POINTI / MATOKEO": "SUPPRIMER LES POINTS / RÉSULTATS",
+    "Una uhakika unataka kufuta matokeo haya?": "Voulez-vous vraiment supprimer ces résultats ?",
+    "Admin bado hajaweka taarifa za bajeti au mapato.": "L’admin n’a pas encore ajouté de budget ni de revenus.",
+    "Hakuna ujumbe mpya wa Admin.": "Aucun nouveau message de l’admin.",
+    "Mtoa huduma (M-Pesa/Airtel Money/Tigo Pesa/Benki)": "Fournisseur (M-Pesa/Airtel Money/Tigo Pesa/Banque)",
+    "Jina la mmiliki wa akaunti": "Nom du titulaire du compte",
+    "Namba ya malipo / akaunti": "Numéro de paiement / compte",
+    "Namba ya simu (hiari)": "Numéro de téléphone (facultatif)",
+    "Bei ya kuingia (TZS)": "Frais d’inscription (TZS)",
+    "Jina / kichwa cha taarifa": "Titre de l’entrée",
+    "Maelezo ya ziada (hiari)": "Détails supplémentaires (facultatif)",
+    "Aina ya taarifa": "Type d’entrée",
+    "Aina ya akaunti": "Type de compte",
+    "Sarafu": "Devise",
+    "Bajeti": "Budget", "Mapato": "Revenus", "Matumizi": "Dépenses", "Zawadi": "Prix",
+    "Malipo ya simu": "Paiement mobile", "Benki": "Banque",
+    "Huna ruhusa ya kusimamia mashindano haya.": "Vous n’êtes pas autorisé à gérer ce tournoi.",
+
     "MATOKEO NA MAPATO": "RÉSULTATS ET REVENUS",
     "WEKA MATOKEO": "SAISIR LES RÉSULTATS",
     "MAPATO HALISI YALIYOTHIBITISHWA": "REVENUS RÉELLEMENT CONFIRMÉS",
@@ -229,6 +283,33 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase : clé publique en attente',
   },
   'ar': {
+    "USIMAMIZI WA MASHINDANO • ADMIN": "إدارة البطولة • المسؤول",
+    "BEI YA KUINGIA": "رسوم الدخول",
+    "NAMBA YA MALIPO YA ADMIN": "رقم دفع المسؤول",
+    "BAJETI, MAPATO NA MATUMIZI": "الميزانية والإيرادات والمصروفات",
+    "UJUMBE WA ADMIN KWA MEMBA": "رسائل المسؤول للأعضاء",
+    "HIFADHI BEI": "حفظ السعر",
+    "HIFADHI NAMBA YA MALIPO": "حفظ بيانات الدفع",
+    "HIFADHI NA ONYESHA KWA MEMBA": "حفظ وعرض للأعضاء",
+    "APPROVE / ONDOA WASHIRIKI • ADMIN": "الموافقة / إزالة اللاعبين • المسؤول",
+    "FUTA POINTI / MATOKEO": "حذف النقاط / النتائج",
+    "Una uhakika unataka kufuta matokeo haya?": "هل أنت متأكد أنك تريد حذف هذه النتائج؟",
+    "Admin bado hajaweka taarifa za bajeti au mapato.": "لم يضف المسؤول بيانات الميزانية أو الإيرادات بعد.",
+    "Hakuna ujumbe mpya wa Admin.": "لا توجد رسائل جديدة من المسؤول.",
+    "Mtoa huduma (M-Pesa/Airtel Money/Tigo Pesa/Benki)": "مزود الخدمة (M-Pesa/Airtel Money/Tigo Pesa/البنك)",
+    "Jina la mmiliki wa akaunti": "اسم صاحب الحساب",
+    "Namba ya malipo / akaunti": "رقم الدفع / الحساب",
+    "Namba ya simu (hiari)": "رقم الهاتف (اختياري)",
+    "Bei ya kuingia (TZS)": "رسوم الدخول (TZS)",
+    "Jina / kichwa cha taarifa": "عنوان السجل",
+    "Maelezo ya ziada (hiari)": "تفاصيل إضافية (اختياري)",
+    "Aina ya taarifa": "نوع السجل",
+    "Aina ya akaunti": "نوع الحساب",
+    "Sarafu": "العملة",
+    "Bajeti": "الميزانية", "Mapato": "الإيرادات", "Matumizi": "المصروفات", "Zawadi": "الجائزة",
+    "Malipo ya simu": "الدفع عبر الهاتف", "Benki": "البنك",
+    "Huna ruhusa ya kusimamia mashindano haya.": "ليس لديك إذن لإدارة هذه البطولة.",
+
     "MATOKEO NA MAPATO": "النتائج والإيرادات",
     "WEKA MATOKEO": "إدخال النتائج",
     "MAPATO HALISI YALIYOTHIBITISHWA": "الإيرادات الفعلية المؤكدة",
@@ -273,6 +354,33 @@ const Map<String, Map<String, String>> _appTranslations = {
 // screens can be localized without changing their business logic.
 const Map<String, Map<String, String>> _screenTranslations = {
   'en': {
+    "USIMAMIZI WA MASHINDANO • ADMIN": "TOURNAMENT MANAGEMENT • ADMIN",
+    "BEI YA KUINGIA": "ENTRY PRICE",
+    "NAMBA YA MALIPO YA ADMIN": "ADMIN PAYMENT NUMBER",
+    "BAJETI, MAPATO NA MATUMIZI": "BUDGET, INCOME AND EXPENSES",
+    "UJUMBE WA ADMIN KWA MEMBA": "ADMIN MESSAGES TO MEMBERS",
+    "HIFADHI BEI": "SAVE ENTRY PRICE",
+    "HIFADHI NAMBA YA MALIPO": "SAVE PAYMENT DETAILS",
+    "HIFADHI NA ONYESHA KWA MEMBA": "SAVE AND SHOW TO MEMBERS",
+    "APPROVE / ONDOA WASHIRIKI • ADMIN": "APPROVE / REMOVE PLAYERS • ADMIN",
+    "FUTA POINTI / MATOKEO": "DELETE POINTS / RESULTS",
+    "Una uhakika unataka kufuta matokeo haya?": "Are you sure you want to delete these results?",
+    "Admin bado hajaweka taarifa za bajeti au mapato.": "The Admin has not added budget or income details yet.",
+    "Hakuna ujumbe mpya wa Admin.": "There are no new Admin messages.",
+    "Mtoa huduma (M-Pesa/Airtel Money/Tigo Pesa/Benki)": "Provider (M-Pesa/Airtel Money/Tigo Pesa/Bank)",
+    "Jina la mmiliki wa akaunti": "Account holder name",
+    "Namba ya malipo / akaunti": "Payment / account number",
+    "Namba ya simu (hiari)": "Phone number (optional)",
+    "Bei ya kuingia (TZS)": "Entry price (TZS)",
+    "Jina / kichwa cha taarifa": "Entry title",
+    "Maelezo ya ziada (hiari)": "Additional details (optional)",
+    "Aina ya taarifa": "Entry type",
+    "Aina ya akaunti": "Account type",
+    "Sarafu": "Currency",
+    "Bajeti": "Budget", "Mapato": "Income", "Matumizi": "Expenses", "Zawadi": "Prize",
+    "Malipo ya simu": "Mobile money", "Benki": "Bank",
+    "Huna ruhusa ya kusimamia mashindano haya.": "You are not authorized to manage this tournament.",
+
     "Weka password mpya": "Enter new password",
     "Hifadhi password": "Save password",
     "Ujumbe umenakiliwa.": "Message copied.",
@@ -3172,6 +3280,19 @@ class _TournamentsPageState extends State<TournamentsPage> {
                               adminGroupIds.contains(item['group_id']?.toString())) ...[
                             SizedBox(
                               width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (_) => AdminTournamentFinancePage(
+                                    tournamentId: item['id'].toString(),
+                                    tournamentTitle: item['title']?.toString() ?? 'Mashindano',
+                                  ),
+                                )),
+                                icon: const Icon(Icons.tune),
+                                label: Text(tr('USIMAMIZI WA MASHINDANO • ADMIN')),
+                              ),
+                            ),
+                            SizedBox(
+                              width: double.infinity,
                               child: FilledButton.icon(
                                 onPressed: () => Navigator.of(context).push(
                                   MaterialPageRoute(builder: (_) => AdminTournamentVerificationsPage(
@@ -3296,6 +3417,14 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
       .eq('tournament_id', widget.tournamentId).order('created_at');
     final registrations = await client.from('tournament_registrations').select('id')
       .eq('tournament_id', widget.tournamentId);
+    final financialRows = await client.from('tournament_financial_entries')
+      .select('entry_type,title,description,amount,currency_code,created_at')
+      .eq('tournament_id', widget.tournamentId).order('created_at', ascending: false);
+    final memberUpdates = await client.from('tournament_member_updates')
+      .select('update_type,message,created_at')
+      .eq('tournament_id', widget.tournamentId)
+      .or('player_id.eq.${user.id},player_id.is.null')
+      .order('created_at', ascending: false).limit(30);
 
     final adminIds = <String>{};
     final creatorId = tournament['created_by']?.toString();
@@ -3336,6 +3465,8 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
       'estimated_collection': fee * registrations.length,
       'prizes': prizeList, 'prize_total': prizeTotal,
       'accounts': accounts, 'payouts': payouts,
+      'financial_entries': List<Map<String, dynamic>>.from(financialRows),
+      'member_updates': List<Map<String, dynamic>>.from(memberUpdates),
     };
   }
 
@@ -3372,6 +3503,33 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
           _tile(tr('Washiriki waliosajiliwa'), data['registration_count'].toString(), Icons.groups_outlined),
           _tile(tr('Makusanyo yanayotarajiwa (kadirio)'), _money(data['estimated_collection']), Icons.account_balance_wallet_outlined),
           _tile(tr('Jumla ya zawadi zilizotengwa'), _money(data['prize_total']), Icons.emoji_events_outlined),
+          const SizedBox(height: 16),
+          Text(tr('UJUMBE WA ADMIN KWA MEMBA'), style: Theme.of(context).textTheme.titleMedium),
+          if ((data['member_updates'] as List<Map<String, dynamic>>).isEmpty)
+            Text(tr('Hakuna ujumbe mpya wa Admin.')),
+          ...((data['member_updates'] as List<Map<String, dynamic>>).map((u) => Card(
+            child: ListTile(
+              leading: Icon(u['update_type'] == 'approved' ? Icons.check_circle : u['update_type'] == 'removed' ? Icons.person_remove : Icons.info_outline),
+              title: Text(u['message']?.toString() ?? ''),
+              subtitle: Text(u['created_at']?.toString() ?? ''),
+            ),
+          ))),
+          const SizedBox(height: 16),
+          Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
+          if ((data['financial_entries'] as List<Map<String, dynamic>>).isEmpty)
+            Text(tr('Admin bado hajaweka taarifa za bajeti au mapato.')),
+          ...((data['financial_entries'] as List<Map<String, dynamic>>).map((entry) => Card(
+            child: ListTile(
+              leading: Icon(entry['entry_type'] == 'income' ? Icons.trending_up :
+                entry['entry_type'] == 'expense' ? Icons.trending_down :
+                entry['entry_type'] == 'prize' ? Icons.emoji_events : Icons.account_balance_wallet),
+              title: Text(entry['title']?.toString() ?? ''),
+              subtitle: Text((entry['description']?.toString() ?? '') + '\n' +
+                (entry['entry_type']?.toString() ?? '').toUpperCase() + ' • ' +
+                (entry['created_at']?.toString() ?? '')),
+              trailing: Text((entry['amount']?.toString() ?? '0') + ' ' + (entry['currency_code']?.toString() ?? 'TZS')),
+            ),
+          ))),
           const SizedBox(height: 16),
           Text(tr('AKAUNTI YA MALIPO YA ADMIN'), style: Theme.of(context).textTheme.titleMedium),
           if (accounts.isEmpty) Text(tr('Admin bado hajaweka akaunti ya malipo.')),
@@ -5957,6 +6115,210 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
 }
 
 
+
+class AdminTournamentFinancePage extends StatefulWidget {
+  const AdminTournamentFinancePage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<AdminTournamentFinancePage> createState() => _AdminTournamentFinancePageState();
+}
+
+class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage> {
+  bool loading = true, allowed = false, saving = false;
+  String? groupId;
+  final fee = TextEditingController();
+  final provider = TextEditingController();
+  final holder = TextEditingController();
+  final account = TextEditingController();
+  final phone = TextEditingController();
+  final title = TextEditingController();
+  final description = TextEditingController();
+  final amount = TextEditingController();
+  String accountType = 'mobile_money';
+  String entryType = 'budget';
+  String currency = 'TZS';
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  @override
+  void dispose() {
+    fee.dispose(); provider.dispose(); holder.dispose(); account.dispose(); phone.dispose();
+    title.dispose(); description.dispose(); amount.dispose(); super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final c = Supabase.instance.client;
+      final u = c.auth.currentUser;
+      final t = await c.from('tournaments').select('created_by,group_id,entry_fee_tzs')
+        .eq('id', widget.tournamentId).single();
+      groupId = t['group_id']?.toString();
+      final creator = t['created_by']?.toString() == u?.id;
+      var admin = creator;
+      if (!admin && groupId != null && u != null) {
+        final row = await c.from('group_members').select('id').eq('group_id', groupId!)
+          .eq('user_id', u.id).inFilter('role', ['owner','admin']).maybeSingle();
+        admin = row != null;
+      }
+      if (admin && groupId != null && groupId!.isNotEmpty) {
+        final pin = TextEditingController();
+        final ok = await showDialog<bool>(context: context, barrierDismissible: false,
+          builder: (ctx) => AlertDialog(
+            title: const Text('THIBITISHA PASSWORD YA ADMIN'),
+            content: TextField(controller: pin, obscureText: true,
+              decoration: InputDecoration(labelText: tr('Password / PIN ya Admin'))),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+              FilledButton(onPressed: () async {
+                try {
+                  final v = await c.rpc('verify_group_admin_pin',
+                    params: {'p_group_id': groupId, 'p_pin': pin.text.trim()});
+                  if (ctx.mounted) Navigator.pop(ctx, v == true);
+                } catch (_) { if (ctx.mounted) Navigator.pop(ctx, false); }
+              }, child: const Text('THIBITISHA')),
+            ]));
+        pin.dispose();
+        allowed = ok == true;
+      } else { allowed = admin; }
+      fee.text = (t['entry_fee_tzs'] ?? 0).toString();
+      if (allowed) {
+        final existing = await c.from('tournament_admin_payment_accounts')
+          .select('payment_type,provider_name,account_holder,account_number,phone_number')
+          .eq('admin_user_id', u!.id).eq('is_active', true).limit(1).maybeSingle();
+        if (existing != null) {
+          accountType = existing['payment_type']?.toString() ?? 'mobile_money';
+          provider.text = existing['provider_name']?.toString() ?? '';
+          holder.text = existing['account_holder']?.toString() ?? '';
+          account.text = existing['account_number']?.toString() ?? '';
+          phone.text = existing['phone_number']?.toString() ?? '';
+        }
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana: $e')));
+    } finally { if (mounted) setState(() => loading = false); }
+  }
+
+  Future<void> _saveFee() async {
+    final n = int.tryParse(fee.text.trim());
+    if (n == null || n < 0) { _message('Weka bei sahihi.'); return; }
+    await _run(() async {
+      await Supabase.instance.client.from('tournaments')
+        .update({'entry_fee_tzs': n}).eq('id', widget.tournamentId);
+      _message('Bei ya kuingia imehifadhiwa.');
+    });
+  }
+
+  Future<void> _saveAccount() async {
+    if (provider.text.trim().length < 2 || holder.text.trim().length < 2 ||
+        account.text.trim().length < 4) { _message('Jaza jina la mtoa huduma, jina la mmiliki na namba sahihi.'); return; }
+    await _run(() async {
+      final c = Supabase.instance.client;
+      final u = c.auth.currentUser!;
+      await c.from('tournament_admin_payment_accounts').upsert({
+        'admin_user_id': u.id, 'payment_type': accountType,
+        'provider_name': provider.text.trim(), 'account_holder': holder.text.trim(),
+        'account_number': account.text.trim(), 'phone_number': phone.text.trim(),
+        'is_active': true,
+      }, onConflict: 'admin_user_id,payment_type,provider_name,account_number');
+      _message('Namba ya malipo imehifadhiwa.');
+    });
+  }
+
+  Future<void> _addFinanceEntry() async {
+    final n = double.tryParse(amount.text.trim());
+    if (title.text.trim().length < 2 || n == null || n < 0) {
+      _message('Weka jina na kiasi sahihi.'); return;
+    }
+    await _run(() async {
+      await Supabase.instance.client.from('tournament_financial_entries').insert({
+        'tournament_id': widget.tournamentId, 'entry_type': entryType,
+        'title': title.text.trim(), 'description': description.text.trim(),
+        'amount': n, 'currency_code': currency,
+        'created_by': Supabase.instance.client.auth.currentUser!.id,
+      });
+      title.clear(); description.clear(); amount.clear();
+      _message('Taarifa ya fedha imechapishwa kwa wanachama.');
+    });
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (!allowed || saving) return;
+    setState(() => saving = true);
+    try { await action(); }
+    catch (e) { _message('Imeshindikana kuhifadhi: $e'); }
+    finally { if (mounted) setState(() => saving = false); }
+  }
+
+  void _message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  Widget _field(TextEditingController c, String label, {bool numeric = false}) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: TextField(controller: c, keyboardType: numeric ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
+      decoration: InputDecoration(labelText: tr(label), border: const OutlineInputBorder())),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (!allowed) return Scaffold(appBar: AppBar(title: const Text('ADMIN DASHBOARD')),
+      body: Center(child: Text(tr('Huna ruhusa ya kusimamia mashindano haya.'))));
+    return Scaffold(appBar: AppBar(title: Text(tr('USIMAMIZI WA MASHINDANO • ADMIN'))),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('BEI YA KUINGIA'), style: Theme.of(context).textTheme.titleMedium),
+          _field(fee, 'Bei ya kuingia (TZS)', numeric: true),
+          FilledButton(onPressed: saving ? null : _saveFee, child: Text(tr('HIFADHI BEI'))),
+        ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('NAMBA YA MALIPO YA ADMIN'), style: Theme.of(context).textTheme.titleMedium),
+          DropdownButtonFormField<String>(value: accountType, decoration: InputDecoration(labelText: tr('Aina ya akaunti')),
+            items: [DropdownMenuItem(value: 'mobile_money', child: Text(tr('Malipo ya simu'))),
+              DropdownMenuItem(value: 'bank', child: Text(tr('Benki')))],
+            onChanged: (v) => setState(() => accountType = v ?? 'mobile_money')),
+          const SizedBox(height: 10),
+          _field(provider, 'Mtoa huduma (M-Pesa/Airtel Money/Tigo Pesa/Benki)'),
+          _field(holder, 'Jina la mmiliki wa akaunti'),
+          _field(account, 'Namba ya malipo / akaunti'),
+          _field(phone, 'Namba ya simu (hiari)', numeric: true),
+          FilledButton(onPressed: saving ? null : _saveAccount, child: Text(tr('HIFADHI NAMBA YA MALIPO'))),
+        ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
+          DropdownButtonFormField<String>(value: entryType, decoration: InputDecoration(labelText: tr('Aina ya taarifa')),
+            items: [
+              DropdownMenuItem(value: 'budget', child: Text(tr('Bajeti'))),
+              DropdownMenuItem(value: 'income', child: Text(tr('Mapato'))),
+              DropdownMenuItem(value: 'expense', child: Text(tr('Matumizi'))),
+              DropdownMenuItem(value: 'prize', child: Text(tr('Zawadi'))),
+            ], onChanged: (v) => setState(() => entryType = v ?? 'budget')),
+          const SizedBox(height: 10),
+          _field(title, 'Jina / kichwa cha taarifa'),
+          _field(description, 'Maelezo ya ziada (hiari)'),
+          _field(amount, 'Kiasi', numeric: true),
+          DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: tr('Sarafu')),
+            items: const [DropdownMenuItem(value: 'TZS', child: Text('TZS')),
+              DropdownMenuItem(value: 'USD', child: Text('USD')),
+              DropdownMenuItem(value: 'KSH', child: Text('KSH'))],
+            onChanged: (v) => setState(() => currency = v ?? 'TZS')),
+          const SizedBox(height: 10),
+          FilledButton.icon(onPressed: saving ? null : _addFinanceEntry,
+            icon: const Icon(Icons.publish), label: Text(tr('HIFADHI NA ONYESHA KWA MEMBA'))),
+        ]))),
+        OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => AdminTournamentPrizesPage(tournamentId: widget.tournamentId, tournamentTitle: widget.tournamentTitle)),
+          ), icon: const Icon(Icons.emoji_events), label: Text(tr('USIMAMIZI WA ZAWADI • ADMIN'))),
+        OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => AdminTournamentVerificationsPage(tournamentId: widget.tournamentId, tournamentTitle: widget.tournamentTitle)),
+          ), icon: const Icon(Icons.verified_user), label: Text(tr('APPROVE / ONDOA WASHIRIKI • ADMIN'))),
+      ]));
+  }
+}
+
 class TournamentGameResultsPage extends StatefulWidget {
   const TournamentGameResultsPage({super.key, required this.tournamentId, required this.tournamentTitle});
   final String tournamentId;
@@ -6081,7 +6443,30 @@ class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
         subtitle: Text(r['result_type'] == 'football'
           ? (r['score_for'].toString() + ' - ' + r['score_against'].toString())
           : ('Kills: ' + r['kills'].toString() + ' • ' + tr('Pointi') + ': ' + r['points'].toString())),
-        trailing: Text(r['points'].toString() + ' PTS')))),
+        trailing: isAdmin && unlocked ? IconButton(
+          tooltip: tr('FUTA POINTI / MATOKEO'),
+          icon: const Icon(Icons.delete_outline, color: Colors.red),
+          onPressed: () async {
+            final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+              title: Text(tr('FUTA POINTI / MATOKEO')),
+              content: Text(tr('Una uhakika unataka kufuta matokeo haya?')),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Ghairi'))),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Futa'))),
+              ],
+            ));
+            if (confirm == true) {
+              try {
+                await Supabase.instance.client.from('tournament_game_results')
+                  .delete().eq('id', r['id']).eq('tournament_id', widget.tournamentId);
+                await refreshRows();
+                if (mounted) setState(() {});
+              } catch (e) {
+                if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kufuta: $e')));
+              }
+            }
+          },
+        ) : Text(r['points'].toString() + ' PTS')))),
       if (!isAdmin) Text(tr('Taarifa hizi ni za kuangalia tu; wanachama hawawezi kuzibadilisha.')),
     ]),
   );
