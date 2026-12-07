@@ -35,13 +35,30 @@ class Text extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => material.Text(
-        tr(data),
-        style: style,
-        textAlign: textAlign,
-        maxLines: maxLines,
-        overflow: overflow,
-      );
+  Widget build(BuildContext context) {
+    // Register this widget as a language-dependent descendant. This makes
+    // already-open pages and dialogs repaint immediately after language change.
+    _LanguageScope.of(context);
+    return material.Text(
+      tr(data),
+      style: style,
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+    );
+  }
+}
+
+class _LanguageScope extends InheritedNotifier<ValueNotifier<String>> {
+  const _LanguageScope({
+    required ValueNotifier<String> notifier,
+    required super.child,
+  }) : super(notifier: notifier);
+
+  static String of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_LanguageScope>();
+    return scope?.notifier?.value ?? appLanguage.value;
+  }
 }
 
 Future<void> main() async {
@@ -1689,9 +1706,11 @@ class KickOffWinsApp extends StatelessWidget {
       builder: (context, child) {
         if (_pendingPasswordRecovery) _openPasswordRecoveryDialog();
         // Keep Arabic right-to-left and preserve app-wide text selection.
-        return Directionality(
-          textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          child: SelectionArea(
+        return _LanguageScope(
+          notifier: appLanguage,
+          child: Directionality(
+            textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+            child: SelectionArea(
             contextMenuBuilder: (context, selectableRegionState) {
               final buttonItems = selectableRegionState.contextMenuButtonItems
                   .where((item) => item.type != ContextMenuButtonType.selectAll)
@@ -1707,7 +1726,8 @@ class KickOffWinsApp extends StatelessWidget {
                 buttonItems: buttonItems,
               );
             },
-            child: child ?? const SizedBox.shrink(),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },
