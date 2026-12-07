@@ -49,6 +49,27 @@ class Text extends StatelessWidget {
   }
 }
 
+// Selectable user-facing text must participate in the same app-wide translation
+// notifications as ordinary Text widgets. Data/code values remain SelectableText.
+class LocalizedSelectableText extends StatelessWidget {
+  const LocalizedSelectableText(
+    this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+  });
+
+  final String data;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    _LanguageScope.of(context);
+    return SelectableText(tr(data), style: style, textAlign: textAlign);
+  }
+}
+
 class _LanguageScope extends InheritedNotifier<ValueNotifier<String>> {
   const _LanguageScope({
     required ValueNotifier<String> notifier,
@@ -1383,6 +1404,13 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     'INGIA ADMIN • ': 'ADMIN LOGIN • ',
     'Usalama wa Admin • ': 'Admin security • ',
 
+    'Utaondolewa kwenye "': 'You will be removed from "',
+    '" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.': '" and will no longer be a member. You can rejoin with an Invite Code if the group is open.',
+    'PIN imethibitishwa. Una uhakika unataka kufuta "': 'PIN verified. Are you sure you want to delete "',
+    '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.': '"? Tournaments and related information for this group may also be deleted. THIS ACTION CANNOT BE UNDONE.',
+    'Unahamisha umiliki wa "': 'You are transferring ownership of "',
+    '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': '" to this member. You will become an Admin instead of the Owner.',
+
   },
   'sw': {
     'Mashindano yako,\nushindi wako!': 'Mashindano yako,\nushindi wako!',
@@ -1411,6 +1439,13 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     '". PIN ya group nyingine haitaruhusu kufuta group hili.': '". PIN ya group nyingine haitaruhusu kufuta group hili.',
     'INGIA ADMIN • ': 'INGIA ADMIN • ',
     'Usalama wa Admin • ': 'Usalama wa Admin • ',
+
+    'Utaondolewa kwenye "': 'Utaondolewa kwenye "',
+    '" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.': '" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.',
+    'PIN imethibitishwa. Una uhakika unataka kufuta "': 'PIN imethibitishwa. Una uhakika unataka kufuta "',
+    '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.': '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.',
+    'Unahamisha umiliki wa "': 'Unahamisha umiliki wa "',
+    '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.',
 
   },
   'fr': {
@@ -1441,6 +1476,13 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     'INGIA ADMIN • ': 'CONNEXION ADMIN • ',
     'Usalama wa Admin • ': 'Sécurité administrateur • ',
 
+    'Utaondolewa kwenye "': 'Vous serez retiré de « ',
+    '" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.': ' » et ne serez plus membre. Vous pourrez rejoindre à nouveau le groupe avec un code d’invitation s’il est ouvert.',
+    'PIN imethibitishwa. Una uhakika unataka kufuta "': 'Code vérifié. Voulez-vous vraiment supprimer « ',
+    '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.': ' » ? Les tournois et les informations associées à ce groupe peuvent également être supprimés. CETTE ACTION EST IRRÉVERSIBLE.',
+    'Unahamisha umiliki wa "': 'Vous transférez la propriété de « ',
+    '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': ' » à ce membre. Vous deviendrez administrateur au lieu de propriétaire.',
+
   },
   'ar': {
     'Mashindano yako,\nushindi wako!': 'بطولاتك،\nانتصارك!',
@@ -1469,6 +1511,13 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     '". PIN ya group nyingine haitaruhusu kufuta group hili.': '". لن يسمح رمز مجموعة أخرى بحذف هذه المجموعة.',
     'INGIA ADMIN • ': 'تسجيل دخول المشرف • ',
     'Usalama wa Admin • ': 'أمان المشرف • ',
+
+    'Utaondolewa kwenye "': 'ستتم إزالتك من المجموعة «',
+    '" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.': '» ولن تعود عضوًا فيها. يمكنك الانضمام مجددًا باستخدام رمز الدعوة إذا كانت المجموعة مفتوحة.',
+    'PIN imethibitishwa. Una uhakika unataka kufuta "': 'تم التحقق من الرمز. هل تريد بالتأكيد حذف «',
+    '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.': '»؟ قد تُحذف البطولات والمعلومات المرتبطة بهذه المجموعة أيضًا. لا يمكن التراجع عن هذا الإجراء.',
+    'Unahamisha umiliki wa "': 'أنت تنقل ملكية المجموعة «',
+    '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': '» إلى هذا العضو. ستصبح مشرفًا بدلًا من المالك.',
 
   },
 };
@@ -1749,7 +1798,7 @@ class CopyableMessage extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: SelectableText(
+          child: LocalizedSelectableText(
             message,
             style: const TextStyle(color: Colors.white),
           ),
@@ -5679,7 +5728,7 @@ class _GroupsPageState extends State<GroupsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Ondoka kwenye group?'),
-        content: SelectableText('Utaondolewa kwenye "$groupName" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.'),
+        content: LocalizedSelectableText('Utaondolewa kwenye "$groupName" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
           FilledButton(
@@ -5808,7 +5857,7 @@ class _GroupsPageState extends State<GroupsPage> {
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
           title: const Text('FUTA GROUP LOTE KABISA?'),
-          content: SelectableText(
+          content: LocalizedSelectableText(
             'PIN imethibitishwa. Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.',
           ),
           actions: [
@@ -5899,7 +5948,7 @@ class _GroupsPageState extends State<GroupsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hamisha umiliki wa group?'),
-        content: SelectableText('Unahamisha umiliki wa "$groupName" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.'),
+        content: LocalizedSelectableText('Unahamisha umiliki wa "$groupName" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hamisha umiliki')),
