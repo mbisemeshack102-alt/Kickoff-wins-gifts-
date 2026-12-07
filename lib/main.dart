@@ -2844,19 +2844,6 @@ class _TournamentsPageState extends State<TournamentsPage> {
     }
   }
 
-  Future<bool> startTournamentPayment(String tournamentId, String title, int fee) async {
-    final completed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => TournamentPaymentPage(
-          tournamentId: tournamentId,
-          tournamentTitle: title,
-          amountTzs: fee,
-        ),
-      ),
-    );
-    return completed == true;
-  }
-
   void showTournamentMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
@@ -2973,16 +2960,6 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 ),
                                 icon: const Icon(Icons.admin_panel_settings),
                                 label: const Text('ANGALIA MAOMBI YA VERIFY • ADMIN'),
-                              ),
-                            ),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton.icon(
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (_) => const AdminWalletPage()),
-                                ),
-                                icon: const Icon(Icons.account_balance_wallet),
-                                label: Text(tr('open_wallet')),
                               ),
                             ),
                             SizedBox(
