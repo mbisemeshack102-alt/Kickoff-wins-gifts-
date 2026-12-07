@@ -372,6 +372,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "ANDIKA UJUMBE KWA WANACHAMA": "WRITE A MESSAGE TO MEMBERS",
     "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Write an announcement, update or instructions for all members...",
     "TUMA UJUMBE KWA MEMBA": "SEND MESSAGE TO MEMBERS",
+    "THIBITISHA KUTUMA UJUMBE": "CONFIRM SEND MESSAGE",
+    "Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?": "Send this message to all members of this tournament?",
+    "TUMA": "SEND",
+    "Ghairi": "Cancel",
     "Andika ujumbe wenye maelezo ya kutosha.": "Please write a meaningful message.",
     "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "Message sent to members of this tournament.",
     "WEKA MAPATO": "ADD INCOME",
@@ -610,6 +614,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "ANDIKA UJUMBE KWA WANACHAMA": "ÉCRIRE AUX MEMBRES",
     "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Rédigez une annonce, une information ou des instructions pour tous les membres...",
     "TUMA UJUMBE KWA MEMBA": "ENVOYER AUX MEMBRES",
+    "THIBITISHA KUTUMA UJUMBE": "CONFIRMER L’ENVOI",
+    "Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?": "Envoyer ce message à tous les membres de ce tournoi ?",
+    "TUMA": "ENVOYER",
+    "Ghairi": "Annuler",
     "Andika ujumbe wenye maelezo ya kutosha.": "Veuillez rédiger un message suffisamment détaillé.",
     "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "Le message a été envoyé aux membres de ce tournoi.",
     "WEKA MAPATO": "AJOUTER UN REVENU",
@@ -821,6 +829,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "ANDIKA UJUMBE KWA WANACHAMA": "اكتب رسالة للأعضاء",
     "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "اكتب إعلانًا أو تحديثًا أو تعليمات لجميع الأعضاء...",
     "TUMA UJUMBE KWA MEMBA": "إرسال رسالة للأعضاء",
+    "THIBITISHA KUTUMA UJUMBE": "تأكيد إرسال الرسالة",
+    "Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?": "هل تريد إرسال هذه الرسالة إلى جميع أعضاء هذه البطولة؟",
+    "TUMA": "إرسال",
+    "Ghairi": "إلغاء",
     "Andika ujumbe wenye maelezo ya kutosha.": "يرجى كتابة رسالة واضحة ومفصلة.",
     "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "تم إرسال الرسالة إلى أعضاء هذه البطولة.",
     "WEKA MAPATO": "إضافة الإيرادات",
@@ -1396,6 +1408,10 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     "ANDIKA UJUMBE KWA WANACHAMA": "ANDIKA UJUMBE KWA WANACHAMA",
     "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Andika tangazo, taarifa au maelekezo kwa wanachama wote...",
     "TUMA UJUMBE KWA MEMBA": "TUMA UJUMBE KWA MEMBA",
+    "THIBITISHA KUTUMA UJUMBE": "THIBITISHA KUTUMA UJUMBE",
+    "Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?": "Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?",
+    "TUMA": "TUMA",
+    "Ghairi": "Ghairi",
     "Andika ujumbe wenye maelezo ya kutosha.": "Andika ujumbe wenye maelezo ya kutosha.",
     "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "Ujumbe umetumwa kwa wanachama wa mashindano haya.",
     "WEKA MAPATO": "WEKA MAPATO",
@@ -6346,6 +6362,22 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
       _message('Andika ujumbe wenye maelezo ya kutosha.');
       return;
     }
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('THIBITISHA KUTUMA UJUMBE')),
+        content: Text(tr('Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Ghairi'))),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.send),
+            label: Text(tr('TUMA')),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
     await _run(() async {
       final c = Supabase.instance.client;
       await c.from('tournament_member_updates').insert({
