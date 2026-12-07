@@ -23,8 +23,38 @@ alter table public.tournament_admin_payment_accounts enable row level security;
 drop policy if exists "Admins manage own payment accounts" on public.tournament_admin_payment_accounts;
 create policy "Admins manage own payment accounts"
 on public.tournament_admin_payment_accounts for all to authenticated
-using (admin_user_id = (select auth.uid()))
-with check (admin_user_id = (select auth.uid()));
+using (
+  admin_user_id = (select auth.uid())
+  and exists (
+    select 1 from public.tournaments t
+    where t.created_by = (select auth.uid())
+       or (
+         t.group_id is not null
+         and exists (
+           select 1 from public.group_members gm
+           where gm.group_id = t.group_id
+             and gm.user_id = (select auth.uid())
+             and gm.role in ('owner','admin')
+         )
+       )
+  )
+)
+with check (
+  admin_user_id = (select auth.uid())
+  and exists (
+    select 1 from public.tournaments t
+    where t.created_by = (select auth.uid())
+       or (
+         t.group_id is not null
+         and exists (
+           select 1 from public.group_members gm
+           where gm.group_id = t.group_id
+             and gm.user_id = (select auth.uid())
+             and gm.role in ('owner','admin')
+         )
+       )
+  )
+);
 
 drop policy if exists "Players view tournament admin payment accounts" on public.tournament_admin_payment_accounts;
 create policy "Players view tournament admin payment accounts"
