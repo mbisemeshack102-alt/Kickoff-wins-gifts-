@@ -91,6 +91,17 @@ final ValueNotifier<String> appLanguage = ValueNotifier<String>('en');
 
 const Map<String, Map<String, String>> _appTranslations = {
   'sw': {
+    'team_label': "Timu",
+    'points_label': "Pointi",
+    'wins_label': "Ushindi",
+    'draws_label': "Sare",
+    'losses_label': "Vipigo",
+    'goal_difference_label': "Tofauti ya magoli",
+    'leaderboard_title': "NAFASI NA MATOKEO",
+    'match_timer_title': "MUDA WA MECHI",
+    'no_results_yet': "Bado hakuna matokeo yaliyowekwa.",
+    'reports_title': "RIPOTI ZA WACHEZAJI",
+
     'account': 'Akaunti',
     'home': 'Nyumbani',
     'tournaments': 'Mashindano',
@@ -116,6 +127,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: inasubiri Publishable Key',
   },
   'en': {
+    'team_label': "Team",
+    'points_label': "Points",
+    'wins_label': "Wins",
+    'draws_label': "Draws",
+    'losses_label': "Losses",
+    'goal_difference_label': "Goal difference",
+    'leaderboard_title': "LEADERBOARD & RESULTS",
+    'match_timer_title': "MATCH TIMER",
+    'no_results_yet': "No results have been added yet.",
+    'reports_title': "PLAYER REPORTS",
+
     'account': 'Account',
     'home': 'Home',
     'tournaments': 'Tournaments',
@@ -141,6 +163,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: waiting for Publishable Key',
   },
   'fr': {
+    'team_label': "Équipe",
+    'points_label': "Points",
+    'wins_label': "Victoires",
+    'draws_label': "Nuls",
+    'losses_label': "Défaites",
+    'goal_difference_label': "Différence de buts",
+    'leaderboard_title': "CLASSEMENT ET RÉSULTATS",
+    'match_timer_title': "CHRONOMÈTRE DU MATCH",
+    'no_results_yet': "Aucun résultat n’a encore été ajouté.",
+    'reports_title': "RAPPORTS DES JOUEURS",
+
     'account': 'Compte', 'home': 'Accueil', 'tournaments': 'Tournois',
     'match_rooms': 'Salons de match', 'language': 'Langue',
     'swahili': 'Swahili', 'english': 'Anglais', 'choose_language': 'Choisir la langue',
@@ -159,6 +192,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase : clé publique en attente',
   },
   'ar': {
+    'team_label': "الفريق",
+    'points_label': "النقاط",
+    'wins_label': "فوز",
+    'draws_label': "تعادل",
+    'losses_label': "خسارة",
+    'goal_difference_label': "فارق الأهداف",
+    'leaderboard_title': "الترتيب والنتائج",
+    'match_timer_title': "مؤقت المباراة",
+    'no_results_yet': "لم تتم إضافة نتائج بعد.",
+    'reports_title': "تقارير اللاعبين",
+
     'account': 'الحساب', 'home': 'الرئيسية', 'tournaments': 'البطولات',
     'match_rooms': 'غرف المباريات', 'language': 'اللغة',
     'swahili': 'السواحيلية', 'english': 'الإنجليزية', 'choose_language': 'اختر اللغة',
@@ -177,6 +221,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: بانتظار المفتاح العام',
   },
   'ha': {
+    'team_label': "Ƙungiya",
+    'points_label': "Maki",
+    'wins_label': "Nasara",
+    'draws_label': " kunnen",
+    'losses_label': "Rashin nasara",
+    'goal_difference_label': "Bambancin kwallaye",
+    'leaderboard_title': "JERIN MATSAYI DA SAKAMAKO",
+    'match_timer_title': "LOKACIN WASA",
+    'no_results_yet': "Ba a ƙara sakamako ba tukuna.",
+    'reports_title': "RAHOTON 'YAN WASA",
+
     'account': 'Asusu', 'home': 'Gida', 'tournaments': 'Gasa-gasa',
     'match_rooms': 'Dakunan wasa', 'language': 'Harshe',
     'swahili': 'Swahili', 'english': 'Turanci', 'choose_language': 'Zaɓi harshe',
@@ -195,6 +250,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase: ana jiran maɓallin jama’a',
   },
   'zh': {
+    'team_label': "队伍",
+    'points_label': "积分",
+    'wins_label': "胜场",
+    'draws_label': "平局",
+    'losses_label': "负场",
+    'goal_difference_label': "净胜球",
+    'leaderboard_title': "排行榜与比赛结果",
+    'match_timer_title': "比赛计时器",
+    'no_results_yet': "尚未添加比赛结果。",
+    'reports_title': "玩家报告",
+
     'account': '账户', 'home': '首页', 'tournaments': '锦标赛',
     'match_rooms': '比赛房间', 'language': '语言',
     'swahili': '斯瓦希里语', 'english': '英语', 'choose_language': '选择语言',
@@ -213,6 +279,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     'supabase_waiting': 'Supabase：等待公共密钥',
   },
   'pt': {
+    'team_label': "Equipe",
+    'points_label': "Pontos",
+    'wins_label': "Vitórias",
+    'draws_label': "Empates",
+    'losses_label': "Derrotas",
+    'goal_difference_label': "Saldo de gols",
+    'leaderboard_title': "CLASSIFICAÇÃO E RESULTADOS",
+    'match_timer_title': "CRONÔMETRO DA PARTIDA",
+    'no_results_yet': "Nenhum resultado foi adicionado.",
+    'reports_title': "RELATÓRIOS DOS JOGADORES",
+
     'account': 'Conta', 'home': 'Início', 'tournaments': 'Torneios',
     'match_rooms': 'Salas de partida', 'language': 'Idioma',
     'swahili': 'Suaíli', 'english': 'Inglês', 'choose_language': 'Escolher idioma',
@@ -232,27 +309,115 @@ const Map<String, Map<String, String>> _appTranslations = {
   },
 
   'es': {
+    'team_label': "Equipo",
+    'points_label': "Puntos",
+    'wins_label': "Victorias",
+    'draws_label': "Empates",
+    'losses_label': "Derrotas",
+    'goal_difference_label': "Diferencia de goles",
+    'leaderboard_title': "CLASIFICACIÓN Y RESULTADOS",
+    'match_timer_title': "TEMPORIZADOR DEL PARTIDO",
+    'no_results_yet': "Aún no se han añadido resultados.",
+    'reports_title': "INFORMES DE JUGADORES",
+
     'account':'Cuenta','home':'Inicio','tournaments':'Torneos','match_rooms':'Salas de partida','language':'Idioma','swahili':'Suajili','english':'Inglés','choose_language':'Elegir idioma','play_compete_win':'JUEGA. COMPITE. GANA.','your_tournaments':'Tus torneos,\n¡tu victoria!','join_players':'Únete a jugadores, crea equipos y sigue los resultados en un solo lugar.','choose_game':'ELIGE UN JUEGO','main_features':'FUNCIONES PRINCIPALES','solo_duo_squad':'Solo, Dúo y Escuadrón','play_alone_team':'Juega solo o en equipo.','match_rooms_invite':'Salas de partida y códigos de invitación','join_with_code':'Únete a una sala con un código.','live_chat_voice':'Chat en vivo y salas de voz','communicate_players':'Comunícate con los jugadores de tu sala.','results_rankings':'Resultados y clasificaciones','track_progress':'Sigue la clasificación y el progreso del torneo.','supabase_ready':'Supabase conectado','supabase_waiting':'Supabase: esperando la clave pública',
   },
   'de': {
+    'team_label': "Team",
+    'points_label': "Punkte",
+    'wins_label': "Siege",
+    'draws_label': "Unentschieden",
+    'losses_label': "Niederlagen",
+    'goal_difference_label': "Tordifferenz",
+    'leaderboard_title': "RANGLISTE UND ERGEBNISSE",
+    'match_timer_title': "SPIELZEIT",
+    'no_results_yet': "Es wurden noch keine Ergebnisse hinzugefügt.",
+    'reports_title': "SPIELERBERICHTE",
+
     'account':'Konto','home':'Startseite','tournaments':'Turniere','match_rooms':'Spielräume','language':'Sprache','swahili':'Suaheli','english':'Englisch','choose_language':'Sprache auswählen','play_compete_win':'SPIELEN. MESSEN. GEWINNEN.','your_tournaments':'Deine Turniere,\ndein Sieg!','join_players':'Tritt Spielern bei, bilde Teams und verfolge Ergebnisse an einem Ort.','choose_game':'SPIEL AUSWÄHLEN','main_features':'HAUPTFUNKTIONEN','solo_duo_squad':'Solo, Duo und Squad','play_alone_team':'Spiele allein oder im Team.','match_rooms_invite':'Spielräume und Einladungscodes','join_with_code':'Mit einem Einladungscode einem Raum beitreten.','live_chat_voice':'Live-Chat und Sprachräume','communicate_players':'Kommuniziere mit Spielern in deinem Raum.','results_rankings':'Ergebnisse und Ranglisten','track_progress':'Verfolge Turnierstände und Fortschritt.','supabase_ready':'Supabase verbunden','supabase_waiting':'Supabase: öffentlicher Schlüssel wird erwartet',
   },
   'ru': {
+    'team_label': "Команда",
+    'points_label': "Очки",
+    'wins_label': "Победы",
+    'draws_label': "Ничьи",
+    'losses_label': "Поражения",
+    'goal_difference_label': "Разница голов",
+    'leaderboard_title': "ТАБЛИЦА И РЕЗУЛЬТАТЫ",
+    'match_timer_title': "ТАЙМЕР МАТЧА",
+    'no_results_yet': "Результаты пока не добавлены.",
+    'reports_title': "ОТЧЁТЫ ИГРОКОВ",
+
     'account':'Аккаунт','home':'Главная','tournaments':'Турниры','match_rooms':'Игровые комнаты','language':'Язык','swahili':'Суахили','english':'Английский','choose_language':'Выберите язык','play_compete_win':'ИГРАЙ. СОРЕВНУЙСЯ. ПОБЕЖДАЙ.','your_tournaments':'Твои турниры,\nтвои победы!','join_players':'Присоединяйся к игрокам, создавай команды и следи за результатами в одном месте.','choose_game':'ВЫБЕРИТЕ ИГРУ','main_features':'ОСНОВНЫЕ ФУНКЦИИ','solo_duo_squad':'Соло, дуо и отряд','play_alone_team':'Играй один или в команде.','match_rooms_invite':'Игровые комнаты и коды приглашения','join_with_code':'Войди в комнату по коду приглашения.','live_chat_voice':'Живой чат и голосовые комнаты','communicate_players':'Общайся с игроками в своей комнате.','results_rankings':'Результаты и рейтинги','track_progress':'Следи за турнирной таблицей и прогрессом.','supabase_ready':'Supabase подключён','supabase_waiting':'Supabase: ожидание публичного ключа',
   },
   'hi': {
+    'team_label': "टीम",
+    'points_label': "अंक",
+    'wins_label': "जीत",
+    'draws_label': "ड्रॉ",
+    'losses_label': "हार",
+    'goal_difference_label': "गोल अंतर",
+    'leaderboard_title': "रैंकिंग और परिणाम",
+    'match_timer_title': "मैच टाइमर",
+    'no_results_yet': "अभी तक कोई परिणाम नहीं जोड़ा गया है।",
+    'reports_title': "खिलाड़ी रिपोर्ट",
+
     'account':'खाता','home':'होम','tournaments':'टूर्नामेंट','match_rooms':'मैच रूम','language':'भाषा','swahili':'स्वाहिली','english':'अंग्रेज़ी','choose_language':'भाषा चुनें','play_compete_win':'खेलें। मुकाबला करें। जीतें।','your_tournaments':'आपके टूर्नामेंट,\nआपकी जीत!','join_players':'खिलाड़ियों से जुड़ें, टीमें बनाएँ और एक ही जगह परिणाम देखें।','choose_game':'गेम चुनें','main_features':'मुख्य सुविधाएँ','solo_duo_squad':'सोलो, डुओ और स्क्वाड','play_alone_team':'अकेले या टीम में खेलें।','match_rooms_invite':'मैच रूम और आमंत्रण कोड','join_with_code':'कोड का उपयोग करके कमरे में शामिल हों।','live_chat_voice':'लाइव चैट और वॉइस रूम','communicate_players':'अपने कमरे के खिलाड़ियों से बात करें।','results_rankings':'परिणाम और रैंकिंग','track_progress':'टूर्नामेंट की स्थिति और प्रगति देखें।','supabase_ready':'Supabase जुड़ा हुआ है','supabase_waiting':'Supabase: सार्वजनिक कुंजी की प्रतीक्षा',
   },
   'ja': {
+    'team_label': "チーム",
+    'points_label': "ポイント",
+    'wins_label': "勝利",
+    'draws_label': "引き分け",
+    'losses_label': "敗北",
+    'goal_difference_label': "得失点差",
+    'leaderboard_title': "ランキングと結果",
+    'match_timer_title': "試合タイマー",
+    'no_results_yet': "結果はまだ追加されていません。",
+    'reports_title': "プレイヤーレポート",
+
     'account':'アカウント','home':'ホーム','tournaments':'トーナメント','match_rooms':'マッチルーム','language':'言語','swahili':'スワヒリ語','english':'英語','choose_language':'言語を選択','play_compete_win':'プレイ。競争。勝利。','your_tournaments':'あなたの大会、\nあなたの勝利！','join_players':'プレイヤーと参加し、チームを作り、結果を一か所で確認できます。','choose_game':'ゲームを選択','main_features':'主な機能','solo_duo_squad':'ソロ、デュオ、スクワッド','play_alone_team':'一人またはチームでプレイ。','match_rooms_invite':'マッチルームと招待コード','join_with_code':'招待コードでルームに参加。','live_chat_voice':'ライブチャットとボイスルーム','communicate_players':'ルームのプレイヤーと交流できます。','results_rankings':'結果とランキング','track_progress':'大会の順位と進行状況を確認。','supabase_ready':'Supabaseに接続しました','supabase_waiting':'Supabase：公開キーを待っています',
   },
   'ko': {
+    'team_label': "팀",
+    'points_label': "승점",
+    'wins_label': "승",
+    'draws_label': "무",
+    'losses_label': "패",
+    'goal_difference_label': "골 득실",
+    'leaderboard_title': "순위 및 결과",
+    'match_timer_title': "경기 타이머",
+    'no_results_yet': "아직 결과가 추가되지 않았습니다.",
+    'reports_title': "선수 신고",
+
     'account':'계정','home':'홈','tournaments':'토너먼트','match_rooms':'매치 룸','language':'언어','swahili':'스와힐리어','english':'영어','choose_language':'언어 선택','play_compete_win':'플레이. 경쟁. 승리.','your_tournaments':'나의 토너먼트,\n나의 승리!','join_players':'플레이어와 함께하고 팀을 만들며 결과를 한곳에서 확인하세요.','choose_game':'게임 선택','main_features':'주요 기능','solo_duo_squad':'솔로, 듀오, 스쿼드','play_alone_team':'혼자 또는 팀으로 플레이하세요.','match_rooms_invite':'매치 룸 및 초대 코드','join_with_code':'초대 코드로 방에 참여하세요.','live_chat_voice':'실시간 채팅 및 음성 룸','communicate_players':'방에 있는 플레이어와 소통하세요.','results_rankings':'결과 및 순위','track_progress':'토너먼트 순위와 진행 상황을 확인하세요.','supabase_ready':'Supabase 연결됨','supabase_waiting':'Supabase: 공개 키 대기 중',
   },
   'tr': {
+    'team_label': "Takım",
+    'points_label': "Puan",
+    'wins_label': "Galibiyet",
+    'draws_label': "Beraberlik",
+    'losses_label': "Mağlubiyet",
+    'goal_difference_label': "Averaj",
+    'leaderboard_title': "SIRALAMA VE SONUÇLAR",
+    'match_timer_title': "MAÇ SAYACI",
+    'no_results_yet': "Henüz sonuç eklenmedi.",
+    'reports_title': "OYUNCU RAPORLARI",
+
     'account':'Hesap','home':'Ana Sayfa','tournaments':'Turnuvalar','match_rooms':'Maç Odaları','language':'Dil','swahili':'Svahili','english':'İngilizce','choose_language':'Dil seçin','play_compete_win':'OYNA. YARIŞ. KAZAN.','your_tournaments':'Turnuvaların,\nzaferin!','join_players':'Oyunculara katıl, takımlar kur ve sonuçları tek bir yerden takip et.','choose_game':'OYUN SEÇ','main_features':'TEMEL ÖZELLİKLER','solo_duo_squad':'Solo, Duo ve Takım','play_alone_team':'Tek başına veya takım olarak oyna.','match_rooms_invite':'Maç Odaları ve Davet Kodları','join_with_code':'Davet koduyla odaya katıl.','live_chat_voice':'Canlı Sohbet ve Sesli Odalar','communicate_players':'Odanızdaki oyuncularla iletişim kurun.','results_rankings':'Sonuçlar ve Sıralamalar','track_progress':'Turnuva sıralamasını ve ilerlemeyi takip et.','supabase_ready':'Supabase bağlandı','supabase_waiting':'Supabase: herkese açık anahtar bekleniyor',
   },
   'id': {
+    'team_label': "Tim",
+    'points_label': "Poin",
+    'wins_label': "Menang",
+    'draws_label': "Seri",
+    'losses_label': "Kalah",
+    'goal_difference_label': "Selisih gol",
+    'leaderboard_title': "KLASEMEN DAN HASIL",
+    'match_timer_title': "PENGHITUNG WAKTU PERTANDINGAN",
+    'no_results_yet': "Belum ada hasil yang ditambahkan.",
+    'reports_title': "LAPORAN PEMAIN",
+
     'account':'Akun','home':'Beranda','tournaments':'Turnamen','match_rooms':'Ruang Pertandingan','language':'Bahasa','swahili':'Swahili','english':'Inggris','choose_language':'Pilih bahasa','play_compete_win':'BERMAIN. BERTANDING. MENANG.','your_tournaments':'Turnamenmu,\nkemenanganmu!','join_players':'Bergabung dengan pemain, buat tim, dan pantau hasil di satu tempat.','choose_game':'PILIH GAME','main_features':'FITUR UTAMA','solo_duo_squad':'Solo, Duo, dan Squad','play_alone_team':'Bermain sendiri atau dalam tim.','match_rooms_invite':'Ruang pertandingan dan kode undangan','join_with_code':'Gabung ke ruangan menggunakan kode.','live_chat_voice':'Obrolan langsung dan ruang suara','communicate_players':'Berkomunikasi dengan pemain di ruanganmu.','results_rankings':'Hasil dan Peringkat','track_progress':'Pantau peringkat dan kemajuan turnamen.','supabase_ready':'Supabase terhubung','supabase_waiting':'Supabase: menunggu kunci publik',
   },
 };
@@ -4243,7 +4408,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
         await Future.wait([rankings, reports, matches]);
       },
       child: ListView(padding: const EdgeInsets.all(16), children: [
-        const SectionTitle(title: 'LEADERBOARD / RANKINGS'),
+        const SectionTitle(title: 'leaderboard_title'),
         const SizedBox(height: 8),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: rankings,
@@ -4251,16 +4416,16 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
             if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
             if (snapshot.hasError) return EmptyState(message: 'Rankings hazijapatikana: ${snapshot.error}');
             final rows = snapshot.data ?? [];
-            if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.');
+            if (rows.isEmpty) return const EmptyState(message: 'no_results_yet');
             return Card(child: Column(children: [
-              const ListTile(title: Text('Timu', style: TextStyle(fontWeight: FontWeight.bold)),
-                trailing: Text('PTS', style: TextStyle(fontWeight: FontWeight.bold))),
+              const ListTile(title: Text(tr('team_label'), style: TextStyle(fontWeight: FontWeight.bold)),
+                trailing: Text(tr('points_label'), style: TextStyle(fontWeight: FontWeight.bold))),
               ...rows.asMap().entries.map((entry) {
                 final row = entry.value;
                 return ListTile(
                   leading: CircleAvatar(child: Text('${entry.key + 1}')),
                   title: Text(row['team_name']?.toString() ?? 'Timu'),
-                  subtitle: Text('W ${row['wins']} • D ${row['draws']} • L ${row['losses']} • GD ${row['goal_difference']}'),
+                  subtitle: Text('${tr('wins_label')}: ${row['wins']} • ${tr('draws_label')}: ${row['draws']} • ${tr('losses_label')}: ${row['losses']} • ${tr('goal_difference_label')}: ${row['goal_difference']}'),
                   trailing: Text('${row['points']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
                 );
               }),
@@ -4268,7 +4433,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
           },
         ),
         const SizedBox(height: 22),
-        const SectionTitle(title: 'MATCH TIMER'),
+        const SectionTitle(title: 'match_timer_title'),
         const SizedBox(height: 8),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: matches,
@@ -4288,7 +4453,7 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
         ),
         const SizedBox(height: 22),
         Row(children: [
-          const Expanded(child: SectionTitle(title: 'PLAYER REPORTS')),
+          const Expanded(child: SectionTitle(title: 'reports_title')),
           FilledButton.tonalIcon(onPressed: sendReport, icon: const Icon(Icons.flag_outlined), label: const Text('Ripoti')),
         ]),
         const SizedBox(height: 8),
