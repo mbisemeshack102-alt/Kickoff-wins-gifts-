@@ -47,70 +47,43 @@ Deno.serve(async (req: Request) => {
     if (authError || !authData.user) return json({ error: "Your session is invalid. Sign in again." }, 401);
 
     const body = await req.json();
+    const voiceScope = body?.voice_scope === "everyone" ? "everyone" : "group";
     const tournamentId = String(body?.tournament_id ?? "").trim();
-    if (!/^[0-9a-fA-F-]{36}$/.test(tournamentId)) {
-      return json({ error: "Invalid tournament." }, 400);
-    }
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: tournament, error: tournamentError } = await admin
-      .from("tournaments")
-      .select("id,created_by,group_id")
-      .eq("id", tournamentId)
-      .maybeSingle();
-    if (tournamentError || !tournament) return json({ error: "Tournament not found." }, 404);
 
-    let allowed = tournament.created_by === authData.user.id;
+    let roomName: string;
+    if (voiceScope === "everyone") {
+      // Every signed-in app user can join this shared public voice room.
+      roomName = "kickoff_all_users_voice";
+    } else {
+      if (!/^[0-9a-fA-F-]{36}$/.test(tournamentId)) {
+        return json({ error: "Invalid tournament." }, 400);
+      }
 
-    if (!allowed && tournament.group_id) {
-      const { data: groupAdmin } = await admin
+      const { data: tournament, error: tournamentError } = await admin
+        .from("tournaments")
+        .select("id,created_by,group_id")
+        .eq("id", tournamentId)
+        .maybeSingle();
+      if (tournamentError || !tournament) return json({ error: "Tournament not found." }, 404);
+      if (!tournament.group_id) {
+        return json({ error: "This tournament is not linked to a group." }, 403);
+      }
+
+      const { data: membership } = await admin
         .from("group_members")
         .select("id")
         .eq("group_id", tournament.group_id)
         .eq("user_id", authData.user.id)
-        .in("role", ["owner", "admin"])
         .maybeSingle();
-      allowed = !!groupAdmin;
-    }
-
-    if (!allowed) {
-      const { data: approval } = await admin
-        .from("tournament_access_requests")
-        .select("id")
-        .eq("tournament_id", tournamentId)
-        .eq("player_id", authData.user.id)
-        .eq("status", "approved")
-        .maybeSingle();
-      allowed = !!approval;
-    }
-
-    if (!allowed) return json({ error: "Only approved tournament members can join this voice room." }, 403);
-
-    let roomName = "kickoff_tournament_" + tournamentId.replaceAll("-", "");
-    const voiceScope = body?.voice_scope === "team" ? "team" : "room";
-    if (voiceScope === "team") {
-      const { data: membership } = await admin
-        .from("team_members")
-        .select("team_id")
-        .eq("player_id", authData.user.id)
-        .limit(1)
-        .maybeSingle();
-      if (!membership?.team_id) {
-        return json({ error: "You must join a tournament team before using team voice." }, 403);
+      const isCreator = tournament.created_by === authData.user.id;
+      if (!membership && !isCreator) {
+        return json({ error: "Only members of this group can join its voice chat." }, 403);
       }
-      const { data: tournamentTeam } = await admin
-        .from("tournament_teams")
-        .select("team_id")
-        .eq("tournament_id", tournamentId)
-        .eq("team_id", membership.team_id)
-        .maybeSingle();
-      if (!tournamentTeam) {
-        return json({ error: "Your team is not registered in this tournament." }, 403);
-      }
-      roomName = "kickoff_tournament_" + tournamentId.replaceAll("-", "") +
-        "_team_" + String(membership.team_id).replaceAll("-", "");
+      roomName = "kickoff_group_" + String(tournament.group_id).replaceAll("-", "");
     }
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
       identity: authData.user.id,
