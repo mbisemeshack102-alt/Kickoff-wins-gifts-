@@ -27,10 +27,20 @@ jobs:
           from pathlib import Path
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
-          permission = '    <uses-permission android:name="android.permission.INTERNET" />\n'
-          if "android.permission.INTERNET" not in content:
-              content = content.replace("    <application", permission + "    <application", 1)
-              manifest.write_text(content)
+          permissions = [
+              "INTERNET",
+              "RECORD_AUDIO",
+              "ACCESS_NETWORK_STATE",
+              "CHANGE_NETWORK_STATE",
+              "MODIFY_AUDIO_SETTINGS",
+              "BLUETOOTH",
+              "BLUETOOTH_CONNECT",
+          ]
+          for name in permissions:
+              permission = f'    <uses-permission android:name="android.permission.{name}" />\\n'
+              if f"android.permission.{name}" not in content:
+                  content = content.replace("    <application", permission + "    <application", 1)
+          manifest.write_text(content)
           PY
       - name: Install packages
         run: flutter pub get
