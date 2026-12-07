@@ -3150,6 +3150,20 @@ class _TournamentsPageState extends State<TournamentsPage> {
                             width: double.infinity,
                             child: OutlinedButton.icon(
                               onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => TournamentGameResultsPage(
+                                  tournamentId: item['id'].toString(),
+                                  tournamentTitle: item['title']?.toString() ?? 'Mashindano',
+                                )),
+                              ),
+                              icon: const Icon(Icons.sports_esports),
+                              label: Text(tr('MATOKEO NA MAPATO')),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute(builder: (_) => MemberTournamentFinancePage(
                                   tournamentId: item['id'].toString(),
                                   tournamentTitle: item['title']?.toString() ?? 'Mashindano',
@@ -5888,6 +5902,137 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
     ]),
   );
   }
+}
+
+
+class TournamentGameResultsPage extends StatefulWidget {
+  const TournamentGameResultsPage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<TournamentGameResultsPage> createState() => _TournamentGameResultsPageState();
+}
+class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
+  List<Map<String, dynamic>> rows = [];
+  String game = '';
+  String? groupId;
+  bool isAdmin = false, unlocked = false, loading = true;
+  int income = 0;
+  bool get football => game.toLowerCase().contains('efootball') || game.toLowerCase().contains('football');
+
+  @override
+  void initState() { super.initState(); load(); }
+
+  Future<void> load() async {
+    try {
+      final c = Supabase.instance.client;
+      final u = c.auth.currentUser;
+      final t = await c.from('tournaments').select('game,created_by,group_id').eq('id', widget.tournamentId).single();
+      game = t['game']?.toString() ?? '';
+      groupId = t['group_id']?.toString();
+      isAdmin = u != null && t['created_by']?.toString() == u.id;
+      if (!isAdmin && u != null && groupId != null) {
+        final m = await c.from('group_members').select('id').eq('group_id', groupId!).eq('user_id', u.id)
+          .inFilter('role', ['owner','admin']).maybeSingle();
+        isAdmin = m != null;
+      }
+      if (isAdmin && groupId != null && groupId!.isNotEmpty) {
+        final pin = TextEditingController();
+        final ok = await showDialog<bool>(context: context, barrierDismissible: false,
+          builder: (ctx) => AlertDialog(title: const Text('THIBITISHA PASSWORD YA ADMIN'),
+            content: TextField(controller: pin, obscureText: true, decoration: InputDecoration(labelText: tr('Password / PIN ya Admin'))),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+              FilledButton(onPressed: () async {
+                try {
+                  final valid = await c.rpc('verify_group_admin_pin', params: {'p_group_id': groupId, 'p_pin': pin.text.trim()});
+                  if (ctx.mounted) Navigator.pop(ctx, valid == true);
+                } catch (_) { if (ctx.mounted) Navigator.pop(ctx, false); }
+              }, child: const Text('THIBITISHA')),
+            ]));
+        pin.dispose();
+        unlocked = ok == true;
+      } else { unlocked = isAdmin; }
+      await refreshRows();
+      try {
+        final ps = await c.from('tournament_payments').select('amount_tzs,status').eq('tournament_id', widget.tournamentId);
+        income = (ps as List).where((p) => ['paid','success','completed','verified'].contains(p['status']?.toString().toLowerCase()))
+          .fold<int>(0, (v,p) => v + ((p['amount_tzs'] as num?)?.toInt() ?? 0));
+      } catch (_) { income = 0; }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kupakia: $e')));
+    } finally { if (mounted) setState(() => loading = false); }
+  }
+
+  Future<void> refreshRows() async {
+    final data = await Supabase.instance.client.from('tournament_game_results').select()
+      .eq('tournament_id', widget.tournamentId).order('points', ascending: false).order('placement');
+    rows = List<Map<String,dynamic>>.from(data);
+  }
+
+  Future<void> addResult() async {
+    final name = TextEditingController(), a = TextEditingController(), b = TextEditingController();
+    final kills = TextEditingController(text: '0'), place = TextEditingController(), pts = TextEditingController(text: '0');
+    try {
+      final v = await showDialog<Map<String,String>>(context: context, builder: (ctx) => AlertDialog(
+        title: Text(football ? 'MATOKEO YA eFOOTBALL' : 'MATOKEO YA BATTLE ROYALE'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, decoration: InputDecoration(labelText: tr('Jina la mchezaji / timu'))),
+          if (football) ...[
+            TextField(controller: a, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Magoli yaliyofungwa'))),
+            TextField(controller: b, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Magoli ya mpinzani'))),
+          ] else ...[
+            TextField(controller: kills, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Kills'))),
+            TextField(controller: place, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Nafasi ya mwisho'))),
+            TextField(controller: pts, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Pointi za jumla'))),
+          ],
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, {'name':name.text.trim(),'a':a.text,'b':b.text,'kills':kills.text,'place':place.text,'pts':pts.text}), child: const Text('HIFADHI')),
+        ]));
+      if (v == null) return;
+      if ((v['name'] ?? '').length < 2) throw Exception('Weka jina la mchezaji/timu.');
+      final x = int.tryParse(v['a'] ?? ''), y = int.tryParse(v['b'] ?? '');
+      if (football && (x == null || y == null || x < 0 || y < 0)) throw Exception('Weka magoli sahihi.');
+      final user = Supabase.instance.client.auth.currentUser!;
+      await Supabase.instance.client.from('tournament_game_results').insert({
+        'tournament_id':widget.tournamentId, 'participant_name':v['name'],
+        'result_type':football ? 'football' : 'battle',
+        'score_for':football ? x : null, 'score_against':football ? y : null,
+        'kills':football ? 0 : (int.tryParse(v['kills'] ?? '0') ?? 0),
+        'placement':football ? null : int.tryParse(v['place'] ?? ''),
+        'points':football ? (x! > y! ? 3 : x == y ? 1 : 0) : (double.tryParse(v['pts'] ?? '0') ?? 0),
+        'created_by':user.id,
+      });
+      await refreshRows();
+      if (mounted) setState(() {});
+    } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hitilafu: $e'))); }
+    finally { name.dispose(); a.dispose(); b.dispose(); kills.dispose(); place.dispose(); pts.dispose(); }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr('MATOKEO NA MAPATO'))),
+    floatingActionButton: isAdmin && unlocked ? FloatingActionButton.extended(onPressed: addResult,
+      icon: const Icon(Icons.add), label: Text(tr('WEKA MATOKEO'))) : null,
+    body: loading ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(16), children: [
+      Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+      Text(tr('Mchezo') + ': ' + game),
+      Card(child: ListTile(leading: const Icon(Icons.account_balance_wallet),
+        title: Text(tr('MAPATO HALISI YALIYOTHIBITISHWA')), subtitle: Text('TSh ' + income.toString()))),
+      Text(football ? tr('MATOKEO YA eFOOTBALL') : tr('MATOKEO YA BATTLE ROYALE'),
+        style: const TextStyle(fontWeight: FontWeight.bold)),
+      if (rows.isEmpty) const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.'),
+      ...rows.map((r) => Card(child: ListTile(
+        title: Text(r['participant_name']?.toString() ?? ''),
+        subtitle: Text(r['result_type'] == 'football'
+          ? (r['score_for'].toString() + ' - ' + r['score_against'].toString())
+          : ('Kills: ' + r['kills'].toString() + ' • ' + tr('Pointi') + ': ' + r['points'].toString())),
+        trailing: Text(r['points'].toString() + ' PTS')))),
+      if (!isAdmin) Text(tr('Taarifa hizi ni za kuangalia tu; wanachama hawawezi kuzibadilisha.')),
+    ]),
+  );
 }
 
 class CreateTournamentSheet extends StatefulWidget {
