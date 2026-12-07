@@ -1694,6 +1694,18 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'no_transactions': 'No transactions yet',
     'save_changes': 'Save changes',
     'cancel': 'Cancel',
+    'wallet_dashboard': 'Wallet dashboard',
+    'currency_tzs': 'Tanzanian shillings (TZS)',
+    'no_wallet_yet': 'No wallet activity yet',
+    'wallet_load_error': 'Could not load wallet',
+    'wallet_refresh': 'Refresh',
+    'gross_credits': 'Total credits',
+    'gross_debits': 'Total debits',
+    'ledger_credit': 'Credit',
+    'ledger_debit': 'Debit',
+    'wallet_security_note': 'Only confirmed funds are shown. Withdrawals require owner approval.',
+    'open_wallet': 'Open Wallet',
+    'created_at_label': 'Date',
   },
   'sw': {
     'wallet': 'Pochi la fedha',
@@ -1725,6 +1737,18 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'no_transactions': 'Bado hakuna miamala',
     'save_changes': 'Hifadhi mabadiliko',
     'cancel': 'Ghairi',
+    'wallet_dashboard': 'Dashibodi ya Wallet',
+    'currency_tzs': 'Shilingi za Tanzania (TZS)',
+    'no_wallet_yet': 'Bado hakuna miamala kwenye Wallet',
+    'wallet_load_error': 'Imeshindikana kupakia Wallet',
+    'wallet_refresh': 'Onyesha upya',
+    'gross_credits': 'Jumla ya fedha zilizoingia',
+    'gross_debits': 'Jumla ya fedha zilizotoka',
+    'ledger_credit': 'Fedha zimeingia',
+    'ledger_debit': 'Fedha zimetoka',
+    'wallet_security_note': 'Fedha zinazoonekana zimethibitishwa tu. Maombi ya kutoa pesa yanahitaji idhini ya mmiliki.',
+    'open_wallet': 'Fungua Wallet',
+    'created_at_label': 'Tarehe',
   },
   'fr': {
     'wallet': 'Portefeuille',
@@ -1756,6 +1780,18 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'no_transactions': 'Aucune transaction pour le moment',
     'save_changes': 'Enregistrer les modifications',
     'cancel': 'Annuler',
+    'wallet_dashboard': 'Tableau du portefeuille',
+    'currency_tzs': 'Shillings tanzaniens (TZS)',
+    'no_wallet_yet': 'Aucune activité du portefeuille pour le moment',
+    'wallet_load_error': 'Impossible de charger le portefeuille',
+    'wallet_refresh': 'Actualiser',
+    'gross_credits': 'Total des crédits',
+    'gross_debits': 'Total des débits',
+    'ledger_credit': 'Crédit',
+    'ledger_debit': 'Débit',
+    'wallet_security_note': 'Seuls les fonds confirmés sont affichés. Les retraits nécessitent l’approbation du propriétaire.',
+    'open_wallet': 'Ouvrir le portefeuille',
+    'created_at_label': 'Date',
   },
   'ar': {
     'wallet': 'المحفظة',
@@ -1787,6 +1823,18 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'no_transactions': 'لا توجد معاملات بعد',
     'save_changes': 'حفظ التغييرات',
     'cancel': 'إلغاء',
+    'wallet_dashboard': 'لوحة المحفظة',
+    'currency_tzs': 'شلن تنزاني (TZS)',
+    'no_wallet_yet': 'لا توجد معاملات في المحفظة بعد',
+    'wallet_load_error': 'تعذر تحميل المحفظة',
+    'wallet_refresh': 'تحديث',
+    'gross_credits': 'إجمالي الإيداعات',
+    'gross_debits': 'إجمالي السحوبات',
+    'ledger_credit': 'إيداع',
+    'ledger_debit': 'سحب',
+    'wallet_security_note': 'تظهر الأموال المؤكدة فقط. تتطلب عمليات السحب موافقة المالك.',
+    'open_wallet': 'فتح المحفظة',
+    'created_at_label': 'التاريخ',
   },
 };
 
@@ -2800,6 +2848,16 @@ class _TournamentsPageState extends State<TournamentsPage> {
                             ),
                             SizedBox(
                               width: double.infinity,
+                              child: FilledButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const AdminWalletPage()),
+                                ),
+                                icon: const Icon(Icons.account_balance_wallet),
+                                label: Text(tr('open_wallet')),
+                              ),
+                            ),
+                            SizedBox(
+                              width: double.infinity,
                               child: OutlinedButton.icon(
                                 onPressed: () => Navigator.of(context).push(
                                   MaterialPageRoute(builder: (_) => AdminTournamentPrizesPage(
@@ -2852,6 +2910,142 @@ class _TournamentsPageState extends State<TournamentsPage> {
 }
 
 
+
+
+class AdminWalletPage extends StatefulWidget {
+  const AdminWalletPage({super.key});
+  @override
+  State<AdminWalletPage> createState() => _AdminWalletPageState();
+}
+
+class _AdminWalletPageState extends State<AdminWalletPage> {
+  late Future<Map<String, dynamic>> walletData;
+
+  @override
+  void initState() {
+    super.initState();
+    walletData = _loadWallet();
+  }
+
+  Future<Map<String, dynamic>> _loadWallet() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception(tr('Ingia kwanza.'));
+    final accounts = await client.from('wallet_accounts')
+        .select('id,account_type,currency_code')
+        .eq('user_id', user.id)
+        .order('created_at');
+    final accountRows = List<Map<String, dynamic>>.from(accounts);
+    if (accountRows.isEmpty) {
+      return {'accounts': <Map<String, dynamic>>[], 'ledger': <Map<String, dynamic>>[], 'balance': 0};
+    }
+    final ids = accountRows.map((a) => a['id'].toString()).toList();
+    final ledger = await client.from('wallet_ledger')
+        .select('id,wallet_account_id,entry_type,source_type,amount_minor,currency_code,description,created_at')
+        .inFilter('wallet_account_id', ids)
+        .order('created_at', ascending: false)
+        .limit(100);
+    var balance = 0;
+    for (final row in ledger) {
+      final amount = (row['amount_minor'] as num?)?.toInt() ?? 0;
+      balance += row['entry_type'] == 'credit' ? amount : -amount;
+    }
+    return {
+      'accounts': accountRows,
+      'ledger': List<Map<String, dynamic>>.from(ledger),
+      'balance': balance,
+    };
+  }
+
+  String _money(dynamic amount) {
+    final value = (amount as num?)?.toInt() ?? 0;
+    return 'TZS ' + value.toString().replaceAllMapped(
+      RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),
+      (m) => ',',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tr('wallet_dashboard')),
+        actions: [
+          IconButton(
+            tooltip: tr('wallet_refresh'),
+            onPressed: () => setState(() => walletData = _loadWallet()),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: walletData,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(tr('wallet_load_error') + ': ${snapshot.error}'),
+            ));
+          }
+          final data = snapshot.data ?? {};
+          final balance = (data['balance'] as num?)?.toInt() ?? 0;
+          final accounts = List<Map<String, dynamic>>.from(data['accounts'] ?? []);
+          final ledger = List<Map<String, dynamic>>.from(data['ledger'] ?? []);
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('admin_wallet'), style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 12),
+                    Text(_money(balance), style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: const Color(0xFF16A34A), fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    Text(tr('available_balance')),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(tr('wallet_security_note'), style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 16),
+              Text(tr('transaction_history'), style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              if (accounts.isEmpty || ledger.isEmpty)
+                Card(child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Center(child: Text(tr('no_wallet_yet'))),
+                ))
+              else
+                ...ledger.map((row) {
+                  final credit = row['entry_type'] == 'credit';
+                  final amount = (row['amount_minor'] as num?)?.toInt() ?? 0;
+                  final date = DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal();
+                  return Card(
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        child: Icon(credit ? Icons.arrow_downward : Icons.arrow_upward,
+                          color: credit ? const Color(0xFF16A34A) : const Color(0xFFDC2626)),
+                      ),
+                      title: Text(row['description']?.toString() ?? (credit ? tr('ledger_credit') : tr('ledger_debit'))),
+                      subtitle: Text(date == null ? '' : date.toString()),
+                      trailing: Text((credit ? '+' : '-') + _money(amount),
+                        style: TextStyle(fontWeight: FontWeight.bold,
+                          color: credit ? const Color(0xFF16A34A) : const Color(0xFFDC2626))),
+                    ),
+                  );
+                }),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
 
 class AdminTournamentPaymentsPage extends StatefulWidget {
   const AdminTournamentPaymentsPage({
