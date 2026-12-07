@@ -1493,6 +1493,28 @@ const Map<String, Map<String, String>> _paymentTranslations = {
   },
 };
 
+
+String tournamentDeleteConfirmation(String title) {
+  const messages = <String, String>{
+    'en': 'Are you sure you want to delete "$title"? Matches, registrations and related information will also be deleted.',
+    'sw': 'Una uhakika unataka kufuta "$title"? Mechi, usajili na taarifa zote zinazohusiana nazo pia zitafutwa.',
+    'ar': 'هل أنت متأكد أنك تريد حذف "$title"؟ سيتم أيضًا حذف المباريات والتسجيلات والمعلومات المرتبطة بها.',
+    'fr': 'Voulez-vous vraiment supprimer « $title » ? Les matchs, les inscriptions et les informations associées seront également supprimés.',
+    'ha': 'Ka tabbata kana son goge "$title"? Za a kuma goge wasanni, rajista da bayanan da suka danganta da shi.',
+    'zh': '确定要删除“$title”吗？相关比赛、报名记录和信息也将被删除。',
+    'pt': 'Tem certeza de que deseja excluir "$title"? As partidas, inscrições e informações relacionadas também serão excluídas.',
+    'es': '¿Seguro que quieres eliminar "$title"? También se eliminarán los partidos, las inscripciones y la información relacionada.',
+    'de': 'Möchtest du „$title“ wirklich löschen? Spiele, Anmeldungen und zugehörige Informationen werden ebenfalls gelöscht.',
+    'ru': 'Вы уверены, что хотите удалить «$title»? Матчи, регистрации и связанные данные также будут удалены.',
+    'hi': 'क्या आप वाकई "$title" हटाना चाहते हैं? मैच, पंजीकरण और संबंधित जानकारी भी हटा दी जाएगी।',
+    'ja': '「$title」を削除してもよろしいですか？関連する試合、登録情報、その他の情報も削除されます。',
+    'ko': '정말 "$title"을(를) 삭제하시겠습니까? 관련 경기, 등록 및 정보도 함께 삭제됩니다.',
+    'tr': '"$title" adlı turnuvayı silmek istediğinizden emin misiniz? İlgili maçlar, kayıtlar ve bilgiler de silinecektir.',
+    'id': 'Yakin ingin menghapus "$title"? Pertandingan, pendaftaran, dan informasi terkait juga akan dihapus.',
+  };
+  return messages[appLanguage.value] ?? messages['en']!;
+}
+
 String tr(String key) {
   final language = appLanguage.value;
   final maps = <Map<String, String>?>[
@@ -2118,7 +2140,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Futa mashindano?'),
-          content: Text('Una uhakika unataka kufuta "$title"? Mechi, usajili na taarifa zinazohusiana nazo zitafutwa.'),
+          content: Text(tournamentDeleteConfirmation(title)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
             FilledButton(
