@@ -1411,6 +1411,11 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     'Unahamisha umiliki wa "': 'You are transferring ownership of "',
     '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': '" to this member. You will become an Admin instead of the Owner.',
 
+    'PIN/Password ya Admin wa group': 'Group Admin PIN/password',
+    'Tumia angalau herufi/namba 6.': 'Use at least 6 letters or numbers.',
+    'Code: ': 'Code: ',
+    'Invite Code: ': 'Invite Code: ',
+
   },
   'sw': {
     'Mashindano yako,\nushindi wako!': 'Mashindano yako,\nushindi wako!',
@@ -1446,6 +1451,11 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.': '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.',
     'Unahamisha umiliki wa "': 'Unahamisha umiliki wa "',
     '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.',
+
+    'PIN/Password ya Admin wa group': 'PIN/Password ya Admin wa group',
+    'Tumia angalau herufi/namba 6.': 'Tumia angalau herufi/namba 6.',
+    'Code: ': 'Code: ',
+    'Invite Code: ': 'Invite Code: ',
 
   },
   'fr': {
@@ -1483,6 +1493,11 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     'Unahamisha umiliki wa "': 'Vous transférez la propriété de « ',
     '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': ' » à ce membre. Vous deviendrez administrateur au lieu de propriétaire.',
 
+    'PIN/Password ya Admin wa group': 'Code ou mot de passe de l’administrateur du groupe',
+    'Tumia angalau herufi/namba 6.': 'Utilisez au moins 6 lettres ou chiffres.',
+    'Code: ': 'Code : ',
+    'Invite Code: ': 'Code d’invitation : ',
+
   },
   'ar': {
     'Mashindano yako,\nushindi wako!': 'بطولاتك،\nانتصارك!',
@@ -1518,6 +1533,11 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     '"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.': '»؟ قد تُحذف البطولات والمعلومات المرتبطة بهذه المجموعة أيضًا. لا يمكن التراجع عن هذا الإجراء.',
     'Unahamisha umiliki wa "': 'أنت تنقل ملكية المجموعة «',
     '" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.': '» إلى هذا العضو. ستصبح مشرفًا بدلًا من المالك.',
+
+    'PIN/Password ya Admin wa group': 'رمز أو كلمة مرور مشرف المجموعة',
+    'Tumia angalau herufi/namba 6.': 'استخدم 6 أحرف أو أرقام على الأقل.',
+    'Code: ': 'الرمز: ',
+    'Invite Code: ': 'رمز الدعوة: ',
 
   },
 };
@@ -2623,7 +2643,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                             Text('Ada ya kujiunga: TSh ${item['entry_fee_tzs']}',
                               style: const TextStyle(color: Color(0xFFFDE68A), fontWeight: FontWeight.bold)),
                           if (item['join_code'] != null)
-                            SelectableText('Code: ${item['join_code']}',
+                            LocalizedSelectableText('Code: ${item['join_code']}',
                               style: const TextStyle(color: Color(0xFF86EFAC), fontWeight: FontWeight.bold)),
                           const SizedBox(height: 10),
                           SizedBox(
@@ -6522,7 +6542,7 @@ class _GroupsPageState extends State<GroupsPage> {
                   if (isAdmin)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: SelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
+                      child: LocalizedSelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
                     ),
                   if (isOwner)
                     Padding(
