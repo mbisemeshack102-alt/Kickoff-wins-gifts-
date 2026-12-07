@@ -422,7 +422,6 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "LUGHA": "LANGUAGE",
     "Mashindano yako,\nushindi wako!": "Your tournaments,\nyour victory!",
     "Futa mashindano?": "Delete tournament?",
-    "Ghairi": "Cancel",
     "ENDELEA": "CONTINUE",
     "PASSWORD YA ADMIN WA GROUP": "GROUP ADMIN PASSWORD",
     "Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).": "Enter the group's Admin password exactly as set, including letters, numbers and symbols.",
@@ -618,8 +617,6 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?": "Envoyer ce message à tous les membres de ce tournoi ?",
     "TUMA": "ENVOYER",
     "Ghairi": "Annuler",
-    "Andika ujumbe wenye maelezo ya kutosha.": "Veuillez rédiger un message suffisamment détaillé.",
-    "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "Le message a été envoyé aux membres de ce tournoi.",
     "WEKA MAPATO": "AJOUTER UN REVENU",
     "BADILISHA MAPATO": "MODIFIER LE REVENU",
     "BADILISHA": "MODIFIER",
@@ -637,7 +634,6 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "LUGHA": "LANGUE",
     "Mashindano yako,\nushindi wako!": "Vos tournois,\nvotre victoire !",
     "Futa mashindano?": "Supprimer le tournoi ?",
-    "Ghairi": "Annuler",
     "ENDELEA": "CONTINUER",
     "PASSWORD YA ADMIN WA GROUP": "MOT DE PASSE DE L’ADMIN DU GROUPE",
     "Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).": "Saisissez exactement le mot de passe de l’administrateur du groupe, avec lettres, chiffres et symboles.",
@@ -837,8 +833,6 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?": "هل تريد إرسال هذه الرسالة إلى جميع أعضاء هذه البطولة؟",
     "TUMA": "إرسال",
     "Ghairi": "إلغاء",
-    "Andika ujumbe wenye maelezo ya kutosha.": "يرجى كتابة رسالة واضحة ومفصلة.",
-    "Ujumbe umetumwa kwa wanachama wa mashindano haya.": "تم إرسال الرسالة إلى أعضاء هذه البطولة.",
     "WEKA MAPATO": "إضافة الإيرادات",
     "BADILISHA MAPATO": "تعديل الإيرادات",
     "BADILISHA": "تعديل",
@@ -856,7 +850,6 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "LUGHA": "اللغة",
     "Mashindano yako,\nushindi wako!": "بطولاتك،\nانتصارك!",
     "Futa mashindano?": "حذف البطولة؟",
-    "Ghairi": "إلغاء",
     "ENDELEA": "متابعة",
     "PASSWORD YA ADMIN WA GROUP": "كلمة مرور مشرف المجموعة",
     "Weka password kamili ya Admin wa group (herufi, namba na alama kama ulivyoiweka).": "أدخل كلمة مرور مشرف المجموعة تمامًا كما تم تعيينها، بما في ذلك الأحرف والأرقام والرموز.",
@@ -6594,7 +6587,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
                   row['entry_type'] == 'budget' ? 'Bajeti' :
                   row['entry_type'] == 'expense' ? 'Matumizi' : 'Zawadi') +
                   ' • ' + (row['created_at']?.toString() ?? '')),
-                trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(tooltip: tr(row['entry_type'] == 'income' ? 'BADILISHA MAPATO' : 'BADILISHA'),
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: saving ? null : () => _editFinanceEntry(row)),
