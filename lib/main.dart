@@ -1942,9 +1942,77 @@ const Map<String, Map<String, String>> _walletTranslations = {
   },
 };
 
+const Map<String, Map<String, String>> _tournamentAccessTranslations = {
+  'en': {
+    'Ingia kwenye akaunti ili kujiandikisha.': 'Sign in to join.',
+    'Mashindano haya hayapokei washiriki kwa sasa.': 'This tournament is not accepting players right now.',
+    'Ombi lako limekataliwa na Admin wa match hii.': 'Your request was rejected by this match Admin.',
+    'Unasubiri Admin athibitishe ushiriki wako.': 'Waiting for the match Admin to approve your participation.',
+    'Usajili umeshindikana': 'Registration failed',
+    'Imeshindikana kuthibitisha ruhusa': 'Could not verify access',
+    'Hitilafu ya usajili': 'Registration error',
+    'Admin tayari amekuruhusu. Bonyeza Jiunge.': 'The Admin has approved you. Tap Join.',
+    'UNASUBIRI UTHIBITISHO WA ADMIN': 'WAITING FOR ADMIN APPROVAL',
+    'Match hii ina dau. Unasubiri Admin athibitishe ushiriki wako.': 'This match has a stake. Wait for the Admin to approve your participation.',
+    'RUDI KWENYE MATCH': 'BACK TO MATCHES',
+    'Weka Dau': 'Stake',
+    'FREE • Hakuna dau': 'FREE • No stake',
+    'JIUNGE': 'JOIN',
+  },
+  'sw': {
+    'Ingia kwenye akaunti ili kujiandikisha.': 'Ingia kwenye akaunti ili kujiandikisha.',
+    'Mashindano haya hayapokei washiriki kwa sasa.': 'Mashindano haya hayapokei washiriki kwa sasa.',
+    'Ombi lako limekataliwa na Admin wa match hii.': 'Ombi lako limekataliwa na Admin wa match hii.',
+    'Unasubiri Admin athibitishe ushiriki wako.': 'Unasubiri Admin athibitishe ushiriki wako.',
+    'Usajili umeshindikana': 'Usajili umeshindikana',
+    'Imeshindikana kuthibitisha ruhusa': 'Imeshindikana kuthibitisha ruhusa',
+    'Hitilafu ya usajili': 'Hitilafu ya usajili',
+    'Admin tayari amekuruhusu. Bonyeza Jiunge.': 'Admin tayari amekuruhusu. Bonyeza Jiunge.',
+    'UNASUBIRI UTHIBITISHO WA ADMIN': 'UNASUBIRI UTHIBITISHO WA ADMIN',
+    'Match hii ina dau. Unasubiri Admin athibitishe ushiriki wako.': 'Match hii ina dau. Unasubiri Admin athibitishe ushiriki wako.',
+    'RUDI KWENYE MATCH': 'RUDI KWENYE MATCH',
+    'Weka Dau': 'Weka Dau',
+    'FREE • Hakuna dau': 'BURE • Hakuna dau',
+    'JIUNGE': 'JIUNGE',
+  },
+  'fr': {
+    'Ingia kwenye akaunti ili kujiandikisha.': 'Connectez-vous pour rejoindre.',
+    'Mashindano haya hayapokei washiriki kwa sasa.': 'Ce tournoi n’accepte pas de joueurs actuellement.',
+    'Ombi lako limekataliwa na Admin wa match hii.': 'Votre demande a été refusée par l’administrateur du match.',
+    'Unasubiri Admin athibitishe ushiriki wako.': 'En attente de l’approbation de l’administrateur du match.',
+    'Usajili umeshindikana': 'Échec de l’inscription',
+    'Imeshindikana kuthibitisha ruhusa': 'Impossible de vérifier l’accès',
+    'Hitilafu ya usajili': 'Erreur d’inscription',
+    'Admin tayari amekuruhusu. Bonyeza Jiunge.': 'L’administrateur vous a approuvé. Appuyez sur Rejoindre.',
+    'UNASUBIRI UTHIBITISHO WA ADMIN': 'EN ATTENTE DE L’APPROBATION',
+    'Match hii ina dau. Unasubiri Admin athibitishe ushiriki wako.': 'Ce match comporte une mise. Attendez l’approbation de l’administrateur.',
+    'RUDI KWENYE MATCH': 'RETOUR AUX MATCHS',
+    'Weka Dau': 'Mise',
+    'FREE • Hakuna dau': 'GRATUIT • Sans mise',
+    'JIUNGE': 'REJOINDRE',
+  },
+  'ar': {
+    'Ingia kwenye akaunti ili kujiandikisha.': 'سجّل الدخول للانضمام.',
+    'Mashindano haya hayapokei washiriki kwa sasa.': 'هذه البطولة لا تستقبل لاعبين حالياً.',
+    'Ombi lako limekataliwa na Admin wa match hii.': 'رفض مشرف المباراة طلبك.',
+    'Unasubiri Admin athibitishe ushiriki wako.': 'بانتظار موافقة مشرف المباراة على مشاركتك.',
+    'Usajili umeshindikana': 'فشل التسجيل',
+    'Imeshindikana kuthibitisha ruhusa': 'تعذر التحقق من صلاحية الدخول',
+    'Hitilafu ya usajili': 'خطأ في التسجيل',
+    'Admin tayari amekuruhusu. Bonyeza Jiunge.': 'وافق المشرف. اضغط انضمام.',
+    'UNASUBIRI UTHIBITISHO WA ADMIN': 'بانتظار موافقة المشرف',
+    'Match hii ina dau. Unasubiri Admin athibitishe ushiriki wako.': 'تتطلب هذه المباراة رهانا. انتظر موافقة المشرف على مشاركتك.',
+    'RUDI KWENYE MATCH': 'العودة إلى المباريات',
+    'Weka Dau': 'الرهان',
+    'FREE • Hakuna dau': 'مجاناً • بدون رهان',
+    'JIUNGE': 'انضم',
+  },
+};
+
 String tr(String key) {
   final language = appLanguage.value;
   final maps = <Map<String, String>?>[
+    _tournamentAccessTranslations[language],
     _paymentTranslations[language],
     _remainingUiTranslations[language],
     _runtimeTextTranslations[language],
@@ -2665,117 +2733,92 @@ class _TournamentsPageState extends State<TournamentsPage> {
   }
 
   Future<void> registerForTournament(String tournamentId) async {
-    final user = Supabase.instance.client.auth.currentUser;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
     if (user == null) {
-      showTournamentMessage('Ingia kwenye akaunti ili kujiandikisha.');
+      showTournamentMessage(tr('Ingia kwenye akaunti ili kujiandikisha.'));
       return;
     }
-    String tournamentTitle = 'Match Room';
-    try {
-      final tournament = await Supabase.instance.client.from('tournaments')
-        .select('title,entry_fee_tzs,status,created_by').eq('id', tournamentId).single();
-      tournamentTitle = tournament['title'].toString();
 
+    try {
+      final tournament = await client.from('tournaments')
+          .select('title,entry_fee_tzs,status')
+          .eq('id', tournamentId)
+          .single();
+      final title = tournament['title']?.toString() ?? 'Match Room';
       final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
 
-      // A rejected/revoked Admin decision blocks entry even if an older payment exists.
-      final rejectedAccess = await Supabase.instance.client.from('tournament_access_requests')
-        .select('id').eq('tournament_id', tournamentId)
-        .eq('player_id', user.id).eq('status', 'rejected').maybeSingle();
-      if (rejectedAccess != null) {
-        showTournamentMessage('Admin amekuondoa/amekataa ruhusa yako ya kushiriki mashindano haya.');
+      if (tournament['status'] != 'open') {
+        showTournamentMessage(tr('Mashindano haya hayapokei washiriki kwa sasa.'));
         return;
       }
 
-      // Enforce payment BEFORE opening the room, including for returning players
-      // and the tournament creator. No unpaid account gets a Match Room bypass.
+      // A match with a stake requires a manual decision from its own Admin.
+      // Never start a payment flow or grant room access from a payment record.
       if (fee > 0) {
-        final approval = await Supabase.instance.client.from('tournament_access_requests')
-          .select('id').eq('tournament_id', tournamentId)
-          .eq('player_id', user.id).eq('status', 'approved').maybeSingle();
-        if (approval == null) {
-          final paid = await Supabase.instance.client.from('payment_intents')
-            .select('id').eq('tournament_id', tournamentId)
-            .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
-          if (paid == null) {
-            final paymentCompleted = await startTournamentPayment(tournamentId, tournamentTitle, fee);
-            if (!paymentCompleted) {
-              showTournamentMessage('Unaweza pia kutuma ombi kwa Admin akuruhusu kushiriki bila malipo.');
-              return;
-            }
-            final confirmed = await Supabase.instance.client.from('payment_intents')
-              .select('id').eq('tournament_id', tournamentId)
-              .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
-            if (confirmed == null) {
-              showTournamentMessage('Malipo hayajathibitishwa. Tuma ombi kwa Admin kama unahitaji ruhusa maalumu.');
-              return;
-            }
-          }
+        final access = await client.from('tournament_access_requests')
+            .select('id,status')
+            .eq('tournament_id', tournamentId)
+            .eq('player_id', user.id)
+            .maybeSingle();
+
+        if (access?['status'] == 'rejected') {
+          showTournamentMessage(tr('Ombi lako limekataliwa na Admin wa match hii.'));
+          return;
+        }
+        if (access?['status'] != 'approved') {
+          await requestAdminVerification(tournamentId);
+          return;
         }
       }
 
-      // Existing registrations may reopen the room only after payment validation.
-      final existing = await Supabase.instance.client.from('tournament_registrations')
-        .select('id').eq('tournament_id', tournamentId)
-        .eq('player_id', user.id).maybeSingle();
-      if (existing != null) {
-        openTournamentMatchRoom(tournamentId, tournamentTitle);
-        return;
+      // Free matches are immediately joinable. Paid/stake matches reach this
+      // point only after the tournament Admin has approved the access request.
+      final existing = await client.from('tournament_registrations')
+          .select('id')
+          .eq('tournament_id', tournamentId)
+          .eq('player_id', user.id)
+          .maybeSingle();
+      if (existing == null) {
+        await client.from('tournament_registrations').insert({
+          'tournament_id': tournamentId,
+          'player_id': user.id,
+        });
       }
-
-      if (tournament['status'] != 'open') {
-        showTournamentMessage('Mashindano haya hayapokei washiriki kwa sasa.');
-        return;
-      }
-      await Supabase.instance.client.from('tournament_registrations').insert({
-        'tournament_id': tournamentId,
-        'player_id': user.id,
-      });
-      openTournamentMatchRoom(tournamentId, tournamentTitle);
+      openTournamentMatchRoom(tournamentId, title);
     } on PostgrestException catch (error) {
-      // A duplicate insert is not proof of payment or permission.
-      // Re-check the tournament fee and the current user's paid record
-      // before allowing an already-registered player into the room.
-      final message = error.message.toLowerCase();
-      final looksLikeDuplicate = error.code == '23505' ||
-          message.contains('tayari umejiandikisha') ||
-          message.contains('already registered') ||
-          message.contains('umejiandikisha');
-      if (!looksLikeDuplicate) {
-        showTournamentMessage('Usajili umeshindikana: ${error.message}');
-        return;
-      }
-
+      // A duplicate registration is safe only for a free match or an approved
+      // access request. Re-check approval before opening any staked match.
       try {
-        final latestTournament = await Supabase.instance.client
-            .from('tournaments')
-            .select('entry_fee_tzs,title')
+        final latest = await client.from('tournaments')
+            .select('title,entry_fee_tzs')
             .eq('id', tournamentId)
             .single();
-        final latestFee = (latestTournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+        final latestFee = (latest['entry_fee_tzs'] as num?)?.toInt() ?? 0;
         if (latestFee > 0) {
-          final latestPaid = await Supabase.instance.client
-              .from('payment_intents')
+          final approval = await client.from('tournament_access_requests')
               .select('id')
               .eq('tournament_id', tournamentId)
-              .eq('user_id', user.id)
-              .eq('status', 'paid')
-              .limit(1)
+              .eq('player_id', user.id)
+              .eq('status', 'approved')
               .maybeSingle();
-          final approval = await Supabase.instance.client.from('tournament_access_requests')
-            .select('id').eq('tournament_id', tournamentId)
-            .eq('player_id', user.id).eq('status', 'approved').maybeSingle();
-          if (latestPaid == null && approval == null) {
-            showTournamentMessage('Usajili upo lakini malipo hayajathibitishwa na Admin hajakuruhusu kuingia.');
+          if (approval == null) {
+            showTournamentMessage(tr('Unasubiri Admin athibitishe ushiriki wako.'));
             return;
           }
         }
-        openTournamentMatchRoom(tournamentId, latestTournament['title'].toString());
+        final duplicate = error.code == '23505' ||
+            error.message.toLowerCase().contains('duplicate');
+        if (duplicate) {
+          openTournamentMatchRoom(tournamentId, latest['title'].toString());
+        } else {
+          showTournamentMessage('${tr('Usajili umeshindikana')}: ${error.message}');
+        }
       } catch (verificationError) {
-        showTournamentMessage('Imeshindikana kuthibitisha malipo. Umezuiwa kuingia Match Room: $verificationError');
+        showTournamentMessage('${tr('Imeshindikana kuthibitisha ruhusa')}: $verificationError');
       }
     } catch (error) {
-      showTournamentMessage('Hitilafu ya usajili: ${error}');
+      showTournamentMessage('${tr('Hitilafu ya usajili')}: $error');
     }
   }
 
@@ -2789,9 +2832,11 @@ class _TournamentsPageState extends State<TournamentsPage> {
       final result = await Supabase.instance.client.rpc('request_tournament_access', params: {
         'p_tournament_id': tournamentId,
       });
-      showTournamentMessage(result?.toString() == 'approved'
-          ? 'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.'
-          : 'Ombi lako limetumwa kwa Admin. Subiri uthibitisho.');
+      if (result?.toString() == 'approved') {
+        showTournamentMessage(tr('Admin tayari amekuruhusu. Bonyeza Jiunge.'));
+      } else {
+        showTournamentMessage(tr('Unasubiri Admin athibitishe ushiriki wako.'));
+      }
     } on PostgrestException catch (error) {
       showTournamentMessage('Imeshindikana kutuma ombi: ${error.message}');
     } catch (error) {
@@ -2896,8 +2941,10 @@ class _TournamentsPageState extends State<TournamentsPage> {
                           if (item['match_duration_minutes'] != null)
                             Text('Muda wa mechi: ${item['match_duration_minutes']} dakika',
                               style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                          if ((item['entry_fee_tzs'] as num?)?.toInt() != null && (item['entry_fee_tzs'] as num).toInt() > 0)
-                            Text('Ada ya kujiunga: TSh ${item['entry_fee_tzs']}',
+                          if ((item['entry_fee_tzs'] as num?)?.toInt() != null)
+                            Text((item['entry_fee_tzs'] as num).toInt() > 0
+                                ? '${tr('Weka Dau')}: TSh ${item['entry_fee_tzs']}'
+                                : tr('FREE • Hakuna dau'),
                               style: const TextStyle(color: Color(0xFFFDE68A), fontWeight: FontWeight.bold)),
                           if (item['join_code'] != null)
                             LocalizedSelectableText('Code: ${item['join_code']}',
@@ -2910,15 +2957,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                   ? () => registerForTournament(item['id'].toString())
                                   : null,
                               icon: const Icon(Icons.how_to_reg),
-                              label: const Text('JIUNGE / FUNGUA MATCH ROOM'),
-                            ),
-                          ),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: () => requestAdminVerification(item['id'].toString()),
-                              icon: const Icon(Icons.verified_user_outlined),
-                              label: const Text('OMBA VERIFICATION KWA ADMIN'),
+                              label: Text(tr('JIUNGE')),
                             ),
                           ),
                           if (item['created_by']?.toString() == Supabase.instance.client.auth.currentUser?.id ||
@@ -2934,20 +2973,6 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 ),
                                 icon: const Icon(Icons.admin_panel_settings),
                                 label: const Text('ANGALIA MAOMBI YA VERIFY • ADMIN'),
-                              ),
-                            ),
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (_) => AdminTournamentPaymentsPage(
-                                    tournamentId: item['id'].toString(),
-                                    tournamentTitle: item['title']?.toString() ?? 'Mashindano',
-                                    entryFeeTzs: (item['entry_fee_tzs'] as num?)?.toInt() ?? 0,
-                                  )),
-                                ),
-                                icon: const Icon(Icons.verified_user),
-                                label: const Text('USIMAMIZI WA MALIPO • ADMIN'),
                               ),
                             ),
                             SizedBox(
@@ -4409,21 +4434,24 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
       final user = Supabase.instance.client.auth.currentUser;
       if (user == null) return false;
       final tournament = await Supabase.instance.client.from('tournaments')
-        .select('entry_fee_tzs').eq('id', widget.tournamentId).single();
+          .select('entry_fee_tzs')
+          .eq('id', widget.tournamentId)
+          .single();
       final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
-      if (fee <= 0) return true;
-      // An explicit Admin approval grants access without changing payment status.
-      final approval = await Supabase.instance.client.from('tournament_access_requests')
-        .select('id').eq('tournament_id', widget.tournamentId)
-        .eq('player_id', user.id).eq('status', 'approved').maybeSingle();
-      if (approval != null) return true;
 
-      final paid = await Supabase.instance.client.from('payment_intents')
-        .select('id').eq('tournament_id', widget.tournamentId)
-        .eq('user_id', user.id).eq('status', 'paid').limit(1).maybeSingle();
-      return paid != null;
+      // A zero-stake match is free. A match with a stake requires an explicit
+      // approval by the Admin of this tournament; payment records are ignored.
+      if (fee <= 0) return true;
+      final approval = await Supabase.instance.client
+          .from('tournament_access_requests')
+          .select('id')
+          .eq('tournament_id', widget.tournamentId)
+          .eq('player_id', user.id)
+          .eq('status', 'approved')
+          .maybeSingle();
+      return approval != null;
     } catch (error) {
-      debugPrint('Match Room payment verification denied: $error');
+      debugPrint('Match Room Admin approval check denied: $error');
       return false;
     }
   }
@@ -4787,17 +4815,17 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
       }
       if (access.data != true) {
         return Scaffold(
-          appBar: AppBar(title: const Text('MALIPO YANAHITAJIKA')),
+          appBar: AppBar(title: Text(tr('UNASUBIRI UTHIBITISHO WA ADMIN'))),
           body: Center(child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.lock, size: 56),
               const SizedBox(height: 12),
-              const Text('Huwezi kuingia Match Room. Malipo ya dau hayajathibitishwa.',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              Text(tr('Match hii ina dau. Unasubiri Admin athibitishe ushiriki wako.'),
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
               FilledButton(onPressed: () => Navigator.of(context).pop(),
-                child: const Text('RUDI NA LIPA')),
+                child: Text(tr('RUDI KWENYE MATCH'))),
             ]),
           )),
         );
