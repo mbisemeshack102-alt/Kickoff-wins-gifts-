@@ -1706,6 +1706,12 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'wallet_security_note': 'Only confirmed funds are shown. Withdrawals require owner approval.',
     'open_wallet': 'Open Wallet',
     'created_at_label': 'Date',
+    'configure_commission': 'Configure commission',
+    'commission_not_set': 'Commission rate has not been set',
+    'save_commission': 'Save commission rate',
+    'commission_updated': 'Commission rate saved',
+    'owner_commission_title': 'Owner commission settings',
+    'commission_percent': 'Commission percentage',
   },
   'sw': {
     'wallet': 'Pochi la fedha',
@@ -1749,6 +1755,12 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'wallet_security_note': 'Fedha zinazoonekana zimethibitishwa tu. Maombi ya kutoa pesa yanahitaji idhini ya mmiliki.',
     'open_wallet': 'Fungua Wallet',
     'created_at_label': 'Tarehe',
+    'configure_commission': 'Weka kamisheni',
+    'commission_not_set': 'Asilimia ya kamisheni bado haijawekwa',
+    'save_commission': 'Hifadhi asilimia ya kamisheni',
+    'commission_updated': 'Asilimia ya kamisheni imehifadhiwa',
+    'owner_commission_title': 'Mipangilio ya kamisheni ya mmiliki',
+    'commission_percent': 'Asilimia ya kamisheni',
   },
   'fr': {
     'wallet': 'Portefeuille',
@@ -1792,6 +1804,12 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'wallet_security_note': 'Seuls les fonds confirmés sont affichés. Les retraits nécessitent l’approbation du propriétaire.',
     'open_wallet': 'Ouvrir le portefeuille',
     'created_at_label': 'Date',
+    'configure_commission': 'Configurer la commission',
+    'commission_not_set': 'Le taux de commission n’est pas encore défini',
+    'save_commission': 'Enregistrer le taux de commission',
+    'commission_updated': 'Taux de commission enregistré',
+    'owner_commission_title': 'Paramètres de commission du propriétaire',
+    'commission_percent': 'Pourcentage de commission',
   },
   'ar': {
     'wallet': 'المحفظة',
@@ -1835,6 +1853,12 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'wallet_security_note': 'تظهر الأموال المؤكدة فقط. تتطلب عمليات السحب موافقة المالك.',
     'open_wallet': 'فتح المحفظة',
     'created_at_label': 'التاريخ',
+    'configure_commission': 'إعداد العمولة',
+    'commission_not_set': 'لم يتم تحديد نسبة العمولة بعد',
+    'save_commission': 'حفظ نسبة العمولة',
+    'commission_updated': 'تم حفظ نسبة العمولة',
+    'owner_commission_title': 'إعدادات عمولة المالك',
+    'commission_percent': 'نسبة العمولة',
   },
 };
 
@@ -2920,6 +2944,8 @@ class AdminWalletPage extends StatefulWidget {
 
 class _AdminWalletPageState extends State<AdminWalletPage> {
   late Future<Map<String, dynamic>> walletData;
+  int _selectedCommission = 0;
+  bool _savingCommission = false;
 
   @override
   void initState() {
@@ -2936,8 +2962,14 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
         .eq('user_id', user.id)
         .order('created_at');
     final accountRows = List<Map<String, dynamic>>.from(accounts);
+    final settings = await client.from('platform_wallet_settings')
+        .select('owner_user_id,commission_bps').eq('id', true).maybeSingle();
+    final isOwner = settings != null && settings['owner_user_id']?.toString() == user.id;
+    final configuredRate = (settings?['commission_bps'] as num?)?.toInt();
+    if (configuredRate != null) _selectedCommission = configuredRate ~/ 100;
     if (accountRows.isEmpty) {
-      return {'accounts': <Map<String, dynamic>>[], 'ledger': <Map<String, dynamic>>[], 'balance': 0};
+      return {'accounts': <Map<String, dynamic>>[], 'ledger': <Map<String, dynamic>>[], 'balance': 0,
+        'is_owner': isOwner, 'commission_bps': configuredRate};
     }
     final ids = accountRows.map((a) => a['id'].toString()).toList();
     final ledger = await client.from('wallet_ledger')
@@ -2954,6 +2986,8 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
       'accounts': accountRows,
       'ledger': List<Map<String, dynamic>>.from(ledger),
       'balance': balance,
+      'is_owner': isOwner,
+      'commission_bps': configuredRate,
     };
   }
 
@@ -2963,6 +2997,27 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
       RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),
       (m) => ',',
     );
+  }
+
+  Future<void> _saveCommission() async {
+    setState(() => _savingCommission = true);
+    try {
+      await Supabase.instance.client.rpc('set_platform_commission_bps', params: {
+        'p_commission_bps': _selectedCommission * 100,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('commission_updated'))),
+      );
+      setState(() => walletData = _loadWallet());
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('wallet_load_error')}: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _savingCommission = false);
+    }
   }
 
   @override
@@ -3011,6 +3066,37 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (data['is_owner'] == true) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('owner_commission_title'), style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (data['commission_bps'] == null)
+                        Text(tr('commission_not_set')),
+                      Text('${tr('commission_percent')}: $_selectedCommission%'),
+                      Slider(
+                        value: _selectedCommission.toDouble().clamp(0, 30),
+                        min: 0, max: 30, divisions: 30,
+                        label: '$_selectedCommission%',
+                        onChanged: _savingCommission ? null : (value) =>
+                          setState(() => _selectedCommission = value.round()),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: _savingCommission ? null : _saveCommission,
+                          child: _savingCommission
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                              : Text(tr('save_commission')),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ],
               Text(tr('wallet_security_note'), style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 16),
               Text(tr('transaction_history'), style: Theme.of(context).textTheme.titleLarge),
