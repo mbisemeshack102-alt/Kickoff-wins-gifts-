@@ -1684,6 +1684,12 @@ String tr(String key) {
     _extraScreenTranslations[language],
     _actionTranslations[language],
   ];
+  // A few feature widgets already resolve their own localized labels before
+  // passing them to Text. Do not translate those completed values a second time:
+  // doing so can replace fragments inside Arabic/Swahili/French output and mix
+  // languages in a single label.
+  if (maps.any((map) => map?.containsValue(key) ?? false)) return key;
+
   for (final map in maps) {
     final exact = map?[key];
     if (exact != null) return exact;
