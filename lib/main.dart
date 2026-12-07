@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:livekit_client/livekit_client.dart' as livekit;
 
 const String supabaseUrl = 'https://mljecunjrfgicasyhwac.supabase.co';
 const String supabasePublishableKey = String.fromEnvironment(
@@ -2454,6 +2455,86 @@ const Map<String, Map<String, String>> _memberFinanceTranslations = {
   },
 };
 
+
+final Map<String, Map<String, String>> _voiceChatTranslations = {
+  'en': {
+    'VOICE CHAT': 'VOICE CHAT',
+    'Jiunge na mazungumzo ya sauti': 'Join voice chat',
+    'Unaunganisha...': 'Connecting...',
+    'Ondoka kwenye sauti': 'Leave voice chat',
+    'Washa kipaza sauti': 'Unmute microphone',
+    'Zima kipaza sauti': 'Mute microphone',
+    'Bonyeza na ushikilie kuzungumza': 'Press and hold to talk',
+    'Achia ili kunyamazisha': 'Release to mute',
+    'Wachezaji mtandaoni': 'Players online',
+    'Hakuna mchezaji mwingine bado': 'No other players yet',
+    'Ruhusu matumizi ya kipaza sauti': 'Allow microphone access',
+    'Huduma ya sauti haijawekwa bado. Admin anahitaji kuweka LiveKit URL, API Key na API Secret kwenye Supabase Secrets.': 'Voice service is not configured yet. The admin must add the LiveKit URL, API Key and API Secret to Supabase Secrets.',
+    'Imeshindikana kuunganisha sauti': 'Could not connect to voice chat',
+    'Sauti imekatika': 'Voice chat disconnected',
+    'Tayari uko kwenye voice chat': 'You are already in voice chat',
+    'Sauti ya timu': 'Team voice',
+    'Sauti ya chumba': 'Room voice',
+  },
+  'sw': {
+    'VOICE CHAT': 'MAZUNGUMZO YA SAUTI',
+    'Jiunge na mazungumzo ya sauti': 'Jiunge na mazungumzo ya sauti',
+    'Unaunganisha...': 'Inaunganisha...',
+    'Ondoka kwenye sauti': 'Ondoka kwenye mazungumzo ya sauti',
+    'Washa kipaza sauti': 'Washa kipaza sauti',
+    'Zima kipaza sauti': 'Zima kipaza sauti',
+    'Bonyeza na ushikilie kuzungumza': 'Bonyeza na ushikilie kuzungumza',
+    'Achia ili kunyamazisha': 'Achia ili kunyamazisha',
+    'Wachezaji mtandaoni': 'Wachezaji walio mtandaoni',
+    'Hakuna mchezaji mwingine bado': 'Bado hakuna mchezaji mwingine',
+    'Ruhusu matumizi ya kipaza sauti': 'Ruhusu matumizi ya kipaza sauti',
+    'Huduma ya sauti haijawekwa bado. Admin anahitaji kuweka LiveKit URL, API Key na API Secret kwenye Supabase Secrets.': 'Huduma ya sauti haijawekwa bado. Admin anahitaji kuweka LiveKit URL, API Key na API Secret kwenye Supabase Secrets.',
+    'Imeshindikana kuunganisha sauti': 'Imeshindikana kuunganisha sauti',
+    'Sauti imekatika': 'Sauti imekatika',
+    'Tayari uko kwenye voice chat': 'Tayari uko kwenye mazungumzo ya sauti',
+    'Sauti ya timu': 'Sauti ya timu',
+    'Sauti ya chumba': 'Sauti ya chumba',
+  },
+  'fr': {
+    'VOICE CHAT': 'DISCUSSION VOCALE',
+    'Jiunge na mazungumzo ya sauti': 'Rejoindre le chat vocal',
+    'Unaunganisha...': 'Connexion...',
+    'Ondoka kwenye sauti': 'Quitter le chat vocal',
+    'Washa kipaza sauti': 'Activer le microphone',
+    'Zima kipaza sauti': 'Couper le microphone',
+    'Bonyeza na ushikilie kuzungumza': 'Maintenez pour parler',
+    'Achia ili kunyamazisha': 'Relâchez pour couper le micro',
+    'Wachezaji mtandaoni': 'Joueurs en ligne',
+    'Hakuna mchezaji mwingine bado': 'Aucun autre joueur pour le moment',
+    'Ruhusu matumizi ya kipaza sauti': 'Autoriser l’accès au microphone',
+    'Huduma ya sauti haijawekwa bado. Admin anahitaji kuweka LiveKit URL, API Key na API Secret kwenye Supabase Secrets.': 'Le service vocal n’est pas encore configuré. L’administrateur doit ajouter LiveKit URL, API Key et API Secret dans Supabase Secrets.',
+    'Imeshindikana kuunganisha sauti': 'Impossible de rejoindre le chat vocal',
+    'Sauti imekatika': 'Chat vocal déconnecté',
+    'Tayari uko kwenye voice chat': 'Vous êtes déjà dans le chat vocal',
+    'Sauti ya timu': 'Voix de l’équipe',
+    'Sauti ya chumba': 'Voix du salon',
+  },
+  'ar': {
+    'VOICE CHAT': 'محادثة صوتية',
+    'Jiunge na mazungumzo ya sauti': 'انضم إلى المحادثة الصوتية',
+    'Unaunganisha...': 'جارٍ الاتصال...',
+    'Ondoka kwenye sauti': 'مغادرة المحادثة الصوتية',
+    'Washa kipaza sauti': 'تشغيل الميكروفون',
+    'Zima kipaza sauti': 'كتم الميكروفون',
+    'Bonyeza na ushikilie kuzungumza': 'اضغط مطولاً للتحدث',
+    'Achia ili kunyamazisha': 'اترك الزر لكتم الصوت',
+    'Wachezaji mtandaoni': 'اللاعبون المتصلون',
+    'Hakuna mchezaji mwingine bado': 'لا يوجد لاعبون آخرون بعد',
+    'Ruhusu matumizi ya kipaza sauti': 'السماح باستخدام الميكروفون',
+    'Huduma ya sauti haijawekwa bado. Admin anahitaji kuweka LiveKit URL, API Key na API Secret kwenye Supabase Secrets.': 'لم يتم إعداد خدمة الصوت بعد. يجب على المسؤول إضافة LiveKit URL وAPI Key وAPI Secret إلى أسرار Supabase.',
+    'Imeshindikana kuunganisha sauti': 'تعذر الاتصال بالمحادثة الصوتية',
+    'Sauti imekatika': 'انقطع الاتصال الصوتي',
+    'Tayari uko kwenye voice chat': 'أنت بالفعل في المحادثة الصوتية',
+    'Sauti ya timu': 'صوت الفريق',
+    'Sauti ya chumba': 'صوت الغرفة',
+  },
+};
+
 String tr(String key) {
   final language = appLanguage.value;
   final maps = <Map<String, String>?>[
@@ -2468,6 +2549,7 @@ String tr(String key) {
     _actionTranslations[language],
     _walletTranslations[language],
     _memberFinanceTranslations[language],
+    _voiceChatTranslations[language],
   ];
   // A few feature widgets already resolve their own localized labels before
   // passing them to Text. Do not translate those completed values a second time:
@@ -5552,6 +5634,8 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
           ]))),
         const SizedBox(height: 14),
         TournamentLiveChat(tournamentId: widget.tournamentId),
+        const SizedBox(height: 12),
+        TournamentVoiceChat(tournamentId: widget.tournamentId),
         const SizedBox(height: 18),
         Row(children: [
           const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
@@ -5610,6 +5694,196 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
   );
 }
 
+
+
+class TournamentVoiceChat extends StatefulWidget {
+  const TournamentVoiceChat({super.key, required this.tournamentId});
+  final String tournamentId;
+
+  @override
+  State<TournamentVoiceChat> createState() => _TournamentVoiceChatState();
+}
+
+class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
+  livekit.Room? _room;
+  Timer? _presenceTimer;
+  bool _connecting = false;
+  bool _connected = false;
+  bool _micEnabled = false;
+  int _remoteCount = 0;
+  String? _error;
+
+  Future<void> _joinVoice() async {
+    if (_connecting || _connected) return;
+    setState(() { _connecting = true; _error = null; });
+    livekit.Room? room;
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'livekit-token',
+        body: {'tournament_id': widget.tournamentId},
+      );
+      if (response.status != 200 || response.data is! Map) {
+        final data = response.data;
+        final message = data is Map ? data['error']?.toString() : null;
+        throw Exception(message ?? tr('Imeshindikana kuunganisha sauti'));
+      }
+      final credentials = Map<String, dynamic>.from(response.data as Map);
+      final serverUrl = credentials['server_url']?.toString() ?? '';
+      final token = credentials['participant_token']?.toString() ?? '';
+      if (serverUrl.isEmpty || token.isEmpty) {
+        throw Exception(tr('Huduma ya sauti haijawekwa bado. Admin anahitaji kuweka LiveKit URL, API Key na API Secret kwenye Supabase Secrets.'));
+      }
+      room = livekit.Room();
+      await room.connect(
+        serverUrl,
+        token,
+        roomOptions: const livekit.RoomOptions(adaptiveStream: true, dynacast: true),
+      );
+      await room.localParticipant.setMicrophoneEnabled(false);
+      if (!mounted) {
+        await room.disconnect();
+        return;
+      }
+      _room = room;
+      setState(() {
+        _connected = true;
+        _micEnabled = false;
+        _remoteCount = room!.remoteParticipants.length;
+      });
+      _presenceTimer?.cancel();
+      _presenceTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+        if (!mounted || _room == null) return;
+        final count = _room!.remoteParticipants.length;
+        if (count != _remoteCount) setState(() => _remoteCount = count);
+      });
+    } catch (error) {
+      if (room != null) {
+        try { await room.disconnect(); } catch (_) {}
+      }
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _connecting = false);
+    }
+  }
+
+  Future<void> _setMicrophone(bool enabled) async {
+    final room = _room;
+    if (room == null || !_connected) return;
+    try {
+      await room.localParticipant.setMicrophoneEnabled(enabled);
+      if (mounted) setState(() => _micEnabled = enabled);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = '${tr('Ruhusu matumizi ya kipaza sauti')}: $error');
+      }
+    }
+  }
+
+  Future<void> _leaveVoice() async {
+    _presenceTimer?.cancel();
+    final room = _room;
+    _room = null;
+    if (room != null) {
+      try { await room.disconnect(); } catch (_) {}
+    }
+    if (mounted) {
+      setState(() {
+        _connected = false;
+        _connecting = false;
+        _micEnabled = false;
+        _remoteCount = 0;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _presenceTimer?.cancel();
+    final room = _room;
+    if (room != null) {
+      room.disconnect();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.graphic_eq, color: Color(0xFF86EFAC)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(tr('VOICE CHAT'),
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+              if (_connected) const Icon(Icons.circle, color: Colors.greenAccent, size: 9),
+            ]),
+            const SizedBox(height: 10),
+            if (!_connected) ...[
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _connecting ? null : _joinVoice,
+                  icon: _connecting
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.headset_mic),
+                  label: Text(_connecting ? tr('Unaunganisha...') : tr('Jiunge na mazungumzo ya sauti')),
+                ),
+              ),
+            ] else ...[
+              Row(children: [
+                const Icon(Icons.people_alt_outlined, size: 19),
+                const SizedBox(width: 7),
+                Expanded(child: Text('${tr('Wachezaji mtandaoni')}: ${_remoteCount + 1}')),
+                IconButton(
+                  tooltip: _micEnabled ? tr('Zima kipaza sauti') : tr('Washa kipaza sauti'),
+                  onPressed: () => _setMicrophone(!_micEnabled),
+                  icon: Icon(_micEnabled ? Icons.mic : Icons.mic_off,
+                    color: _micEnabled ? Colors.greenAccent : Colors.orangeAccent),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Center(child: GestureDetector(
+                onLongPressStart: (_) { if (!_micEnabled) _setMicrophone(true); },
+                onLongPressEnd: (_) { if (!_micEnabled) _setMicrophone(false); },
+                onLongPressCancel: () { if (!_micEnabled) _setMicrophone(false); },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF166534),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.greenAccent.withValues(alpha: .55)),
+                  ),
+                  child: Column(children: [
+                    const Icon(Icons.mic, size: 28, color: Colors.white),
+                    const SizedBox(height: 5),
+                    Text(tr(_micEnabled ? 'Achia ili kunyamazisha' : 'Bonyeza na ushikilie kuzungumza'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ]),
+                ),
+              )),
+              const SizedBox(height: 10),
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                onPressed: _leaveVoice,
+                icon: const Icon(Icons.call_end, color: Colors.redAccent),
+                label: Text(tr('Ondoka kwenye sauti')),
+              )),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class TournamentLiveChat extends StatefulWidget {
   const TournamentLiveChat({super.key, required this.tournamentId});
