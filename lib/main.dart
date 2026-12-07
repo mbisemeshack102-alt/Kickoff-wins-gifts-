@@ -1712,6 +1712,26 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'commission_updated': 'Commission rate saved',
     'owner_commission_title': 'Owner commission settings',
     'commission_percent': 'Commission percentage',
+    'paybill_accounts': 'My PayBill accounts',
+    'add_paybill': 'Add PayBill',
+    'paybill_provider': 'Mobile money provider',
+    'paybill_business': 'Business / account name',
+    'paybill_number': 'PayBill / merchant number',
+    'paybill_reference': 'Account reference (optional)',
+    'paybill_label': 'Display name (optional)',
+    'save_paybill': 'Submit PayBill details',
+    'paybill_pending': 'Waiting for provider verification',
+    'paybill_verified': 'Verified',
+    'paybill_rejected': 'Rejected',
+    'paybill_suspended': 'Suspended',
+    'no_paybill': 'No PayBill account added yet',
+    'paybill_notice': 'Your PayBill details will be checked before they can receive tournament payments. Do not enter API secrets here.',
+    'paybill_saved': 'PayBill details submitted for verification',
+    'provider_vodacom': 'Vodacom M-Pesa',
+    'provider_airtel': 'Airtel Money',
+    'provider_mixx': 'Mixx by Yas',
+    'provider_halo': 'HaloPesa',
+    'provider_other': 'Other provider',
   },
   'sw': {
     'wallet': 'Pochi la fedha',
@@ -1761,6 +1781,26 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'commission_updated': 'Asilimia ya kamisheni imehifadhiwa',
     'owner_commission_title': 'Mipangilio ya kamisheni ya mmiliki',
     'commission_percent': 'Asilimia ya kamisheni',
+    'paybill_accounts': 'Akaunti zangu za PayBill',
+    'add_paybill': 'Ongeza PayBill',
+    'paybill_provider': 'Mtoa huduma wa fedha kwa simu',
+    'paybill_business': 'Jina la biashara / akaunti',
+    'paybill_number': 'Namba ya PayBill / mfanyabiashara',
+    'paybill_reference': 'Namba ya kumbukumbu ya akaunti (si lazima)',
+    'paybill_label': 'Jina la kuonyesha (si lazima)',
+    'save_paybill': 'Wasilisha taarifa za PayBill',
+    'paybill_pending': 'Inasubiri uthibitisho wa mtoa huduma',
+    'paybill_verified': 'Imethibitishwa',
+    'paybill_rejected': 'Imekataliwa',
+    'paybill_suspended': 'Imesimamishwa',
+    'no_paybill': 'Bado hujaongeza PayBill',
+    'paybill_notice': 'Taarifa zako za PayBill zitakaguliwa kabla hazijatumika kupokea ada za mashindano. Usiweke siri za API hapa.',
+    'paybill_saved': 'Taarifa za PayBill zimewasilishwa kwa uthibitisho',
+    'provider_vodacom': 'Vodacom M-Pesa',
+    'provider_airtel': 'Airtel Money',
+    'provider_mixx': 'Mixx by Yas',
+    'provider_halo': 'HaloPesa',
+    'provider_other': 'Mtoa huduma mwingine',
   },
   'fr': {
     'wallet': 'Portefeuille',
@@ -1810,6 +1850,26 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'commission_updated': 'Taux de commission enregistré',
     'owner_commission_title': 'Paramètres de commission du propriétaire',
     'commission_percent': 'Pourcentage de commission',
+    'paybill_accounts': 'Mes comptes PayBill',
+    'add_paybill': 'Ajouter un PayBill',
+    'paybill_provider': 'Fournisseur de paiement mobile',
+    'paybill_business': 'Nom de l’entreprise / du compte',
+    'paybill_number': 'Numéro PayBill / marchand',
+    'paybill_reference': 'Référence du compte (facultatif)',
+    'paybill_label': 'Nom d’affichage (facultatif)',
+    'save_paybill': 'Soumettre les informations PayBill',
+    'paybill_pending': 'En attente de vérification du fournisseur',
+    'paybill_verified': 'Vérifié',
+    'paybill_rejected': 'Rejeté',
+    'paybill_suspended': 'Suspendu',
+    'no_paybill': 'Aucun compte PayBill ajouté',
+    'paybill_notice': 'Vos informations PayBill seront vérifiées avant de recevoir les frais du tournoi. Ne saisissez pas de secrets API ici.',
+    'paybill_saved': 'Informations PayBill envoyées pour vérification',
+    'provider_vodacom': 'Vodacom M-Pesa',
+    'provider_airtel': 'Airtel Money',
+    'provider_mixx': 'Mixx by Yas',
+    'provider_halo': 'HaloPesa',
+    'provider_other': 'Autre fournisseur',
   },
   'ar': {
     'wallet': 'المحفظة',
@@ -1859,6 +1919,26 @@ const Map<String, Map<String, String>> _walletTranslations = {
     'commission_updated': 'تم حفظ نسبة العمولة',
     'owner_commission_title': 'إعدادات عمولة المالك',
     'commission_percent': 'نسبة العمولة',
+    'paybill_accounts': 'حسابات PayBill الخاصة بي',
+    'add_paybill': 'إضافة PayBill',
+    'paybill_provider': 'مزود الدفع عبر الهاتف',
+    'paybill_business': 'اسم النشاط التجاري / الحساب',
+    'paybill_number': 'رقم PayBill / التاجر',
+    'paybill_reference': 'مرجع الحساب (اختياري)',
+    'paybill_label': 'اسم العرض (اختياري)',
+    'save_paybill': 'إرسال بيانات PayBill',
+    'paybill_pending': 'بانتظار تحقق مزود الخدمة',
+    'paybill_verified': 'تم التحقق',
+    'paybill_rejected': 'مرفوض',
+    'paybill_suspended': 'موقوف',
+    'no_paybill': 'لم تتم إضافة حساب PayBill بعد',
+    'paybill_notice': 'سيتم التحقق من بيانات PayBill قبل استخدامها لاستلام رسوم البطولات. لا تدخل أسرار API هنا.',
+    'paybill_saved': 'تم إرسال بيانات PayBill للتحقق',
+    'provider_vodacom': 'Vodacom M-Pesa',
+    'provider_airtel': 'Airtel Money',
+    'provider_mixx': 'Mixx by Yas',
+    'provider_halo': 'HaloPesa',
+    'provider_other': 'مزود آخر',
   },
 };
 
@@ -3097,6 +3177,17 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
                   ),
                 ),
               ],
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminPayBillAccountsPage()),
+                  ),
+                  icon: const Icon(Icons.account_balance),
+                  label: Text(tr('paybill_accounts')),
+                ),
+              ),
+              const SizedBox(height: 12),
               Text(tr('wallet_security_note'), style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 16),
               Text(tr('transaction_history'), style: Theme.of(context).textTheme.titleLarge),
@@ -3128,6 +3219,177 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+
+class AdminPayBillAccountsPage extends StatefulWidget {
+  const AdminPayBillAccountsPage({super.key});
+  @override
+  State<AdminPayBillAccountsPage> createState() => _AdminPayBillAccountsPageState();
+}
+
+class _AdminPayBillAccountsPageState extends State<AdminPayBillAccountsPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _business = TextEditingController();
+  final _number = TextEditingController();
+  final _reference = TextEditingController();
+  final _label = TextEditingController();
+  String _provider = 'vodacom_mpesa';
+  bool _saving = false;
+  late Future<List<Map<String, dynamic>>> _accounts;
+
+  @override
+  void initState() {
+    super.initState();
+    _accounts = _loadAccounts();
+  }
+
+  @override
+  void dispose() {
+    _business.dispose();
+    _number.dispose();
+    _reference.dispose();
+    _label.dispose();
+    super.dispose();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAccounts() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) throw Exception(tr('Ingia kwanza.'));
+    final rows = await Supabase.instance.client
+        .from('admin_paybill_accounts')
+        .select('id,provider,business_name,paybill_number,account_reference,display_label,verification_status,created_at')
+        .eq('admin_user_id', user.id)
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  String _providerName(String provider) {
+    switch (provider) {
+      case 'vodacom_mpesa': return tr('provider_vodacom');
+      case 'airtel_money': return tr('provider_airtel');
+      case 'mixx_yas': return tr('provider_mixx');
+      case 'halopesa': return tr('provider_halo');
+      default: return tr('provider_other');
+    }
+  }
+
+  String _statusName(String status) {
+    switch (status) {
+      case 'verified': return tr('paybill_verified');
+      case 'rejected': return tr('paybill_rejected');
+      case 'suspended': return tr('paybill_suspended');
+      default: return tr('paybill_pending');
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    setState(() => _saving = true);
+    try {
+      await Supabase.instance.client.from('admin_paybill_accounts').insert({
+        'admin_user_id': user.id,
+        'provider': _provider,
+        'business_name': _business.text.trim(),
+        'paybill_number': _number.text.trim(),
+        'account_reference': _reference.text.trim().isEmpty ? null : _reference.text.trim(),
+        'display_label': _label.text.trim().isEmpty ? null : _label.text.trim(),
+        'verification_status': 'pending',
+      });
+      _business.clear();
+      _number.clear();
+      _reference.clear();
+      _label.clear();
+      if (!mounted) return;
+      setState(() => _accounts = _loadAccounts());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('paybill_saved'))),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('wallet_load_error')}: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('paybill_accounts'))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(tr('add_paybill'), style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(tr('paybill_notice'), style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _provider,
+                  decoration: InputDecoration(labelText: tr('paybill_provider'), border: const OutlineInputBorder()),
+                  items: [
+                    DropdownMenuItem(value: 'vodacom_mpesa', child: Text(tr('provider_vodacom'))),
+                    DropdownMenuItem(value: 'airtel_money', child: Text(tr('provider_airtel'))),
+                    DropdownMenuItem(value: 'mixx_yas', child: Text(tr('provider_mixx'))),
+                    DropdownMenuItem(value: 'halopesa', child: Text(tr('provider_halo'))),
+                    DropdownMenuItem(value: 'other', child: Text(tr('provider_other'))),
+                  ],
+                  onChanged: _saving ? null : (value) { if (value != null) setState(() => _provider = value); },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(controller: _business, decoration: InputDecoration(labelText: tr('paybill_business'), border: const OutlineInputBorder()), validator: (v) => (v == null || v.trim().isEmpty) ? tr('Weka jina la biashara') : null),
+                const SizedBox(height: 12),
+                TextFormField(controller: _number, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('paybill_number'), border: const OutlineInputBorder()), validator: (v) => (v == null || v.trim().isEmpty) ? tr('Weka namba ya PayBill') : null),
+                const SizedBox(height: 12),
+                TextFormField(controller: _reference, decoration: InputDecoration(labelText: tr('paybill_reference'), border: const OutlineInputBorder())),
+                const SizedBox(height: 12),
+                TextFormField(controller: _label, decoration: InputDecoration(labelText: tr('paybill_label'), border: const OutlineInputBorder())),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _saving ? null : _submit,
+                  icon: _saving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
+                  label: Text(tr('save_paybill')),
+                ),
+              ]),
+            ),
+          )),
+          const SizedBox(height: 18),
+          Text(tr('paybill_accounts'), style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: _accounts,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+              if (snapshot.hasError) return Text('${tr('wallet_load_error')}: ${snapshot.error}');
+              final rows = snapshot.data ?? [];
+              if (rows.isEmpty) return Card(child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Text(tr('no_paybill')),
+              ));
+              return Column(children: rows.map((row) {
+                final status = row['verification_status']?.toString() ?? 'pending';
+                return Card(child: ListTile(
+                  leading: const CircleAvatar(child: Icon(Icons.account_balance_wallet)),
+                  title: Text(row['display_label']?.toString().trim().isNotEmpty == true ? row['display_label'].toString() : _providerName(row['provider'].toString())),
+                  subtitle: Text('${_providerName(row['provider'].toString())} • ${row['business_name']} • ${row['paybill_number']}'),
+                  trailing: Chip(label: Text(_statusName(status))),
+                ));
+              }).toList());
+            },
+          ),
+        ],
       ),
     );
   }
