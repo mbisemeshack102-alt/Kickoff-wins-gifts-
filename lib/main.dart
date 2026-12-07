@@ -3378,15 +3378,55 @@ class _AdminPayBillAccountsPageState extends State<AdminPayBillAccountsPage> {
                 padding: const EdgeInsets.all(18),
                 child: Text(tr('no_paybill')),
               ));
-              return Column(children: rows.map((row) {
-                final status = row['verification_status']?.toString() ?? 'pending';
-                return Card(child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.account_balance_wallet)),
-                  title: Text(row['display_label']?.toString().trim().isNotEmpty == true ? row['display_label'].toString() : _providerName(row['provider'].toString())),
-                  subtitle: Text('${_providerName(row['provider'].toString())} • ${row['business_name']} • ${row['paybill_number']}'),
-                  trailing: Chip(label: Text(_statusName(status))),
-                ));
-              }).toList());
+              return Column(
+                children: rows.map((row) {
+                  final status = row['verification_status']?.toString() ?? 'pending';
+                  final provider = _providerName(row['provider']?.toString() ?? '');
+                  final businessName = row['business_name']?.toString() ?? '';
+                  final paybillNumber = row['paybill_number']?.toString() ?? '';
+                  final displayLabel = row['display_label']?.toString().trim() ?? '';
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const CircleAvatar(
+                                child: Icon(Icons.account_balance_wallet),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  businessName.isEmpty ? provider : businessName,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Chip(label: Text(_statusName(status))),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(provider, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 4),
+                          SelectableText(
+                            paybillNumber,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          if (displayLabel.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(displayLabel, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
             },
           ),
         ],
