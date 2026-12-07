@@ -2149,14 +2149,68 @@ class GameChip extends StatelessWidget {
   );
 }
 
+String featureSectionText(String key) {
+  final language = appLanguage.value;
+  const translations = <String, Map<String, String>>{
+    'en': {
+      'main_features': 'KEY FEATURES',
+      'solo_duo_squad': 'Solo, Duo and Squad',
+      'play_alone_team': 'Play alone or as a team.',
+      'match_rooms_invite': 'Match Rooms and Invite Codes',
+      'join_with_code': 'Join a room using an invite code.',
+      'live_chat_voice': 'Live Chat and Voice Rooms',
+      'communicate_players': 'Communicate with players in your room.',
+      'results_rankings': 'Results and Rankings',
+      'track_progress': 'Track tournament standings and progress.',
+    },
+    'sw': {
+      'main_features': 'VIPENGELE VIKUU',
+      'solo_duo_squad': 'Solo, Duo na Squad',
+      'play_alone_team': 'Cheza mwenyewe au kwa timu.',
+      'match_rooms_invite': 'Vyumba vya Mechi na Misimbo ya Mwaliko',
+      'join_with_code': 'Jiunge kwenye chumba kwa kutumia msimbo wa mwaliko.',
+      'live_chat_voice': 'Gumzo la Moja kwa Moja na Vyumba vya Sauti',
+      'communicate_players': 'Wasiliana na wachezaji waliopo kwenye chumba chako.',
+      'results_rankings': 'Matokeo na Viwango',
+      'track_progress': 'Fuatilia viwango na maendeleo ya mashindano.',
+    },
+    'fr': {
+      'main_features': 'FONCTIONNALITÉS PRINCIPALES',
+      'solo_duo_squad': 'Solo, Duo et Escouade',
+      'play_alone_team': 'Jouez seul ou en équipe.',
+      'match_rooms_invite': 'Salons de match et codes d’invitation',
+      'join_with_code': 'Rejoignez un salon avec un code d’invitation.',
+      'live_chat_voice': 'Discussion en direct et salons vocaux',
+      'communicate_players': 'Communiquez avec les joueurs de votre salon.',
+      'results_rankings': 'Résultats et classements',
+      'track_progress': 'Suivez le classement et la progression du tournoi.',
+    },
+    'ar': {
+      'main_features': 'الميزات الرئيسية',
+      'solo_duo_squad': 'فردي وثنائي وفريق',
+      'play_alone_team': 'العب بمفردك أو ضمن فريق.',
+      'match_rooms_invite': 'غرف المباريات ورموز الدعوة',
+      'join_with_code': 'انضم إلى غرفة باستخدام رمز الدعوة.',
+      'live_chat_voice': 'دردشة مباشرة وغرف صوتية',
+      'communicate_players': 'تواصل مع اللاعبين في غرفتك.',
+      'results_rankings': 'النتائج والتصنيفات',
+      'track_progress': 'تابع ترتيب البطولة والتقدم فيها.',
+    },
+  };
+  return translations[language]?[key] ?? translations['en']![key] ?? key;
+}
+
 class SectionTitle extends StatelessWidget {
   const SectionTitle({super.key, required this.title});
   final String title;
 
   @override
-  Widget build(BuildContext context) => Text(tr(title), style: const TextStyle(
-    fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 14,
-  ));
+  Widget build(BuildContext context) {
+    _LanguageScope.of(context);
+    return Text(featureSectionText(title), style: const TextStyle(
+      fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 14,
+    ));
+  }
 }
 
 class FeatureTile extends StatelessWidget {
@@ -2166,17 +2220,20 @@ class FeatureTile extends StatelessWidget {
   final String subtitle;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) {
+    _LanguageScope.of(context);
+    return Card(
     margin: const EdgeInsets.only(bottom: 9),
     child: ListTile(
       leading: CircleAvatar(
         backgroundColor: const Color(0xFF16A34A).withValues(alpha: .16),
         child: Icon(icon, color: const Color(0xFF86EFAC)),
       ),
-      title: Text(tr(title), style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(tr(subtitle)),
+      title: Text(featureSectionText(title), style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(featureSectionText(subtitle)),
     ),
   );
+  }
 }
 
 class TournamentsPage extends StatefulWidget {
