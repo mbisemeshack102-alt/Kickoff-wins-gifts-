@@ -88,7 +88,30 @@ Deno.serve(async (req: Request) => {
 
     if (!allowed) return json({ error: "Only approved tournament members can join this voice room." }, 403);
 
-    const roomName = `kickoff_tournament_${tournamentId.replaceAll("-", "")}`;
+    let roomName = "kickoff_tournament_" + tournamentId.replaceAll("-", "");
+    const voiceScope = body?.voice_scope === "team" ? "team" : "room";
+    if (voiceScope === "team") {
+      const { data: membership } = await admin
+        .from("team_members")
+        .select("team_id")
+        .eq("player_id", authData.user.id)
+        .limit(1)
+        .maybeSingle();
+      if (!membership?.team_id) {
+        return json({ error: "You must join a tournament team before using team voice." }, 403);
+      }
+      const { data: tournamentTeam } = await admin
+        .from("tournament_teams")
+        .select("team_id")
+        .eq("tournament_id", tournamentId)
+        .eq("team_id", membership.team_id)
+        .maybeSingle();
+      if (!tournamentTeam) {
+        return json({ error: "Your team is not registered in this tournament." }, 403);
+      }
+      roomName = "kickoff_tournament_" + tournamentId.replaceAll("-", "") +
+        "_team_" + String(membership.team_id).replaceAll("-", "");
+    }
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
       identity: authData.user.id,
       ttl: "1h",
