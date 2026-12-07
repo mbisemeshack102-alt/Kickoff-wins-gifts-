@@ -6729,7 +6729,7 @@ class _AccountPageState extends State<AccountPage> {
       final path = row?['avatar_path']?.toString();
       final url = (path == null || path.isEmpty)
           ? null
-          : Supabase.instance.client.storage.from('game-assets').getPublicUrl(path);
+          : '${Supabase.instance.client.storage.from('game-assets').getPublicUrl(path)}?v=${DateTime.now().millisecondsSinceEpoch}';
       if (!mounted || Supabase.instance.client.auth.currentUser?.id != user.id) return;
       setState(() {
         avatarUrl = url;
@@ -6897,10 +6897,19 @@ class _AccountPageState extends State<AccountPage> {
         ),
       );
       // Persist the Storage object path in the signed-in user's profile.
-      await Supabase.instance.client
+      // Upsert creates the profile row when it does not exist. A plain
+      // update can silently affect zero rows, leaving the image unlinked.
+      final savedProfile = await Supabase.instance.client
           .from('profiles')
-          .update({'avatar_path': path})
-          .eq('id', user.id);
+          .upsert({
+            'id': user.id,
+            'avatar_path': path,
+          }, onConflict: 'id')
+          .select('id, avatar_path')
+          .single();
+      if (savedProfile['avatar_path']?.toString() != path) {
+        throw Exception('Picha imepakiwa lakini haikuunganishwa na profile. Jaribu tena.');
+      }
       final url = '${Supabase.instance.client.storage.from('game-assets').getPublicUrl(path)}?v=${DateTime.now().millisecondsSinceEpoch}';
       if (mounted) {
         setState(() {
