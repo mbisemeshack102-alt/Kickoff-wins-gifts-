@@ -1357,9 +1357,7 @@ const Map<String, Map<String, String>> _runtimeTextTranslations = {
 const Map<String, Map<String, String>> _remainingUiTranslations = {
   'en': {
     'Mashindano yako,\nushindi wako!': 'Your tournaments,\nyour victory!',
-    'Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.': 'Are you sure you want to delete "$matchLabel"? This action cannot be undone.',
     'ULINZI: PIN YA ADMIN WA GROUP': 'SECURITY: GROUP ADMIN PIN',
-    'Ingiza PIN/Password ya Admin wa "$groupName". PIN ya group nyingine haitaruhusu kufuta group hili.': 'Enter the Admin PIN/password for "$groupName". A PIN from another group cannot delete this group.',
     'FUTA GROUP LOTE KABISA?': 'PERMANENTLY DELETE THE ENTIRE GROUP?',
     'NDIYO, FUTA GROUP KABISA': 'YES, PERMANENTLY DELETE GROUP',
     'Ingiza PIN/Password ya Admin ya group hili. PIN ya group nyingine haitaruhusu kufuta backup hii.': 'Enter this group’s Admin PIN/password. A PIN from another group cannot delete this backup.',
@@ -1380,12 +1378,15 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     'Una uhakika unataka kufuta "': 'Are you sure you want to delete "',
     '"? Hatua hii haiwezi kurudishwa.': '"? This action cannot be undone.',
 
+    'Ingiza PIN/Password ya Admin wa "': 'Enter the Admin PIN/password for "',
+    '". PIN ya group nyingine haitaruhusu kufuta group hili.': '". A PIN from another group cannot delete this group.',
+    'INGIA ADMIN • ': 'ADMIN LOGIN • ',
+    'Usalama wa Admin • ': 'Admin security • ',
+
   },
   'sw': {
     'Mashindano yako,\nushindi wako!': 'Mashindano yako,\nushindi wako!',
-    'Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.': 'Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.',
     'ULINZI: PIN YA ADMIN WA GROUP': 'ULINZI: PIN YA ADMIN WA GROUP',
-    'Ingiza PIN/Password ya Admin wa "$groupName". PIN ya group nyingine haitaruhusu kufuta group hili.': 'Ingiza PIN/Password ya Admin wa "$groupName". PIN ya group nyingine haitaruhusu kufuta group hili.',
     'FUTA GROUP LOTE KABISA?': 'FUTA GROUP LOTE KABISA?',
     'NDIYO, FUTA GROUP KABISA': 'NDIYO, FUTA GROUP KABISA',
     'Ingiza PIN/Password ya Admin ya group hili. PIN ya group nyingine haitaruhusu kufuta backup hii.': 'Ingiza PIN/Password ya Admin ya group hili. PIN ya group nyingine haitaruhusu kufuta backup hii.',
@@ -1406,12 +1407,15 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     'Una uhakika unataka kufuta "': 'Una uhakika unataka kufuta "',
     '"? Hatua hii haiwezi kurudishwa.': '"? Hatua hii haiwezi kurudishwa.',
 
+    'Ingiza PIN/Password ya Admin wa "': 'Ingiza PIN/Password ya Admin wa "',
+    '". PIN ya group nyingine haitaruhusu kufuta group hili.': '". PIN ya group nyingine haitaruhusu kufuta group hili.',
+    'INGIA ADMIN • ': 'INGIA ADMIN • ',
+    'Usalama wa Admin • ': 'Usalama wa Admin • ',
+
   },
   'fr': {
     'Mashindano yako,\nushindi wako!': 'Vos tournois,\nvotre victoire !',
-    'Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.': 'Voulez-vous vraiment supprimer « $matchLabel » ? Cette action est irréversible.',
     'ULINZI: PIN YA ADMIN WA GROUP': 'SÉCURITÉ : CODE ADMIN DU GROUPE',
-    'Ingiza PIN/Password ya Admin wa "$groupName". PIN ya group nyingine haitaruhusu kufuta group hili.': 'Saisissez le code ou mot de passe administrateur de « $groupName ». Le code d’un autre groupe ne permet pas de supprimer celui-ci.',
     'FUTA GROUP LOTE KABISA?': 'SUPPRIMER DÉFINITIVEMENT TOUT LE GROUPE ?',
     'NDIYO, FUTA GROUP KABISA': 'OUI, SUPPRIMER DÉFINITIVEMENT LE GROUPE',
     'Ingiza PIN/Password ya Admin ya group hili. PIN ya group nyingine haitaruhusu kufuta backup hii.': 'Saisissez le code ou mot de passe administrateur de ce groupe. Le code d’un autre groupe ne permet pas de supprimer cette sauvegarde.',
@@ -1432,12 +1436,15 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     'Una uhakika unataka kufuta "': 'Voulez-vous vraiment supprimer « ',
     '"? Hatua hii haiwezi kurudishwa.': ' » ? Cette action est irréversible.',
 
+    'Ingiza PIN/Password ya Admin wa "': 'Saisissez le code ou mot de passe administrateur de "',
+    '". PIN ya group nyingine haitaruhusu kufuta group hili.': '". Le code d’un autre groupe ne permet pas de supprimer celui-ci.',
+    'INGIA ADMIN • ': 'CONNEXION ADMIN • ',
+    'Usalama wa Admin • ': 'Sécurité administrateur • ',
+
   },
   'ar': {
     'Mashindano yako,\nushindi wako!': 'بطولاتك،\nانتصارك!',
-    'Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.': 'هل تريد بالتأكيد حذف "$matchLabel"؟ لا يمكن التراجع عن هذا الإجراء.',
     'ULINZI: PIN YA ADMIN WA GROUP': 'الأمان: رمز مشرف المجموعة',
-    'Ingiza PIN/Password ya Admin wa "$groupName". PIN ya group nyingine haitaruhusu kufuta group hili.': 'أدخل رمز أو كلمة مرور مشرف المجموعة "$groupName". لن يسمح رمز مجموعة أخرى بحذف هذه المجموعة.',
     'FUTA GROUP LOTE KABISA?': 'هل تريد حذف المجموعة بالكامل نهائيًا؟',
     'NDIYO, FUTA GROUP KABISA': 'نعم، احذف المجموعة نهائيًا',
     'Ingiza PIN/Password ya Admin ya group hili. PIN ya group nyingine haitaruhusu kufuta backup hii.': 'أدخل رمز أو كلمة مرور مشرف هذه المجموعة. لن يسمح رمز مجموعة أخرى بحذف هذه النسخة الاحتياطية.',
@@ -1457,6 +1464,11 @@ const Map<String, Map<String, String>> _remainingUiTranslations = {
     ' ameondolewa kwenye group.': ' تمت إزالته من المجموعة.',
     'Una uhakika unataka kufuta "': 'هل تريد بالتأكيد حذف « ',
     '"? Hatua hii haiwezi kurudishwa.': ' »؟ لا يمكن التراجع عن هذا الإجراء.',
+
+    'Ingiza PIN/Password ya Admin wa "': 'أدخل رمز أو كلمة مرور مشرف المجموعة "',
+    '". PIN ya group nyingine haitaruhusu kufuta group hili.': '". لن يسمح رمز مجموعة أخرى بحذف هذه المجموعة.',
+    'INGIA ADMIN • ': 'تسجيل دخول المشرف • ',
+    'Usalama wa Admin • ': 'أمان المشرف • ',
 
   },
 };
