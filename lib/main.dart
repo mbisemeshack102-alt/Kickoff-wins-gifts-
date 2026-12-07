@@ -3056,7 +3056,7 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('admin_wallet'), style: Theme.of(context).textTheme.titleMedium),
+                    Text(accounts.any((a) => a['account_type'] == 'owner') ? tr('owner_wallet') : tr('admin_wallet'), style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 12),
                     Text(_money(balance), style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: const Color(0xFF16A34A), fontWeight: FontWeight.bold)),
