@@ -6381,7 +6381,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     _message('Badilisha taarifa kisha bonyeza kitufe cha kuhifadhi.');
   }
 
-  Future<void> _addFinanceEntry() async {
+  Future<void> _addFinanceEntry({String? forcedEntryType}) async {
     final n = double.tryParse(amount.text.trim());
     if (title.text.trim().length < 2 || n == null || n < 0) {
       _message('Weka jina na kiasi sahihi.'); return;
@@ -6389,7 +6389,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     await _run(() async {
       final c = Supabase.instance.client;
       final values = {
-        'entry_type': entryType,
+        'entry_type': forcedEntryType ?? entryType,
         'title': title.text.trim(),
         'description': description.text.trim(),
         'amount': n,
@@ -6409,7 +6409,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
       await _loadFinanceEntries();
       title.clear(); description.clear(); amount.clear();
       setState(() => editingFinanceEntryId = null);
-      _message(entryType == 'income'
+      _message((forcedEntryType ?? entryType) == 'income'
         ? 'Mapato yamehifadhiwa na kuonyeshwa kwa wanachama.'
         : 'Taarifa ya fedha imehifadhiwa na kuonyeshwa kwa wanachama.');
     });
@@ -6518,11 +6518,20 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
               DropdownMenuItem(value: 'KSH', child: Text('KSH'))],
             onChanged: (v) => setState(() => currency = v ?? 'TZS')),
           const SizedBox(height: 10),
-          FilledButton.icon(onPressed: saving ? null : _addFinanceEntry,
-            icon: Icon(editingFinanceEntryId != null ? Icons.save_as : Icons.publish),
-            label: Text(tr(editingFinanceEntryId != null
-              ? (entryType == 'income' ? 'BADILISHA MAPATO' : 'HIFADHI MABADILIKO')
-              : (entryType == 'income' ? 'WEKA MAPATO' : 'HIFADHI NA ONYESHA KWA MEMBA')))),
+          FilledButton.icon(
+            onPressed: saving ? null : () => _addFinanceEntry(forcedEntryType: 'income'),
+            icon: Icon(editingFinanceEntryId != null && entryType == 'income'
+              ? Icons.save_as : Icons.add_card),
+            label: Text(tr(editingFinanceEntryId != null && entryType == 'income'
+              ? 'BADILISHA MAPATO' : 'WEKA MAPATO')),
+          ),
+          if (entryType != 'income')
+            OutlinedButton.icon(
+              onPressed: saving ? null : _addFinanceEntry,
+              icon: const Icon(Icons.publish),
+              label: Text(tr(editingFinanceEntryId != null
+                ? 'HIFADHI MABADILIKO' : 'HIFADHI NA ONYESHA KWA MEMBA')),
+            ),
           if (editingFinanceEntryId != null)
             TextButton(onPressed: () => setState(() {
               editingFinanceEntryId = null; title.clear(); description.clear(); amount.clear();
