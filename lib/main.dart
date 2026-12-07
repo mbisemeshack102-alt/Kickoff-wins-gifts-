@@ -1958,6 +1958,8 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'Stake',
     'FREE • Hakuna dau': 'FREE • No stake',
     'JIUNGE': 'JOIN',
+    'Weka Dau (TSh 0 = bure)': 'Set Stake (TSh 0 = free)',
+    'Weka 0 kama mashindano ni bure.': 'Enter 0 if the tournament is free.',
   },
   'sw': {
     'Ingia kwenye akaunti ili kujiandikisha.': 'Ingia kwenye akaunti ili kujiandikisha.',
@@ -1974,6 +1976,8 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'Weka Dau',
     'FREE • Hakuna dau': 'BURE • Hakuna dau',
     'JIUNGE': 'JIUNGE',
+    'Weka Dau (TSh 0 = bure)': 'Weka Dau (TSh 0 = bure)',
+    'Weka 0 kama mashindano ni bure.': 'Weka 0 kama mashindano ni bure.',
   },
   'fr': {
     'Ingia kwenye akaunti ili kujiandikisha.': 'Connectez-vous pour rejoindre.',
@@ -1990,6 +1994,8 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'Mise',
     'FREE • Hakuna dau': 'GRATUIT • Sans mise',
     'JIUNGE': 'REJOINDRE',
+    'Weka Dau (TSh 0 = bure)': 'Définir la mise (0 TSh = gratuit)',
+    'Weka 0 kama mashindano ni bure.': 'Saisissez 0 si le tournoi est gratuit.',
   },
   'ar': {
     'Ingia kwenye akaunti ili kujiandikisha.': 'سجّل الدخول للانضمام.',
@@ -2006,6 +2012,8 @@ const Map<String, Map<String, String>> _tournamentAccessTranslations = {
     'Weka Dau': 'الرهان',
     'FREE • Hakuna dau': 'مجاناً • بدون رهان',
     'JIUNGE': 'انضم',
+    'Weka Dau (TSh 0 = bure)': 'تحديد الرهان (0 شلن = مجاني)',
+    'Weka 0 kama mashindano ni bure.': 'أدخل 0 إذا كانت البطولة مجانية.',
   },
 };
 
@@ -2908,9 +2916,17 @@ class _TournamentsPageState extends State<TournamentsPage> {
                 }
                 return Column(
                   children: items.map((item) => Card(
-                    margin: const EdgeInsets.only(bottom: 12),
+                    elevation: 2,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.45),
+                      ),
+                    ),
+                    margin: const EdgeInsets.only(bottom: 14),
                     child: Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2929,21 +2945,59 @@ class _TournamentsPageState extends State<TournamentsPage> {
                             Text('Muda wa mechi: ${item['match_duration_minutes']} dakika',
                               style: const TextStyle(color: Colors.white70, fontSize: 12)),
                           if ((item['entry_fee_tzs'] as num?)?.toInt() != null)
-                            Text((item['entry_fee_tzs'] as num).toInt() > 0
-                                ? '${tr('Weka Dau')}: TSh ${item['entry_fee_tzs']}'
-                                : tr('FREE • Hakuna dau'),
-                              style: const TextStyle(color: Color(0xFFFDE68A), fontWeight: FontWeight.bold)),
+                            Container(
+                              margin: const EdgeInsets.only(top: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: (item['entry_fee_tzs'] as num).toInt() > 0
+                                    ? const Color(0xFFEA580C).withOpacity(0.14)
+                                    : const Color(0xFF16A34A).withOpacity(0.14),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: (item['entry_fee_tzs'] as num).toInt() > 0
+                                      ? const Color(0xFFF97316).withOpacity(0.45)
+                                      : const Color(0xFF22C55E).withOpacity(0.45),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    (item['entry_fee_tzs'] as num).toInt() > 0
+                                        ? Icons.confirmation_number_outlined
+                                        : Icons.check_circle_outline,
+                                    size: 18,
+                                    color: (item['entry_fee_tzs'] as num).toInt() > 0
+                                        ? const Color(0xFFF97316)
+                                        : const Color(0xFF22C55E),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    (item['entry_fee_tzs'] as num).toInt() > 0
+                                        ? '${tr('Weka Dau')}: TSh ${item['entry_fee_tzs']}'
+                                        : tr('FREE • Hakuna dau'),
+                                    style: const TextStyle(fontWeight: FontWeight.w800),
+                                  ),
+                                ],
+                              ),
+                            ),
                           if (item['join_code'] != null)
                             LocalizedSelectableText('Code: ${item['join_code']}',
                               style: const TextStyle(color: Color(0xFF86EFAC), fontWeight: FontWeight.bold)),
                           const SizedBox(height: 10),
                           SizedBox(
                             width: double.infinity,
-                            child: OutlinedButton.icon(
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 13),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
                               onPressed: item['status'] == 'open'
                                   ? () => registerForTournament(item['id'].toString())
                                   : null,
-                              icon: const Icon(Icons.how_to_reg),
+                              icon: const Icon(Icons.sports_esports),
                               label: Text(tr('JIUNGE')),
                             ),
                           ),
@@ -5676,7 +5730,11 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             TextField(
               controller: entryFeeController,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: tr('Ada ya kujiunga (TSh 0 = bure)')),
+              decoration: InputDecoration(
+                labelText: tr('Weka Dau (TSh 0 = bure)'),
+                prefixIcon: const Icon(Icons.confirmation_number_outlined),
+                helperText: tr('Weka 0 kama mashindano ni bure.'),
+              ),
             ),
             const SizedBox(height: 18),
             SizedBox(
