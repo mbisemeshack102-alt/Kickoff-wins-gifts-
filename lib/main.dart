@@ -2994,7 +2994,7 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
   String _money(dynamic amount) {
     final value = (amount as num?)?.toInt() ?? 0;
     return 'TZS ' + value.toString().replaceAllMapped(
-      RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (m) => ',',
     );
   }
@@ -3078,7 +3078,7 @@ class _AdminWalletPageState extends State<AdminWalletPage> {
                         Text(tr('commission_not_set')),
                       Text('${tr('commission_percent')}: $_selectedCommission%'),
                       Slider(
-                        value: _selectedCommission.toDouble().clamp(0, 30),
+                        value: _selectedCommission.toDouble().clamp(0, 30).toDouble(),
                         min: 0, max: 30, divisions: 30,
                         label: '$_selectedCommission%',
                         onChanged: _savingCommission ? null : (value) =>
