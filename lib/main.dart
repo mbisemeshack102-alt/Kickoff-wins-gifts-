@@ -85,6 +85,7 @@ class _LanguageScope extends InheritedNotifier<ValueNotifier<String>> {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await livekit.LiveKitClient.initialize();
 
   if (supabasePublishableKey.isNotEmpty) {
     await Supabase.initialize(
