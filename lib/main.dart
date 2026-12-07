@@ -5710,6 +5710,7 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
   bool _connecting = false;
   bool _connected = false;
   bool _micEnabled = false;
+  String _voiceScope = 'room';
   int _remoteCount = 0;
   String? _error;
 
@@ -5720,7 +5721,7 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'livekit-token',
-        body: {'tournament_id': widget.tournamentId},
+        body: {'tournament_id': widget.tournamentId, 'voice_scope': _voiceScope},
       );
       if (response.status != 200 || response.data is! Map) {
         final data = response.data;
@@ -5823,6 +5824,19 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
             ]),
             const SizedBox(height: 10),
             if (!_connected) ...[
+              Wrap(spacing: 8, children: [
+                ChoiceChip(
+                  selected: _voiceScope == 'room',
+                  label: Text(tr('Sauti ya chumba')),
+                  onSelected: (_) => setState(() => _voiceScope = 'room'),
+                ),
+                ChoiceChip(
+                  selected: _voiceScope == 'team',
+                  label: Text(tr('Sauti ya timu')),
+                  onSelected: (_) => setState(() => _voiceScope = 'team'),
+                ),
+              ]),
+              const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -5834,6 +5848,9 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
                 ),
               ),
             ] else ...[
+              Row(children: [
+                Expanded(child: Text(tr(_voiceScope == 'team' ? 'Sauti ya timu' : 'Sauti ya chumba'), style: const TextStyle(fontWeight: FontWeight.bold))),
+              ]),
               Row(children: [
                 const Icon(Icons.people_alt_outlined, size: 19),
                 const SizedBox(width: 7),
