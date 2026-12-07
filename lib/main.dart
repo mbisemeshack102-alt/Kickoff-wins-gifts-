@@ -389,6 +389,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Una uhakika unataka kufuta taarifa hii?": "Are you sure you want to delete this entry?",
     "FUTA": "DELETE",
     "USIMAMIZI WA MASHINDANO • ADMIN": "TOURNAMENT MANAGEMENT • ADMIN",
+    "SIMAMIA MAPATO NA UJUMBE • ADMIN": "MANAGE INCOME & MESSAGES • ADMIN",
     "BEI YA KUINGIA": "ENTRY PRICE",
     "NAMBA YA MALIPO YA ADMIN": "ADMIN PAYMENT NUMBER",
     "BAJETI, MAPATO NA MATUMIZI": "BUDGET, INCOME AND EXPENSES",
@@ -810,6 +811,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "HIFADHI BEI": "ENREGISTRER LE TARIF",
     "HIFADHI NAMBA YA MALIPO": "ENREGISTRER LES COORDONNÉES DE PAIEMENT",
     "USIMAMIZI WA MASHINDANO • ADMIN": "GESTION DU TOURNOI • ADMIN",
+    "SIMAMIA MAPATO NA UJUMBE • ADMIN": "GÉRER LES REVENUS ET MESSAGES • ADMIN",
   },
   'ar': {
     "Password / PIN ya Admin": "كلمة مرور / رمز PIN المشرف",
@@ -1026,6 +1028,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "HIFADHI BEI": "حفظ رسوم الدخول",
     "HIFADHI NAMBA YA MALIPO": "حفظ بيانات الدفع",
     "USIMAMIZI WA MASHINDANO • ADMIN": "إدارة البطولة • المسؤول",
+    "SIMAMIA MAPATO NA UJUMBE • ADMIN": "إدارة الإيرادات والرسائل • المسؤول",
   },
 };
 
@@ -1465,6 +1468,7 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     "HIFADHI BEI": "HIFADHI BEI",
     "HIFADHI NAMBA YA MALIPO": "HIFADHI NAMBA YA MALIPO",
     "USIMAMIZI WA MASHINDANO • ADMIN": "USIMAMIZI WA MASHINDANO • ADMIN",
+    "SIMAMIA MAPATO NA UJUMBE • ADMIN": "SIMAMIA MAPATO NA UJUMBE • ADMIN",
   },
   'ar': {
     'Français':'الفرنسية','العربية':'العربية','MASHINDANO':'البطولات','MECHI NA RATIBA':'المباريات والجدول',
@@ -6759,6 +6763,19 @@ class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
             }
           },
         ) : Text(r['points'].toString() + ' PTS')))),
+      if (isAdmin && unlocked) ...[
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => AdminTournamentFinancePage(
+              tournamentId: widget.tournamentId,
+              tournamentTitle: widget.tournamentTitle,
+            ),
+          )),
+          icon: const Icon(Icons.account_balance_wallet),
+          label: Text(tr('SIMAMIA MAPATO NA UJUMBE • ADMIN')),
+        ),
+      ],
       if (!isAdmin) Text(tr('Taarifa hizi ni za kuangalia tu; wanachama hawawezi kuzibadilisha.')),
     ]),
   );
