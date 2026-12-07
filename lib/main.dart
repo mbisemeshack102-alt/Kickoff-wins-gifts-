@@ -6700,9 +6700,45 @@ class _AccountPageState extends State<AccountPage> {
   bool hidePassword = true;
   bool uploadingAvatar = false;
   String? avatarUrl;
+  String? _avatarLoadedForUserId;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => loadAvatar());
+  }
+
+  Future<void> loadAvatar() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      if (mounted) {
+        setState(() {
+          avatarUrl = null;
+          _avatarLoadedForUserId = null;
+        });
+      }
+      return;
+    }
+    if (_avatarLoadedForUserId == user.id && avatarUrl != null) return;
+    try {
+      final row = await Supabase.instance.client
+          .from('profiles')
+          .select('avatar_path')
+          .eq('id', user.id)
+          .maybeSingle();
+      final path = row?['avatar_path']?.toString();
+      final url = (path == null || path.isEmpty)
+          ? null
+          : Supabase.instance.client.storage.from('game-assets').getPublicUrl(path);
+      if (!mounted || Supabase.instance.client.auth.currentUser?.id != user.id) return;
+      setState(() {
+        avatarUrl = url;
+        _avatarLoadedForUserId = user.id;
+      });
+    } catch (error) {
+      // Keep the account usable even if an older profile has no saved avatar.
+      debugPrint('Failed to load profile avatar: $error');
+    }
   }
 
   @override
@@ -6752,6 +6788,7 @@ class _AccountPageState extends State<AccountPage> {
         }
       } else {
         await auth.signInWithPassword(email: email, password: password);
+        await loadAvatar();
         showMessage('Umeingia kikamilifu.');
       }
     } on AuthException catch (error) {
@@ -6859,9 +6896,19 @@ class _AccountPageState extends State<AccountPage> {
           cacheControl: '3600',
         ),
       );
-      final url = Supabase.instance.client.storage.from('game-assets').getPublicUrl(path);
-      if (mounted) setState(() => avatarUrl = url);
-      showMessage('Picha imehifadhiwa kwenye cloud.');
+      // Persist the Storage object path in the signed-in user's profile.
+      await Supabase.instance.client
+          .from('profiles')
+          .update({'avatar_path': path})
+          .eq('id', user.id);
+      final url = '${Supabase.instance.client.storage.from('game-assets').getPublicUrl(path)}?v=${DateTime.now().millisecondsSinceEpoch}';
+      if (mounted) {
+        setState(() {
+          avatarUrl = url;
+          _avatarLoadedForUserId = user.id;
+        });
+      }
+      showMessage('Picha imehifadhiwa kwenye cloud na profile yako.');
     } on StorageException catch (error) {
       showMessage('Storage: ${error.message}');
     } catch (error) {
@@ -6917,7 +6964,12 @@ class _AccountPageState extends State<AccountPage> {
             FilledButton(
               onPressed: () async {
                 await Supabase.instance.client.auth.signOut();
-                if (mounted) setState(() {});
+                if (mounted) {
+                  setState(() {
+                    avatarUrl = null;
+                    _avatarLoadedForUserId = null;
+                  });
+                }
               },
               child: const Text('Toka kwenye akaunti'),
             ),
