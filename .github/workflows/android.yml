@@ -39,7 +39,7 @@ jobs:
               "BLUETOOTH_CONNECT",
           ]
           for name in permissions:
-              permission = f'    <uses-permission android:name="android.permission.{name}" />\\n'
+              permission = f'    <uses-permission android:name="android.permission.{name}" />\n'
               if f"android.permission.{name}" not in content:
                   content = content.replace("    <application", permission + "    <application", 1)
 
@@ -63,23 +63,23 @@ jobs:
           ]
 
           if "<queries>" not in content:
-              content = content.replace("    <application", "    <queries>\\n    </queries>\\n    <application", 1)
+              content = content.replace("    <application", "    <queries>\n    </queries>\n    <application", 1)
 
           for name in packages:
               entry = f'        <package android:name="{name}" />'
               if entry not in content:
-                  content = content.replace("    </queries>", entry + "\\n    </queries>", 1)
+                  content = content.replace("    </queries>", entry + "\n    </queries>", 1)
 
-          # Also declare the standard launcher intent query. This allows
-          # Android package-manager resolution without broad QUERY_ALL_PACKAGES.
+          # Also declare the standard launcher intent query. This avoids
+          # broad QUERY_ALL_PACKAGES permission.
           launcher_query = (
-              "        <intent>\\n"
-              "            <action android:name=\\"android.intent.action.MAIN\\" />\\n"
-              "            <category android:name=\\"android.intent.category.LAUNCHER\\" />\\n"
-              "        </intent>"
+              '        <intent>\n'
+              '            <action android:name="android.intent.action.MAIN" />\n'
+              '            <category android:name="android.intent.category.LAUNCHER" />\n'
+              '        </intent>'
           )
           if "android.intent.category.LAUNCHER" not in content:
-              content = content.replace("    </queries>", launcher_query + "\\n    </queries>", 1)
+              content = content.replace("    </queries>", launcher_query + "\n    </queries>", 1)
 
           manifest.write_text(content)
           PY
