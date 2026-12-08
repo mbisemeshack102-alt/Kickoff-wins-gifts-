@@ -40,6 +40,30 @@ jobs:
               permission = f'    <uses-permission android:name="android.permission.{name}" />\n'
               if f"android.permission.{name}" not in content:
                   content = content.replace("    <application", permission + "    <application", 1)
+          # Android 11+ hides installed apps unless their package names are
+          # declared in <queries>. Without this, launching an installed game
+          # can fail and the app incorrectly falls back to Google Play.
+          packages = [
+              "jp.konami.pesam",
+              "com.tencent.ig",
+              "com.activision.callofduty.shooter",
+              "com.dts.freefireth",
+              "com.mobile.legends",
+              "com.supercell.brawlstars",
+              "com.supercell.clashroyale",
+              "com.levelinfinite.sgameGlobal",
+              "com.gameloft.android.ANMP.GloftA9HM",
+          ]
+          query_block = "    <queries>\\n" + "".join(
+              f'        <package android:name="{name}" />\\n' for name in packages
+          ) + "    </queries>\\n"
+          if "<queries>" not in content:
+              content = content.replace("    <application", query_block + "    <application", 1)
+          else:
+              for name in packages:
+                  entry = f'        <package android:name="{name}" />'
+                  if entry not in content:
+                      content = content.replace("    </queries>", entry + "\\n    </queries>", 1)
           manifest.write_text(content)
           PY
       - name: Install packages
