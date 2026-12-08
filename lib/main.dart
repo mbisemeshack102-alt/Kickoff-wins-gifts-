@@ -6396,14 +6396,14 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
     {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','account':'https://my.konami.net/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
-    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','account':'https://support.pubgmobile.com/?lang=en','help':'https://support.pubgmobile.com/?lang=en'},
-    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','account':'https://profile.activision.com/login?locale=en','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
-    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','account':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account','help':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account'},
-    {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','account':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
-    {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','account':'https://supercell.com/en/supercell-id/','help':'https://support.supercell.com/brawl-stars/en/'},
-    {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','account':'https://supercell.com/en/supercell-id/','help':'https://support.supercell.com/clash-royale/en/'},
-    {'name':'Arena of Valor','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.arenaofvalor.com/','account':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
-    {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','account':'https://support.gameloft.com/','help':'https://support.gameloft.com/'},
+    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://esports.pubgmobile.com/third_platform/web/login-alter-guide'},
+    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','account':'https://profile.callofduty.com/cdl/login','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
+    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','account':'https://ffsupport.garena.com/hc/en-us/signin','help':'https://ffsupport.garena.com/hc/en-us/articles/4412920946458-Announcement-How-to-Submit-a-Request'},
+    {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
+    {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','help':'https://support.supercell.com/brawl-stars/en/'},
+    {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
+    {'name':'Arena of Valor','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
+    {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en'},
   ];
   List<Map<String, dynamic>> _resources = [];
   bool _loading = true;
@@ -6444,11 +6444,15 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   }
 
   Future<void> _openOfficialLogin(Map<String, String> game) async {
-    // Google, Facebook, email/Gmail and other sign-in methods are controlled
-    // by each game's publisher and are normally shown inside the game itself.
-    // Launch the installed game; if it is not installed, _launchGame opens
-    // the official Play Store listing. Never redirect to support/home pages
-    // and never collect game credentials inside KICK.
+    final accountUrl = game['account'];
+    if (accountUrl != null && accountUrl.trim().isNotEmpty) {
+      // Open only a publisher-owned sign-in portal in the browser.
+      await _openUrl(accountUrl);
+      return;
+    }
+    // These publishers do not expose a verified standalone web login for
+    // this game. Their Google/Facebook/email authentication is in-game.
+    // Launch the installed game; otherwise open its official Play Store page.
     await _launchGame(game);
   }
 
