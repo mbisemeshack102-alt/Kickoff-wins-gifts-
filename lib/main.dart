@@ -10813,10 +10813,10 @@ class _AccountPageState extends State<AccountPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(children: [
-                        const Expanded(child: Text('TAARIFA ZA WATUMIAJI WA MFUMO',
+                        const Expanded(child: Text(tr('SYSTEM USER STATISTICS'),
                           style: TextStyle(fontWeight: FontWeight.w900))),
                         IconButton(
-                          tooltip: 'Sasisha takwimu',
+                          tooltip: tr('Refresh statistics'),
                           onPressed: loadingSystemStats ? null : loadSystemStats,
                           icon: const Icon(Icons.refresh),
                         ),
@@ -10827,19 +10827,19 @@ class _AccountPageState extends State<AccountPage> {
                           child: Center(child: CircularProgressIndicator()),
                         )
                       else if (systemStatsError != null)
-                        Text('Imeshindikana kupakia takwimu: $systemStatsError')
+                        Text('${tr('Could not load statistics')}: $systemStatsError')
                       else
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            _systemCountTile(Icons.admin_panel_settings, 'Admins', systemAdminCount, const Color(0xFFF97316)),
-                            _systemCountTile(Icons.people_alt, 'Users', systemUserCount, const Color(0xFF38BDF8)),
-                            _systemCountTile(Icons.groups_2, 'Members', systemMemberCount, const Color(0xFF4ADE80)),
+                            _systemCountTile(Icons.admin_panel_settings, tr('Admins'), systemAdminCount, const Color(0xFFF97316)),
+                            _systemCountTile(Icons.people_alt, tr('Users'), systemUserCount, const Color(0xFF38BDF8)),
+                            _systemCountTile(Icons.groups_2, tr('Members'), systemMemberCount, const Color(0xFF4ADE80)),
                           ],
                         ),
                       const SizedBox(height: 6),
-                      const Text('Admins = wasimamizi wa mfumo na wa groups; Users = akaunti za player; Members = watumiaji wa kipekee walio ndani ya groups.',
+                      const Text(tr('Admins include system and group admins; Users are player accounts; Members are unique users in groups.'),
                         style: TextStyle(fontSize: 11, color: Colors.white70)),
                     ],
                   ),
