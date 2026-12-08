@@ -6413,11 +6413,6 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     {'name':'Delta Force','package':'com.proxima.dfm','store':'https://play.google.com/store/apps/details?id=com.proxima.dfm','website':'https://www.playdeltaforce.com/','help':'https://www.playdeltaforce.com/'},
     {'name':'Clash of Clans','package':'com.supercell.clashofclans','store':'https://play.google.com/store/apps/details?id=com.supercell.clashofclans','website':'https://supercell.com/en/games/clashofclans/','help':'https://support.supercell.com/clash-of-clans/en/'},
     {'name':'Standoff 2','package':'com.axlebolt.standoff2','store':'https://play.google.com/store/apps/details?id=com.axlebolt.standoff2','website':'https://standoff2.com/','help':'https://help.standoff2.com/en/'},
-    {'name':'Honor of Kings','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.honorofkings.com/'},
-    {'name':'Garena Delta Force','package':'com.garena.game.df','store':'https://play.google.com/store/apps/details?id=com.garena.game.df','website':'https://deltaforce.garena.com/'},
-    {'name':'Clash of Clans','package':'com.supercell.clashofclans','store':'https://play.google.com/store/apps/details?id=com.supercell.clashofclans','website':'https://supercell.com/en/games/clashofclans/'},
-    {'name':'Identity V','package':'com.netease.idv.googleplay','store':'https://play.google.com/store/apps/details?id=com.netease.idv.googleplay','website':'https://www.identityvgame.com/'},
-    {'name':'EA SPORTS FC Mobile','package':'com.ea.gp.fifamobile','store':'https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile'},
   ];
   List<Map<String, dynamic>> _resources = [];
   bool _loading = true;
