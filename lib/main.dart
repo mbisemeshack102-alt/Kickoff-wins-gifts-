@@ -2727,6 +2727,8 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Play game':'Play game',
     'Open game / sign in':'Open game / sign in',
     'Account help / recovery':'Account help / recovery',
+    'Official account page':'Official account page',
+    'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.',
     'Open the game. If sign-in is required, use the game company login screen.':'Open the game. If sign-in is required, use the game company login screen.',
     'If installed, the game opens. Otherwise its official page or store opens.':'If installed, the game opens. Otherwise its official page or store opens.',
     'GAME DOWNLOADS & LINKS':'GAME DOWNLOADS & LINKS','Official game links':'Official game links',
@@ -2749,6 +2751,8 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Play game':'Cheza mchezo',
     'Open game / sign in':'Fungua mchezo / Ingia',
     'Account help / recovery':'Msaada / Rejesha akaunti',
+    'Official account page':'Ukurasa rasmi wa akaunti',
+    'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Baadhi ya michezo haina ukurasa tofauti wa kuingia kupitia wavuti. Fungua mchezo rasmi na uingie humo. KICK haiombi nenosiri la mchezo wako.',
     'Open the game. If sign-in is required, use the game company login screen.':'Fungua mchezo. Ikiwa unatakiwa kuingia, tumia ukurasa rasmi wa kuingia wa kampuni ya mchezo.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Kama mchezo umewekwa, utafunguka. Vinginevyo ukurasa rasmi au duka litafunguka.',
     'GAME DOWNLOADS & LINKS':'VIUNGO NA LINK ZA MICHEZO','Official game links':'Link rasmi za michezo',
@@ -2771,6 +2775,8 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Play game':'Jouer',
     'Open game / sign in':'Ouvrir le jeu / Se connecter',
     'Account help / recovery':'Aide / Récupération du compte',
+    'Official account page':'Page officielle du compte',
+    'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Certains jeux ne proposent pas de connexion Web séparée. Ouvrez le jeu officiel et connectez-vous dedans. KICK ne demande jamais votre mot de passe de jeu.',
     'Open the game. If sign-in is required, use the game company login screen.':'Ouvrez le jeu. Si une connexion est requise, utilisez l’écran officiel de connexion du jeu.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Si le jeu est installé, il s’ouvre. Sinon, sa page officielle ou sa boutique s’ouvre.',
     'GAME DOWNLOADS & LINKS':'TÉLÉCHARGEMENTS ET LIENS DE JEUX','Official game links':'Liens officiels des jeux',
@@ -2792,7 +2798,9 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
   'ar': {
     'Play game':'العب اللعبة',
     'Open game / sign in':'افتح اللعبة / تسجيل الدخول',
-    'Account help / recovery':'مساعدة الحساب / استرداده',
+    'Account help / recovery':'صفحة الحساب الرسمية',
+    'Official account page':'صفحة الحساب الرسمية',
+    'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'بعض الألعاب لا توفر صفحة ويب منفصلة لتسجيل الدخول. افتح اللعبة الرسمية وسجّل الدخول من داخلها. لا يطلب KICK كلمة مرور لعبتك.',
     'Open the game. If sign-in is required, use the game company login screen.':'افتح اللعبة. إذا طُلب تسجيل الدخول، فاستخدم شاشة تسجيل الدخول الرسمية للشركة.',
     'If installed, the game opens. Otherwise its official page or store opens.':'إذا كانت اللعبة مثبتة فستُفتح، وإلا فستُفتح صفحتها الرسمية أو متجرها.',
     'GAME DOWNLOADS & LINKS':'تنزيلات وروابط الألعاب','Official game links':'روابط الألعاب الرسمية',
@@ -6387,13 +6395,13 @@ class MatchRoomGameResources extends StatefulWidget {
 class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
-    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
+    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','account':'https://my.konami.net/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
     {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://support.pubgmobile.com/?lang=en'},
     {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
     {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account'},
     {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
-    {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','help':'https://support.supercell.com/brawl-stars/en/'},
-    {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
+    {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','account':'https://supercell.com/en/supercell-id/','help':'https://support.supercell.com/brawl-stars/en/'},
+    {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','account':'https://supercell.com/en/supercell-id/','help':'https://support.supercell.com/clash-royale/en/'},
     {'name':'Arena of Valor','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
     {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://support.gameloft.com/'},
   ];
@@ -6627,8 +6635,10 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         ..._games.map((g) => Card(margin: const EdgeInsets.only(bottom:6), child: ListTile(
           dense: true, leading: const Icon(Icons.gamepad, color: Color(0xFF4ADE80)),
           title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(tr('Open the game. If sign-in is required, use the game company login screen.')),
+          subtitle: Text(tr('Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.')), 
           trailing: Wrap(spacing:0, children:[
+            if (g['account'] != null) IconButton(tooltip:tr('Official account page'), icon:const Icon(Icons.account_circle_outlined),
+              onPressed:_busy ? null : () => _openUrl(g['account']!)),
             IconButton(tooltip:tr('Account help / recovery'), icon:const Icon(Icons.help_outline),
               onPressed:_busy ? null : () => _openUrl(g['help']!)),
             IconButton(tooltip:tr('Open game / sign in'), icon:const Icon(Icons.play_arrow_rounded, size:28),
