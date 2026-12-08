@@ -6468,8 +6468,8 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     try {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         await AndroidIntent(
-          action: 'action_main',
-          category: 'category_launcher',
+          action: 'android.intent.action.MAIN',
+          category: 'android.intent.category.LAUNCHER',
           package: packageName,
         ).launch();
         return;
@@ -6493,8 +6493,8 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
         await AndroidIntent(
-          action: 'action_main',
-          category: 'category_launcher',
+          action: 'android.intent.action.MAIN',
+          category: 'android.intent.category.LAUNCHER',
           package: packageName,
         ).launch();
         return;
