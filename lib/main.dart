@@ -2725,6 +2725,9 @@ final Map<String, Map<String, String>> _voiceChatTranslations = {
 const Map<String, Map<String, String>> _gameResourceTranslations = {
   'en': {
     'Play game':'Play game',
+    'Open game / sign in':'Open game / sign in',
+    'Account help / recovery':'Account help / recovery',
+    'Open the game. If sign-in is required, use the game company login screen.':'Open the game. If sign-in is required, use the game company login screen.',
     'If installed, the game opens. Otherwise its official page or store opens.':'If installed, the game opens. Otherwise its official page or store opens.',
     'GAME DOWNLOADS & LINKS':'GAME DOWNLOADS & LINKS','Official game links':'Official game links',
     'Open store':'Open store','Files shared by tournament Admin':'Files shared by tournament Admin',
@@ -2744,6 +2747,9 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
   },
   'sw': {
     'Play game':'Cheza mchezo',
+    'Open game / sign in':'Fungua mchezo / Ingia',
+    'Account help / recovery':'Msaada / Rejesha akaunti',
+    'Open the game. If sign-in is required, use the game company login screen.':'Fungua mchezo. Ikiwa unatakiwa kuingia, tumia ukurasa rasmi wa kuingia wa kampuni ya mchezo.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Kama mchezo umewekwa, utafunguka. Vinginevyo ukurasa rasmi au duka litafunguka.',
     'GAME DOWNLOADS & LINKS':'VIUNGO NA LINK ZA MICHEZO','Official game links':'Link rasmi za michezo',
     'Open store':'Fungua duka','Files shared by tournament Admin':'Mafaili yaliyowekwa na Admin wa mashindano',
@@ -2763,6 +2769,9 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
   },
   'fr': {
     'Play game':'Jouer',
+    'Open game / sign in':'Ouvrir le jeu / Se connecter',
+    'Account help / recovery':'Aide / Récupération du compte',
+    'Open the game. If sign-in is required, use the game company login screen.':'Ouvrez le jeu. Si une connexion est requise, utilisez l’écran officiel de connexion du jeu.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Si le jeu est installé, il s’ouvre. Sinon, sa page officielle ou sa boutique s’ouvre.',
     'GAME DOWNLOADS & LINKS':'TÉLÉCHARGEMENTS ET LIENS DE JEUX','Official game links':'Liens officiels des jeux',
     'Open store':'Ouvrir la boutique','Files shared by tournament Admin':'Fichiers partagés par l’administrateur du tournoi',
@@ -2782,6 +2791,9 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
   },
   'ar': {
     'Play game':'العب اللعبة',
+    'Open game / sign in':'افتح اللعبة / تسجيل الدخول',
+    'Account help / recovery':'مساعدة الحساب / استرداده',
+    'Open the game. If sign-in is required, use the game company login screen.':'افتح اللعبة. إذا طُلب تسجيل الدخول، فاستخدم شاشة تسجيل الدخول الرسمية للشركة.',
     'If installed, the game opens. Otherwise its official page or store opens.':'إذا كانت اللعبة مثبتة فستُفتح، وإلا فستُفتح صفحتها الرسمية أو متجرها.',
     'GAME DOWNLOADS & LINKS':'تنزيلات وروابط الألعاب','Official game links':'روابط الألعاب الرسمية',
     'Open store':'فتح المتجر','Files shared by tournament Admin':'الملفات التي شاركها مشرف البطولة',
@@ -6370,10 +6382,14 @@ class MatchRoomGameResources extends StatefulWidget {
 class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
-    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/'},
-    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/'},
-    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile'},
-    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/'},
+    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
+    
+    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://support.pubgmobile.com/?lang=en'},
+    
+    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
+    
+    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account'},
+    
   ];
   List<Map<String, dynamic>> _resources = [];
   bool _loading = true;
@@ -6605,9 +6621,13 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         ..._games.map((g) => Card(margin: const EdgeInsets.only(bottom:6), child: ListTile(
           dense: true, leading: const Icon(Icons.gamepad, color: Color(0xFF4ADE80)),
           title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(tr('Play game')),
-          trailing: IconButton(tooltip:tr('Play game'), icon:const Icon(Icons.play_arrow_rounded, size:28),
-            onPressed:_busy ? null : () => _launchGame(g)),
+          subtitle: Text(tr('Open the game. If sign-in is required, use the game company login screen.')),
+          trailing: Wrap(spacing:0, children:[
+            IconButton(tooltip:tr('Account help / recovery'), icon:const Icon(Icons.help_outline),
+              onPressed:_busy ? null : () => _openUrl(g['help']!)),
+            IconButton(tooltip:tr('Open game / sign in'), icon:const Icon(Icons.play_arrow_rounded, size:28),
+              onPressed:_busy ? null : () => _launchGame(g)),
+          ]),
           onTap:_busy ? null : () => _launchGame(g),
         ))),
         const Divider(height: 22),
