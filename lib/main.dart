@@ -2728,6 +2728,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open game / sign in':'Open game / sign in',
     'Account help / recovery':'Account help / recovery',
     'Login to game':'Login to game',
+    'This game has no verified web login page. Open the installed official game and sign in there. KICK will not redirect you to a download page.':'This game has no verified web login page. Open the installed official game and sign in there. KICK will not redirect you to a download page.',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.',
     'Open the game. If sign-in is required, use the game company login screen.':'Open the game. If sign-in is required, use the game company login screen.',
     'If installed, the game opens. Otherwise its official Play Store page opens.':'If installed, the game opens. Otherwise its official page or store opens.',
@@ -2752,6 +2753,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open game / sign in':'Fungua mchezo / Ingia',
     'Account help / recovery':'Msaada / Rejesha akaunti',
     'Login to game':'Ingia kwenye mchezo',
+    'This game has no verified web login page. Open the installed official game and sign in there. KICK will not redirect you to a download page.':'Mchezo huu hauna ukurasa rasmi wa kuingia kupitia wavuti. Fungua mchezo rasmi uliosakinishwa uingie humo. KICK haitakuelekeza kwenye ukurasa wa kupakua.',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Baadhi ya michezo haina ukurasa tofauti wa kuingia kupitia wavuti. Fungua mchezo rasmi na uingie humo. KICK haiombi nenosiri la mchezo wako.',
     'Open the game. If sign-in is required, use the game company login screen.':'Fungua mchezo. Ikiwa unatakiwa kuingia, tumia ukurasa rasmi wa kuingia wa kampuni ya mchezo.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Kama mchezo umewekwa, utafunguka. Vinginevyo ukurasa wake rasmi wa Play Store utafunguka.',
@@ -2776,6 +2778,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open game / sign in':'Ouvrir le jeu / Se connecter',
     'Account help / recovery':'Aide / Récupération du compte',
     'Login to game':'Se connecter au jeu',
+    'This game has no verified web login page. Open the installed official game and sign in there. KICK will not redirect you to a download page.':'Ce jeu ne possède pas de page de connexion Web vérifiée. Ouvrez le jeu officiel installé pour vous connecter. KICK ne vous redirigera pas vers une page de téléchargement.',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Certains jeux ne proposent pas de connexion Web séparée. Ouvrez le jeu officiel et connectez-vous dedans. KICK ne demande jamais votre mot de passe de jeu.',
     'Open the game. If sign-in is required, use the game company login screen.':'Ouvrez le jeu. Si une connexion est requise, utilisez l’écran officiel de connexion du jeu.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Si le jeu est installé, il s’ouvre. Sinon, sa page officielle Play Store s’ouvre.',
@@ -2800,6 +2803,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open game / sign in':'افتح اللعبة / تسجيل الدخول',
     'Account help / recovery':'صفحة الحساب الرسمية',
     'Login to game':'تسجيل الدخول إلى اللعبة',
+    'This game has no verified web login page. Open the installed official game and sign in there. KICK will not redirect you to a download page.':'لا توجد صفحة ويب موثقة لتسجيل الدخول لهذه اللعبة. افتح اللعبة الرسمية المثبتة وسجّل الدخول من داخلها. لن يوجّهك KICK إلى صفحة تنزيل.',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'بعض الألعاب لا توفر صفحة ويب منفصلة لتسجيل الدخول. افتح اللعبة الرسمية وسجّل الدخول من داخلها. لا يطلب KICK كلمة مرور لعبتك.',
     'Open the game. If sign-in is required, use the game company login screen.':'افتح اللعبة. إذا طُلب تسجيل الدخول، فاستخدم شاشة تسجيل الدخول الرسمية للشركة.',
     'If installed, the game opens. Otherwise its official page or store opens.':'إذا كانت اللعبة مثبتة فستُفتح، وإلا فستُفتح صفحتها الرسمية على Play Store.',
@@ -6397,8 +6401,8 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const List<Map<String, String>> _games = [
     {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','account':'https://my.konami.net/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
     {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://esports.pubgmobile.com/third_platform/web/login-alter-guide'},
-    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','account':'https://profile.callofduty.com/cdl/login','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
-    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','account':'https://ffsupport.garena.com/hc/en-us/signin','help':'https://ffsupport.garena.com/hc/en-us/articles/4412920946458-Announcement-How-to-Submit-a-Request'},
+    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','account':'https://profile.activision.com/login?locale=en','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
+    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/4412920946458-Announcement-How-to-Submit-a-Request'},
     {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
     {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','help':'https://support.supercell.com/brawl-stars/en/'},
     {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
@@ -6446,14 +6450,34 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   Future<void> _openOfficialLogin(Map<String, String> game) async {
     final accountUrl = game['account'];
     if (accountUrl != null && accountUrl.trim().isNotEmpty) {
-      // Open only a publisher-owned sign-in portal in the browser.
+      // Only open a verified publisher account/sign-in portal. Never send
+      // the Login action to a store, download page, help article or homepage.
       await _openUrl(accountUrl);
       return;
     }
-    // These publishers do not expose a verified standalone web login for
-    // this game. Their Google/Facebook/email authentication is in-game.
-    // Launch the installed game; otherwise open its official Play Store page.
-    await _launchGame(game);
+    // Most publishers provide Google/Facebook/email sign-in only inside
+    // their official game. Try opening the installed app without any store
+    // fallback. In Android Chrome, an intent URL can launch an installed app.
+    final packageName = game['package']!;
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        await AndroidIntent(
+          action: 'action_main',
+          category: 'category_launcher',
+          package: packageName,
+        ).launch();
+        return;
+      }
+      if (kIsWeb) {
+        final intent = Uri.parse(
+          'intent://launch/#Intent;scheme=android-app;package=$packageName;end',
+        );
+        if (await launchUrl(intent, mode: LaunchMode.externalApplication)) return;
+      }
+    } catch (_) {
+      // Do not fall through to a Play Store/download URL.
+    }
+    _message(tr('This game has no verified web login page. Open the installed official game and sign in there. KICK will not redirect you to a download page.'));
   }
 
   Future<void> _launchGame(Map<String, String> game) async {
