@@ -3962,7 +3962,9 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
   }
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
+  Widget build(BuildContext context) => Container(
+    color: Colors.black,
+    child: RefreshIndicator(
     onRefresh: _refresh,
     child: FutureBuilder<List<Map<String, dynamic>>>(
       future: _tracker,
@@ -4112,7 +4114,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
         ]);
       },
     ),
-  );
+  ));
 
   Widget _summary(String label, int count, IconData icon) => Card(
     child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [
