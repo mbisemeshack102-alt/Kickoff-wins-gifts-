@@ -6396,14 +6396,14 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
     {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','account':'https://my.konami.net/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
-    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://support.pubgmobile.com/?lang=en'},
+    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','account':'https://support.pubgmobile.com/?lang=en','help':'https://support.pubgmobile.com/?lang=en'},
     {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','account':'https://profile.activision.com/login?locale=en','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
-    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account'},
-    {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
+    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','account':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account','help':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account'},
+    {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','account':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
     {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','account':'https://supercell.com/en/supercell-id/','help':'https://support.supercell.com/brawl-stars/en/'},
     {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','account':'https://supercell.com/en/supercell-id/','help':'https://support.supercell.com/clash-royale/en/'},
-    {'name':'Arena of Valor','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
-    {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://support.gameloft.com/'},
+    {'name':'Arena of Valor','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.arenaofvalor.com/','account':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
+    {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','account':'https://support.gameloft.com/','help':'https://support.gameloft.com/'},
   ];
   List<Map<String, dynamic>> _resources = [];
   bool _loading = true;
@@ -6451,7 +6451,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     }
     // This publisher does not provide a verified standalone web login.
     // Open its official installed app so the publisher handles authentication.
-    await _launchGame(game);
+    await _openUrl(game['help'] ?? game['website']!);
   }
 
   Future<void> _launchGame(Map<String, String> game) async {
