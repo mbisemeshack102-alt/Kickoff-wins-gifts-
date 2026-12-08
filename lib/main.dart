@@ -4019,7 +4019,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                 Text(tr('Fuatilia mashindano yote na mechi zake za Admin wote.'),
                   style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ])),
-              IconButton(onPressed: _refresh, tooltip: tr('Refresh'),
+              IconButton(onPressed: _refresh,
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white)),
             ]),
           ),
