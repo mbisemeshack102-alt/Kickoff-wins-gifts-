@@ -1104,6 +1104,16 @@ const Map<String, Map<String, String>> _extraScreenTranslations = {
     "Ujumbe usizidi herufi 2,000.": "Message must not exceed 2,000 characters.",
     "Ujumbe haujatumwa": "Message was not sent",
     "Imeshindikana kupakia chat": "Could not load chat",
+    "Ujumbe ufutike baada ya": "Delete messages after",
+    "Hifadhi muda": "Save duration",
+    "dakika": "minutes",
+    "saa": "hours",
+    "Muda wa ujumbe umehifadhiwa.": "Message duration saved.",
+    "Imeshindikana kuhifadhi muda": "Could not save duration",
+    "Futa ujumbe": "Delete message",
+    "Huna ruhusa ya kufuta ujumbe huu.": "You are not allowed to delete this message.",
+    "Ujumbe umefutwa kwa washiriki wote.": "Message deleted for everyone.",
+    "Imeshindikana kufuta ujumbe": "Could not delete message",
   },
   'fr': {
     "Password mpya ya mechi": "Nouveau mot de passe du match",
@@ -1174,6 +1184,16 @@ const Map<String, Map<String, String>> _extraScreenTranslations = {
     "Ujumbe usizidi herufi 2,000.": "Le message ne doit pas dépasser 2 000 caractères.",
     "Ujumbe haujatumwa": "Le message n’a pas été envoyé",
     "Imeshindikana kupakia chat": "Impossible de charger la discussion",
+    "Ujumbe ufutike baada ya": "Supprimer les messages après",
+    "Hifadhi muda": "Enregistrer la durée",
+    "dakika": "minutes",
+    "saa": "heures",
+    "Muda wa ujumbe umehifadhiwa.": "Durée des messages enregistrée.",
+    "Imeshindikana kuhifadhi muda": "Impossible d’enregistrer la durée",
+    "Futa ujumbe": "Supprimer le message",
+    "Huna ruhusa ya kufuta ujumbe huu.": "Vous n’êtes pas autorisé à supprimer ce message.",
+    "Ujumbe umefutwa kwa washiriki wote.": "Message supprimé pour tous les participants.",
+    "Imeshindikana kufuta ujumbe": "Impossible de supprimer le message",
   },
   'ar': {
     "Password mpya ya mechi": "كلمة مرور المباراة الجديدة",
@@ -1244,6 +1264,16 @@ const Map<String, Map<String, String>> _extraScreenTranslations = {
     "Ujumbe usizidi herufi 2,000.": "يجب ألا تتجاوز الرسالة 2000 حرف.",
     "Ujumbe haujatumwa": "لم يتم إرسال الرسالة",
     "Imeshindikana kupakia chat": "تعذر تحميل المحادثة",
+    "Ujumbe ufutike baada ya": "حذف الرسائل بعد",
+    "Hifadhi muda": "حفظ المدة",
+    "dakika": "دقائق",
+    "saa": "ساعات",
+    "Muda wa ujumbe umehifadhiwa.": "تم حفظ مدة الرسائل.",
+    "Imeshindikana kuhifadhi muda": "تعذر حفظ المدة",
+    "Futa ujumbe": "حذف الرسالة",
+    "Huna ruhusa ya kufuta ujumbe huu.": "ليس لديك إذن لحذف هذه الرسالة.",
+    "Ujumbe umefutwa kwa washiriki wote.": "تم حذف الرسالة لدى جميع المشاركين.",
+    "Imeshindikana kufuta ujumbe": "تعذر حذف الرسالة",
   },
 };
 
@@ -5644,7 +5674,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
         const SizedBox(height: 14),
         TournamentVoiceChat(tournamentId: widget.tournamentId),
         const SizedBox(height: 12),
-        TournamentLiveChat(tournamentId: widget.tournamentId),
+        TournamentLiveChat(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
         const SizedBox(height: 18),
         Row(children: [
           const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
@@ -5923,8 +5953,9 @@ class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
 }
 
 class TournamentLiveChat extends StatefulWidget {
-  const TournamentLiveChat({super.key, required this.tournamentId});
+  const TournamentLiveChat({super.key, required this.tournamentId, required this.isAdmin});
   final String tournamentId;
+  final bool isAdmin;
   @override
   State<TournamentLiveChat> createState() => _TournamentLiveChatState();
 }
@@ -5934,9 +5965,12 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
   final ScrollController _scrollController = ScrollController();
   final List<Map<String, dynamic>> _messages = [];
   RealtimeChannel? _channel;
+  Timer? _expiryTimer;
   bool _loading = true;
   bool _sending = false;
+  bool _savingRetention = false;
   String? _loadError;
+  int _retentionMinutes = 1440;
 
   @override
   void initState() {
@@ -5956,7 +5990,8 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
             final row = Map<String, dynamic>.from(payload.newRecord);
             if (!mounted) return;
             setState(() {
-              if (!_messages.any((item) => item['id'] == row['id'])) {
+              if (!_messages.any((item) => item['id'] == row['id']) &&
+                  _isUnexpired(row)) {
                 _messages.add(row);
                 _messages.sort((a, b) => (a['created_at'] ?? '')
                     .toString().compareTo((b['created_at'] ?? '').toString()));
@@ -5965,32 +6000,87 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
             _scrollToLatest();
           },
         )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.delete,
+          schema: 'public',
+          table: 'tournament_chat_messages',
+          callback: (payload) {
+            final deletedId = payload.oldRecord['id']?.toString();
+            if (!mounted || deletedId == null) return;
+            setState(() => _messages.removeWhere(
+              (item) => item['id']?.toString() == deletedId,
+            ));
+          },
+        )
         .subscribe();
+    _loadRetention();
     _loadMessages();
+    // Re-check expiry while the Match Room is open so messages disappear
+    // for everyone even when no new chat message arrives.
+    _expiryTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) _loadMessages();
+    });
+  }
+
+  bool _isUnexpired(Map<String, dynamic> row) {
+    final expires = DateTime.tryParse(row['expires_at']?.toString() ?? '');
+    return expires == null || expires.isAfter(DateTime.now().toUtc());
+  }
+
+  Future<void> _loadRetention() async {
+    try {
+      final row = await Supabase.instance.client
+          .from('tournaments')
+          .select('chat_message_retention_minutes')
+          .eq('id', widget.tournamentId)
+          .single();
+      final value = (row['chat_message_retention_minutes'] as num?)?.toInt() ?? 1440;
+      if (mounted) setState(() => _retentionMinutes = value);
+    } catch (error) {
+      debugPrint('Live Chat retention load failed: $error');
+    }
+  }
+
+  Future<void> _saveRetention() async {
+    if (!widget.isAdmin || _savingRetention) return;
+    setState(() => _savingRetention = true);
+    try {
+      await Supabase.instance.client.from('tournaments').update({
+        'chat_message_retention_minutes': _retentionMinutes,
+      }).eq('id', widget.tournamentId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Muda wa ujumbe umehifadhiwa.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Imeshindikana kuhifadhi muda')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingRetention = false);
+    }
   }
 
   Future<void> _loadMessages() async {
     try {
       final rows = await Supabase.instance.client
           .from('tournament_chat_messages')
-          .select('id,sender_id,message,created_at')
+          .select('id,sender_id,message,created_at,expires_at')
           .eq('tournament_id', widget.tournamentId)
+          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
           .order('created_at', ascending: false)
           .limit(100);
       if (!mounted) return;
       final loaded = (rows as List)
           .map((row) => Map<String, dynamic>.from(row))
+          .where(_isUnexpired)
           .toList()
           .reversed
           .toList();
       setState(() {
-        for (final liveMessage in _messages) {
-          if (!loaded.any((item) => item['id'] == liveMessage['id'])) {
-            loaded.add(liveMessage);
-          }
-        }
-        loaded.sort((a, b) => (a['created_at'] ?? '')
-            .toString().compareTo((b['created_at'] ?? '').toString()));
         _messages..clear()..addAll(loaded);
         _loading = false;
         _loadError = null;
@@ -6002,6 +6092,37 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
         _loading = false;
         _loadError = error.toString();
       });
+    }
+  }
+
+  Future<void> _deleteMessage(Map<String, dynamic> message) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    final id = message['id']?.toString();
+    final mine = message['sender_id']?.toString() == user?.id;
+    if (id == null || (!mine && !widget.isAdmin)) return;
+    try {
+      final deleted = await Supabase.instance.client
+          .from('tournament_chat_messages')
+          .delete()
+          .eq('id', id)
+          .select('id');
+      if (deleted.isEmpty) {
+        throw Exception(tr('Huna ruhusa ya kufuta ujumbe huu.'));
+      }
+      if (mounted) {
+        setState(() => _messages.removeWhere(
+          (item) => item['id']?.toString() == id,
+        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Ujumbe umefutwa kwa washiriki wote.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Imeshindikana kufuta ujumbe')}: $error')),
+        );
+      }
     }
   }
 
@@ -6052,8 +6173,15 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
     return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
 
+  String _retentionLabel(int minutes) {
+    if (minutes < 60) return '$minutes ${tr('dakika')}';
+    if (minutes == 60) return '1 ${tr('saa')}';
+    return '${minutes ~/ 60} ${tr('saa')}';
+  }
+
   @override
   void dispose() {
+    _expiryTimer?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
     final channel = _channel;
@@ -6081,6 +6209,34 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
               const SizedBox(width: 5),
               Text(tr('LIVE'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
             ]),
+            if (widget.isAdmin) ...[
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: Text(tr('Ujumbe ufutike baada ya'),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                DropdownButton<int>(
+                  value: [5, 10, 30, 60, 1440].contains(_retentionMinutes)
+                      ? _retentionMinutes : 1440,
+                  items: [5, 10, 30, 60, 1440].map((minutes) =>
+                    DropdownMenuItem<int>(
+                      value: minutes,
+                      child: Text(minutes == 1440 ? '24 ${tr('saa')}' : _retentionLabel(minutes)),
+                    )).toList(),
+                  onChanged: _savingRetention ? null : (value) {
+                    if (value != null) setState(() => _retentionMinutes = value);
+                  },
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: tr('Hifadhi muda'),
+                  onPressed: _savingRetention ? null : _saveRetention,
+                  icon: _savingRetention
+                    ? const SizedBox(width: 18, height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.save_outlined),
+                ),
+              ]),
+            ],
             const SizedBox(height: 12),
             Container(
               height: 280,
@@ -6104,29 +6260,48 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
                                 final message = _messages[index];
                                 final senderId = message['sender_id']?.toString() ?? '';
                                 final mine = senderId == currentUserId;
+                                final canDelete = mine || widget.isAdmin;
                                 final sender = mine ? tr('Wewe') :
                                   '${tr('Mshiriki')} ${senderId.length >= 6 ? senderId.substring(0, 6) : senderId}';
                                 return Align(
                                   alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
                                   child: Container(
-                                    constraints: const BoxConstraints(maxWidth: 280),
+                                    constraints: const BoxConstraints(maxWidth: 300),
                                     margin: const EdgeInsets.symmetric(vertical: 4),
                                     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
                                     decoration: BoxDecoration(
                                       color: mine ? const Color(0xFF166534) : const Color(0xFF263449),
                                       borderRadius: BorderRadius.circular(13),
                                     ),
-                                    child: Column(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(sender, style: const TextStyle(fontSize: 10,
-                                          fontWeight: FontWeight.bold, color: Color(0xFFBBF7D0))),
-                                        const SizedBox(height: 3),
-                                        SelectableText(message['message']?.toString() ?? '',
-                                          style: const TextStyle(color: Colors.white)),
-                                        Align(alignment: Alignment.bottomRight,
-                                          child: Text(_timeLabel(message['created_at']),
-                                            style: const TextStyle(fontSize: 9, color: Colors.white60))),
+                                        Flexible(child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(sender, style: const TextStyle(fontSize: 10,
+                                              fontWeight: FontWeight.bold, color: Color(0xFFBBF7D0))),
+                                            const SizedBox(height: 3),
+                                            SelectableText(message['message']?.toString() ?? '',
+                                              style: const TextStyle(color: Colors.white)),
+                                            Align(alignment: Alignment.bottomRight,
+                                              child: Text(_timeLabel(message['created_at']),
+                                                style: const TextStyle(fontSize: 9, color: Colors.white60))),
+                                          ],
+                                        )),
+                                        if (canDelete) ...[
+                                          const SizedBox(width: 3),
+                                          IconButton(
+                                            tooltip: tr('Futa ujumbe'),
+                                            visualDensity: VisualDensity.compact,
+                                            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                            padding: EdgeInsets.zero,
+                                            onPressed: () => _deleteMessage(message),
+                                            icon: const Icon(Icons.delete_outline,
+                                              size: 17, color: Colors.white70),
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),
