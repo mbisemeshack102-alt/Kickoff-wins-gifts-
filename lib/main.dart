@@ -6592,7 +6592,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
             leading:Icon(isFile ? Icons.insert_drive_file : Icons.link, color:const Color(0xFF4ADE80)),
             title:Text(item['title']?.toString() ?? ''),
             subtitle:Text('${item['game_name'] ?? ''}${isFile ? ' • ${_size(item['file_size'])}' : ' • Link'}'),
-            trailing:Wrap(mainAxisSize:MainAxisSize.min, children:[
+            trailing:Row(mainAxisSize:MainAxisSize.min, children:[
               IconButton(tooltip:tr('Download'), icon:Icon(isFile ? Icons.download : Icons.open_in_new),
                 onPressed:_busy ? null : () => isFile ? _openFile(item) : _openUrl(item['url']?.toString() ?? '')),
               if (widget.isAdmin) IconButton(tooltip:tr('Delete'), icon:const Icon(Icons.delete_outline),
