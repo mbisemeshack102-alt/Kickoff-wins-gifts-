@@ -6408,6 +6408,11 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
     {'name':'Arena of Valor','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
     {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en'},
+    {'name':'Honor of Kings','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.honorofkings.com/'},
+    {'name':'Garena Delta Force','package':'com.garena.game.df','store':'https://play.google.com/store/apps/details?id=com.garena.game.df','website':'https://deltaforce.garena.com/'},
+    {'name':'Clash of Clans','package':'com.supercell.clashofclans','store':'https://play.google.com/store/apps/details?id=com.supercell.clashofclans','website':'https://supercell.com/en/games/clashofclans/'},
+    {'name':'Identity V','package':'com.netease.idv.googleplay','store':'https://play.google.com/store/apps/details?id=com.netease.idv.googleplay','website':'https://www.identityvgame.com/'},
+    {'name':'EA SPORTS FC Mobile','package':'com.ea.gp.fifamobile','store':'https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile'},
   ];
   List<Map<String, dynamic>> _resources = [];
   bool _loading = true;
