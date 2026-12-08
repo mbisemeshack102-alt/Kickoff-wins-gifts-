@@ -368,6 +368,15 @@ const Map<String, Map<String, String>> _appTranslations = {
 // screens can be localized without changing their business logic.
 const Map<String, Map<String, String>> _screenTranslations = {
   'en': {
+    'Game Tracker': 'Game Tracker', 'GAME TRACKER': 'GAME TRACKER',
+    'Fuatilia mashindano yote yanayoandaliwa na Admin wote.': 'Track all tournaments created by all Admins.',
+    'Mashindano yote': 'All tournaments', 'Yanayokuja': 'Upcoming',
+    'Yanayoendelea': 'Ongoing', 'Yaliyokamilika': 'Completed',
+    'Yaliyositishwa': 'Cancelled', 'Tafuta mchezo, mashindano au Admin': 'Search game, tournament or Admin',
+    'Hakuna mashindano yanayolingana na utafutaji.': 'No tournaments match your search.',
+    'Fungua mashindano': 'Open tournament', 'Washiriki': 'Players',
+    'Mchezo': 'Game', 'Bure': 'Free', 'Admin': 'Admin', 'Group': 'Group',
+    'Tracker imeshindwa kupakia': 'Tracker could not load', 'Yote': 'All',
     "Password / PIN ya Admin": "Admin password / PIN",
     "THIBITISHA PASSWORD YA ADMIN": "VERIFY ADMIN PASSWORD",
     "THIBITISHA": "VERIFY",
@@ -1468,6 +1477,15 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     'Admin tayari amekuruhusu. Bonyeza Jiunge / Fungua Match Room.':'The Admin has approved you. Select Join / Open Match Room.',
   },
   'sw': {
+    'Game Tracker': 'Kifuatilia Michezo', 'GAME TRACKER': 'KIFUATILIA MICHEZO',
+    'Fuatilia mashindano yote yanayoandaliwa na Admin wote.': 'Fuatilia mashindano yote yanayoandaliwa na Admin wote.',
+    'Mashindano yote': 'Mashindano yote', 'Yanayokuja': 'Yanayokuja',
+    'Yanayoendelea': 'Yanayoendelea', 'Yaliyokamilika': 'Yaliyokamilika',
+    'Yaliyositishwa': 'Yaliyositishwa', 'Tafuta mchezo, mashindano au Admin': 'Tafuta mchezo, mashindano au Admin',
+    'Hakuna mashindano yanayolingana na utafutaji.': 'Hakuna mashindano yanayolingana na utafutaji.',
+    'Fungua mashindano': 'Fungua mashindano', 'Washiriki': 'Washiriki',
+    'Mchezo': 'Mchezo', 'Bure': 'Bure', 'Admin': 'Admin', 'Group': 'Group',
+    'Tracker imeshindwa kupakia': 'Tracker imeshindwa kupakia', 'Yote': 'Yote',
     "ANDIKA UJUMBE KWA WANACHAMA": "ANDIKA UJUMBE KWA WANACHAMA",
     "Andika tangazo, taarifa au maelekezo kwa wanachama wote...": "Andika tangazo, taarifa au maelekezo kwa wanachama wote...",
     "TUMA UJUMBE KWA MEMBA": "TUMA UJUMBE KWA MEMBA",
@@ -2939,6 +2957,7 @@ class _HomePageState extends State<HomePage> {
           DiscoverPage(),
           TournamentsPage(),
           RoomsPage(),
+          const GameTrackerPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -2950,6 +2969,7 @@ class _HomePageState extends State<HomePage> {
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: tr('home')),
           NavigationDestination(icon: const Icon(Icons.emoji_events_outlined), selectedIcon: const Icon(Icons.emoji_events), label: tr('tournaments')),
           NavigationDestination(icon: const Icon(Icons.meeting_room_outlined), selectedIcon: const Icon(Icons.meeting_room), label: tr('match_rooms')),
+          NavigationDestination(icon: const Icon(Icons.query_stats_outlined), selectedIcon: const Icon(Icons.query_stats), label: tr('Game Tracker')),
         ],
       ),
     );
@@ -3675,6 +3695,230 @@ class _TournamentsPageState extends State<TournamentsPage> {
 
 
 
+
+
+class GameTrackerPage extends StatefulWidget {
+  const GameTrackerPage({super.key});
+  @override
+  State<GameTrackerPage> createState() => _GameTrackerPageState();
+}
+
+class _GameTrackerPageState extends State<GameTrackerPage> {
+  late Future<List<Map<String, dynamic>>> _tracker;
+  String _filter = 'all';
+  String _search = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _tracker = _loadTracker();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadTracker() async {
+    if (!supabaseReady) return [];
+    final client = Supabase.instance.client;
+    final rows = await client.from('tournaments')
+        .select('id,title,game,status,format,game_mode,entry_fee_tzs,created_at,group_id,created_by')
+        .order('created_at', ascending: false).limit(1000);
+    final items = List<Map<String, dynamic>>.from(rows);
+    if (items.isEmpty) return items;
+    final ids = items.map((e) => e['id'].toString()).toList();
+    final creators = items.map((e) => e['created_by']?.toString() ?? '')
+        .where((e) => e.isNotEmpty).toSet().toList();
+    final groups = items.map((e) => e['group_id']?.toString() ?? '')
+        .where((e) => e.isNotEmpty).toSet().toList();
+    final counts = <String, int>{};
+    try {
+      final regs = await client.from('tournament_registrations')
+          .select('tournament_id').inFilter('tournament_id', ids);
+      for (final row in regs) {
+        final id = row['tournament_id']?.toString();
+        if (id != null) counts[id] = (counts[id] ?? 0) + 1;
+      }
+    } catch (_) {}
+    final adminNames = <String, String>{};
+    if (creators.isNotEmpty) {
+      try {
+        final profiles = await client.from('profiles')
+            .select('id,display_name').inFilter('id', creators);
+        for (final row in profiles) {
+          final id = row['id']?.toString();
+          final name = row['display_name']?.toString();
+          if (id != null && name != null && name.trim().isNotEmpty) adminNames[id] = name.trim();
+        }
+      } catch (_) {}
+    }
+    final groupNames = <String, String>{};
+    if (groups.isNotEmpty) {
+      try {
+        final groupRows = await client.from('groups').select('id,name').inFilter('id', groups);
+        for (final row in groupRows) {
+          final id = row['id']?.toString();
+          if (id != null) groupNames[id] = row['name']?.toString() ?? '';
+        }
+      } catch (_) {}
+    }
+    for (final item in items) {
+      final id = item['id'].toString();
+      final creator = item['created_by']?.toString() ?? '';
+      final group = item['group_id']?.toString() ?? '';
+      item['tracker_player_count'] = counts[id] ?? 0;
+      item['tracker_admin_name'] = adminNames[creator] ?? tr('Admin');
+      item['tracker_group_name'] = groupNames[group] ?? '';
+    }
+    return items;
+  }
+
+  Future<void> _refresh() async {
+    final next = _loadTracker();
+    setState(() => _tracker = next);
+    await next;
+  }
+
+  String _statusKey(String? value) {
+    final s = (value ?? '').toLowerCase();
+    if (['completed', 'complete', 'finished', 'closed'].contains(s)) return 'completed';
+    if (['live', 'ongoing', 'in_progress', 'started'].contains(s)) return 'ongoing';
+    if (['cancelled', 'canceled', 'stopped', 'suspended'].contains(s)) return 'cancelled';
+    return 'upcoming';
+  }
+
+  String _statusLabel(String key) {
+    if (key == 'ongoing') return tr('Yanayoendelea');
+    if (key == 'completed') return tr('Yaliyokamilika');
+    if (key == 'cancelled') return tr('Yaliyositishwa');
+    return tr('Yanayokuja');
+  }
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: _refresh,
+    child: FutureBuilder<List<Map<String, dynamic>>>(
+      future: _tracker,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) return ListView(children: [
+          Padding(padding: const EdgeInsets.all(24),
+            child: Text(tr('Tracker imeshindwa kupakia') + ': ' + snapshot.error.toString())),
+        ]);
+        final all = snapshot.data ?? [];
+        final totals = <String, int>{'all': all.length, 'upcoming': 0, 'ongoing': 0, 'completed': 0, 'cancelled': 0};
+        for (final item in all) {
+          final key = _statusKey(item['status']?.toString());
+          totals[key] = (totals[key] ?? 0) + 1;
+        }
+        final needle = _search.trim().toLowerCase();
+        final visible = all.where((item) {
+          final status = _statusKey(item['status']?.toString());
+          final searchable = [item['title'], item['game'], item['tracker_admin_name'],
+            item['tracker_group_name'], item['status']].join(' ').toLowerCase();
+          return (_filter == 'all' || _filter == status) &&
+              (needle.isEmpty || searchable.contains(needle));
+        }).toList();
+        return ListView(padding: const EdgeInsets.all(16), children: [
+          Row(children: [
+            const Icon(Icons.query_stats, color: Color(0xFF86EFAC), size: 27),
+            const SizedBox(width: 10),
+            Expanded(child: Text(tr('GAME TRACKER'),
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
+            IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh)),
+          ]),
+          Text(tr('Fuatilia mashindano yote yanayoandaliwa na Admin wote.'),
+            style: const TextStyle(color: Colors.white70)),
+          const SizedBox(height: 14),
+          GridView.count(crossAxisCount: 2, shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 9,
+            crossAxisSpacing: 9, childAspectRatio: 2.25, children: [
+              _summary(tr('Mashindano yote'), totals['all']!, Icons.sports_esports),
+              _summary(tr('Yanayokuja'), totals['upcoming']!, Icons.event),
+              _summary(tr('Yanayoendelea'), totals['ongoing']!, Icons.play_circle_outline),
+              _summary(tr('Yaliyokamilika'), totals['completed']!, Icons.task_alt),
+            ]),
+          const SizedBox(height: 14),
+          TextField(onChanged: (v) => setState(() => _search = v),
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search),
+              hintText: tr('Tafuta mchezo, mashindano au Admin'))),
+          const SizedBox(height: 10),
+          Wrap(spacing: 7, runSpacing: 7, children: [
+            _chip('all', tr('Yote'), totals['all']!),
+            _chip('upcoming', tr('Yanayokuja'), totals['upcoming']!),
+            _chip('ongoing', tr('Yanayoendelea'), totals['ongoing']!),
+            _chip('completed', tr('Yaliyokamilika'), totals['completed']!),
+            _chip('cancelled', tr('Yaliyositishwa'), totals['cancelled']!),
+          ]),
+          const SizedBox(height: 12),
+          if (visible.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(22),
+            child: Center(child: Text(tr('Hakuna mashindano yanayolingana na utafutaji.'))))),
+          ...visible.map((item) {
+            final status = _statusKey(item['status']?.toString());
+            final fee = (item['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+            final date = DateTime.tryParse(item['created_at']?.toString() ?? '')?.toLocal();
+            final dateText = date == null ? '' :
+              date.day.toString().padLeft(2, '0') + '/' +
+              date.month.toString().padLeft(2, '0') + '/' + date.year.toString();
+            return Card(margin: const EdgeInsets.only(bottom: 11),
+              child: Padding(padding: const EdgeInsets.all(14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Icon(Icons.emoji_events, color: Color(0xFFF97316)),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(item['title']?.toString() ?? tr('Mashindano'),
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+                    Chip(label: Text(_statusLabel(status))),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text((item['game']?.toString() ?? tr('Mchezo')) + ' • ' +
+                    (item['game_mode']?.toString() ?? 'Solo') + ' • ' +
+                    (item['format']?.toString() ?? '')),
+                  const SizedBox(height: 7),
+                  Wrap(spacing: 14, runSpacing: 7, children: [
+                    _detail(Icons.admin_panel_settings_outlined,
+                      tr('Admin') + ': ' + item['tracker_admin_name'].toString()),
+                    if ((item['tracker_group_name']?.toString() ?? '').isNotEmpty)
+                      _detail(Icons.groups_outlined, tr('Group') + ': ' + item['tracker_group_name'].toString()),
+                    _detail(Icons.people_outline, tr('Washiriki') + ': ' + item['tracker_player_count'].toString()),
+                    _detail(Icons.calendar_today_outlined, dateText),
+                    _detail(Icons.confirmation_number_outlined, fee > 0 ? 'TSh ' + fee.toString() : tr('Bure')),
+                  ]),
+                  const SizedBox(height: 10),
+                  SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => TournamentMatchRoomPage(
+                        tournamentId: item['id'].toString(),
+                        tournamentTitle: item['title']?.toString() ?? tr('Mashindano')))),
+                    icon: const Icon(Icons.open_in_new), label: Text(tr('Fungua mashindano')))),
+                ])));
+          }),
+          const SizedBox(height: 24),
+        ]);
+      },
+    ),
+  );
+
+  Widget _summary(String label, int count, IconData icon) => Card(
+    child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [
+      Icon(icon, color: const Color(0xFF86EFAC), size: 22),
+      const SizedBox(width: 9),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(count.toString(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          Text(label, maxLines: 1, overflow: material.TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, color: Colors.white70)),
+        ])),
+    ])),
+  );
+
+  Widget _chip(String value, String label, int count) => ChoiceChip(
+    label: Text(label + ' (' + count.toString() + ')'),
+    selected: _filter == value, onSelected: (_) => setState(() => _filter = value));
+
+  Widget _detail(IconData icon, String value) => Row(mainAxisSize: MainAxisSize.min, children: [
+    Icon(icon, size: 15, color: Colors.white60), const SizedBox(width: 5),
+    Text(value, style: const TextStyle(fontSize: 12, color: Colors.white70)),
+  ]);
+}
 
 class MemberTournamentFinancePage extends StatefulWidget {
   const MemberTournamentFinancePage({super.key, required this.tournamentId, required this.tournamentTitle});
