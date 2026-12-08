@@ -624,6 +624,24 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Jina la mchezaji": "Player name",
     "Email": "Email",
     "Password": "Password",
+    "Fuatilia mashindano yote na mechi zake za Admin wote.": "Track all tournaments and their matches created by every admin.",
+    "Live": "Live",
+    "Yajayo": "Upcoming",
+    "Zilizomalizika": "Completed",
+    "Zote": "All",
+    "Hali ya mashindano": "Tournament status",
+    "Aina ya dau": "Entry fee type",
+    "Dau zote": "All entry fees",
+    "Zenye dau": "Paid entry",
+    "Bila dau": "Free entry",
+    "Dau": "Entry fee",
+    "MECHI ZOTE": "ALL MATCHES",
+    "Mechi": "Match",
+    "Muda haujapangwa": "Time not scheduled",
+    "Bado hakuna mechi zilizopangwa.": "No matches have been scheduled yet.",
+    "Tafuta mchezo, mashindano, mechi au Admin": "Search game, tournament, match or Admin",
+    "Hakuna mashindano au mechi zinazolingana na vichujio.": "No tournaments or matches match these filters.",
+
   },
   'fr': {
     "Game Tracker": "Suivi des jeux",
@@ -859,6 +877,24 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "HIFADHI NAMBA YA MALIPO": "ENREGISTRER LES COORDONNÉES DE PAIEMENT",
     "USIMAMIZI WA MASHINDANO • ADMIN": "GESTION DU TOURNOI • ADMIN",
     "SIMAMIA MAPATO NA UJUMBE • ADMIN": "GÉRER LES REVENUS ET MESSAGES • ADMIN",
+    "Fuatilia mashindano yote na mechi zake za Admin wote.": "Suivez tous les tournois et leurs matchs organisés par tous les administrateurs.",
+    "Live": "En direct",
+    "Yajayo": "À venir",
+    "Zilizomalizika": "Terminés",
+    "Zote": "Tous",
+    "Hali ya mashindano": "État du tournoi",
+    "Aina ya dau": "Type de frais",
+    "Dau zote": "Tous les frais",
+    "Zenye dau": "Avec frais",
+    "Bila dau": "Gratuit",
+    "Dau": "Frais",
+    "MECHI ZOTE": "TOUS LES MATCHS",
+    "Mechi": "Match",
+    "Muda haujapangwa": "Horaire non défini",
+    "Bado hakuna mechi zilizopangwa.": "Aucun match n’a encore été programmé.",
+    "Tafuta mchezo, mashindano, mechi au Admin": "Rechercher un jeu, tournoi, match ou administrateur",
+    "Hakuna mashindano au mechi zinazolingana na vichujio.": "Aucun tournoi ni match ne correspond à ces filtres.",
+
   },
   'ar': {
     "Game Tracker": "متتبع الألعاب",
@@ -1094,6 +1130,24 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "HIFADHI NAMBA YA MALIPO": "حفظ بيانات الدفع",
     "USIMAMIZI WA MASHINDANO • ADMIN": "إدارة البطولة • المسؤول",
     "SIMAMIA MAPATO NA UJUMBE • ADMIN": "إدارة الإيرادات والرسائل • المسؤول",
+    "Fuatilia mashindano yote na mechi zake za Admin wote.": "تابع جميع البطولات ومبارياتها التي ينظمها جميع المشرفين.",
+    "Live": "مباشر",
+    "Yajayo": "القادمة",
+    "Zilizomalizika": "المكتملة",
+    "Zote": "الكل",
+    "Hali ya mashindano": "حالة البطولة",
+    "Aina ya dau": "نوع رسوم الدخول",
+    "Dau zote": "كل الرسوم",
+    "Zenye dau": "برسوم",
+    "Bila dau": "مجانًا",
+    "Dau": "رسوم الدخول",
+    "MECHI ZOTE": "جميع المباريات",
+    "Mechi": "مباراة",
+    "Muda haujapangwa": "لم يُحدد الموعد",
+    "Bado hakuna mechi zilizopangwa.": "لم تتم جدولة أي مباريات بعد.",
+    "Tafuta mchezo, mashindano, mechi au Admin": "ابحث عن لعبة أو بطولة أو مباراة أو مشرف",
+    "Hakuna mashindano au mechi zinazolingana na vichujio.": "لا توجد بطولات أو مباريات تطابق عوامل التصفية.",
+
   },
 };
 
@@ -1627,6 +1681,24 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     "Ujumbe usizidi herufi 2,000.": "Ujumbe usizidi herufi 2,000.",
     "Ujumbe haujatumwa": "Ujumbe haujatumwa",
     "Imeshindikana kupakia chat": "Imeshindikana kupakia chat",
+    "Fuatilia mashindano yote na mechi zake za Admin wote.": "Fuatilia mashindano yote na mechi zake zinazoandaliwa na Admin wote.",
+    "Live": "Live",
+    "Yajayo": "Yajayo",
+    "Zilizomalizika": "Zilizomalizika",
+    "Zote": "Zote",
+    "Hali ya mashindano": "Hali ya mashindano",
+    "Aina ya dau": "Aina ya dau",
+    "Dau zote": "Dau zote",
+    "Zenye dau": "Zenye dau",
+    "Bila dau": "Bila dau",
+    "Dau": "Dau",
+    "MECHI ZOTE": "MECHI ZOTE",
+    "Mechi": "Mechi",
+    "Muda haujapangwa": "Muda haujapangwa",
+    "Bado hakuna mechi zilizopangwa.": "Bado hakuna mechi zilizopangwa.",
+    "Tafuta mchezo, mashindano, mechi au Admin": "Tafuta mchezo, mashindano, mechi au Admin",
+    "Hakuna mashindano au mechi zinazolingana na vichujio.": "Hakuna mashindano au mechi zinazolingana na vichujio.",
+
   },
   'ar': {
     'Français':'الفرنسية','العربية':'العربية','MASHINDANO':'البطولات','MECHI NA RATIBA':'المباريات والجدول',
@@ -3791,6 +3863,7 @@ class GameTrackerPage extends StatefulWidget {
 class _GameTrackerPageState extends State<GameTrackerPage> {
   late Future<List<Map<String, dynamic>>> _tracker;
   String _filter = 'all';
+  String _feeFilter = 'all';
   String _search = '';
 
   @override
@@ -3812,6 +3885,19 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
         .where((e) => e.isNotEmpty).toSet().toList();
     final groups = items.map((e) => e['group_id']?.toString() ?? '')
         .where((e) => e.isNotEmpty).toSet().toList();
+    final matchesByTournament = <String, List<Map<String, dynamic>>>{};
+    try {
+      final matchRows = await client.from('tournament_matches')
+          .select('id,tournament_id,round_name,match_number,scheduled_at,status,score_a,score_b')
+          .inFilter('tournament_id', ids).order('scheduled_at').limit(5000);
+      for (final raw in matchRows) {
+        final match = Map<String, dynamic>.from(raw);
+        final tournamentId = match['tournament_id']?.toString();
+        if (tournamentId != null) (matchesByTournament[tournamentId] ??= []).add(match);
+      }
+    } catch (error) {
+      debugPrint('Game Tracker matches unavailable: $error');
+    }
     final counts = <String, int>{};
     try {
       final regs = await client.from('tournament_registrations')
@@ -3850,6 +3936,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
       item['tracker_player_count'] = counts[id] ?? 0;
       item['tracker_admin_name'] = adminNames[creator] ?? tr('Admin');
       item['tracker_group_name'] = groupNames[group] ?? '';
+      item['tracker_matches'] = matchesByTournament[id] ?? <Map<String, dynamic>>[];
     }
     return items;
   }
@@ -3860,19 +3947,36 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
     await next;
   }
 
-  String _statusKey(String? value) {
-    final s = (value ?? '').toLowerCase();
-    if (['completed', 'complete', 'finished', 'closed'].contains(s)) return 'completed';
-    if (['live', 'ongoing', 'in_progress', 'started'].contains(s)) return 'ongoing';
+  String _matchStatusKey(Map<String, dynamic> match) {
+    final s = (match['status'] ?? '').toString().toLowerCase().trim();
+    if (['live', 'ongoing', 'in_progress', 'started', 'playing'].contains(s)) return 'ongoing';
+    if (['completed', 'complete', 'finished', 'closed', 'ended'].contains(s)) return 'completed';
+    if (['cancelled', 'canceled', 'stopped', 'suspended'].contains(s)) return 'cancelled';
+    return 'upcoming';
+  }
+
+  String _statusKey(String? value, [List<Map<String, dynamic>> matches = const []]) {
+    final s = (value ?? '').toLowerCase().trim();
+    final matchStatuses = matches.map(_matchStatusKey).toList();
+    if (['live', 'ongoing', 'in_progress', 'started'].contains(s) || matchStatuses.contains('ongoing')) return 'ongoing';
+    if (['completed', 'complete', 'finished', 'closed'].contains(s) ||
+        (matchStatuses.isNotEmpty && matchStatuses.every((v) => v == 'completed'))) return 'completed';
     if (['cancelled', 'canceled', 'stopped', 'suspended'].contains(s)) return 'cancelled';
     return 'upcoming';
   }
 
   String _statusLabel(String key) {
-    if (key == 'ongoing') return tr('Yanayoendelea');
-    if (key == 'completed') return tr('Yaliyokamilika');
+    if (key == 'ongoing') return tr('Live');
+    if (key == 'completed') return tr('Zilizomalizika');
     if (key == 'cancelled') return tr('Yaliyositishwa');
-    return tr('Yanayokuja');
+    return tr('Yajayo');
+  }
+
+  String _matchDateLabel(Map<String, dynamic> match) {
+    final date = DateTime.tryParse(match['scheduled_at']?.toString() ?? '')?.toLocal();
+    if (date == null) return tr('Muda haujapangwa');
+    return date.day.toString().padLeft(2, '0') + '/' + date.month.toString().padLeft(2, '0') + '/' +
+        date.year.toString() + ' • ' + date.hour.toString().padLeft(2, '0') + ':' + date.minute.toString().padLeft(2, '0');
   }
 
   @override
@@ -3889,17 +3993,24 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
             child: Text(tr('Tracker imeshindwa kupakia') + ': ' + snapshot.error.toString())),
         ]);
         final all = snapshot.data ?? [];
-        final totals = <String, int>{'all': all.length, 'upcoming': 0, 'ongoing': 0, 'completed': 0, 'cancelled': 0};
+        final totals = <String, int>{'all': all.length, 'upcoming': 0, 'ongoing': 0, 'completed': 0, 'cancelled': 0, 'paid': 0, 'free': 0};
         for (final item in all) {
-          final key = _statusKey(item['status']?.toString());
+          final matches = List<Map<String, dynamic>>.from(item['tracker_matches'] ?? []);
+          final key = _statusKey(item['status']?.toString(), matches);
           totals[key] = (totals[key] ?? 0) + 1;
+          final fee = (item['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
+          totals[fee > 0 ? 'paid' : 'free'] = (totals[fee > 0 ? 'paid' : 'free'] ?? 0) + 1;
         }
         final needle = _search.trim().toLowerCase();
         final visible = all.where((item) {
-          final status = _statusKey(item['status']?.toString());
+          final matches = List<Map<String, dynamic>>.from(item['tracker_matches'] ?? []);
+          final status = _statusKey(item['status']?.toString(), matches);
+          final fee = (item['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
           final searchable = [item['title'], item['game'], item['tracker_admin_name'],
-            item['tracker_group_name'], item['status']].join(' ').toLowerCase();
-          return (_filter == 'all' || _filter == status) &&
+            item['tracker_group_name'], item['status'],
+            ...matches.map((m) => '${m['round_name'] ?? ''} ${m['match_number'] ?? ''} ${m['status'] ?? ''}')].join(' ').toLowerCase();
+          final feeMatches = _feeFilter == 'all' || (_feeFilter == 'paid' && fee > 0) || (_feeFilter == 'free' && fee <= 0);
+          return (_filter == 'all' || _filter == status) && feeMatches &&
               (needle.isEmpty || searchable.contains(needle));
         }).toList();
         return ListView(padding: const EdgeInsets.all(16), children: [
@@ -3910,34 +4021,45 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
             IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh)),
           ]),
-          Text(tr('Fuatilia mashindano yote yanayoandaliwa na Admin wote.'),
+          Text(tr('Fuatilia mashindano yote na mechi zake za Admin wote.'),
             style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 14),
           GridView.count(crossAxisCount: 2, shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 9,
             crossAxisSpacing: 9, childAspectRatio: 2.25, children: [
-              _summary(tr('Mashindano yote'), totals['all']!, Icons.sports_esports),
-              _summary(tr('Yanayokuja'), totals['upcoming']!, Icons.event),
-              _summary(tr('Yanayoendelea'), totals['ongoing']!, Icons.play_circle_outline),
-              _summary(tr('Yaliyokamilika'), totals['completed']!, Icons.task_alt),
+              _summary(tr('Zote'), totals['all']!, Icons.sports_esports),
+              _summary(tr('Live'), totals['ongoing']!, Icons.play_circle_outline),
+              _summary(tr('Yajayo'), totals['upcoming']!, Icons.event),
+              _summary(tr('Zilizomalizika'), totals['completed']!, Icons.task_alt),
             ]),
           const SizedBox(height: 14),
           TextField(onChanged: (v) => setState(() => _search = v),
             decoration: InputDecoration(prefixIcon: const Icon(Icons.search),
-              hintText: tr('Tafuta mchezo, mashindano au Admin'))),
+              hintText: tr('Tafuta mchezo, mashindano, mechi au Admin'))),
           const SizedBox(height: 10),
+          Text(tr('Hali ya mashindano'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
           Wrap(spacing: 7, runSpacing: 7, children: [
-            _chip('all', tr('Yote'), totals['all']!),
-            _chip('upcoming', tr('Yanayokuja'), totals['upcoming']!),
-            _chip('ongoing', tr('Yanayoendelea'), totals['ongoing']!),
-            _chip('completed', tr('Yaliyokamilika'), totals['completed']!),
+            _chip('all', tr('Zote'), totals['all']!),
+            _chip('ongoing', tr('Live'), totals['ongoing']!),
+            _chip('upcoming', tr('Yajayo'), totals['upcoming']!),
+            _chip('completed', tr('Zilizomalizika'), totals['completed']!),
             _chip('cancelled', tr('Yaliyositishwa'), totals['cancelled']!),
           ]),
           const SizedBox(height: 12),
+          Text(tr('Aina ya dau'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 7, runSpacing: 7, children: [
+            _feeChip('all', tr('Dau zote'), totals['all']!),
+            _feeChip('paid', tr('Zenye dau'), totals['paid']!),
+            _feeChip('free', tr('Bila dau'), totals['free']!),
+          ]),
+          const SizedBox(height: 12),
           if (visible.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(22),
-            child: Center(child: Text(tr('Hakuna mashindano yanayolingana na utafutaji.'))))),
+            child: Center(child: Text(tr('Hakuna mashindano au mechi zinazolingana na vichujio.'))))),
           ...visible.map((item) {
-            final status = _statusKey(item['status']?.toString());
+            final matches = List<Map<String, dynamic>>.from(item['tracker_matches'] ?? []);
+            final status = _statusKey(item['status']?.toString(), matches);
             final fee = (item['entry_fee_tzs'] as num?)?.toInt() ?? 0;
             final date = DateTime.tryParse(item['created_at']?.toString() ?? '')?.toLocal();
             final dateText = date == null ? '' :
@@ -3965,8 +4087,36 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                       _detail(Icons.groups_outlined, tr('Group') + ': ' + item['tracker_group_name'].toString()),
                     _detail(Icons.people_outline, tr('Washiriki') + ': ' + item['tracker_player_count'].toString()),
                     _detail(Icons.calendar_today_outlined, dateText),
-                    _detail(Icons.confirmation_number_outlined, fee > 0 ? 'TSh ' + fee.toString() : tr('Bure')),
+                    _detail(Icons.confirmation_number_outlined, fee > 0 ? tr('Dau') + ': TSh ' + fee.toString() : tr('Bila dau')),
                   ]),
+                  if (matches.isNotEmpty) ...[
+                    const Divider(height: 22),
+                    Text(tr('MECHI ZOTE') + ' (${matches.length})', style: const TextStyle(fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 5),
+                    ...matches.map((match) {
+                      final matchStatus = _matchStatusKey(match);
+                      final scoreA = match['score_a']?.toString();
+                      final scoreB = match['score_b']?.toString();
+                      final score = scoreA == null || scoreB == null ? '' : ' • $scoreA : $scoreB';
+                      final round = (match['round_name']?.toString() ?? '').trim();
+                      final number = match['match_number']?.toString() ?? '';
+                      final matchTitle = (round.isEmpty ? tr('Mechi') : round) + (number.isEmpty ? '' : ' #$number');
+                      return Padding(padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Icon(matchStatus == 'ongoing' ? Icons.play_circle_fill : matchStatus == 'completed' ? Icons.check_circle : Icons.sports_esports,
+                            size: 18, color: matchStatus == 'ongoing' ? const Color(0xFF22C55E) : Colors.white70),
+                          const SizedBox(width: 8),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(matchTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Text(_matchDateLabel(match) + score, style: const TextStyle(fontSize: 12, color: Colors.white70)),
+                          ])),
+                          const SizedBox(width: 6),
+                          Text(_statusLabel(matchStatus), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                        ]));
+                    }),
+                  ] else
+                    Padding(padding: const EdgeInsets.only(top: 8),
+                      child: Text(tr('Bado hakuna mechi zilizopangwa.'), style: const TextStyle(color: Colors.white60, fontSize: 12))),
                   const SizedBox(height: 10),
                   SizedBox(width: double.infinity, child: OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute(
@@ -3998,6 +4148,10 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
   Widget _chip(String value, String label, int count) => ChoiceChip(
     label: Text(label + ' (' + count.toString() + ')'),
     selected: _filter == value, onSelected: (_) => setState(() => _filter = value));
+
+  Widget _feeChip(String value, String label, int count) => ChoiceChip(
+    label: Text(label + ' (' + count.toString() + ')'),
+    selected: _feeFilter == value, onSelected: (_) => setState(() => _feeFilter = value));
 
   Widget _detail(IconData icon, String value) => Row(mainAxisSize: MainAxisSize.min, children: [
     Icon(icon, size: 15, color: Colors.white60), const SizedBox(width: 5),
