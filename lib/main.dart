@@ -6445,6 +6445,8 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
 
   Future<void> _launchGame(Map<String, String> game) async {
     final packageName = game['package']!;
+    // Native Android can launch the installed game's own launcher activity.
+    // This avoids sending existing players to the store or downloading again.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
         await AndroidIntent(
@@ -6454,12 +6456,14 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         ).launch();
         return;
       } catch (_) {
-        // Fall back to the official store if the game is not installed.
+        // The package has no launchable installed activity: offer its official store.
       }
       await _openUrl(game['store']!);
       return;
     }
-    // Browser and iOS builds open the publisher's official game page.
+
+    // A browser cannot reliably inspect Android's installed-app list. Keep the
+    // web preview safe and send users to the publisher's official game page.
     await _openUrl(game['website']!);
   }
 
