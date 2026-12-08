@@ -10625,6 +10625,235 @@ class _AccountSecurityAdminPanelState extends State<AccountSecurityAdminPanel> {
   );
 }
 
+
+class PlatformSubscriptionPanel extends StatefulWidget {
+  const PlatformSubscriptionPanel({super.key});
+  @override
+  State<PlatformSubscriptionPanel> createState() => _PlatformSubscriptionPanelState();
+}
+
+class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
+  final referenceController = TextEditingController();
+  String selectedPlan = 'starter';
+  bool loading = true;
+  bool sending = false;
+  bool isOrganizer = false;
+  bool isSystemAdmin = false;
+  Map<String, dynamic>? subscription;
+  List<Map<String, dynamic>> payments = const [];
+
+  static const Map<String, int> prices = {
+    'starter': 10000, 'pro': 25000, 'business': 50000,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    loadSubscription();
+  }
+
+  @override
+  void dispose() {
+    referenceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadSubscription() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null || !supabaseReady) {
+      if (mounted) setState(() => loading = false);
+      return;
+    }
+    try {
+      final profile = await client.from('profiles').select('role')
+          .eq('id', user.id).maybeSingle();
+      final admin = profile?['role'] == 'admin';
+      final groupRows = await client.from('group_members')
+          .select('group_id').eq('user_id', user.id)
+          .inFilter('role', ['owner', 'admin']);
+      final tournamentRows = await client.from('tournaments')
+          .select('id').eq('created_by', user.id).limit(1);
+      final organizer = groupRows.isNotEmpty || tournamentRows.isNotEmpty;
+      Map<String, dynamic>? ownSubscription;
+      if (organizer || admin) {
+        ownSubscription = await client.from('platform_subscriptions')
+            .select('plan_code,status,starts_at,expires_at')
+            .eq('organizer_id', user.id).maybeSingle();
+      }
+      List<Map<String, dynamic>> paymentRows = [];
+      if (admin) {
+        final rows = await client.from('platform_subscription_payments')
+            .select('id,organizer_id,plan_code,amount_tzs,payer_reference,status,submitted_at')
+            .eq('status', 'pending').order('submitted_at');
+        paymentRows = List<Map<String, dynamic>>.from(rows);
+      } else if (organizer) {
+        final rows = await client.from('platform_subscription_payments')
+            .select('id,plan_code,amount_tzs,payer_reference,status,submitted_at')
+            .eq('organizer_id', user.id).order('submitted_at', ascending: false).limit(10);
+        paymentRows = List<Map<String, dynamic>>.from(rows);
+      }
+      if (!mounted) return;
+      setState(() {
+        isOrganizer = organizer;
+        isSystemAdmin = admin;
+        subscription = ownSubscription;
+        payments = paymentRows;
+        loading = false;
+      });
+    } catch (error) {
+      if (mounted) setState(() => loading = false);
+      debugPrint('Subscription load failed: $error');
+    }
+  }
+
+  Future<void> submitPayment() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    final reference = referenceController.text.trim();
+    if (user == null || reference.length < 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Enter a valid payment transaction reference.'))),
+      );
+      return;
+    }
+    setState(() => sending = true);
+    try {
+      await Supabase.instance.client.from('platform_subscription_payments').insert({
+        'organizer_id': user.id,
+        'plan_code': selectedPlan,
+        'amount_tzs': prices[selectedPlan],
+        'payment_method': 'mobile_money',
+        'payer_reference': reference,
+      });
+      referenceController.clear();
+      await loadSubscription();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Payment submitted for admin verification.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Could not submit payment')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  Future<void> reviewPayment(String paymentId, bool approve) async {
+    try {
+      await Supabase.instance.client.schema('private').rpc(
+        'approve_platform_subscription_payment',
+        params: {
+          'p_payment_id': paymentId,
+          'p_approve': approve,
+          'p_admin_note': approve ? 'Approved by system admin' : 'Rejected by system admin',
+        },
+      );
+      await loadSubscription();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Review failed')}: $error')),
+        );
+      }
+    }
+  }
+
+  String planName(String code) => switch (code) {
+    'starter' => 'Starter',
+    'pro' => 'Pro',
+    'business' => 'Business',
+    _ => code,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    if (!isOrganizer && !isSystemAdmin) return const SizedBox.shrink();
+    final expiry = subscription?['expires_at'] == null
+        ? null : DateTime.tryParse(subscription!['expires_at'].toString())?.toLocal();
+    final active = subscription?['status'] == 'active' &&
+        expiry != null && expiry.isAfter(DateTime.now());
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('PLATFORM MONTHLY SUBSCRIPTION'),
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          const SizedBox(height: 8),
+          if (isOrganizer) ...[
+            Text(active
+                ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
+                : tr('No active subscription. Submit payment for monthly verification.')),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: selectedPlan,
+              decoration: InputDecoration(labelText: tr('Choose monthly plan')),
+              items: prices.entries.map((entry) => DropdownMenuItem(
+                value: entry.key,
+                child: Text('${planName(entry.key)} — TZS ${entry.value} / month'),
+              )).toList(),
+              onChanged: sending ? null : (value) {
+                if (value != null) setState(() => selectedPlan = value);
+              },
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: referenceController,
+              decoration: InputDecoration(
+                labelText: tr('Mobile money transaction reference'),
+                helperText: tr('Pay using the platform payment details provided by the owner, then enter the transaction code.'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: sending ? null : submitPayment,
+              icon: const Icon(Icons.receipt_long),
+              label: Text(sending ? tr('Submitting...') : tr('Submit payment for verification')),
+            ),
+          ],
+          if (isSystemAdmin) ...[
+            const Divider(height: 24),
+            Text(tr('PENDING SUBSCRIPTION PAYMENTS'),
+                style: const TextStyle(fontWeight: FontWeight.w800)),
+            if (payments.isEmpty) Text(tr('No pending subscription payments.')),
+            ...payments.map((payment) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('${payment['plan_code']} • TZS ${payment['amount_tzs']}'),
+              subtitle: Text('User: ${payment['organizer_id']}\nRef: ${payment['payer_reference']}'),
+              isThreeLine: true,
+              trailing: Wrap(spacing: 2, children: [
+                IconButton(
+                  tooltip: tr('Approve'),
+                  onPressed: () => reviewPayment(payment['id'].toString(), true),
+                  icon: const Icon(Icons.check_circle, color: Colors.green),
+                ),
+                IconButton(
+                  tooltip: tr('Reject'),
+                  onPressed: () => reviewPayment(payment['id'].toString(), false),
+                  icon: const Icon(Icons.cancel, color: Colors.redAccent),
+                ),
+              ]),
+            )),
+          ] else if (isOrganizer && payments.isNotEmpty) ...[
+            const Divider(height: 20),
+            Text(tr('PAYMENT HISTORY'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            ...payments.map((payment) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('${planName(payment['plan_code'].toString())} • TZS ${payment['amount_tzs']}'),
+              subtitle: Text('${payment['payer_reference']} • ${payment['status']}'),
+            )),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
 
@@ -11003,6 +11232,8 @@ class _AccountPageState extends State<AccountPage> {
               icon: const Icon(Icons.groups_2),
               label: const Text('Groups zangu / Create Group'),
             ),
+            const SizedBox(height: 16),
+            const PlatformSubscriptionPanel(),
             if (isSystemAdmin) ...[
               const SizedBox(height: 18),
               const AccountSecurityAdminPanel(),
