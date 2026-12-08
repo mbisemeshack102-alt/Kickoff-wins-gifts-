@@ -4015,9 +4015,6 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
               const SizedBox(width: 13),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('GAME TRACKER'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: .5)),
-                const SizedBox(height: 4),
-                Text(tr('Fuatilia mashindano yote na mechi zake za Admin wote.'),
-                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ])),
               IconButton(onPressed: _refresh,
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white)),
@@ -4047,8 +4044,6 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                 borderSide: const BorderSide(color: Color(0xFF60A5FA), width: 1.4)),
             )),
           const SizedBox(height: 10),
-          Text(tr('Hali ya mashindano'), style: const TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
           Wrap(spacing: 7, runSpacing: 7, children: [
             _chip('all', tr('Zote'), totals['all']!),
             _chip('ongoing', tr('Live'), totals['ongoing']!),
@@ -4057,8 +4052,6 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
             _chip('cancelled', tr('Yaliyositishwa'), totals['cancelled']!),
           ]),
           const SizedBox(height: 12),
-          Text(tr('Aina ya dau'), style: const TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
           Wrap(spacing: 7, runSpacing: 7, children: [
             _feeChip('all', tr('Dau zote'), totals['all']!),
             _feeChip('paid', tr('Zenye dau'), totals['paid']!),
