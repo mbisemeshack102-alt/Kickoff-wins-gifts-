@@ -6397,7 +6397,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const List<Map<String, String>> _games = [
     {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','account':'https://my.konami.net/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
     {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://support.pubgmobile.com/?lang=en'},
-    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
+    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','account':'https://profile.activision.com/login?locale=en','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
     {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/9036472813722-Recover-Lost-Account'},
     {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
     {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','account':'https://supercell.com/en/supercell-id/','help':'https://support.supercell.com/brawl-stars/en/'},
@@ -6441,6 +6441,17 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         _message(tr('Could not open resource.'));
       }
     } catch (e) { _message('${tr('Could not open resource.')} $e'); }
+  }
+
+  Future<void> _openOfficialLogin(Map<String, String> game) async {
+    final accountUrl = game['account'];
+    if (accountUrl != null && accountUrl.trim().isNotEmpty) {
+      await _openUrl(accountUrl);
+      return;
+    }
+    // This publisher does not provide a verified standalone web login.
+    // Open its official installed app so the publisher handles authentication.
+    await _launchGame(game);
   }
 
   Future<void> _launchGame(Map<String, String> game) async {
@@ -6641,8 +6652,8 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
           title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text(tr('Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.')), 
           trailing: Wrap(spacing:0, children:[
-            if (g['account'] != null) IconButton(tooltip:tr('Official account page'), icon:const Icon(Icons.account_circle_outlined),
-              onPressed:_busy ? null : () => _openUrl(g['account']!)),
+            IconButton(tooltip:tr('Official account page'), icon:const Icon(Icons.account_circle_outlined),
+              onPressed:_busy ? null : () => _openOfficialLogin(g)),
             IconButton(tooltip:tr('Account help / recovery'), icon:const Icon(Icons.help_outline),
               onPressed:_busy ? null : () => _openUrl(g['help']!)),
             IconButton(tooltip:tr('Open game / sign in'), icon:const Icon(Icons.play_arrow_rounded, size:28),
