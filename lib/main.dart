@@ -10463,11 +10463,65 @@ class _AccountPageState extends State<AccountPage> {
   bool uploadingAvatar = false;
   String? avatarUrl;
   String? _avatarLoadedForUserId;
+  bool isSystemAdmin = false;
+  bool loadingSystemStats = false;
+  String? systemStatsError;
+  int systemAdminCount = 0;
+  int systemUserCount = 0;
+  int systemMemberCount = 0;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => loadAvatar());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      loadAvatar();
+      loadSystemStats();
+    });
+  }
+
+  Future<void> loadSystemStats() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null || !supabaseReady) return;
+    if (mounted) setState(() { loadingSystemStats = true; systemStatsError = null; });
+    try {
+      final ownProfile = await client.from('profiles')
+          .select('role').eq('id', user.id).maybeSingle();
+      final isAdmin = ownProfile?['role'] == 'admin';
+      if (!mounted) return;
+      setState(() => isSystemAdmin = isAdmin);
+      if (!isAdmin) {
+        setState(() => loadingSystemStats = false);
+        return;
+      }
+      final profileRows = await client.from('profiles').select('id,role');
+      final memberRows = await client.from('group_members').select('user_id,role');
+      final adminIds = <String>{};
+      for (final row in profileRows) {
+        if (row['role']?.toString() == 'admin') adminIds.add(row['id'].toString());
+      }
+      final memberIds = <String>{};
+      for (final row in memberRows) {
+        final memberId = row['user_id']?.toString();
+        if (memberId != null && memberId.isNotEmpty) {
+          memberIds.add(memberId);
+          if (row['role'] == 'owner' || row['role'] == 'admin') adminIds.add(memberId);
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        systemAdminCount = adminIds.length;
+        systemUserCount = profileRows.where((row) => row['role'] == 'player').length;
+        systemMemberCount = memberIds.length;
+        loadingSystemStats = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        loadingSystemStats = false;
+        systemStatsError = error.toString();
+      });
+    }
   }
 
   Future<void> loadAvatar() async {
@@ -10694,6 +10748,25 @@ class _AccountPageState extends State<AccountPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
   }
 
+  Widget _systemCountTile(IconData icon, String label, int count, Color color) {
+    return SizedBox(
+      width: 102,
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: Column(children: [
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 6),
+            Text('$count', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            Text(label, textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = supabaseReady ? Supabase.instance.client.auth.currentUser : null;
@@ -10731,6 +10804,48 @@ class _AccountPageState extends State<AccountPage> {
               icon: const Icon(Icons.groups_2),
               label: const Text('Groups zangu / Create Group'),
             ),
+            if (isSystemAdmin) ...[
+              const SizedBox(height: 18),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [
+                        const Expanded(child: Text('TAARIFA ZA WATUMIAJI WA MFUMO',
+                          style: TextStyle(fontWeight: FontWeight.w900))),
+                        IconButton(
+                          tooltip: 'Sasisha takwimu',
+                          onPressed: loadingSystemStats ? null : loadSystemStats,
+                          icon: const Icon(Icons.refresh),
+                        ),
+                      ]),
+                      if (loadingSystemStats)
+                        const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (systemStatsError != null)
+                        Text('Imeshindikana kupakia takwimu: $systemStatsError')
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _systemCountTile(Icons.admin_panel_settings, 'Admins', systemAdminCount, const Color(0xFFF97316)),
+                            _systemCountTile(Icons.people_alt, 'Users', systemUserCount, const Color(0xFF38BDF8)),
+                            _systemCountTile(Icons.groups_2, 'Members', systemMemberCount, const Color(0xFF4ADE80)),
+                          ],
+                        ),
+                      const SizedBox(height: 6),
+                      const Text('Admins = wasimamizi wa mfumo na wa groups; Users = akaunti za player; Members = watumiaji wa kipekee walio ndani ya groups.',
+                        style: TextStyle(fontSize: 11, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             FilledButton(
               onPressed: () async {
