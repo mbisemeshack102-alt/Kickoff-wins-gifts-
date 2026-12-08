@@ -10567,11 +10567,21 @@ class _AccountSecurityAdminPanelState extends State<AccountSecurityAdminPanel> {
       if (current == null || current.id == userId) {
         throw Exception('You cannot ban your own signed-in account.');
       }
-      final until = ban && days > 0 ? DateTime.now().toUtc().add(Duration(days: days)).toIso8601String() : null;
-      await Supabase.instance.client.from('account_security').upsert({
-        'user_id': userId, 'is_banned': ban, 'ban_reason': ban ? reasonController.text.trim() : null,
-        'ban_until': until, 'updated_by': current.id, 'updated_at': DateTime.now().toUtc().toIso8601String(),
-      });
+      final response = await Supabase.instance.client.functions.invoke(
+        'manage-account-ban',
+        body: {
+          'user_id': userId,
+          'action': ban ? 'ban' : 'unban',
+          'reason': ban ? reasonController.text.trim() : null,
+          'days': ban ? days : 0,
+        },
+      );
+      if (response.status < 200 || response.status >= 300 ||
+          response.data is Map && response.data['success'] != true) {
+        throw Exception(response.data is Map
+            ? (response.data['error'] ?? 'Account security request failed')
+            : 'Account security request failed');
+      }
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(ban ? 'Account banned' : 'Account unbanned'))));
       await load();
     } catch (e) {
