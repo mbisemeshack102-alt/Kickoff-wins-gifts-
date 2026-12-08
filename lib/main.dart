@@ -6678,14 +6678,13 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
           title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text(tr('Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.')), 
           trailing: Wrap(spacing:0, children:[
-            IconButton(tooltip:tr('Login to game'), icon:const Icon(Icons.account_circle_outlined),
+            IconButton(tooltip:tr('Login to game'), icon:const Icon(Icons.login_rounded),
               onPressed:_busy ? null : () => _openOfficialLogin(g)),
             IconButton(tooltip:tr('Account help / recovery'), icon:const Icon(Icons.help_outline),
               onPressed:_busy ? null : () => _openUrl(g['help']!)),
-            IconButton(tooltip:tr('Open game / sign in'), icon:const Icon(Icons.play_arrow_rounded, size:28),
-              onPressed:_busy ? null : () => _launchGame(g)),
           ]),
-          onTap:_busy ? null : () => _launchGame(g),
+          // Do not make the game row or a play button open a store/download page.
+          onTap:null,
         ))),
         const Divider(height: 22),
         Text(tr('Files shared by tournament Admin'), style: const TextStyle(fontWeight: FontWeight.bold)),
