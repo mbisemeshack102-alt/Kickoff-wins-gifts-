@@ -598,7 +598,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Jina la mshindi (hiari)": "Winner name (optional)",
     "Group unayosimamia": "Group you manage",
     "Jina la mashindano": "Tournament name",
-    "Mchezo": "Game",
+
     "Aina ya mchezo": "Game mode",
     "Mpangilio wa mashindano": "Tournament format",
     "Muda wa mechi (dakika 1–240)": "Match duration (1–240 minutes)",
@@ -846,7 +846,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Jina la mshindi (hiari)": "Nom du gagnant (facultatif)",
     "Group unayosimamia": "Groupe que vous gérez",
     "Jina la mashindano": "Nom du tournoi",
-    "Mchezo": "Jeu",
+
     "Aina ya mchezo": "Mode de jeu",
     "Mpangilio wa mashindano": "Format du tournoi",
     "Muda wa mechi (dakika 1–240)": "Durée du match (1 à 240 minutes)",
@@ -1099,7 +1099,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Jina la mshindi (hiari)": "اسم الفائز (اختياري)",
     "Group unayosimamia": "المجموعة التي تديرها",
     "Jina la mashindano": "اسم البطولة",
-    "Mchezo": "اللعبة",
+
     "Aina ya mchezo": "وضع اللعبة",
     "Mpangilio wa mashindano": "نظام البطولة",
     "Muda wa mechi (dakika 1–240)": "مدة المباراة (1–240 دقيقة)",
@@ -1677,7 +1677,7 @@ const Map<String, Map<String, String>> _completeUiTranslations = {
     "MECHI ZOTE": "MECHI ZOTE",
     "Mechi": "Mechi",
     "Muda haujapangwa": "Muda haujapangwa",
-    "Bado hakuna mechi zilizopangwa.": "Bado hakuna mechi zilizopangwa.",
+
     "Tafuta mchezo, mashindano, mechi au Admin": "Tafuta mchezo, mashindano, mechi au Admin",
     "Hakuna mashindano au mechi zinazolingana na vichujio.": "Hakuna mashindano au mechi zinazolingana na vichujio.",
 
