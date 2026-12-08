@@ -4083,14 +4083,31 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                   Row(children: [
                     const Icon(Icons.emoji_events, color: Color(0xFFF97316)),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(item['title']?.toString() ?? tr('Mashindano'),
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
-                    Chip(label: Text(_statusLabel(status))),
+                    Expanded(child: Text(
+                      item['title']?.toString() ?? tr('Mashindano'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 16, height: 1.2),
+                    )),
+                    const SizedBox(width: 6),
+                    Chip(
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      label: Text(_statusLabel(status),
+                        style: const TextStyle(fontSize: 11, height: 1.1)),
+                    ),
                   ]),
-                  const SizedBox(height: 8),
-                  Text((item['game']?.toString() ?? tr('Mchezo')) + ' • ' +
+                  const SizedBox(height: 7),
+                  Text(
+                    (item['game']?.toString() ?? tr('Mchezo')) + ' • ' +
                     (item['game_mode']?.toString() ?? tr('Solo')) + ' • ' +
-                    (item['format']?.toString() ?? '')),
+                    (item['format']?.toString() ?? ''),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, height: 1.2, color: Colors.white70),
+                  ),
                   const SizedBox(height: 7),
                   Wrap(spacing: 14, runSpacing: 7, children: [
                     _detail(Icons.admin_panel_settings_outlined,
