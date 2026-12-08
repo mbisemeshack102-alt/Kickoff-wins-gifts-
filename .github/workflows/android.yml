@@ -21,12 +21,14 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create --platforms=android .
-      - name: Enable Android internet access for Supabase
+      - name: Configure Android permissions and installed-game visibility
         run: |
           python - <<'PY'
           from pathlib import Path
+
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
+
           permissions = [
               "INTERNET",
               "RECORD_AUDIO",
@@ -37,12 +39,12 @@ jobs:
               "BLUETOOTH_CONNECT",
           ]
           for name in permissions:
-              permission = f'    <uses-permission android:name="android.permission.{name}" />\n'
+              permission = f'    <uses-permission android:name="android.permission.{name}" />\\n'
               if f"android.permission.{name}" not in content:
                   content = content.replace("    <application", permission + "    <application", 1)
-          # Android 11+ hides installed apps unless their package names are
-          # declared in <queries>. Without this, launching an installed game
-          # can fail and the app incorrectly falls back to Google Play.
+
+          # Android 11+ package visibility: declare every game package used
+          # by lib/main.dart so Android can resolve installed game launchers.
           packages = [
               "jp.konami.pesam",
               "com.tencent.ig",
@@ -51,19 +53,34 @@ jobs:
               "com.mobile.legends",
               "com.supercell.brawlstars",
               "com.supercell.clashroyale",
-              "com.levelinfinite.sgameGlobal",
+              "com.ngame.allstar.eu",
               "com.gameloft.android.ANMP.GloftA9HM",
+              "com.levelinfinite.sgameGlobal",
+              "com.ea.gp.fifamobile",
+              "com.proxima.dfm",
+              "com.supercell.clashofclans",
+              "com.axlebolt.standoff2",
           ]
-          query_block = "    <queries>\n" + "".join(
-              f'        <package android:name="{name}" />\n' for name in packages
-          ) + "    </queries>\n"
+
           if "<queries>" not in content:
-              content = content.replace("    <application", query_block + "    <application", 1)
-          else:
-              for name in packages:
-                  entry = f'        <package android:name="{name}" />'
-                  if entry not in content:
-                      content = content.replace("    </queries>", entry + "\n    </queries>", 1)
+              content = content.replace("    <application", "    <queries>\\n    </queries>\\n    <application", 1)
+
+          for name in packages:
+              entry = f'        <package android:name="{name}" />'
+              if entry not in content:
+                  content = content.replace("    </queries>", entry + "\\n    </queries>", 1)
+
+          # Also declare the standard launcher intent query. This allows
+          # Android package-manager resolution without broad QUERY_ALL_PACKAGES.
+          launcher_query = (
+              "        <intent>\\n"
+              "            <action android:name=\\"android.intent.action.MAIN\\" />\\n"
+              "            <category android:name=\\"android.intent.category.LAUNCHER\\" />\\n"
+              "        </intent>"
+          )
+          if "android.intent.category.LAUNCHER" not in content:
+              content = content.replace("    </queries>", launcher_query + "\\n    </queries>", 1)
+
           manifest.write_text(content)
           PY
       - name: Install packages
