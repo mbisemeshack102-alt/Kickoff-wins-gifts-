@@ -10818,9 +10818,14 @@ class _AccountPageState extends State<AccountPage> {
     }
     setState(() => loading = true);
     try {
+      // Uri.origin is only valid for http/https. When the app is opened
+      // from a local file (file:///), omit redirectTo and let Supabase use
+      // its configured Site URL instead of throwing before sending the email.
+      final currentUri = Uri.base;
+      final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
       await Supabase.instance.client.auth.resetPasswordForEmail(
         email,
-        redirectTo: Uri.base.origin + Uri.base.path,
+        redirectTo: isWebOrigin ? currentUri.origin + currentUri.path : null,
       );
       showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
     } on AuthException catch (error) {
