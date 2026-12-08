@@ -2727,10 +2727,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Play game':'Play game',
     'Open game / sign in':'Open game / sign in',
     'Account help / recovery':'Account help / recovery',
-    'Official account page':'Official account page',
+    'Login to game':'Login to game',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.',
     'Open the game. If sign-in is required, use the game company login screen.':'Open the game. If sign-in is required, use the game company login screen.',
-    'If installed, the game opens. Otherwise its official page or store opens.':'If installed, the game opens. Otherwise its official page or store opens.',
+    'If installed, the game opens. Otherwise its official Play Store page opens.':'If installed, the game opens. Otherwise its official page or store opens.',
     'GAME DOWNLOADS & LINKS':'GAME DOWNLOADS & LINKS','Official game links':'Official game links',
     'Open store':'Open store','Files shared by tournament Admin':'Files shared by tournament Admin',
     'Add game link':'Add game link','Upload game file':'Upload game file','Game':'Game',
@@ -2751,10 +2751,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Play game':'Cheza mchezo',
     'Open game / sign in':'Fungua mchezo / Ingia',
     'Account help / recovery':'Msaada / Rejesha akaunti',
-    'Official account page':'Ukurasa rasmi wa akaunti',
+    'Login to game':'Ingia kwenye mchezo',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Baadhi ya michezo haina ukurasa tofauti wa kuingia kupitia wavuti. Fungua mchezo rasmi na uingie humo. KICK haiombi nenosiri la mchezo wako.',
     'Open the game. If sign-in is required, use the game company login screen.':'Fungua mchezo. Ikiwa unatakiwa kuingia, tumia ukurasa rasmi wa kuingia wa kampuni ya mchezo.',
-    'If installed, the game opens. Otherwise its official page or store opens.':'Kama mchezo umewekwa, utafunguka. Vinginevyo ukurasa rasmi au duka litafunguka.',
+    'If installed, the game opens. Otherwise its official page or store opens.':'Kama mchezo umewekwa, utafunguka. Vinginevyo ukurasa wake rasmi wa Play Store utafunguka.',
     'GAME DOWNLOADS & LINKS':'VIUNGO NA LINK ZA MICHEZO','Official game links':'Link rasmi za michezo',
     'Open store':'Fungua duka','Files shared by tournament Admin':'Mafaili yaliyowekwa na Admin wa mashindano',
     'Add game link':'Ongeza link ya mchezo','Upload game file':'Pakia faili la mchezo','Game':'Mchezo',
@@ -2775,10 +2775,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Play game':'Jouer',
     'Open game / sign in':'Ouvrir le jeu / Se connecter',
     'Account help / recovery':'Aide / Récupération du compte',
-    'Official account page':'Page officielle du compte',
+    'Login to game':'Se connecter au jeu',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'Certains jeux ne proposent pas de connexion Web séparée. Ouvrez le jeu officiel et connectez-vous dedans. KICK ne demande jamais votre mot de passe de jeu.',
     'Open the game. If sign-in is required, use the game company login screen.':'Ouvrez le jeu. Si une connexion est requise, utilisez l’écran officiel de connexion du jeu.',
-    'If installed, the game opens. Otherwise its official page or store opens.':'Si le jeu est installé, il s’ouvre. Sinon, sa page officielle ou sa boutique s’ouvre.',
+    'If installed, the game opens. Otherwise its official page or store opens.':'Si le jeu est installé, il s’ouvre. Sinon, sa page officielle Play Store s’ouvre.',
     'GAME DOWNLOADS & LINKS':'TÉLÉCHARGEMENTS ET LIENS DE JEUX','Official game links':'Liens officiels des jeux',
     'Open store':'Ouvrir la boutique','Files shared by tournament Admin':'Fichiers partagés par l’administrateur du tournoi',
     'Add game link':'Ajouter un lien de jeu','Upload game file':'Importer un fichier de jeu','Game':'Jeu',
@@ -2799,10 +2799,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Play game':'العب اللعبة',
     'Open game / sign in':'افتح اللعبة / تسجيل الدخول',
     'Account help / recovery':'صفحة الحساب الرسمية',
-    'Official account page':'صفحة الحساب الرسمية',
+    'Login to game':'تسجيل الدخول إلى اللعبة',
     'Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.':'بعض الألعاب لا توفر صفحة ويب منفصلة لتسجيل الدخول. افتح اللعبة الرسمية وسجّل الدخول من داخلها. لا يطلب KICK كلمة مرور لعبتك.',
     'Open the game. If sign-in is required, use the game company login screen.':'افتح اللعبة. إذا طُلب تسجيل الدخول، فاستخدم شاشة تسجيل الدخول الرسمية للشركة.',
-    'If installed, the game opens. Otherwise its official page or store opens.':'إذا كانت اللعبة مثبتة فستُفتح، وإلا فستُفتح صفحتها الرسمية أو متجرها.',
+    'If installed, the game opens. Otherwise its official page or store opens.':'إذا كانت اللعبة مثبتة فستُفتح، وإلا فستُفتح صفحتها الرسمية على Play Store.',
     'GAME DOWNLOADS & LINKS':'تنزيلات وروابط الألعاب','Official game links':'روابط الألعاب الرسمية',
     'Open store':'فتح المتجر','Files shared by tournament Admin':'الملفات التي شاركها مشرف البطولة',
     'Add game link':'إضافة رابط لعبة','Upload game file':'رفع ملف لعبة','Game':'اللعبة',
@@ -6444,14 +6444,12 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   }
 
   Future<void> _openOfficialLogin(Map<String, String> game) async {
-    final accountUrl = game['account'];
-    if (accountUrl != null && accountUrl.trim().isNotEmpty) {
-      await _openUrl(accountUrl);
-      return;
-    }
-    // This publisher does not provide a verified standalone web login.
-    // Open its official installed app so the publisher handles authentication.
-    await _openUrl(game['help'] ?? game['website']!);
+    // Google, Facebook, email/Gmail and other sign-in methods are controlled
+    // by each game's publisher and are normally shown inside the game itself.
+    // Launch the installed game; if it is not installed, _launchGame opens
+    // the official Play Store listing. Never redirect to support/home pages
+    // and never collect game credentials inside KICK.
+    await _launchGame(game);
   }
 
   Future<void> _launchGame(Map<String, String> game) async {
@@ -6652,7 +6650,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
           title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text(tr('Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.')), 
           trailing: Wrap(spacing:0, children:[
-            IconButton(tooltip:tr('Official account page'), icon:const Icon(Icons.account_circle_outlined),
+            IconButton(tooltip:tr('Login to game'), icon:const Icon(Icons.account_circle_outlined),
               onPressed:_busy ? null : () => _openOfficialLogin(g)),
             IconButton(tooltip:tr('Account help / recovery'), icon:const Icon(Icons.help_outline),
               onPressed:_busy ? null : () => _openUrl(g['help']!)),
