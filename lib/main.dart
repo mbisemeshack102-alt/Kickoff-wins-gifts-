@@ -3652,7 +3652,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(children: [
-                            const Icon(Icons.emoji_events, color: Color(0xFFF97316)),
+                            const Icon(Icons.emoji_events, color: Color(0xFF22C55E)),
                             const SizedBox(width: 9),
                             Expanded(child: Text(
                               item['title']?.toString() ?? 'Mashindano',
@@ -3998,7 +3998,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
               (needle.isEmpty || searchable.contains(needle));
         }).toList();
         return DefaultTextStyle.merge(
-          style: const TextStyle(decoration: TextDecoration.none),
+          style: const TextStyle(color: Colors.white, decoration: TextDecoration.none),
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 14, 14, 28), children: [
           Container(
             padding: const EdgeInsets.all(18),
@@ -4006,14 +4006,14 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
               borderRadius: BorderRadius.circular(22),
               gradient: const LinearGradient(
                 begin: Alignment.topLeft, end: Alignment.bottomRight,
-                colors: [Color(0xFF172554), Color(0xFF111827), Color(0xFF09090B)]),
-              border: Border.all(color: const Color(0xFF60A5FA).withOpacity(.30)),
-              boxShadow: [BoxShadow(color: const Color(0xFF2563EB).withOpacity(.14), blurRadius: 22, offset: const Offset(0, 8))],
+                colors: [Color(0xFF111111), Color(0xFF080808), Colors.black]),
+              border: Border.all(color: const Color(0xFF22C55E).withOpacity(.35)),
+              boxShadow: [BoxShadow(color: const Color(0xFF16A34A).withOpacity(.14), blurRadius: 22, offset: const Offset(0, 8))],
             ),
             child: Row(children: [
               Container(width: 48, height: 48,
-                decoration: BoxDecoration(color: const Color(0xFF2563EB).withOpacity(.20), borderRadius: BorderRadius.circular(15)),
-                child: const Icon(Icons.query_stats_rounded, color: Color(0xFF93C5FD), size: 28)),
+                decoration: BoxDecoration(color: const Color(0xFF16A34A).withOpacity(.16), borderRadius: BorderRadius.circular(15)),
+                child: const Icon(Icons.query_stats_rounded, color: Color(0xFF22C55E), size: 28)),
               const SizedBox(width: 13),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('GAME TRACKER'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: .5)),
@@ -4036,14 +4036,14 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               filled: true, fillColor: const Color(0xFF15171D),
-              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF93C5FD)),
+              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF22C55E)),
               hintText: tr('Tafuta mchezo, mashindano, mechi au Admin'),
               hintStyle: const TextStyle(color: Colors.white54),
               contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
                 borderSide: BorderSide(color: Colors.white.withOpacity(.10))),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
-                borderSide: const BorderSide(color: Color(0xFF60A5FA), width: 1.4)),
+                borderSide: const BorderSide(color: Color(0xFF22C55E), width: 1.4)),
             )),
           const SizedBox(height: 10),
           Wrap(spacing: 7, runSpacing: 7, children: [
@@ -4095,8 +4095,10 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                       visualDensity: VisualDensity.compact,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       padding: const EdgeInsets.symmetric(horizontal: 5),
+                      backgroundColor: const Color(0xFF15803D),
+                      side: BorderSide(color: const Color(0xFF22C55E)),
                       label: Text(_statusLabel(status),
-                        style: const TextStyle(fontSize: 11, height: 1.1)),
+                        style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.1, fontWeight: FontWeight.w700)),
                     ),
                   ]),
                   const SizedBox(height: 7),
@@ -4133,7 +4135,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                       return Padding(padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Icon(matchStatus == 'ongoing' ? Icons.play_circle_fill : matchStatus == 'completed' ? Icons.check_circle : Icons.sports_esports,
-                            size: 18, color: matchStatus == 'ongoing' ? const Color(0xFF22C55E) : Colors.white70),
+                            size: 18, color: const Color(0xFF22C55E)),
                           const SizedBox(width: 8),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(matchTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -4172,8 +4174,8 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
     ),
     child: Row(children: [
       Container(width: 38, height: 38,
-        decoration: BoxDecoration(color: const Color(0xFF86EFAC).withOpacity(.12), borderRadius: BorderRadius.circular(12)),
-        child: Icon(icon, color: const Color(0xFF86EFAC), size: 21)),
+        decoration: BoxDecoration(color: const Color(0xFF22C55E).withOpacity(.14), borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, color: const Color(0xFF22C55E), size: 21)),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -4186,12 +4188,24 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
   );
 
   Widget _chip(String value, String label, int count) => ChoiceChip(
-    label: Text(label + ' (' + count.toString() + ')'),
-    selected: _filter == value, onSelected: (_) => setState(() => _filter = value));
+    label: Text(label + ' (' + count.toString() + ')',
+      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+    selected: _filter == value,
+    selectedColor: const Color(0xFF15803D),
+    backgroundColor: const Color(0xFF101010),
+    side: BorderSide(color: const Color(0xFF22C55E).withOpacity(.45)),
+    checkmarkColor: Colors.white,
+    onSelected: (_) => setState(() => _filter = value));
 
   Widget _feeChip(String value, String label, int count) => ChoiceChip(
-    label: Text(label + ' (' + count.toString() + ')'),
-    selected: _feeFilter == value, onSelected: (_) => setState(() => _feeFilter = value));
+    label: Text(label + ' (' + count.toString() + ')',
+      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+    selected: _feeFilter == value,
+    selectedColor: const Color(0xFF15803D),
+    backgroundColor: const Color(0xFF101010),
+    side: BorderSide(color: const Color(0xFF22C55E).withOpacity(.45)),
+    checkmarkColor: Colors.white,
+    onSelected: (_) => setState(() => _feeFilter = value));
 
   Widget _detail(IconData icon, String value) => Row(mainAxisSize: MainAxisSize.min, children: [
     Icon(icon, size: 15, color: Colors.white60), const SizedBox(width: 5),
