@@ -4045,7 +4045,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                 borderSide: BorderSide(color: Colors.white.withOpacity(.10))),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
                 borderSide: const BorderSide(color: Color(0xFF60A5FA), width: 1.4)),
-            ));
+            )),
           const SizedBox(height: 10),
           Text(tr('Hali ya mashindano'), style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
