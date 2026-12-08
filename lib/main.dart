@@ -6045,9 +6045,12 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
     if (!widget.isAdmin || _savingRetention) return;
     setState(() => _savingRetention = true);
     try {
+      // The database trigger recalculates expires_at for every existing message
+      // in this tournament whenever the retention window changes.
       await Supabase.instance.client.from('tournaments').update({
         'chat_message_retention_minutes': _retentionMinutes,
-      }).eq('id', widget.tournamentId);
+      }).eq('id', widget.tournamentId).select('id').single();
+      await _loadMessages();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr('Muda wa ujumbe umehifadhiwa.'))),
