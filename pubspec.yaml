@@ -13,6 +13,7 @@ dependencies:
   supabase_flutter: ^2.10.0
   crypto: ^3.0.6
   image_picker: ^1.2.0
+  file_picker: ^10.3.10
   url_launcher: ^6.3.2
   livekit_client: ^2.15.0
 
