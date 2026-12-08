@@ -2829,6 +2829,8 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
 const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'en': {
     'PLATFORM MONTHLY SUBSCRIPTION':'PLATFORM MONTHLY SUBSCRIPTION',
+    'PLATFORM PAYMENT DETAILS':'PLATFORM PAYMENT DETAILS',
+    'PayBill number':'PayBill number','Mobile payment number':'Mobile payment number','Account name':'Account name',
     'Active plan':'Active plan','Expires':'Expires',
     'No active subscription. Submit payment for monthly verification.':'No active subscription. Submit payment for monthly verification.',
     'Choose monthly plan':'Choose monthly plan',
@@ -2845,6 +2847,8 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
+    'PLATFORM PAYMENT DETAILS':'TAARIFA ZA MALIPO YA MFUMO',
+    'PayBill number':'Namba ya PayBill','Mobile payment number':'Namba ya simu ya malipo','Account name':'Jina la akaunti',
     'Active plan':'Kifurushi kinachotumika','Expires':'Kinaisha',
     'No active subscription. Submit payment for monthly verification.':'Huna usajili unaotumika. Wasilisha malipo ili yakaguliwe.',
     'Choose monthly plan':'Chagua kifurushi cha mwezi',
@@ -2861,6 +2865,8 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
+    'PLATFORM PAYMENT DETAILS':'COORDONNÉES DE PAIEMENT',
+    'PayBill number':'Numéro PayBill','Mobile payment number':'Numéro mobile de paiement','Account name':'Nom du compte',
     'Active plan':'Forfait actif','Expires':'Expire le',
     'No active subscription. Submit payment for monthly verification.':'Aucun abonnement actif. Envoyez le paiement pour vérification.',
     'Choose monthly plan':'Choisir un forfait mensuel',
@@ -2877,6 +2883,8 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
+    'PLATFORM PAYMENT DETAILS':'بيانات الدفع للمنصة',
+    'PayBill number':'رقم PayBill','Mobile payment number':'رقم الهاتف للدفع','Account name':'اسم الحساب',
     'Active plan':'الباقة النشطة','Expires':'ينتهي في',
     'No active subscription. Submit payment for monthly verification.':'لا يوجد اشتراك نشط. أرسل الدفع للتحقق الشهري.',
     'Choose monthly plan':'اختر الباقة الشهرية',
@@ -10879,6 +10887,27 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
             Text(active
                 ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
                 : tr('No active subscription. Submit payment for monthly verification.')),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Card(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr('PLATFORM PAYMENT DETAILS'),
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      SelectableText('${tr('PayBill number')}: 326391897'),
+                      SelectableText('${tr('Mobile payment number')}: 0725110652'),
+                      SelectableText('${tr('Account name')}: MESHACK ASERI MBISE'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               value: selectedPlan,
