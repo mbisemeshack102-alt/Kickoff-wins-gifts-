@@ -3997,7 +3997,9 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
           return (_filter == 'all' || _filter == status) && feeMatches &&
               (needle.isEmpty || searchable.contains(needle));
         }).toList();
-        return ListView(padding: const EdgeInsets.fromLTRB(14, 14, 14, 28), children: [
+        return DefaultTextStyle.merge(
+          style: const TextStyle(decoration: TextDecoration.none),
+          child: ListView(padding: const EdgeInsets.fromLTRB(14, 14, 14, 28), children: [
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -4137,7 +4139,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                 ])));
           }),
           const SizedBox(height: 24),
-        ]);
+        ]));
       },
     ),
   ));
