@@ -2841,6 +2841,7 @@ String tr(String key) {
     _memberFinanceTranslations[language],
     _voiceChatTranslations[language],
     _gameResourceTranslations[language],
+    _accountSecurityTranslations[language],
   ];
   // A few feature widgets already resolve their own localized labels before
   // passing them to Text. Do not translate those completed values a second time:
@@ -10446,6 +10447,174 @@ class _GroupsPageState extends State<GroupsPage> {
     );
   }
 }
+const Map<String, Map<String, String>> _accountSecurityTranslations = {
+  'en': {
+    'ACCOUNT BAN & SECURITY':'ACCOUNT BAN & SECURITY','Manage account restrictions':'Manage account restrictions',
+    'Ban account':'Ban account','Unban account':'Unban account','Ban reason':'Ban reason',
+    'Enter a clear reason for this restriction.':'Enter a clear reason for this restriction.',
+    'Permanent ban':'Permanent ban','Ban for 1 day':'Ban for 1 day','Ban for 7 days':'Ban for 7 days',
+    'Ban for 30 days':'Ban for 30 days','Confirm ban':'Confirm ban','Account banned':'Account banned',
+    'Account unbanned':'Account unbanned','No accounts found':'No accounts found',
+    'Banned':'Banned','Active':'Active','Account restricted':'Account restricted',
+    'Your account is restricted. Reason:':'Your account is restricted. Reason:',
+    'Contact support to appeal this decision.':'Contact support to appeal this decision.',
+    'Only the system administrator can manage account bans.':'Only the system administrator can manage account bans.',
+  },
+  'sw': {
+    'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA','Manage account restrictions':'Simamia vizuizi vya akaunti',
+    'Ban account':'Fungia akaunti','Unban account':'Ruhusu akaunti','Ban reason':'Sababu ya kufungia',
+    'Enter a clear reason for this restriction.':'Andika sababu iliyo wazi ya kizuizi hiki.',
+    'Permanent ban':'Kufungia moja kwa moja','Ban for 1 day':'Fungia siku 1','Ban for 7 days':'Fungia siku 7',
+    'Ban for 30 days':'Fungia siku 30','Confirm ban':'Thibitisha kufungia','Account banned':'Akaunti imefungiwa',
+    'Account unbanned':'Akaunti imeruhusiwa','No accounts found':'Hakuna akaunti zilizopatikana',
+    'Banned':'Imefungiwa','Active':'Hai','Account restricted':'Akaunti imewekewa kizuizi',
+    'Your account is restricted. Reason:':'Akaunti yako imewekewa kizuizi. Sababu:',
+    'Contact support to appeal this decision.':'Wasiliana na msaada kuwasilisha rufaa.',
+    'Only the system administrator can manage account bans.':'Msimamizi mkuu pekee ndiye anayeruhusiwa kusimamia vifungio vya akaunti.',
+  },
+  'fr': {
+    'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ','Manage account restrictions':'Gérer les restrictions de compte',
+    'Ban account':'Bloquer le compte','Unban account':'Débloquer le compte','Ban reason':'Motif du blocage',
+    'Enter a clear reason for this restriction.':'Saisissez un motif clair pour cette restriction.',
+    'Permanent ban':'Blocage permanent','Ban for 1 day':'Bloquer 1 jour','Ban for 7 days':'Bloquer 7 jours',
+    'Ban for 30 days':'Bloquer 30 jours','Confirm ban':'Confirmer le blocage','Account banned':'Compte bloqué',
+    'Account unbanned':'Compte débloqué','No accounts found':'Aucun compte trouvé',
+    'Banned':'Bloqué','Active':'Actif','Account restricted':'Compte restreint',
+    'Your account is restricted. Reason:':'Votre compte est restreint. Motif :',
+    'Contact support to appeal this decision.':'Contactez le support pour faire appel.',
+    'Only the system administrator can manage account bans.':'Seul l’administrateur système peut gérer les blocages.',
+  },
+  'ar': {
+    'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان','Manage account restrictions':'إدارة قيود الحساب',
+    'Ban account':'حظر الحساب','Unban account':'إلغاء حظر الحساب','Ban reason':'سبب الحظر',
+    'Enter a clear reason for this restriction.':'أدخل سببًا واضحًا لهذا التقييد.',
+    'Permanent ban':'حظر دائم','Ban for 1 day':'حظر لمدة يوم','Ban for 7 days':'حظر لمدة 7 أيام',
+    'Ban for 30 days':'حظر لمدة 30 يومًا','Confirm ban':'تأكيد الحظر','Account banned':'تم حظر الحساب',
+    'Account unbanned':'تم إلغاء حظر الحساب','No accounts found':'لم يتم العثور على حسابات',
+    'Banned':'محظور','Active':'نشط','Account restricted':'الحساب مقيّد',
+    'Your account is restricted. Reason:':'حسابك مقيّد. السبب:',
+    'Contact support to appeal this decision.':'تواصل مع الدعم لتقديم استئناف.',
+    'Only the system administrator can manage account bans.':'يمكن لمسؤول النظام فقط إدارة حظر الحسابات.',
+  },
+};
+
+class AccountSecurityAdminPanel extends StatefulWidget {
+  const AccountSecurityAdminPanel({super.key});
+  @override
+  State<AccountSecurityAdminPanel> createState() => _AccountSecurityAdminPanelState();
+}
+
+class _AccountSecurityAdminPanelState extends State<AccountSecurityAdminPanel> {
+  bool loading = true;
+  String? error;
+  List<Map<String, dynamic>> accounts = [];
+
+  @override
+  void initState() { super.initState(); load(); }
+
+  Future<void> load() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final client = Supabase.instance.client;
+      final rows = await client.from('profiles').select('id,display_name,role').order('created_at', ascending: false).limit(300);
+      final security = await client.from('account_security').select('user_id,is_banned,ban_reason,ban_until');
+      final byId = <String, Map<String, dynamic>>{};
+      for (final item in security) { byId[item['user_id'].toString()] = Map<String, dynamic>.from(item); }
+      accounts = List<Map<String, dynamic>>.from(rows).map((row) {
+        final item = Map<String, dynamic>.from(row);
+        item['security'] = byId[item['id'].toString()];
+        return item;
+      }).toList();
+    } catch (e) { error = e.toString(); }
+    if (mounted) setState(() => loading = false);
+  }
+
+  Future<void> changeBan(Map<String, dynamic> account, bool ban) async {
+    final userId = account['id'].toString();
+    final reasonController = TextEditingController();
+    int days = 0;
+    if (ban) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
+          title: Text(tr('Ban account')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: reasonController, maxLines: 3,
+              decoration: InputDecoration(labelText: tr('Ban reason'), hintText: tr('Enter a clear reason for this restriction.'))),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              value: 0,
+              decoration: InputDecoration(labelText: tr('Ban duration')),
+              items: [0,1,7,30].map((d) => DropdownMenuItem(value:d, child: Text(tr(d==0?'Permanent ban':d==1?'Ban for 1 day':d==7?'Ban for 7 days':'Ban for 30 days')))).toList(),
+              onChanged: (v) => refresh(() => days = v ?? 0),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx,false), child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx,true), child: Text(tr('Confirm ban'))),
+          ],
+        )),
+      );
+      if (confirmed != true) { reasonController.dispose(); return; }
+      if (reasonController.text.trim().length < 5) {
+        reasonController.dispose();
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Enter a clear reason for this restriction.'))));
+        return;
+      }
+    }
+    try {
+      final current = Supabase.instance.client.auth.currentUser;
+      if (current == null || current.id == userId) {
+        throw Exception('You cannot ban your own signed-in account.');
+      }
+      final until = ban && days > 0 ? DateTime.now().toUtc().add(Duration(days: days)).toIso8601String() : null;
+      await Supabase.instance.client.from('account_security').upsert({
+        'user_id': userId, 'is_banned': ban, 'ban_reason': ban ? reasonController.text.trim() : null,
+        'ban_until': until, 'updated_by': current.id, 'updated_at': DateTime.now().toUtc().toIso8601String(),
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(ban ? 'Account banned' : 'Account unbanned'))));
+      await load();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally { reasonController.dispose(); }
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.security, color: Color(0xFF4ADE80)),
+          const SizedBox(width: 8),
+          Expanded(child: Text(tr('ACCOUNT BAN & SECURITY'), style: const TextStyle(fontWeight: FontWeight.w900))),
+          IconButton(onPressed: loading ? null : load, icon: const Icon(Icons.refresh)),
+        ]),
+        Text(tr('Manage account restrictions'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        if (loading) const Padding(padding: EdgeInsets.all(14), child: Center(child: CircularProgressIndicator()))
+        else if (error != null) Text(error!)
+        else if (accounts.isEmpty) Text(tr('No accounts found'))
+        else ...accounts.map((account) {
+          final status = account['security'] as Map<String,dynamic>?;
+          final banned = status?['is_banned'] == true &&
+            (status?['ban_until'] == null || DateTime.tryParse(status!['ban_until'].toString())?.isAfter(DateTime.now().toUtc()) == true);
+          final name = (account['display_name'] ?? account['id']).toString();
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(banned ? Icons.lock : Icons.person, color: banned ? Colors.redAccent : Colors.greenAccent),
+            title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${account['role']} • ${tr(banned ? 'Banned' : 'Active')}${banned && status?['ban_reason'] != null ? ' • ${status?['ban_reason']}' : ''}', maxLines: 2, overflow: TextOverflow.ellipsis),
+            trailing: TextButton(
+              onPressed: () => changeBan(account, !banned),
+              child: Text(tr(banned ? 'Unban account' : 'Ban account'),
+                style: TextStyle(color: banned ? Colors.greenAccent : Colors.redAccent)),
+            ),
+          );
+        }),
+      ],
+    )),
+  );
+}
+
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
 
@@ -10604,6 +10773,21 @@ class _AccountPageState extends State<AccountPage> {
         }
       } else {
         await auth.signInWithPassword(email: email, password: password);
+        final signedInUser = auth.currentUser;
+        if (signedInUser != null) {
+          final security = await Supabase.instance.client.from('account_security')
+              .select('is_banned,ban_reason,ban_until')
+              .eq('user_id', signedInUser.id).maybeSingle();
+          final expiry = security?['ban_until'] == null ? null : DateTime.tryParse(security!['ban_until'].toString());
+          final activelyBanned = security?['is_banned'] == true &&
+              (expiry == null || expiry.isAfter(DateTime.now().toUtc()));
+          if (activelyBanned) {
+            final reason = (security?['ban_reason'] ?? tr('No reason provided')).toString();
+            await auth.signOut();
+            showMessage('${tr('Your account is restricted. Reason:')} $reason ${tr('Contact support to appeal this decision.')}');
+            return;
+          }
+        }
         await loadAvatar();
         showMessage('Umeingia kikamilifu.');
       }
@@ -10805,6 +10989,8 @@ class _AccountPageState extends State<AccountPage> {
               label: const Text('Groups zangu / Create Group'),
             ),
             if (isSystemAdmin) ...[
+              const SizedBox(height: 18),
+              const AccountSecurityAdminPanel(),
               const SizedBox(height: 18),
               Card(
                 child: Padding(
