@@ -8614,6 +8614,27 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
     if (user == null) return;
     setState(() => saving = true);
     try {
+      final currentSubscription = await Supabase.instance.client
+          .from('platform_subscriptions')
+          .select('status,expires_at')
+          .eq('organizer_id', user.id)
+          .maybeSingle();
+      final subscriptionExpiry = currentSubscription?['expires_at'] == null
+          ? null
+          : DateTime.tryParse(currentSubscription!['expires_at'].toString());
+      final subscriptionActive = currentSubscription?['status'] == 'active' &&
+          subscriptionExpiry != null &&
+          subscriptionExpiry.isAfter(DateTime.now().toUtc());
+      if (!subscriptionActive) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: CopyableMessage(
+              tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.'),
+            )),
+          );
+        }
+        return;
+      }
       await Supabase.instance.client.from('tournaments').insert({
         'title': title,
         'game': game,
@@ -10745,7 +10766,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
 
   Future<void> reviewPayment(String paymentId, bool approve) async {
     try {
-      await Supabase.instance.client.schema('private').rpc(
+      await Supabase.instance.client.rpc(
         'approve_platform_subscription_payment',
         params: {
           'p_payment_id': paymentId,
