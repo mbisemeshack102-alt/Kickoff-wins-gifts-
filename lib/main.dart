@@ -3242,6 +3242,11 @@ class DiscoverPage extends StatelessWidget {
             GameChip(name: 'Free Fire', icon: Icons.local_fire_department, color: Color(0xFFD946EF)),
             GameChip(name: 'Call of Duty', icon: Icons.military_tech, color: Color(0xFF2563EB)),
             GameChip(name: 'eFootball', icon: Icons.sports_soccer, color: Color(0xFF16A34A)),
+            GameChip(name: 'Mobile Legends: Bang Bang', icon: Icons.shield, color: Color(0xFF16A34A)),
+            GameChip(name: 'Brawl Stars', icon: Icons.star, color: Color(0xFFD946EF)),
+            GameChip(name: 'Clash Royale', icon: Icons.flash_on, color: Color(0xFF2563EB)),
+            GameChip(name: 'Arena of Valor', icon: Icons.sports_martial_arts, color: Color(0xFFF97316)),
+            GameChip(name: 'Asphalt Legends', icon: Icons.directions_car, color: Color(0xFF16A34A)),
           ],
         ),
         Card(
@@ -8611,8 +8616,17 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             DropdownButtonFormField<String>(
               value: game,
               decoration: InputDecoration(labelText: tr('Mchezo')),
-              items: const ['PUBG Mobile', 'Free Fire', 'Call of Duty', 'eFootball']
-                  .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              items: const [
+                'PUBG Mobile',
+                'Free Fire',
+                'Call of Duty',
+                'eFootball',
+                'Mobile Legends: Bang Bang',
+                'Brawl Stars',
+                'Clash Royale',
+                'Arena of Valor',
+                'Asphalt Legends',
+              ].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
               onChanged: saving ? null : (v) => setState(() => game = v ?? game),
             ),
             const SizedBox(height: 12),
