@@ -10813,7 +10813,7 @@ class _AccountPageState extends State<AccountPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(children: [
-                        const Expanded(child: Text(tr('SYSTEM USER STATISTICS'),
+                        Expanded(child: Text(tr('SYSTEM USER STATISTICS'),
                           style: TextStyle(fontWeight: FontWeight.w900))),
                         IconButton(
                           tooltip: tr('Refresh statistics'),
@@ -10839,7 +10839,7 @@ class _AccountPageState extends State<AccountPage> {
                           ],
                         ),
                       const SizedBox(height: 6),
-                      const Text(tr('Admins include system and group admins; Users are player accounts; Members are unique users in groups.'),
+                      Text(tr('Admins include system and group admins; Users are player accounts; Members are unique users in groups.'),
                         style: TextStyle(fontSize: 11, color: Colors.white70)),
                     ],
                   ),
