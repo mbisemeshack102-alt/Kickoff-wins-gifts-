@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:livekit_client/livekit_client.dart' as livekit;
@@ -2718,6 +2719,78 @@ final Map<String, Map<String, String>> _voiceChatTranslations = {
   },
 };
 
+
+const Map<String, Map<String, String>> _gameResourceTranslations = {
+  'en': {
+    'GAME DOWNLOADS & LINKS':'GAME DOWNLOADS & LINKS','Official game links':'Official game links',
+    'Open store':'Open store','Files shared by tournament Admin':'Files shared by tournament Admin',
+    'Add game link':'Add game link','Upload game file':'Upload game file','Game':'Game',
+    'Link title':'Link title','Paste game URL':'Paste game URL','Save link':'Save link',
+    'Choose game':'Choose game','Download':'Download','Delete resource?':'Delete resource?',
+    'Remove this resource from this Match Room?':'Remove this resource from this Match Room?',
+    'Only the tournament Admin can add or remove resources.':'Only the tournament Admin can add or remove resources.',
+    'Use official store links. Only download files you trust.':'Use official store links. Only download files you trust.',
+    'This file is too large. Maximum size is 200 MB.':'This file is too large. Maximum size is 200 MB.',
+    'No shared game files yet.':'No shared game files yet.','Resource saved.':'Resource saved.',
+    'Resource removed.':'Resource removed.','Enter a valid http or https link.':'Enter a valid http or https link.',
+    'Could not load game resources.':'Could not load game resources.','Could not save resource:':'Could not save resource:',
+    'Could not upload file:':'Could not upload file:','Could not open resource.':'Could not open resource.',
+    'Could not delete resource:':'Could not delete resource:','Unsupported file type. Use APK, XAPK, OBB, ZIP, PDF or MP4.':'Unsupported file type. Use APK, XAPK, OBB, ZIP, PDF or MP4.',
+    'Select a file to upload.':'Select a file to upload.','Cancel':'Cancel','Delete':'Delete','Continue':'Continue',
+  },
+  'sw': {
+    'GAME DOWNLOADS & LINKS':'VIUNGO NA LINK ZA MICHEZO','Official game links':'Link rasmi za michezo',
+    'Open store':'Fungua duka','Files shared by tournament Admin':'Mafaili yaliyowekwa na Admin wa mashindano',
+    'Add game link':'Ongeza link ya mchezo','Upload game file':'Pakia faili la mchezo','Game':'Mchezo',
+    'Link title':'Jina la link','Paste game URL':'Bandika link ya mchezo','Save link':'Hifadhi link',
+    'Choose game':'Chagua mchezo','Download':'Pakua','Delete resource?':'Ondoa rasilimali?',
+    'Remove this resource from this Match Room?':'Unataka kuondoa rasilimali hii kwenye Match Room?',
+    'Only the tournament Admin can add or remove resources.':'Admin wa mashindano pekee ndiye anayeweza kuongeza au kuondoa rasilimali.',
+    'Use official store links. Only download files you trust.':'Tumia link rasmi za maduka. Pakua mafaili unayoyaamini pekee.',
+    'This file is too large. Maximum size is 200 MB.':'Faili ni kubwa mno. Ukubwa wa juu ni MB 200.',
+    'No shared game files yet.':'Bado hakuna mafaili ya mchezo yaliyowekwa.','Resource saved.':'Rasilimali imehifadhiwa.',
+    'Resource removed.':'Rasilimali imeondolewa.','Enter a valid http or https link.':'Weka link sahihi ya http au https.',
+    'Could not load game resources.':'Imeshindikana kupakia rasilimali za michezo.','Could not save resource:':'Imeshindikana kuhifadhi rasilimali:',
+    'Could not upload file:':'Imeshindikana kupakia faili:','Could not open resource.':'Imeshindikana kufungua rasilimali.',
+    'Could not delete resource:':'Imeshindikana kufuta rasilimali:','Unsupported file type. Use APK, XAPK, OBB, ZIP, PDF or MP4.':'Aina ya faili hairuhusiwi. Tumia APK, XAPK, OBB, ZIP, PDF au MP4.',
+    'Select a file to upload.':'Chagua faili la kupakia.','Cancel':'Ghairi','Delete':'Futa','Continue':'Endelea',
+  },
+  'fr': {
+    'GAME DOWNLOADS & LINKS':'TÉLÉCHARGEMENTS ET LIENS DE JEUX','Official game links':'Liens officiels des jeux',
+    'Open store':'Ouvrir la boutique','Files shared by tournament Admin':'Fichiers partagés par l’administrateur du tournoi',
+    'Add game link':'Ajouter un lien de jeu','Upload game file':'Importer un fichier de jeu','Game':'Jeu',
+    'Link title':'Titre du lien','Paste game URL':'Coller le lien du jeu','Save link':'Enregistrer le lien',
+    'Choose game':'Choisir un jeu','Download':'Télécharger','Delete resource?':'Supprimer la ressource ?',
+    'Remove this resource from this Match Room?':'Retirer cette ressource de cette salle de match ?',
+    'Only the tournament Admin can add or remove resources.':'Seul l’administrateur du tournoi peut ajouter ou retirer des ressources.',
+    'Use official store links. Only download files you trust.':'Utilisez les liens officiels. Téléchargez uniquement les fichiers fiables.',
+    'This file is too large. Maximum size is 200 MB.':'Ce fichier est trop volumineux. Taille maximale : 200 Mo.',
+    'No shared game files yet.':'Aucun fichier de jeu partagé pour le moment.','Resource saved.':'Ressource enregistrée.',
+    'Resource removed.':'Ressource supprimée.','Enter a valid http or https link.':'Saisissez un lien http ou https valide.',
+    'Could not load game resources.':'Impossible de charger les ressources du jeu.','Could not save resource:':'Impossible d’enregistrer la ressource :',
+    'Could not upload file:':'Impossible d’importer le fichier :','Could not open resource.':'Impossible d’ouvrir la ressource.',
+    'Could not delete resource:':'Impossible de supprimer la ressource :','Unsupported file type. Use APK, XAPK, OBB, ZIP, PDF or MP4.':'Type non pris en charge. Utilisez APK, XAPK, OBB, ZIP, PDF ou MP4.',
+    'Select a file to upload.':'Sélectionnez un fichier à importer.','Cancel':'Annuler','Delete':'Supprimer','Continue':'Continuer',
+  },
+  'ar': {
+    'GAME DOWNLOADS & LINKS':'تنزيلات وروابط الألعاب','Official game links':'روابط الألعاب الرسمية',
+    'Open store':'فتح المتجر','Files shared by tournament Admin':'الملفات التي شاركها مشرف البطولة',
+    'Add game link':'إضافة رابط لعبة','Upload game file':'رفع ملف لعبة','Game':'اللعبة',
+    'Link title':'عنوان الرابط','Paste game URL':'ألصق رابط اللعبة','Save link':'حفظ الرابط',
+    'Choose game':'اختر لعبة','Download':'تنزيل','Delete resource?':'حذف المورد؟',
+    'Remove this resource from this Match Room?':'هل تريد إزالة هذا المورد من غرفة المباراة؟',
+    'Only the tournament Admin can add or remove resources.':'مشرف البطولة فقط يمكنه إضافة الموارد أو إزالتها.',
+    'Use official store links. Only download files you trust.':'استخدم روابط المتاجر الرسمية. نزّل الملفات الموثوقة فقط.',
+    'This file is too large. Maximum size is 200 MB.':'الملف كبير جدًا. الحد الأقصى 200 ميجابايت.',
+    'No shared game files yet.':'لا توجد ملفات ألعاب مشتركة حتى الآن.','Resource saved.':'تم حفظ المورد.',
+    'Resource removed.':'تمت إزالة المورد.','Enter a valid http or https link.':'أدخل رابط http أو https صالحًا.',
+    'Could not load game resources.':'تعذر تحميل موارد اللعبة.','Could not save resource:':'تعذر حفظ المورد:',
+    'Could not upload file:':'تعذر رفع الملف:','Could not open resource.':'تعذر فتح المورد.',
+    'Could not delete resource:':'تعذر حذف المورد:','Unsupported file type. Use APK, XAPK, OBB, ZIP, PDF or MP4.':'نوع الملف غير مدعوم. استخدم APK أو XAPK أو OBB أو ZIP أو PDF أو MP4.',
+    'Select a file to upload.':'اختر ملفًا لرفعه.','Cancel':'إلغاء','Delete':'حذف','Continue':'متابعة',
+  },
+};
+
 String tr(String key) {
   final language = appLanguage.value;
   final maps = <Map<String, String>?>[
@@ -2733,6 +2806,7 @@ String tr(String key) {
     _walletTranslations[language],
     _memberFinanceTranslations[language],
     _voiceChatTranslations[language],
+    _gameResourceTranslations[language],
   ];
   // A few feature widgets already resolve their own localized labels before
   // passing them to Text. Do not translate those completed values a second time:
@@ -6209,6 +6283,8 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
               style: TextStyle(color: Colors.white70)),
           ]))),
         const SizedBox(height: 14),
+        MatchRoomGameResources(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
+        const SizedBox(height: 12),
         TournamentVoiceChat(tournamentId: widget.tournamentId),
         const SizedBox(height: 12),
         TournamentLiveChat(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
@@ -6270,6 +6346,277 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
   );
 }
 
+
+
+
+class MatchRoomGameResources extends StatefulWidget {
+  const MatchRoomGameResources({super.key, required this.tournamentId, required this.isAdmin});
+  final String tournamentId;
+  final bool isAdmin;
+  @override
+  State<MatchRoomGameResources> createState() => _MatchRoomGameResourcesState();
+}
+
+class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
+  static const _bucket = 'match-room-games';
+  static const List<Map<String, String>> _games = [
+    {'name':'eFootball','url':'https://play.google.com/store/apps/details?id=jp.konami.pesam'},
+    {'name':'PUBG Mobile','url':'https://play.google.com/store/apps/details?id=com.tencent.ig'},
+    {'name':'Call of Duty Mobile','url':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter'},
+    {'name':'Garena Free Fire','url':'https://play.google.com/store/apps/details?id=com.dts.freefireth'},
+  ];
+  List<Map<String, dynamic>> _resources = [];
+  bool _loading = true;
+  bool _busy = false;
+
+  @override
+  void initState() { super.initState(); _loadResources(); }
+
+  Future<void> _loadResources() async {
+    try {
+      final rows = await Supabase.instance.client.from('match_room_game_resources')
+        .select('id,game_name,title,resource_type,url,storage_path,file_name,file_size')
+        .eq('tournament_id', widget.tournamentId).order('created_at', ascending: false);
+      if (!mounted) return;
+      setState(() { _resources = List<Map<String, dynamic>>.from(rows); _loading = false; });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _message('${tr('Could not load game resources.')} $e');
+    }
+  }
+
+  void _message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: CopyableMessage(value)));
+  }
+
+  Future<void> _openUrl(String value) async {
+    try {
+      final uri = Uri.tryParse(value.trim());
+      if (uri == null || !['http','https'].contains(uri.scheme)) {
+        _message(tr('Enter a valid http or https link.')); return;
+      }
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        _message(tr('Could not open resource.'));
+      }
+    } catch (e) { _message('${tr('Could not open resource.')} $e'); }
+  }
+
+  Future<void> _addLink() async {
+    if (!widget.isAdmin || _busy) return;
+    final title = TextEditingController();
+    final url = TextEditingController();
+    String game = _games.first['name']!;
+    final saved = await showDialog<bool>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: Text(tr('Add game link')),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<String>(
+            value: game, decoration: InputDecoration(labelText: tr('Game')),
+            items: _games.map((g) => DropdownMenuItem<String>(value: g['name'], child: Text(g['name']!))).toList(),
+            onChanged: (v) { if (v != null) setDialog(() => game = v); }),
+          const SizedBox(height: 10),
+          TextField(controller: title, decoration: InputDecoration(labelText: tr('Link title'))),
+          const SizedBox(height: 10),
+          TextField(controller: url, keyboardType: TextInputType.url,
+            decoration: InputDecoration(labelText: tr('Paste game URL'))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Save link'))),
+        ],
+      )));
+    if (saved == true) {
+      final uri = Uri.tryParse(url.text.trim());
+      if (title.text.trim().isEmpty || uri == null || !['http','https'].contains(uri.scheme)) {
+        _message(tr('Enter a valid http or https link.'));
+      } else {
+        setState(() => _busy = true);
+        try {
+          final user = Supabase.instance.client.auth.currentUser;
+          if (user == null) throw Exception('Sign in first.');
+          await Supabase.instance.client.from('match_room_game_resources').insert({
+            'tournament_id':widget.tournamentId,'game_name':game,'title':title.text.trim(),
+            'resource_type':'link','url':uri.toString(),'created_by':user.id,
+          });
+          _message(tr('Resource saved.'));
+          await _loadResources();
+        } catch (e) { _message('${tr('Could not save resource:')} $e'); }
+        finally { if (mounted) setState(() => _busy = false); }
+      }
+    }
+    title.dispose(); url.dispose();
+  }
+
+  Future<String?> _chooseGame() async {
+    String game = _games.first['name']!;
+    return showDialog<String>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: Text(tr('Choose game')),
+        content: DropdownButtonFormField<String>(
+          value: game,
+          items: _games.map((g) => DropdownMenuItem<String>(value:g['name'], child:Text(g['name']!))).toList(),
+          onChanged: (v) { if (v != null) setDialog(() => game = v); }),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, game), child: Text(tr('Continue'))),
+        ],
+      )));
+  }
+
+  String _mime(String ext) {
+    switch (ext) {
+      case 'apk': return 'application/vnd.android.package-archive';
+      case 'zip': case 'xapk': case 'obb': return 'application/zip';
+      case 'pdf': return 'application/pdf';
+      case 'mp4': return 'video/mp4';
+      default: return 'application/octet-stream';
+    }
+  }
+
+  Future<void> _uploadFile() async {
+    if (!widget.isAdmin || _busy) return;
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom, allowedExtensions: ['apk','xapk','obb','zip','pdf','mp4'],
+        allowMultiple: false, withData: true,
+      );
+      if (picked == null || picked.files.isEmpty) return;
+      final file = picked.files.single;
+      if (file.size > 200 * 1024 * 1024) {
+        _message(tr('This file is too large. Maximum size is 200 MB.')); return;
+      }
+      final bytes = file.bytes;
+      if (bytes == null || bytes.isEmpty) { _message(tr('Select a file to upload.')); return; }
+      final game = await _chooseGame();
+      if (game == null) return;
+      final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
+      if (!['apk','xapk','obb','zip','pdf','mp4'].contains(ext)) {
+        throw FormatException(tr('Unsupported file type. Use APK, XAPK, OBB, ZIP, PDF or MP4.'));
+      }
+      setState(() => _busy = true);
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      if (user == null) throw Exception('Sign in first.');
+      final safeName = file.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final path = '${widget.tournamentId}/${DateTime.now().microsecondsSinceEpoch}_$safeName';
+      await client.storage.from(_bucket).uploadBinary(path, bytes,
+        fileOptions: FileOptions(contentType:_mime(ext), cacheControl:'3600', upsert:false));
+      try {
+        await client.from('match_room_game_resources').insert({
+          'tournament_id':widget.tournamentId,'game_name':game,'title':file.name,
+          'resource_type':'file','storage_path':path,'file_name':file.name,
+          'mime_type':_mime(ext),'file_size':file.size,'created_by':user.id,
+        });
+      } catch (e) {
+        try { await client.storage.from(_bucket).remove([path]); } catch (_) {}
+        rethrow;
+      }
+      _message(tr('Resource saved.'));
+      await _loadResources();
+    } catch (e) { _message('${tr('Could not upload file:')} $e'); }
+    finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _openFile(Map<String, dynamic> item) async {
+    try {
+      final path = item['storage_path']?.toString() ?? '';
+      if (path.isEmpty) throw Exception('Missing file path.');
+      final signed = await Supabase.instance.client.storage.from(_bucket).createSignedUrl(path, 3600);
+      await _openUrl(signed);
+    } catch (e) { _message('${tr('Could not open resource.')} $e'); }
+  }
+
+  Future<void> _delete(Map<String, dynamic> item) async {
+    if (!widget.isAdmin || _busy) return;
+    final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(tr('Delete resource?')),
+      content: Text(tr('Remove this resource from this Match Room?')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Delete'))),
+      ],
+    ));
+    if (yes != true) return;
+    setState(() => _busy = true);
+    try {
+      final client = Supabase.instance.client;
+      final path = item['storage_path']?.toString();
+      if (path != null && path.isNotEmpty) await client.storage.from(_bucket).remove([path]);
+      await client.from('match_room_game_resources').delete().eq('id', item['id'].toString());
+      _message(tr('Resource removed.'));
+      await _loadResources();
+    } catch (e) { _message('${tr('Could not delete resource:')} $e'); }
+    finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  String _size(dynamic value) {
+    final n = (value as num?)?.toInt() ?? 0;
+    if (n >= 1024 * 1024) return '${(n / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (n >= 1024) return '${(n / 1024).toStringAsFixed(0)} KB';
+    return '$n B';
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.sports_esports, color: Color(0xFF4ADE80), size: 25),
+          const SizedBox(width: 9),
+          Expanded(child: Text(tr('GAME DOWNLOADS & LINKS'),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+          if (_busy) const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth:2)),
+        ]),
+        const SizedBox(height: 12),
+        Text(tr('Official game links'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        ..._games.map((g) => Card(margin: const EdgeInsets.only(bottom:6), child: ListTile(
+          dense: true, leading: const Icon(Icons.gamepad, color: Color(0xFF4ADE80)),
+          title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: const Text('Google Play'),
+          trailing: IconButton(tooltip:tr('Open store'), icon:const Icon(Icons.open_in_new),
+            onPressed:_busy ? null : () => _openUrl(g['url']!)),
+          onTap:_busy ? null : () => _openUrl(g['url']!),
+        ))),
+        const Divider(height: 22),
+        Text(tr('Files shared by tournament Admin'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        if (_loading) const Center(child:CircularProgressIndicator())
+        else if (_resources.isEmpty) Text(tr('No shared game files yet.'),
+          style: const TextStyle(color:Colors.white70))
+        else ..._resources.map((item) {
+          final isFile = item['resource_type'] == 'file';
+          return Card(margin:const EdgeInsets.only(bottom:6), child:ListTile(
+            leading:Icon(isFile ? Icons.insert_drive_file : Icons.link, color:const Color(0xFF4ADE80)),
+            title:Text(item['title']?.toString() ?? ''),
+            subtitle:Text('${item['game_name'] ?? ''}${isFile ? ' • ${_size(item['file_size'])}' : ' • Link'}'),
+            trailing:Wrap(mainAxisSize:MainAxisSize.min, children:[
+              IconButton(tooltip:tr('Download'), icon:Icon(isFile ? Icons.download : Icons.open_in_new),
+                onPressed:_busy ? null : () => isFile ? _openFile(item) : _openUrl(item['url']?.toString() ?? '')),
+              if (widget.isAdmin) IconButton(tooltip:tr('Delete'), icon:const Icon(Icons.delete_outline),
+                onPressed:_busy ? null : () => _delete(item)),
+            ]),
+          ));
+        }),
+        if (widget.isAdmin) ...[
+          const SizedBox(height:8),
+          Wrap(spacing:8, runSpacing:8, children:[
+            OutlinedButton.icon(onPressed:_busy ? null : _addLink,
+              icon:const Icon(Icons.add_link), label:Text(tr('Add game link'))),
+            FilledButton.icon(onPressed:_busy ? null : _uploadFile,
+              icon:const Icon(Icons.upload_file), label:Text(tr('Upload game file'))),
+          ]),
+        ] else Text(tr('Only the tournament Admin can add or remove resources.'),
+          style:const TextStyle(fontSize:11, color:Colors.white60)),
+        const SizedBox(height:6),
+        Text(tr('Use official store links. Only download files you trust.'),
+          style:const TextStyle(fontSize:11, color:Colors.white60)),
+      ],
+    )),
+  );
+}
 
 
 class TournamentVoiceChat extends StatefulWidget {
