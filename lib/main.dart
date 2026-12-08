@@ -3997,17 +3997,33 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
           return (_filter == 'all' || _filter == status) && feeMatches &&
               (needle.isEmpty || searchable.contains(needle));
         }).toList();
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          Row(children: [
-            const Icon(Icons.query_stats, color: Color(0xFF86EFAC), size: 27),
-            const SizedBox(width: 10),
-            Expanded(child: Text(tr('GAME TRACKER'),
-              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
-            IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh)),
-          ]),
-          Text(tr('Fuatilia mashindano yote na mechi zake za Admin wote.'),
-            style: const TextStyle(color: Colors.white70)),
-          const SizedBox(height: 14),
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 14, 14, 28), children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFF172554), Color(0xFF111827), Color(0xFF09090B)]),
+              border: Border.all(color: const Color(0xFF60A5FA).withOpacity(.30)),
+              boxShadow: [BoxShadow(color: const Color(0xFF2563EB).withOpacity(.14), blurRadius: 22, offset: const Offset(0, 8))],
+            ),
+            child: Row(children: [
+              Container(width: 48, height: 48,
+                decoration: BoxDecoration(color: const Color(0xFF2563EB).withOpacity(.20), borderRadius: BorderRadius.circular(15)),
+                child: const Icon(Icons.query_stats_rounded, color: Color(0xFF93C5FD), size: 28)),
+              const SizedBox(width: 13),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('GAME TRACKER'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                const SizedBox(height: 4),
+                Text(tr('Fuatilia mashindano yote na mechi zake za Admin wote.'),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              ])),
+              IconButton(onPressed: _refresh, tooltip: tr('Refresh'),
+                icon: const Icon(Icons.refresh_rounded, color: Colors.white)),
+            ]),
+          ),
+          const SizedBox(height: 16),
           GridView.count(crossAxisCount: 2, shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 9,
             crossAxisSpacing: 9, childAspectRatio: 2.25, children: [
@@ -4018,8 +4034,18 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
             ]),
           const SizedBox(height: 14),
           TextField(onChanged: (v) => setState(() => _search = v),
-            decoration: InputDecoration(prefixIcon: const Icon(Icons.search),
-              hintText: tr('Tafuta mchezo, mashindano, mechi au Admin'))),
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              filled: true, fillColor: const Color(0xFF15171D),
+              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF93C5FD)),
+              hintText: tr('Tafuta mchezo, mashindano, mechi au Admin'),
+              hintStyle: const TextStyle(color: Colors.white54),
+              contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide(color: Colors.white.withOpacity(.10))),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(color: Color(0xFF60A5FA), width: 1.4)),
+            ));
           const SizedBox(height: 10),
           Text(tr('Hali ya mashindano'), style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
@@ -4049,8 +4075,15 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
             final dateText = date == null ? '' :
               date.day.toString().padLeft(2, '0') + '/' +
               date.month.toString().padLeft(2, '0') + '/' + date.year.toString();
-            return Card(margin: const EdgeInsets.only(bottom: 11),
-              child: Padding(padding: const EdgeInsets.all(14),
+            return Container(
+              margin: const EdgeInsets.only(bottom: 13),
+              decoration: BoxDecoration(
+                color: const Color(0xFF111318),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white.withOpacity(.10)),
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(.28), blurRadius: 14, offset: const Offset(0, 6))],
+              ),
+              child: Padding(padding: const EdgeInsets.all(15),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     const Icon(Icons.emoji_events, color: Color(0xFFF97316)),
@@ -4061,7 +4094,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                   ]),
                   const SizedBox(height: 8),
                   Text((item['game']?.toString() ?? tr('Mchezo')) + ' • ' +
-                    (item['game_mode']?.toString() ?? 'Solo') + ' • ' +
+                    (item['game_mode']?.toString() ?? tr('Solo')) + ' • ' +
                     (item['format']?.toString() ?? '')),
                   const SizedBox(height: 7),
                   Wrap(spacing: 14, runSpacing: 7, children: [
@@ -4116,17 +4149,28 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
     ),
   ));
 
-  Widget _summary(String label, int count, IconData icon) => Card(
-    child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [
-      Icon(icon, color: const Color(0xFF86EFAC), size: 22),
-      const SizedBox(width: 9),
+  Widget _summary(String label, int count, IconData icon) => Container(
+    padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(
+      color: const Color(0xFF15171D),
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: Colors.white.withOpacity(.09)),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF1B1E26), Color(0xFF101115)]),
+    ),
+    child: Row(children: [
+      Container(width: 38, height: 38,
+        decoration: BoxDecoration(color: const Color(0xFF86EFAC).withOpacity(.12), borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, color: const Color(0xFF86EFAC), size: 21)),
+      const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(count.toString(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          Text(count.toString(), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, height: 1.1)),
+          const SizedBox(height: 3),
           Text(label, maxLines: 1, overflow: material.TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 11, color: Colors.white70)),
         ])),
-    ])),
+    ]),
   );
 
   Widget _chip(String value, String label, int count) => ChoiceChip(
