@@ -54,16 +54,16 @@ jobs:
               "com.levelinfinite.sgameGlobal",
               "com.gameloft.android.ANMP.GloftA9HM",
           ]
-          query_block = "    <queries>\\n" + "".join(
-              f'        <package android:name="{name}" />\\n' for name in packages
-          ) + "    </queries>\\n"
+          query_block = "    <queries>\n" + "".join(
+              f'        <package android:name="{name}" />\n' for name in packages
+          ) + "    </queries>\n"
           if "<queries>" not in content:
               content = content.replace("    <application", query_block + "    <application", 1)
           else:
               for name in packages:
                   entry = f'        <package android:name="{name}" />'
                   if entry not in content:
-                      content = content.replace("    </queries>", entry + "\\n    </queries>", 1)
+                      content = content.replace("    </queries>", entry + "\n    </queries>", 1)
           manifest.write_text(content)
           PY
       - name: Install packages
