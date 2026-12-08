@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:android_intent_plus/android_intent.dart';
 import 'package:flutter/material.dart' as material;
 import 'package:flutter/services.dart';
 import 'package:crypto/crypto.dart';
@@ -2722,6 +2724,8 @@ final Map<String, Map<String, String>> _voiceChatTranslations = {
 
 const Map<String, Map<String, String>> _gameResourceTranslations = {
   'en': {
+    'Play game':'Play game',
+    'If installed, the game opens. Otherwise its official page or store opens.':'If installed, the game opens. Otherwise its official page or store opens.',
     'GAME DOWNLOADS & LINKS':'GAME DOWNLOADS & LINKS','Official game links':'Official game links',
     'Open store':'Open store','Files shared by tournament Admin':'Files shared by tournament Admin',
     'Add game link':'Add game link','Upload game file':'Upload game file','Game':'Game',
@@ -2739,6 +2743,8 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Select a file to upload.':'Select a file to upload.','Cancel':'Cancel','Delete':'Delete','Continue':'Continue',
   },
   'sw': {
+    'Play game':'Cheza mchezo',
+    'If installed, the game opens. Otherwise its official page or store opens.':'Kama mchezo umewekwa, utafunguka. Vinginevyo ukurasa rasmi au duka litafunguka.',
     'GAME DOWNLOADS & LINKS':'VIUNGO NA LINK ZA MICHEZO','Official game links':'Link rasmi za michezo',
     'Open store':'Fungua duka','Files shared by tournament Admin':'Mafaili yaliyowekwa na Admin wa mashindano',
     'Add game link':'Ongeza link ya mchezo','Upload game file':'Pakia faili la mchezo','Game':'Mchezo',
@@ -2756,6 +2762,8 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Select a file to upload.':'Chagua faili la kupakia.','Cancel':'Ghairi','Delete':'Futa','Continue':'Endelea',
   },
   'fr': {
+    'Play game':'Jouer',
+    'If installed, the game opens. Otherwise its official page or store opens.':'Si le jeu est installé, il s’ouvre. Sinon, sa page officielle ou sa boutique s’ouvre.',
     'GAME DOWNLOADS & LINKS':'TÉLÉCHARGEMENTS ET LIENS DE JEUX','Official game links':'Liens officiels des jeux',
     'Open store':'Ouvrir la boutique','Files shared by tournament Admin':'Fichiers partagés par l’administrateur du tournoi',
     'Add game link':'Ajouter un lien de jeu','Upload game file':'Importer un fichier de jeu','Game':'Jeu',
@@ -2773,6 +2781,8 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Select a file to upload.':'Sélectionnez un fichier à importer.','Cancel':'Annuler','Delete':'Supprimer','Continue':'Continuer',
   },
   'ar': {
+    'Play game':'العب اللعبة',
+    'If installed, the game opens. Otherwise its official page or store opens.':'إذا كانت اللعبة مثبتة فستُفتح، وإلا فستُفتح صفحتها الرسمية أو متجرها.',
     'GAME DOWNLOADS & LINKS':'تنزيلات وروابط الألعاب','Official game links':'روابط الألعاب الرسمية',
     'Open store':'فتح المتجر','Files shared by tournament Admin':'الملفات التي شاركها مشرف البطولة',
     'Add game link':'إضافة رابط لعبة','Upload game file':'رفع ملف لعبة','Game':'اللعبة',
@@ -6360,10 +6370,10 @@ class MatchRoomGameResources extends StatefulWidget {
 class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
-    {'name':'eFootball','url':'https://play.google.com/store/apps/details?id=jp.konami.pesam'},
-    {'name':'PUBG Mobile','url':'https://play.google.com/store/apps/details?id=com.tencent.ig'},
-    {'name':'Call of Duty Mobile','url':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter'},
-    {'name':'Garena Free Fire','url':'https://play.google.com/store/apps/details?id=com.dts.freefireth'},
+    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/'},
+    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/'},
+    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile'},
+    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/'},
   ];
   List<Map<String, dynamic>> _resources = [];
   bool _loading = true;
@@ -6401,6 +6411,26 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         _message(tr('Could not open resource.'));
       }
     } catch (e) { _message('${tr('Could not open resource.')} $e'); }
+  }
+
+  Future<void> _launchGame(Map<String, String> game) async {
+    final packageName = game['package']!;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        await AndroidIntent(
+          action: 'action_main',
+          category: 'category_launcher',
+          package: packageName,
+        ).launch();
+        return;
+      } catch (_) {
+        // Fall back to the official store if the game is not installed.
+      }
+      await _openUrl(game['store']!);
+      return;
+    }
+    // Browser and iOS builds open the publisher's official game page.
+    await _openUrl(game['website']!);
   }
 
   Future<void> _addLink() async {
@@ -6575,10 +6605,10 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         ..._games.map((g) => Card(margin: const EdgeInsets.only(bottom:6), child: ListTile(
           dense: true, leading: const Icon(Icons.gamepad, color: Color(0xFF4ADE80)),
           title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: const Text('Google Play'),
-          trailing: IconButton(tooltip:tr('Open store'), icon:const Icon(Icons.open_in_new),
-            onPressed:_busy ? null : () => _openUrl(g['url']!)),
-          onTap:_busy ? null : () => _openUrl(g['url']!),
+          subtitle: Text(tr('Play game')),
+          trailing: IconButton(tooltip:tr('Play game'), icon:const Icon(Icons.play_arrow_rounded, size:28),
+            onPressed:_busy ? null : () => _launchGame(g)),
+          onTap:_busy ? null : () => _launchGame(g),
         ))),
         const Divider(height: 22),
         Text(tr('Files shared by tournament Admin'), style: const TextStyle(fontWeight: FontWeight.bold)),
