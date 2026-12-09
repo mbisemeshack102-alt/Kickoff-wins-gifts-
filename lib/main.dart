@@ -7191,6 +7191,7 @@ class MatchRoomGameResources extends StatefulWidget {
 class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
+    {'name':'Dream League Soccer (DLS)','package':'com.firsttouchgames.dls7','store':'https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/'},
     {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
     {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://esports.pubgmobile.com/third_platform/web/login-alter-guide'},
     {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','account':'https://profile.activision.com/login?locale=en','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
