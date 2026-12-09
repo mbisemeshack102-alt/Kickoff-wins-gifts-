@@ -16,7 +16,7 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const notification = payload.notification || {};
+  const notification = payload.notification || payload.data || {};
   const title = notification.title || 'KICK OFF AND WINS';
   const options = {
     body: notification.body || 'Una taarifa mpya kwenye KICK OFF AND WINS.',
