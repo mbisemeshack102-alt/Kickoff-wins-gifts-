@@ -3035,6 +3035,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not start payment. Please try again.':"Could not start payment. Please try again.",
     'Payment failed: ':"Payment failed: ",
     'Income report must be a positive TZS amount.':"Income report must be a positive TZS amount.",
+    'Could not verify the revenue limit. Please try again.':"Could not verify the revenue limit. Please try again.",
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3085,6 +3086,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not start payment. Please try again.':"Imeshindikana kuanzisha malipo. Jaribu tena.",
     'Payment failed: ':"Malipo yameshindwa: ",
     'Income report must be a positive TZS amount.':"Ripoti ya mapato lazima iwe kiasi chanya cha TZS.",
+    'Could not verify the revenue limit. Please try again.':"Imeshindikana kukagua kikomo cha mapato. Jaribu tena.",
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3135,6 +3137,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not start payment. Please try again.':"Impossible de démarrer le paiement. Réessayez.",
     'Payment failed: ':"Échec du paiement : ",
     'Income report must be a positive TZS amount.':"La déclaration de revenus doit être un montant TZS positif.",
+    'Could not verify the revenue limit. Please try again.':"Impossible de vérifier la limite de revenus. Réessayez.",
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3185,6 +3188,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not start payment. Please try again.':"تعذر بدء الدفع. حاول مرة أخرى.",
     'Payment failed: ':"فشل الدفع: ",
     'Income report must be a positive TZS amount.':"يجب أن يكون تقرير الإيرادات مبلغًا موجبًا بعملة TZS.",
+    'Could not verify the revenue limit. Please try again.':"تعذر التحقق من حد الإيرادات. حاول مرة أخرى.",
   },
 };
 
@@ -6224,6 +6228,7 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
     if (value.contains('PLAN_LIMIT_REACHED') || value.contains('plan_limit_reached')) {
       return tr('Revenue limit reached. Upgrade to Pro or Business to resume service.');
     }
+    if (value.contains('REVENUE_CHECK_FAILED')) return tr('Could not verify the revenue limit. Please try again.');
     if (value.contains('PAYMENT_CREATE_FAILED')) return tr('Could not start payment. Please try again.');
     return value;
   }
