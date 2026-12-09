@@ -5048,7 +5048,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
                       _detail(Icons.groups_outlined, tr('Group') + ': ' + item['tracker_group_name'].toString()),
                     _detail(Icons.people_outline, tr('Washiriki') + ': ' + item['tracker_player_count'].toString()),
                     _detail(Icons.calendar_today_outlined, dateText),
-                    _detail(Icons.confirmation_number_outlined, fee > 0 ? tr('Dau') + ': TSh ' + fee.toString() : tr('Bila dau')),
+                    _detail(Icons.confirmation_number_outlined, fee > 0 ? tr('Dau') + ': ' + fee.toString() + ' ' + (item['currency_code']?.toString() ?? 'TZS') : tr('Bila dau')),
                   ]),
                   if (matches.isNotEmpty) ...[
                     const Divider(height: 22),
