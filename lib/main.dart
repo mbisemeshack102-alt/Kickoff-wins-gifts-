@@ -12449,6 +12449,21 @@ class _AccountPageState extends State<AccountPage> {
         token: code,
         type: OtpType.sms,
       );
+      final auth = Supabase.instance.client.auth;
+      final signedInUser = auth.currentUser;
+      if (signedInUser != null) {
+        final security = await Supabase.instance.client.rpc('get_my_account_ban_status');
+        final status = security is Map
+            ? Map<String, dynamic>.from(security)
+            : <String, dynamic>{};
+        if (status['is_banned'] == true) {
+          final reason = (status['ban_reason'] ?? tr('No reason provided')).toString();
+          await auth.signOut();
+          showMessage('${tr('ACCOUNT BANNED')} • ${tr('Ban reason:')} $reason ${tr('Contact management to appeal.')}');
+          return;
+        }
+      }
+      await loadAvatar();
       if (mounted) showMessage(tr('Phone number verified. You are signed in.'));
     } on AuthException catch (error) {
       showMessage(error.message);
@@ -12753,6 +12768,14 @@ class _AccountPageState extends State<AccountPage> {
               icon: const Icon(Icons.g_mobiledata, size: 28),
               label: Text(loading ? tr('Please wait...') : tr('Continue with Google')),
             ),
+            if (!isSignUp) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: loading ? null : signInWithPhone,
+                icon: const Icon(Icons.phone_android),
+                label: Text(loading ? tr('Please wait...') : tr('Continue with phone number')),
+              ),
+            ],
             const SizedBox(height: 10),
             TextButton(
               onPressed: () => setState(() => isSignUp = !isSignUp),
