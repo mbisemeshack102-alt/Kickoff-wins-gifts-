@@ -3815,48 +3815,6 @@ class KickOffWinsApp extends StatelessWidget {
               child: Stack(
                 children: [
                   AccountBanGate(child: child ?? const SizedBox.shrink()),
-                  if (kIsWeb && _firebaseWebReady &&
-                      Supabase.instance.client.auth.currentUser != null)
-                    Positioned(
-                      right: 16,
-                      bottom: 16,
-                      child: SafeArea(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Tooltip(
-                              message: tr('Washa taarifa za Chrome'),
-                              child: FloatingActionButton.small(
-                                heroTag: 'enable-web-push',
-                                onPressed: () => _enableWebPushNotifications(context),
-                                child: const Icon(Icons.notifications_active_outlined),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Tooltip(
-                              message: tr('Jaribu notification ya Chrome'),
-                              child: FloatingActionButton.small(
-                                heroTag: 'test-web-push',
-                                onPressed: () => _sendWebPushTest(context),
-                                child: const Icon(Icons.send_outlined),
-                              ),
-                            ),
-                            if (Supabase.instance.client.auth.currentUser?.email
-                                    ?.toLowerCase() == 'mbisemeshack102@gmail.com') ...[
-                              const SizedBox(height: 10),
-                              Tooltip(
-                                message: tr('Jaribu SMS ya majaribio'),
-                                child: FloatingActionButton.small(
-                                  heroTag: 'test-darsms-sms',
-                                  onPressed: () => _sendDarsmsTest(context),
-                                  child: const Icon(Icons.sms_outlined),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
