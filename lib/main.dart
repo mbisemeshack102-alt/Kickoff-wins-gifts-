@@ -2842,6 +2842,19 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not submit payment':'Could not submit payment','Review failed':'Review failed',
     'PENDING SUBSCRIPTION PAYMENTS':'PENDING SUBSCRIPTION PAYMENTS',
     'No pending subscription payments.':'No pending subscription payments.',
+    'Enter your verified access code.':'Enter your verified access code.',
+    'Access code is invalid, expired, or already used.':'Access code is invalid, expired, or already used.',
+    'PAYMENT BEFORE REGISTRATION':'PAYMENT BEFORE REGISTRATION',
+    'Pay the monthly plan first. Send your transaction reference to the system administrator. After payment is verified, the administrator will give you a one-time access code.':'Pay the monthly plan first. Send your transaction reference to the system administrator. After payment is verified, the administrator will give you a one-time access code.',
+    'Verified access code':'Verified access code',
+    'Enter the one-time code the administrator gave you after verifying payment.':'Enter the one-time code the administrator gave you after verifying payment.',
+    'GENERATE CUSTOMER ACCESS CODE':'GENERATE CUSTOMER ACCESS CODE',
+    'Generate one-time code':'Generate one-time code',
+    'Generating...':'Generating...',
+    'Could not generate access code':'Could not generate access code',
+    'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.',
+    'Copy code':'Copy code',
+    'Code copied.':'Code copied.',
     'PAYMENT HISTORY':'PAYMENT HISTORY','Approve':'Approve','Reject':'Reject',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.',
   },
@@ -2860,6 +2873,19 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not submit payment':'Imeshindikana kuwasilisha malipo','Review failed':'Uhakiki umeshindikana',
     'PENDING SUBSCRIPTION PAYMENTS':'MALIPO YANAYOSUBIRI UTHIBITISHO',
     'No pending subscription payments.':'Hakuna malipo yanayosubiri.',
+    'Enter your verified access code.':'Weka msimbo wako wa ufikiaji uliothibitishwa.',
+    'Access code is invalid, expired, or already used.':'Msimbo si sahihi, muda wake umeisha, au umetumika.',
+    'PAYMENT BEFORE REGISTRATION':'MALIPO KABLA YA USAJILI',
+    'Pay the monthly plan first. Send your transaction reference to the system administrator. After payment is verified, the administrator will give you a one-time access code.':'Lipa kifurushi cha mwezi kwanza. Tuma kumbukumbu ya muamala kwa msimamizi wa mfumo. Baada ya malipo kuthibitishwa, msimamizi atakupa msimbo wa matumizi ya mara moja.',
+    'Verified access code':'Msimbo wa ufikiaji uliothibitishwa',
+    'Enter the one-time code the administrator gave you after verifying payment.':'Weka msimbo wa mara moja uliopewa na msimamizi baada ya kuthibitisha malipo.',
+    'GENERATE CUSTOMER ACCESS CODE':'TENGENEZA MSIMBO WA MTEJA',
+    'Generate one-time code':'Tengeneza msimbo wa mara moja',
+    'Generating...':'Inatengeneza...',
+    'Could not generate access code':'Imeshindikana kutengeneza msimbo',
+    'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'Mpe mteja msimbo huu baada tu ya kuthibitisha malipo. Unaisha baada ya siku 14 na unatumika mara moja. Usajili wa mwezi huanza mteja anapofungua akaunti.',
+    'Copy code':'Nakili msimbo',
+    'Code copied.':'Msimbo umenakiliwa.',
     'PAYMENT HISTORY':'HISTORIA YA MALIPO','Approve':'Idhinisha','Reject':'Kataa',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Unahitaji usajili hai wa mwezi ili kuunda mashindano mapya. Fungua Akaunti ili kujisajili.',
   },
@@ -2878,6 +2904,19 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not submit payment':'Échec de l’envoi du paiement','Review failed':'Échec de la vérification',
     'PENDING SUBSCRIPTION PAYMENTS':'PAIEMENTS EN ATTENTE',
     'No pending subscription payments.':'Aucun paiement en attente.',
+    'Enter your verified access code.':'Saisissez votre code d’accès vérifié.',
+    'Access code is invalid, expired, or already used.':'Le code est invalide, expiré ou déjà utilisé.',
+    'PAYMENT BEFORE REGISTRATION':'PAIEMENT AVANT INSCRIPTION',
+    'Pay the monthly plan first. Send your transaction reference to the system administrator. After payment is verified, the administrator will give you a one-time access code.':'Payez d’abord le forfait mensuel. Envoyez la référence de transaction à l’administrateur. Après vérification du paiement, il vous donnera un code à usage unique.',
+    'Verified access code':'Code d’accès vérifié',
+    'Enter the one-time code the administrator gave you after verifying payment.':'Saisissez le code unique reçu après vérification du paiement.',
+    'GENERATE CUSTOMER ACCESS CODE':'GÉNÉRER UN CODE CLIENT',
+    'Generate one-time code':'Générer un code unique',
+    'Generating...':'Génération...',
+    'Could not generate access code':'Impossible de générer le code',
+    'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'Partagez ce code uniquement après confirmation du paiement. Il expire sous 14 jours et ne peut être utilisé qu’une fois. L’abonnement mensuel commence à la création du compte.',
+    'Copy code':'Copier le code',
+    'Code copied.':'Code copié.',
     'PAYMENT HISTORY':'HISTORIQUE DES PAIEMENTS','Approve':'Approuver','Reject':'Refuser',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Un abonnement mensuel actif est requis pour créer des tournois. Ouvrez Compte pour vous abonner.',
   },
@@ -2896,6 +2935,19 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Could not submit payment':'تعذر إرسال الدفع','Review failed':'فشلت المراجعة',
     'PENDING SUBSCRIPTION PAYMENTS':'مدفوعات الاشتراك المعلقة',
     'No pending subscription payments.':'لا توجد مدفوعات معلقة.',
+    'Enter your verified access code.':'أدخل رمز الوصول الذي تم التحقق منه.',
+    'Access code is invalid, expired, or already used.':'رمز الوصول غير صالح أو منتهي الصلاحية أو مستخدم بالفعل.',
+    'PAYMENT BEFORE REGISTRATION':'الدفع قبل التسجيل',
+    'Pay the monthly plan first. Send your transaction reference to the system administrator. After payment is verified, the administrator will give you a one-time access code.':'ادفع قيمة الباقة الشهرية أولاً. أرسل مرجع المعاملة إلى مسؤول النظام. بعد التحقق من الدفع، سيمنحك المسؤول رمز وصول لمرة واحدة.',
+    'Verified access code':'رمز الوصول المؤكد',
+    'Enter the one-time code the administrator gave you after verifying payment.':'أدخل الرمز لمرة واحدة الذي منحه لك المسؤول بعد التحقق من الدفع.',
+    'GENERATE CUSTOMER ACCESS CODE':'إنشاء رمز وصول للعميل',
+    'Generate one-time code':'إنشاء رمز لمرة واحدة',
+    'Generating...':'جارٍ الإنشاء...',
+    'Could not generate access code':'تعذر إنشاء رمز الوصول',
+    'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'شارك هذا الرمز فقط بعد تأكيد الدفع. تنتهي صلاحيته خلال 14 يوماً ويستخدم مرة واحدة. يبدأ الاشتراك الشهري عند إنشاء العميل للحساب.',
+    'Copy code':'نسخ الرمز',
+    'Code copied.':'تم نسخ الرمز.',
     'PAYMENT HISTORY':'سجل المدفوعات','Approve':'موافقة','Reject':'رفض',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'يلزم اشتراك شهري نشط لإنشاء البطولات. افتح الحساب للاشتراك.',
   },
@@ -10733,6 +10785,8 @@ class PlatformSubscriptionPanel extends StatefulWidget {
 class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   final referenceController = TextEditingController();
   String selectedPlan = 'starter';
+  bool generatingAccessCode = false;
+  String? generatedAccessCode;
   bool loading = true;
   bool sending = false;
   bool isOrganizer = false;
@@ -10841,6 +10895,27 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     }
   }
 
+  Future<void> issueAccessCode() async {
+    setState(() { generatingAccessCode = true; generatedAccessCode = null; });
+    try {
+      final value = await Supabase.instance.client.rpc(
+        'issue_platform_access_code',
+        params: {'p_plan_code': selectedPlan},
+      );
+      final code = value?.toString().trim() ?? '';
+      if (code.isEmpty) throw Exception('Server did not return an access code.');
+      if (mounted) setState(() => generatedAccessCode = code);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Could not generate access code')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => generatingAccessCode = false);
+    }
+  }
+
   Future<void> reviewPayment(String paymentId, bool approve) async {
     try {
       await Supabase.instance.client.rpc(
@@ -10937,6 +11012,46 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
           ],
           if (isSystemAdmin) ...[
             const Divider(height: 24),
+            Text(tr('GENERATE CUSTOMER ACCESS CODE'),
+                style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: selectedPlan,
+              decoration: InputDecoration(labelText: tr('Choose monthly plan')),
+              items: prices.entries.map((entry) => DropdownMenuItem(
+                value: entry.key,
+                child: Text('${planName(entry.key)} — TZS ${entry.value} / month'),
+              )).toList(),
+              onChanged: generatingAccessCode ? null : (value) {
+                if (value != null) setState(() { selectedPlan = value; generatedAccessCode = null; });
+              },
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: generatingAccessCode ? null : issueAccessCode,
+              icon: generatingAccessCode
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.vpn_key),
+              label: Text(generatingAccessCode ? tr('Generating...') : tr('Generate one-time code')),
+            ),
+            if (generatedAccessCode != null) ...[
+              const SizedBox(height: 8),
+              SelectableText(generatedAccessCode!,
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+              Text(tr('Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.'),
+                style: const TextStyle(fontSize: 12)),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: generatedAccessCode!));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(tr('Code copied.'))),
+                  );
+                },
+                icon: const Icon(Icons.copy),
+                label: Text(tr('Copy code')),
+              ),
+            ],
+            const Divider(height: 24),
             Text(tr('PENDING SUBSCRIPTION PAYMENTS'),
                 style: const TextStyle(fontWeight: FontWeight.w800)),
             if (payments.isEmpty) Text(tr('No pending subscription payments.')),
@@ -10984,6 +11099,7 @@ class _AccountPageState extends State<AccountPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final nameController = TextEditingController();
+  final accessCodeController = TextEditingController();
   bool isSignUp = true;
   bool loading = false;
   bool hidePassword = true;
@@ -11089,6 +11205,7 @@ class _AccountPageState extends State<AccountPage> {
     emailController.dispose();
     passwordController.dispose();
     nameController.dispose();
+    accessCodeController.dispose();
     super.dispose();
   }
 
@@ -11096,6 +11213,7 @@ class _AccountPageState extends State<AccountPage> {
     final email = emailController.text.trim();
     final password = passwordController.text;
     final playerName = nameController.text.trim();
+    final accessCode = accessCodeController.text.trim().toUpperCase();
 
     if (!supabaseReady) {
       showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
@@ -11113,16 +11231,32 @@ class _AccountPageState extends State<AccountPage> {
       showMessage('Weka jina la mchezaji lenye angalau herufi 2.');
       return;
     }
+    if (isSignUp && accessCode.isEmpty) {
+      showMessage(tr('Enter your verified access code.'));
+      return;
+    }
 
     setState(() => loading = true);
     try {
       final auth = Supabase.instance.client.auth;
       if (isSignUp) {
+        final validatedPlan = await Supabase.instance.client.rpc(
+          'validate_platform_access_code',
+          params: {'p_code': accessCode},
+        );
+        if (validatedPlan == null || validatedPlan.toString().isEmpty) {
+          showMessage(tr('Access code is invalid, expired, or already used.'));
+          return;
+        }
         final response = await auth.signUp(
           email: email,
           password: password,
-          data: {'display_name': playerName},
+          data: {
+            'display_name': playerName,
+            'platform_access_code': accessCode,
+          },
         );
+        accessCodeController.clear();
         if (response.session != null) {
           showMessage('Akaunti imefunguliwa na umeingia. Karibu KICK OFF AND WINS!');
           if (mounted) setState(() => isSignUp = false);
@@ -11150,7 +11284,12 @@ class _AccountPageState extends State<AccountPage> {
         showMessage('Umeingia kikamilifu.');
       }
     } on AuthException catch (error) {
-      showMessage(error.message);
+      final message = error.message.toLowerCase();
+      if (isSignUp && (message.contains('access code') || message.contains('database error'))) {
+        showMessage(tr('Access code is invalid, expired, or already used.'));
+      } else {
+        showMessage(error.message);
+      }
     } catch (error) {
       showMessage('Imeshindikana kuwasiliana na server: $error');
     } finally {
@@ -11417,6 +11556,23 @@ class _AccountPageState extends State<AccountPage> {
             const Text('Akaunti moja kwa mashindano, timu na Match Rooms.'),
             const SizedBox(height: 20),
             if (isSignUp) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('PAYMENT BEFORE REGISTRATION'), style: const TextStyle(fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 6),
+                    Text(tr('Pay the monthly plan first. Send your transaction reference to the system administrator. After payment is verified, the administrator will give you a one-time access code.'), style: const TextStyle(fontSize: 12)),
+                    const SizedBox(height: 8),
+                    Text('${tr('PayBill number')}: 326391897'),
+                    Text('${tr('Mobile payment number')}: 0725110652'),
+                    Text('${tr('Account name')}: MESHACK ASERI MBISE'),
+                    const SizedBox(height: 6),
+                    const Text('Starter: TZS 10,000/month  •  Pro: TZS 25,000/month  •  Business: TZS 50,000/month', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 12),
               TextField(controller: nameController, decoration: InputDecoration(labelText: tr('Jina la mchezaji'))),
               const SizedBox(height: 12),
             ],
@@ -11425,6 +11581,18 @@ class _AccountPageState extends State<AccountPage> {
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(labelText: tr('Email')),
             ),
+            const SizedBox(height: 12),
+            if (isSignUp) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: accessCodeController,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: tr('Verified access code'),
+                  helperText: tr('Enter the one-time code the administrator gave you after verifying payment.'),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
               controller: passwordController,
