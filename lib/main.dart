@@ -273,7 +273,7 @@ Future<void> _enableWebPushNotifications(BuildContext context) async {
     }
     final token = await FirebaseMessaging.instance.getToken(
       vapidKey: firebaseWebVapidKey,
-      serviceWorkerScriptPath: Uri.base.resolve('firebase-messaging-sw.js').toString(),
+      serviceWorkerScriptPath: Uri.base.resolve('/Kickoff-wins-gifts-/firebase-messaging-sw.js').toString(),
     );
     if (token == null || token.isEmpty) {
       throw StateError('Chrome haikutoa Firebase token.');
