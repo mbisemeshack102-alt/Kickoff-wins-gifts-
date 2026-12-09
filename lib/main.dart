@@ -10827,19 +10827,16 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       final tournamentRows = await client.from('tournaments')
           .select('id').eq('created_by', user.id).limit(1);
       final organizer = groupRows.isNotEmpty || tournamentRows.isNotEmpty;
-      Map<String, dynamic>? ownSubscription;
-      if (organizer || admin) {
-        ownSubscription = await client.from('platform_subscriptions')
-            .select('plan_code,status,starts_at,expires_at')
-            .eq('organizer_id', user.id).maybeSingle();
-      }
+      final ownSubscription = await client.from('platform_subscriptions')
+          .select('plan_code,status,starts_at,expires_at')
+          .eq('organizer_id', user.id).maybeSingle();
       List<Map<String, dynamic>> paymentRows = [];
       if (admin) {
         final rows = await client.from('platform_subscription_payments')
             .select('id,organizer_id,plan_code,amount_tzs,payer_reference,status,submitted_at')
             .eq('status', 'pending').order('submitted_at');
         paymentRows = List<Map<String, dynamic>>.from(rows);
-      } else if (organizer) {
+      } else if (organizer || ownSubscription != null) {
         final rows = await client.from('platform_subscription_payments')
             .select('id,plan_code,amount_tzs,payer_reference,status,submitted_at')
             .eq('organizer_id', user.id).order('submitted_at', ascending: false).limit(10);
@@ -10946,7 +10943,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   @override
   Widget build(BuildContext context) {
     if (loading) return const Center(child: CircularProgressIndicator());
-    if (!isOrganizer && !isSystemAdmin) return const SizedBox.shrink();
+    if (!isOrganizer && !isSystemAdmin && subscription == null) return const SizedBox.shrink();
     final expiry = subscription?['expires_at'] == null
         ? null : DateTime.tryParse(subscription!['expires_at'].toString())?.toLocal();
     final active = subscription?['status'] == 'active' &&
@@ -10958,7 +10955,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
           Text(tr('PLATFORM MONTHLY SUBSCRIPTION'),
               style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           const SizedBox(height: 8),
-          if (isOrganizer) ...[
+          if (isOrganizer || subscription != null) ...[
             Text(active
                 ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
                 : tr('No active subscription. Submit payment for monthly verification.')),
@@ -11073,7 +11070,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                 ),
               ]),
             )),
-          ] else if (isOrganizer && payments.isNotEmpty) ...[
+          ] else if ((isOrganizer || subscription != null) && payments.isNotEmpty) ...[
             const Divider(height: 20),
             Text(tr('PAYMENT HISTORY'), style: const TextStyle(fontWeight: FontWeight.w800)),
             ...payments.map((payment) => ListTile(
