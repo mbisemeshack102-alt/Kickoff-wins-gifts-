@@ -4192,7 +4192,7 @@ class _TournamentsPageState extends State<TournamentsPage> {
     }
     final rows = await client
         .from('tournaments')
-        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,entry_fee_tzs,join_code,created_at,group_id,created_by')
+        .select('id,title,game,status,format,game_mode,team_size,match_duration_minutes,entry_fee_tzs,entry_fee_amount,currency_code,join_code,created_at,group_id,created_by')
         .order('created_at', ascending: false)
         .limit(50);
     return List<Map<String, dynamic>>.from(rows);
@@ -4370,11 +4370,11 @@ class _TournamentsPageState extends State<TournamentsPage> {
 
     try {
       final tournament = await client.from('tournaments')
-          .select('title,entry_fee_tzs,status')
+          .select('title,entry_fee_tzs,entry_fee_amount,currency_code,status')
           .eq('id', tournamentId)
           .single();
       final title = tournament['title']?.toString() ?? 'Match Room';
-      final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+      final fee = (tournament['entry_fee_amount'] as num?)?.toDouble() ?? (tournament['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
 
       if (tournament['status'] != 'open') {
         showTournamentMessage(tr('Mashindano haya hayapokei washiriki kwa sasa.'));
@@ -4422,10 +4422,10 @@ class _TournamentsPageState extends State<TournamentsPage> {
       // access request. Re-check approval before opening any staked match.
       try {
         final latest = await client.from('tournaments')
-            .select('title,entry_fee_tzs')
+            .select('title,entry_fee_tzs,entry_fee_amount,currency_code')
             .eq('id', tournamentId)
             .single();
-        final latestFee = (latest['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+        final latestFee = (latest['entry_fee_amount'] as num?)?.toDouble() ?? (latest['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
         if (latestFee > 0) {
           final approval = await client.from('tournament_access_requests')
               .select('id')
@@ -4575,17 +4575,17 @@ class _TournamentsPageState extends State<TournamentsPage> {
                           if (item['match_duration_minutes'] != null)
                             Text('Muda wa mechi: ${item['match_duration_minutes']} dakika',
                               style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                          if ((item['entry_fee_tzs'] as num?)?.toInt() != null)
+                          if ((item['entry_fee_amount'] as num?) != null || (item['entry_fee_tzs'] as num?) != null)
                             Container(
                               margin: const EdgeInsets.only(top: 10),
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                               decoration: BoxDecoration(
-                                color: (item['entry_fee_tzs'] as num).toInt() > 0
+                                color: ((item['entry_fee_amount'] ?? item['entry_fee_tzs']) as num).toDouble() > 0
                                     ? const Color(0xFFEA580C).withOpacity(0.14)
                                     : const Color(0xFF16A34A).withOpacity(0.14),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: (item['entry_fee_tzs'] as num).toInt() > 0
+                                  color: ((item['entry_fee_amount'] ?? item['entry_fee_tzs']) as num).toDouble() > 0
                                       ? const Color(0xFFF97316).withOpacity(0.45)
                                       : const Color(0xFF22C55E).withOpacity(0.45),
                                 ),
@@ -4594,18 +4594,18 @@ class _TournamentsPageState extends State<TournamentsPage> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    (item['entry_fee_tzs'] as num).toInt() > 0
+                                    ((item['entry_fee_amount'] ?? item['entry_fee_tzs']) as num).toDouble() > 0
                                         ? Icons.confirmation_number_outlined
                                         : Icons.check_circle_outline,
                                     size: 18,
-                                    color: (item['entry_fee_tzs'] as num).toInt() > 0
+                                    color: ((item['entry_fee_amount'] ?? item['entry_fee_tzs']) as num).toDouble() > 0
                                         ? const Color(0xFFF97316)
                                         : const Color(0xFF22C55E),
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    (item['entry_fee_tzs'] as num).toInt() > 0
-                                        ? '${tr('Weka Dau')}: TSh ${item['entry_fee_tzs']}'
+                                    ((item['entry_fee_amount'] ?? item['entry_fee_tzs']) as num).toDouble() > 0
+                                        ? '${tr('Weka Dau')}: ${item['entry_fee_amount'] ?? item['entry_fee_tzs']} ${item['currency_code'] ?? 'TZS'}'
                                         : tr('FREE • Hakuna dau'),
                                     style: const TextStyle(fontWeight: FontWeight.w800),
                                   ),
@@ -5149,7 +5149,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
     final tournament = await client.from('tournaments').select('created_by,group_id,entry_fee_tzs')
       .eq('id', widget.tournamentId).single();
     final prizeRows = await client.from('tournament_prizes')
-      .select('id,title,prize_type,amount_tzs,winner_name,fulfillment_status')
+      .select('id,title,prize_type,amount,amount_tzs,currency_code,winner_name,fulfillment_status')
       .eq('tournament_id', widget.tournamentId).order('created_at');
     final registrations = await client.from('tournament_registrations').select('id')
       .eq('tournament_id', widget.tournamentId);
@@ -5188,12 +5188,13 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
       payouts = List<Map<String, dynamic>>.from(rows);
     } catch (_) {}
 
-    final fee = (tournament['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
+    final fee = (tournament['entry_fee_amount'] as num?)?.toDouble() ?? (tournament['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
+    final currencyCode = tournament['currency_code']?.toString() ?? 'TZS';
     final prizeList = List<Map<String, dynamic>>.from(prizeRows);
-    final prizeTotal = prizeList.fold<double>(0, (sum, row) =>
-      sum + ((row['amount_tzs'] as num?)?.toDouble() ?? 0));
+    final prizeTotal = prizeList.where((row) => (row['currency_code']?.toString() ?? 'TZS') == currencyCode).fold<double>(0, (sum, row) =>
+      sum + ((row['amount'] as num?)?.toDouble() ?? (row['amount_tzs'] as num?)?.toDouble() ?? 0));
     return {
-      'fee': fee, 'registration_count': registrations.length,
+      'fee': fee, 'currency_code': currencyCode, 'registration_count': registrations.length,
       'estimated_collection': fee * registrations.length,
       'prizes': prizeList, 'prize_total': prizeTotal,
       'accounts': accounts, 'payouts': payouts,
@@ -5201,10 +5202,9 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
     };
   }
 
-  String _money(dynamic value) {
+  String _money(dynamic value, [String code = 'TZS']) {
     final amount = (value as num?)?.toDouble() ?? 0;
-    return amount.toStringAsFixed(0) + ' TZS';
-  }
+    return amount.toStringAsFixed(2).replaceFirst(RegExp(r'\\.00
 
   Widget _tile(String label, String value, IconData icon) => Card(
     child: ListTile(leading: Icon(icon), title: Text(label),
@@ -5230,10 +5230,10 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
           Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(tr('TAARIFA ZA KUANGALIA PEKEE'), style: const TextStyle(fontWeight: FontWeight.bold)),
-          _tile(tr('Ada ya kuingia'), _money(data['fee']), Icons.confirmation_number_outlined),
+          _tile(tr('Ada ya kuingia'), _money(data['fee'], data['currency_code']?.toString() ?? 'TZS'), Icons.confirmation_number_outlined),
           _tile(tr('Washiriki waliosajiliwa'), data['registration_count'].toString(), Icons.groups_outlined),
-          _tile(tr('Makusanyo yanayotarajiwa (kadirio)'), _money(data['estimated_collection']), Icons.account_balance_wallet_outlined),
-          _tile(tr('Jumla ya zawadi zilizotengwa'), _money(data['prize_total']), Icons.emoji_events_outlined),
+          _tile(tr('Makusanyo yanayotarajiwa (kadirio)'), _money(data['estimated_collection'], data['currency_code']?.toString() ?? 'TZS'), Icons.account_balance_wallet_outlined),
+          _tile(tr('Jumla ya zawadi zilizotengwa'), _money(data['prize_total'], data['currency_code']?.toString() ?? 'TZS'), Icons.emoji_events_outlined),
           const SizedBox(height: 16),
           Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
           if ((data['financial_entries'] as List<Map<String, dynamic>>).isEmpty)
@@ -5271,7 +5271,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
             title: Text(prize['title']?.toString() ?? ''),
             subtitle: Text([
               if ((prize['winner_name']?.toString() ?? '').isNotEmpty) tr('Mshindi') + ': ' + prize['winner_name'].toString(),
-              if (prize['prize_type'] == 'cash') tr('Kiasi') + ': ' + _money(prize['amount_tzs']),
+              if (prize['prize_type'] == 'cash') tr('Kiasi') + ': ' + _money(prize['amount'] ?? prize['amount_tzs'], prize['currency_code']?.toString() ?? data['currency_code']?.toString() ?? 'TZS'),
               tr('Hali') + ': ' + (prize['fulfillment_status']?.toString() ?? tr('Inasubiri')),
             ].join('\n')),
           ))),
@@ -6715,10 +6715,10 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
       final user = Supabase.instance.client.auth.currentUser;
       if (user == null) return false;
       final tournament = await Supabase.instance.client.from('tournaments')
-          .select('entry_fee_tzs')
+          .select('entry_fee_tzs,entry_fee_amount')
           .eq('id', widget.tournamentId)
           .single();
-      final fee = (tournament['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+      final fee = (tournament['entry_fee_amount'] as num?)?.toDouble() ?? (tournament['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
 
       // A zero-stake match is free. A match with a stake requires an explicit
       // approval by the Admin of this tournament; payment records are ignored.
@@ -8853,6 +8853,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   String accountType = 'mobile_money';
   String entryType = 'budget';
   String currency = 'TZS';
+  String tournamentCurrency = 'TZS';
   String? editingFinanceEntryId;
   List<Map<String, dynamic>> financeEntries = [];
   Map<String, dynamic>? revenueStatus;
@@ -8870,7 +8871,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     try {
       final c = Supabase.instance.client;
       final u = c.auth.currentUser;
-      final t = await c.from('tournaments').select('created_by,group_id,entry_fee_tzs')
+      final t = await c.from('tournaments').select('created_by,group_id,entry_fee_tzs,entry_fee_amount,currency_code')
         .eq('id', widget.tournamentId).single();
       groupId = t['group_id']?.toString();
       final creator = t['created_by']?.toString() == u?.id;
@@ -8900,7 +8901,9 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         pin.dispose();
         allowed = ok == true;
       } else { allowed = admin; }
-      fee.text = (t['entry_fee_tzs'] ?? 0).toString();
+      tournamentCurrency = t['currency_code']?.toString() ?? 'TZS';
+      currency = tournamentCurrency;
+      fee.text = (t['entry_fee_amount'] ?? t['entry_fee_tzs'] ?? 0).toString();
       if (allowed) {
         try {
           final status = await c.rpc('get_tournament_revenue_status',
@@ -8927,11 +8930,11 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   }
 
   Future<void> _saveFee() async {
-    final n = int.tryParse(fee.text.trim());
-    if (n == null || n < 0) { _message('Weka bei sahihi.'); return; }
+    final n = double.tryParse(fee.text.trim());
+    if (n == null || n < 0 || n > 1000000000000) { _message('Weka bei sahihi.'); return; }
     await _run(() async {
       await Supabase.instance.client.from('tournaments')
-        .update({'entry_fee_tzs': n}).eq('id', widget.tournamentId);
+        .update({'entry_fee_amount': n, 'entry_fee_tzs': tournamentCurrency == 'TZS' ? n.round() : 0, 'currency_code': tournamentCurrency}).eq('id', widget.tournamentId);
       _message('Bei ya kuingia imehifadhiwa.');
     });
   }
@@ -9019,8 +9022,8 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     if (title.text.trim().length < 2 || n == null || n < 0) {
       _message('Weka jina na kiasi sahihi.'); return;
     }
-    if ((forcedEntryType ?? entryType) == 'income' && (n <= 0 || currency != 'TZS')) {
-      _message(tr('Income report must be a positive TZS amount.'));
+    if ((forcedEntryType ?? entryType) == 'income' && (n <= 0 || currency != tournamentCurrency)) {
+      _message(tr('Income report must use the tournament currency and be positive.'));
       return;
     }
     await _run(() async {
@@ -9089,8 +9092,8 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     try { await action(); }
     catch (e) {
       final raw = e.toString();
-      final message = raw.contains('INCOME_REPORT_TZS_REQUIRED')
-          ? tr('Income report must be a positive TZS amount.')
+      final message = raw.contains('INCOME_REPORT_TZS_REQUIRED') || raw.contains('INCOME_REPORT_CURRENCY_MISMATCH')
+          ? tr('Income report must use the tournament currency and be positive.')
           : 'Imeshindikana kuhifadhi: $e';
       _message(message);
     }
@@ -9118,7 +9121,11 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         _revenueLimitCard(),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('BEI YA KUINGIA'), style: Theme.of(context).textTheme.titleMedium),
-          _field(fee, 'Bei ya kuingia (TZS)', numeric: true),
+          DropdownButtonFormField<String>(value: tournamentCurrency, decoration: InputDecoration(labelText: tr('Sarafu ya mashindano')),
+            items: const ['TZS','KES','USD','UGX','RWF','NGN','ZAR'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            onChanged: saving ? null : (v) => setState(() { tournamentCurrency = v ?? 'TZS'; currency = tournamentCurrency; })),
+          const SizedBox(height: 10),
+          _field(fee, 'Ada ya kuingia', numeric: true),
           FilledButton(onPressed: saving ? null : _saveFee, child: Text(tr('HIFADHI BEI'))),
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -9136,7 +9143,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
-          Text(tr('Every paid tournament must have an income report in TZS.'),
+          Text(tr('Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.'),
             style: Theme.of(context).textTheme.bodySmall),
           DropdownButtonFormField<String>(value: entryType, decoration: InputDecoration(labelText: tr('Aina ya taarifa')),
             items: [
@@ -9150,10 +9157,7875 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
           _field(description, 'Maelezo ya ziada (hiari)'),
           _field(amount, 'Kiasi', numeric: true),
           DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: tr('Sarafu')),
-            items: const [DropdownMenuItem(value: 'TZS', child: Text('TZS')),
-              DropdownMenuItem(value: 'USD', child: Text('USD')),
-              DropdownMenuItem(value: 'KSH', child: Text('KSH'))],
-            onChanged: (v) => setState(() => currency = v ?? 'TZS')),
+            items: const ['TZS','KES','USD','UGX','RWF','NGN','ZAR'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            onChanged: (v) => setState(() => currency = v ?? tournamentCurrency)),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: saving ? null : () => _addFinanceEntry(forcedEntryType: 'income'),
+            icon: Icon(editingFinanceEntryId != null && entryType == 'income'
+              ? Icons.save_as : Icons.add_card),
+            label: Text(tr(editingFinanceEntryId != null && entryType == 'income'
+              ? 'BADILISHA MAPATO' : 'WEKA MAPATO')),
+          ),
+          if (entryType != 'income')
+            OutlinedButton.icon(
+              onPressed: saving ? null : _addFinanceEntry,
+              icon: const Icon(Icons.publish),
+              label: Text(tr(editingFinanceEntryId != null
+                ? 'HIFADHI MABADILIKO' : 'HIFADHI NA ONYESHA KWA MEMBA')),
+            ),
+          if (editingFinanceEntryId != null)
+            TextButton(onPressed: () => setState(() {
+              editingFinanceEntryId = null; title.clear(); description.clear(); amount.clear();
+            }), child: Text(tr('GHAIRI MABADILIKO'))),
+        ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('TAARIFA ZA FEDHA ZILIZOWEKWA'), style: Theme.of(context).textTheme.titleMedium),
+            if (financeEntries.isEmpty) Text(tr('Bado hakuna taarifa za fedha.')),
+            ...financeEntries.map((row) => Card(
+              child: ListTile(
+                title: Text(row['title']?.toString() ?? ''),
+                subtitle: Text(tr(row['entry_type'] == 'income' ? 'Mapato' :
+                  row['entry_type'] == 'budget' ? 'Bajeti' :
+                  row['entry_type'] == 'expense' ? 'Matumizi' : 'Zawadi') +
+                  ' • ' + (row['created_at']?.toString() ?? '')),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(tooltip: tr(row['entry_type'] == 'income' ? 'BADILISHA MAPATO' : 'BADILISHA'),
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: saving ? null : () => _editFinanceEntry(row)),
+                  IconButton(tooltip: tr('FUTA'),
+                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    onPressed: saving ? null : () => _deleteFinanceEntry(row['id'].toString())),
+                ]),
+                isThreeLine: true,
+              ),
+            )),
+          ],
+        ))),
+
+        OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => AdminTournamentPrizesPage(tournamentId: widget.tournamentId, tournamentTitle: widget.tournamentTitle)),
+          ), icon: const Icon(Icons.emoji_events), label: Text(tr('USIMAMIZI WA ZAWADI • ADMIN'))),
+        OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => AdminTournamentVerificationsPage(tournamentId: widget.tournamentId, tournamentTitle: widget.tournamentTitle)),
+          ), icon: const Icon(Icons.verified_user), label: Text(tr('APPROVE / ONDOA WASHIRIKI • ADMIN'))),
+      ]));
+  }
+}
+
+class TournamentGameResultsPage extends StatefulWidget {
+  const TournamentGameResultsPage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<TournamentGameResultsPage> createState() => _TournamentGameResultsPageState();
+}
+class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
+  List<Map<String, dynamic>> rows = [];
+  String game = '';
+  String? groupId;
+  bool isAdmin = false, unlocked = false, loading = true;
+  int income = 0;
+  bool get football => game.toLowerCase().contains('efootball') || game.toLowerCase().contains('football');
+
+  @override
+  void initState() { super.initState(); load(); }
+
+  Future<void> load() async {
+    try {
+      final c = Supabase.instance.client;
+      final u = c.auth.currentUser;
+      final t = await c.from('tournaments').select('game,created_by,group_id').eq('id', widget.tournamentId).single();
+      game = t['game']?.toString() ?? '';
+      groupId = t['group_id']?.toString();
+      isAdmin = u != null && t['created_by']?.toString() == u.id;
+      if (!isAdmin && u != null && groupId != null) {
+        final m = await c.from('group_members').select('id').eq('group_id', groupId!).eq('user_id', u.id)
+          .inFilter('role', ['owner','admin']).maybeSingle();
+        isAdmin = m != null;
+      }
+      if (isAdmin && groupId != null && groupId!.isNotEmpty) {
+        final pin = TextEditingController();
+        final ok = await showDialog<bool>(context: context, barrierDismissible: false,
+          builder: (ctx) => AlertDialog(title: const Text('THIBITISHA PASSWORD YA ADMIN'),
+            content: TextField(controller: pin, obscureText: true, decoration: InputDecoration(labelText: tr('Password / PIN ya Admin'))),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+              FilledButton(onPressed: () async {
+                try {
+                  final valid = await c.rpc('verify_group_admin_pin', params: {'p_group_id': groupId, 'p_pin': pin.text.trim()});
+                  if (ctx.mounted) Navigator.pop(ctx, valid == true);
+                } catch (_) { if (ctx.mounted) Navigator.pop(ctx, false); }
+              }, child: const Text('THIBITISHA')),
+            ]));
+        pin.dispose();
+        unlocked = ok == true;
+      } else { unlocked = isAdmin; }
+      await refreshRows();
+      try {
+        final ps = await c.from('tournament_payments').select('amount_tzs,status').eq('tournament_id', widget.tournamentId);
+        income = (ps as List).where((p) => ['paid','success','completed','verified'].contains(p['status']?.toString().toLowerCase()))
+          .fold<int>(0, (v,p) => v + ((p['amount_tzs'] as num?)?.toInt() ?? 0));
+      } catch (_) { income = 0; }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kupakia: $e')));
+    } finally { if (mounted) setState(() => loading = false); }
+  }
+
+  Future<void> refreshRows() async {
+    final data = await Supabase.instance.client.from('tournament_game_results').select()
+      .eq('tournament_id', widget.tournamentId).order('points', ascending: false).order('placement');
+    rows = List<Map<String,dynamic>>.from(data);
+  }
+
+  Future<void> addResult() async {
+    final name = TextEditingController(), a = TextEditingController(), b = TextEditingController();
+    final kills = TextEditingController(text: '0'), place = TextEditingController(), pts = TextEditingController(text: '0');
+    try {
+      final v = await showDialog<Map<String,String>>(context: context, builder: (ctx) => AlertDialog(
+        title: Text(football ? 'MATOKEO YA eFOOTBALL' : 'MATOKEO YA BATTLE ROYALE'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, decoration: InputDecoration(labelText: tr('Jina la mchezaji / timu'))),
+          if (football) ...[
+            TextField(controller: a, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Magoli yaliyofungwa'))),
+            TextField(controller: b, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Magoli ya mpinzani'))),
+          ] else ...[
+            TextField(controller: kills, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Kills'))),
+            TextField(controller: place, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Nafasi ya mwisho'))),
+            TextField(controller: pts, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Pointi za jumla'))),
+          ],
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, {'name':name.text.trim(),'a':a.text,'b':b.text,'kills':kills.text,'place':place.text,'pts':pts.text}), child: const Text('HIFADHI')),
+        ]));
+      if (v == null) return;
+      if ((v['name'] ?? '').length < 2) throw Exception('Weka jina la mchezaji/timu.');
+      final x = int.tryParse(v['a'] ?? ''), y = int.tryParse(v['b'] ?? '');
+      if (football && (x == null || y == null || x < 0 || y < 0)) throw Exception('Weka magoli sahihi.');
+      final user = Supabase.instance.client.auth.currentUser!;
+      await Supabase.instance.client.from('tournament_game_results').insert({
+        'tournament_id':widget.tournamentId, 'participant_name':v['name'],
+        'result_type':football ? 'football' : 'battle',
+        'score_for':football ? x : null, 'score_against':football ? y : null,
+        'kills':football ? 0 : (int.tryParse(v['kills'] ?? '0') ?? 0),
+        'placement':football ? null : int.tryParse(v['place'] ?? ''),
+        'points':football ? (x! > y! ? 3 : x == y ? 1 : 0) : (double.tryParse(v['pts'] ?? '0') ?? 0),
+        'created_by':user.id,
+      });
+      await refreshRows();
+      if (mounted) setState(() {});
+    } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hitilafu: $e'))); }
+    finally { name.dispose(); a.dispose(); b.dispose(); kills.dispose(); place.dispose(); pts.dispose(); }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr('MATOKEO NA MAPATO'))),
+    floatingActionButton: isAdmin && unlocked ? FloatingActionButton.extended(onPressed: addResult,
+      icon: const Icon(Icons.add), label: Text(tr('WEKA MATOKEO'))) : null,
+    body: loading ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(16), children: [
+      Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+      Text(tr('Mchezo') + ': ' + game),
+      Card(child: ListTile(leading: const Icon(Icons.account_balance_wallet),
+        title: Text(tr('MAPATO HALISI YALIYOTHIBITISHWA')), subtitle: Text('TSh ' + income.toString()))),
+      Text(football ? tr('MATOKEO YA eFOOTBALL') : tr('MATOKEO YA BATTLE ROYALE'),
+        style: const TextStyle(fontWeight: FontWeight.bold)),
+      if (rows.isEmpty) const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.'),
+      ...rows.map((r) => Card(child: ListTile(
+        title: Text(r['participant_name']?.toString() ?? ''),
+        subtitle: Text(r['result_type'] == 'football'
+          ? (r['score_for'].toString() + ' - ' + r['score_against'].toString())
+          : ('Kills: ' + r['kills'].toString() + ' • ' + tr('Pointi') + ': ' + r['points'].toString())),
+        trailing: isAdmin && unlocked ? IconButton(
+          tooltip: tr('FUTA POINTI / MATOKEO'),
+          icon: const Icon(Icons.delete_outline, color: Colors.red),
+          onPressed: () async {
+            final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+              title: Text(tr('FUTA POINTI / MATOKEO')),
+              content: Text(tr('Una uhakika unataka kufuta matokeo haya?')),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Ghairi'))),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Futa'))),
+              ],
+            ));
+            if (confirm == true) {
+              try {
+                await Supabase.instance.client.from('tournament_game_results')
+                  .delete().eq('id', r['id']).eq('tournament_id', widget.tournamentId);
+                await refreshRows();
+                if (mounted) setState(() {});
+              } catch (e) {
+                if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kufuta: $e')));
+              }
+            }
+          },
+        ) : Text(r['points'].toString() + ' PTS')))),
+      if (isAdmin && unlocked) ...[
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => AdminTournamentFinancePage(
+              tournamentId: widget.tournamentId,
+              tournamentTitle: widget.tournamentTitle,
+            ),
+          )),
+          icon: const Icon(Icons.account_balance_wallet),
+          label: Text(tr('SIMAMIA MAPATO NA UJUMBE • ADMIN')),
+        ),
+      ],
+      if (!isAdmin) Text(tr('Taarifa hizi ni za kuangalia tu; wanachama hawawezi kuzibadilisha.')),
+    ]),
+  );
+}
+
+class CreateTournamentSheet extends StatefulWidget {
+  const CreateTournamentSheet({super.key, required this.adminGroups});
+  final List<Map<String, dynamic>> adminGroups;
+
+  @override
+  State<CreateTournamentSheet> createState() => _CreateTournamentSheetState();
+}
+
+class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
+  final titleController = TextEditingController();
+  final durationController = TextEditingController(text: '15');
+  final entryFeeController = TextEditingController(text: '0');
+  String game = 'PUBG Mobile';
+  String currencyCode = 'TZS';
+  String mode = 'squad';
+  String format = 'knockout';
+  String? selectedGroupId;
+  bool saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.adminGroups.isNotEmpty) {
+      selectedGroupId = widget.adminGroups.first['group_id']?.toString();
+    }
+  }
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    durationController.dispose();
+    entryFeeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    final title = titleController.text.trim();
+    final duration = int.tryParse(durationController.text.trim());
+    final entryFee = double.tryParse(entryFeeController.text.trim());
+    if (title.length < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Weka jina la mashindano lenye angalau herufi 3.')),
+      );
+      return;
+    }
+    if (duration == null || duration < 1 || duration > 240) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Muda uwe kati ya dakika 1 hadi 240.')),
+      );
+      return;
+    }
+    if (entryFee == null || entryFee < 0 || entryFee > 1000000000000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Ada iwe 0 au zaidi kwa sarafu uliyochagua.')),
+      );
+      return;
+    }
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    setState(() => saving = true);
+    try {
+      final currentSubscription = await Supabase.instance.client
+          .from('platform_subscriptions')
+          .select('status,expires_at')
+          .eq('organizer_id', user.id)
+          .maybeSingle();
+      final subscriptionExpiry = currentSubscription?['expires_at'] == null
+          ? null
+          : DateTime.tryParse(currentSubscription!['expires_at'].toString());
+      final subscriptionActive = currentSubscription?['status'] == 'active' &&
+          subscriptionExpiry != null &&
+          subscriptionExpiry.isAfter(DateTime.now().toUtc());
+      if (!subscriptionActive) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: CopyableMessage(
+              tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.'),
+            )),
+          );
+        }
+        return;
+      }
+      await Supabase.instance.client.from('tournaments').insert({
+        'title': title,
+        'game': game,
+        'status': 'open',
+        'format': format,
+        'game_mode': mode,
+        'team_size': mode == 'solo' ? 1 : (mode == 'duo' ? 2 : (mode == 'squad' ? 4 : 5)),
+        'match_duration_minutes': duration,
+        'entry_fee_tzs': currencyCode == 'TZS' ? entryFee.round() : 0,
+        'entry_fee_amount': entryFee,
+        'currency_code': currencyCode,
+        'created_by': user.id,
+        'group_id': selectedGroupId,
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        final message = error.message.contains('PLAN_LIMIT_REACHED')
+            ? tr('Revenue limit reached. Upgrade to Pro or Business to resume service.')
+            : error.message.contains('INCOME_REPORT_REQUIRED')
+                ? tr('Enter income for every tournament with paid participants before continuing.')
+                : error.message.contains('SUBSCRIPTION_REQUIRED')
+                    ? tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.')
+                    : 'Imeshindikana kuhifadhi: ${error.message}';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage(message)),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Hitilafu: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(18, 18, 18, MediaQuery.of(context).viewInsets.bottom + 22),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('TENGENEZA MASHINDANO',
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              value: selectedGroupId,
+              decoration: InputDecoration(labelText: tr('Group unayosimamia')),
+              items: widget.adminGroups.map((g) => DropdownMenuItem<String>(
+                value: g['group_id'].toString(),
+                child: Text((g['groups'] as Map?)?['name']?.toString() ?? 'Group'),
+              )).toList(),
+              onChanged: saving ? null : (v) => setState(() => selectedGroupId = v),
+            ),
+            const SizedBox(height: 12),
+            TextField(controller: titleController,
+              decoration: InputDecoration(labelText: tr('Jina la mashindano'))),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: game,
+              decoration: InputDecoration(labelText: tr('Mchezo')),
+              items: const [
+                'PUBG Mobile',
+                'Free Fire',
+                'Call of Duty',
+                'eFootball',
+                'Mobile Legends: Bang Bang',
+                'Brawl Stars',
+                'Clash Royale',
+                'Arena of Valor',
+                'Asphalt Legends',
+              ].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: saving ? null : (v) => setState(() => game = v ?? game),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: mode,
+              decoration: InputDecoration(labelText: tr('Aina ya mchezo')),
+              items: const [
+                DropdownMenuItem(value: 'solo', child: Text('Solo')),
+                DropdownMenuItem(value: 'duo', child: Text('Duo')),
+                DropdownMenuItem(value: 'squad', child: Text('Squad')),
+                DropdownMenuItem(value: 'custom', child: Text('Custom')),
+              ],
+              onChanged: saving ? null : (v) => setState(() => mode = v ?? mode),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: format,
+              decoration: InputDecoration(labelText: tr('Mpangilio wa mashindano')),
+              items: const [
+                DropdownMenuItem(value: 'knockout', child: Text('Knockout')),
+                DropdownMenuItem(value: 'round_robin', child: Text('Round Robin')),
+                DropdownMenuItem(value: 'league', child: Text('League')),
+              ],
+              onChanged: saving ? null : (v) => setState(() => format = v ?? format),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: durationController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: tr('Muda wa mechi (dakika 1–240)')),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: currencyCode,
+              decoration: InputDecoration(labelText: tr('Sarafu ya mashindano')),
+              items: const ['TZS','KES','USD','UGX','RWF','NGN','ZAR'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: saving ? null : (v) => setState(() => currencyCode = v ?? 'TZS'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: entryFeeController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: tr('Ada ya kuingia (0 = bure)'),
+                prefixIcon: const Icon(Icons.confirmation_number_outlined),
+                helperText: tr('Weka 0 kama mashindano ni bure.'),
+              ),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: saving ? null : save,
+                icon: saving
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.cloud_upload_outlined),
+                label: Text(saving ? 'Inahifadhi...' : 'Hifadhi mashindano'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RoomsPage extends StatefulWidget {
+  const RoomsPage({super.key});
+
+  @override
+  State<RoomsPage> createState() => _RoomsPageState();
+}
+
+class _RoomsPageState extends State<RoomsPage> {
+  dynamic presenceChannel;
+  int onlineCount = 0;
+  bool presenceConnected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    startPresence();
+  }
+
+  Future<void> startPresence() async {
+    if (!supabaseReady) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+
+    final channel = client.channel(
+      'kickoff-global-presence',
+      opts: RealtimeChannelConfig(key: user.id),
+    );
+    presenceChannel = channel;
+    channel.onPresenceSync((_) {
+      if (!mounted) return;
+      setState(() => onlineCount = channel.presenceState().length);
+    }).subscribe((status, error) async {
+      if (status == RealtimeSubscribeStatus.subscribed) {
+        await channel.track({
+          'user_id': user.id,
+          'online_at': DateTime.now().toIso8601String(),
+        });
+        if (mounted) setState(() => presenceConnected = true);
+      } else if (mounted) {
+        setState(() => presenceConnected = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    final channel = presenceChannel;
+    if (channel != null) {
+      channel.untrack();
+      Supabase.instance.client.removeChannel(channel);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      const SectionTitle(title: 'MATCH ROOMS'),
+      const SizedBox(height: 12),
+      Card(
+        child: ListTile(
+          leading: Icon(Icons.circle, color: presenceConnected ? const Color(0xFF16A34A) : Colors.grey, size: 14),
+          title: const Text('Wachezaji waliopo online'),
+          subtitle: Text(presenceConnected
+            ? '$onlineCount wameunganishwa sasa hivi'
+            : 'Ingia kwenye akaunti ili kuona hali ya online'),
+          trailing: Icon(presenceConnected ? Icons.wifi : Icons.wifi_off),
+        ),
+      ),
+      const EmptyState(message: 'Match Rooms zitaonekana hapa baada ya kuunganisha akaunti na kuingia kwenye mashindano.'),
+      const FeatureTile(icon: Icons.key, title: 'Jiunge kwa Invite Code', subtitle: 'Sehemu ya kuingiza code itaongezwa kwenye hatua ya Match Rooms.'),
+      const FeatureTile(icon: Icons.mic, title: 'Voice Chat', subtitle: 'Sauti ya moja kwa moja bado inahitaji huduma ya WebRTC.'),
+    ],
+  );
+}
+
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(18),
+      child: Text(message, style: const TextStyle(color: Colors.white70)),
+    ),
+  );
+}
+
+class BackupReportPage extends StatelessWidget {
+  const BackupReportPage({super.key, required this.groupName, required this.reportData});
+  final String groupName;
+  final Map<String, dynamic> reportData;
+
+  String labelFor(String key) {
+    const labels = {
+      'name': 'Jina', 'description': 'Maelezo', 'invite_code': 'Invite Code',
+      'role': 'Cheo', 'joined_at': 'Tarehe ya kujiunga', 'title': 'Jina la mashindano',
+      'game': 'Mchezo', 'status': 'Hali', 'format': 'Muundo',
+      'game_mode': 'Aina ya mchezo', 'team_size': 'Ukubwa wa timu',
+      'match_duration_minutes': 'Muda wa mechi (dakika)', 'entry_fee_tzs': 'Ada (TSh)',
+      'join_code': 'Code ya kujiunga', 'created_at': 'Tarehe ya kuundwa',
+      'points_win': 'Pointi ushindi', 'points_draw': 'Pointi sare',
+      'points_loss': 'Pointi kushindwa',
+    };
+    return labels[key] ?? key.replaceAll('_', ' ');
+  }
+
+  String displayValue(dynamic value) {
+    if (value == null || value == '') return 'Haijawekwa';
+    if (value is bool) return value ? 'Ndiyo' : 'Hapana';
+    if (value is Map || value is List) return value.toString();
+    return value.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tables = Map<String, dynamic>.from(reportData['tables'] as Map? ?? {});
+    final group = (tables['groups'] as List? ?? const []).isNotEmpty
+        ? Map<String, dynamic>.from((tables['groups'] as List).first as Map)
+        : <String, dynamic>{};
+    final members = tables['group_members'] as List? ?? const [];
+    final tournaments = tables['tournaments'] as List? ?? const [];
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('TAARIFA ZA GROUP'),
+        actions: [
+          IconButton(
+            tooltip: 'Shiriki / Nakili taarifa',
+            icon: const Icon(Icons.copy_all),
+            onPressed: () {
+              final summary = 'GROUP: ${group['name'] ?? groupName}\\nWANACHAMA: ${members.length}\\nMASHINDANO: ${tournaments.length}';
+              Clipboard.setData(ClipboardData(text: summary));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Muhtasari umenakiliwa.')));
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('KICK OFF AND WINS 🏆', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+              const SizedBox(height: 6),
+              Text('Muhtasari wa Group: ${group['name'] ?? groupName}'),
+              const SizedBox(height: 14),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                _ReportCount(label: 'Wanachama waliojiunga', count: members.length, icon: Icons.groups),
+                _ReportCount(label: 'Mashindano', count: tournaments.length, icon: Icons.emoji_events),
+                _ReportCount(label: 'Timu', count: (tables['teams'] as List? ?? const []).length, icon: Icons.shield),
+                _ReportCount(label: 'Mechi', count: (tables['tournament_matches'] as List? ?? const []).length, icon: Icons.sports),
+                _ReportCount(label: 'Waliojisajili mashindano', count: (tables['tournament_registrations'] as List? ?? const []).length, icon: Icons.person_add),
+              ]),
+            ]),
+          )),
+          ...tables.entries.map((entry) {
+            final rows = entry.value is List ? List<dynamic>.from(entry.value as List) : <dynamic>[];
+            return Card(
+              child: ExpansionTile(
+                initiallyExpanded: entry.key == 'groups' || entry.key == 'group_members' || entry.key == 'tournaments',
+                title: Text(entry.key.replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
+                trailing: CircleAvatar(radius: 15, child: Text('${rows.length}', style: const TextStyle(fontSize: 12))),
+                children: rows.isEmpty
+                  ? [const Padding(padding: EdgeInsets.all(14), child: Text('Hakuna taarifa zilizohifadhiwa.'))]
+                  : rows.asMap().entries.map((rowEntry) {
+                      final row = Map<String, dynamic>.from(rowEntry.value as Map);
+                      final visible = row.entries.where((field) =>
+                        !field.key.endsWith('_hash') &&
+                        !['owner_id', 'user_id', 'generated_for', 'id'].contains(field.key)).toList();
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Text('Taarifa ${rowEntry.key + 1}', style: const TextStyle(color: Color(0xFF86EFAC), fontWeight: FontWeight.bold)),
+                          ...visible.map((field) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Expanded(flex: 4, child: Text(labelFor(field.key), style: const TextStyle(color: Colors.white60, fontSize: 12))),
+                              Expanded(flex: 6, child: SelectableText(displayValue(field.value), textAlign: TextAlign.end)),
+                            ]),
+                          )),
+                          const Divider(),
+                        ]),
+                      );
+                    }).toList(),
+              ),
+            );
+          }),
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('Taarifa hizi ni muonekano wa kusomeka wa backup. Faili ya JSON ya kurejesha data imehifadhiwa tofauti.',
+              textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportCount extends StatelessWidget {
+  const _ReportCount({required this.label, required this.count, required this.icon});
+  final String label;
+  final int count;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 145,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: const Color(0xFF202329), borderRadius: BorderRadius.circular(12)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: const Color(0xFF86EFAC)),
+      const SizedBox(height: 8),
+      Text('$count', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+      Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+    ]),
+  );
+}
+
+
+class AdminSecurityPage extends StatefulWidget {
+  const AdminSecurityPage({super.key});
+
+  @override
+  State<AdminSecurityPage> createState() => _AdminSecurityPageState();
+}
+
+class _AdminSecurityPageState extends State<AdminSecurityPage> {
+  final oldPassword = TextEditingController();
+  final newPassword = TextEditingController();
+  final confirmPassword = TextEditingController();
+  bool saving = false;
+  bool hideFields = true;
+
+  @override
+  void dispose() {
+    oldPassword.dispose();
+    newPassword.dispose();
+    confirmPassword.dispose();
+    super.dispose();
+  }
+
+  Future<void> changePassword() async {
+    final auth = Supabase.instance.client.auth;
+    final user = auth.currentUser;
+    if (user == null || (user.email ?? '').isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ingia tena kwenye akaunti yako kwanza.')),
+      );
+      return;
+    }
+    if (oldPassword.text.isEmpty || newPassword.text.length < 6 ||
+        newPassword.text != confirmPassword.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Weka password ya zamani, password mpya ya angalau herufi/namba 6, na zirudie zifanane.')),
+      );
+      return;
+    }
+    if (oldPassword.text == newPassword.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password mpya lazima iwe tofauti na ya zamani.')),
+      );
+      return;
+    }
+    setState(() => saving = true);
+    try {
+      // Re-authenticate first: a wrong old password must never change the account password.
+      await auth.signInWithPassword(
+        email: user.email!,
+        password: oldPassword.text,
+      );
+      await auth.updateUser(UserAttributes(password: newPassword.text));
+      if (!mounted) return;
+      oldPassword.clear();
+      newPassword.clear();
+      confirmPassword.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password ya akaunti imebadilishwa kikamilifu.')),
+      );
+    } on AuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana: ${e.message}')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kubadilisha password: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+    return Scaffold(
+      appBar: AppBar(title: const Text('USALAMA WA AKAUNTI YA ADMIN')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.lock_outline, size: 34, color: Color(0xFF86EFAC)),
+              const SizedBox(height: 8),
+              const Text('BADILISHA PASSWORD', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+              const SizedBox(height: 6),
+              Text('Akaunti: ${user?.email ?? 'Haijaingia'}', style: const TextStyle(color: Colors.white70)),
+              const SizedBox(height: 14),
+              TextField(controller: oldPassword, obscureText: hideFields,
+                decoration: InputDecoration(labelText: tr('Password ya zamani'))),
+              const SizedBox(height: 10),
+              TextField(controller: newPassword, obscureText: hideFields,
+                decoration: InputDecoration(labelText: tr('Password mpya (angalau herufi/namba 6)'))),
+              const SizedBox(height: 10),
+              TextField(controller: confirmPassword, obscureText: hideFields,
+                decoration: InputDecoration(labelText: tr('Rudia password mpya'))),
+              Align(alignment: Alignment.centerRight, child: TextButton.icon(
+                onPressed: () => setState(() => hideFields = !hideFields),
+                icon: Icon(hideFields ? Icons.visibility : Icons.visibility_off),
+                label: Text(hideFields ? 'ONYESHA' : 'FICHA'),
+              )),
+              SizedBox(width: double.infinity, child: FilledButton.icon(
+                onPressed: saving ? null : changePassword,
+                icon: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
+                label: Text(saving ? 'INABADILISHA...' : 'BADILISHA PASSWORD'),
+              )),
+            ]),
+          )),
+          const SizedBox(height: 14),
+          const Padding(
+            padding: EdgeInsets.all(10),
+            child: Text('Kumbuka: Password hii ni ya akaunti yako ya kuingia. PIN ya Admin ya Group ni tofauti na itaendelea kusimamiwa kwenye Usalama wa Group.',
+              style: TextStyle(color: Colors.white70, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class GroupAdminDashboardPage extends StatefulWidget {
+  const GroupAdminDashboardPage({super.key, required this.groupId, required this.groupName});
+  final String groupId;
+  final String groupName;
+
+  @override
+  State<GroupAdminDashboardPage> createState() => _GroupAdminDashboardPageState();
+}
+
+class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
+  late Future<Map<String, dynamic>> dashboardFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    dashboardFuture = loadDashboard();
+  }
+
+  Future<Map<String, dynamic>> loadDashboard() async {
+    final client = Supabase.instance.client;
+    final members = await client.from('group_members')
+        .select('id,role,joined_at')
+        .eq('group_id', widget.groupId)
+        .order('joined_at', ascending: false);
+    final tournaments = await client.from('tournaments')
+        .select('id,title,game,status,created_at,join_code')
+        .eq('group_id', widget.groupId)
+        .order('created_at', ascending: false);
+    List<Map<String, dynamic>> matches = [];
+    if (tournaments.isNotEmpty) {
+      final ids = tournaments.map((item) => item['id'].toString()).toList();
+      final rows = await client.from('tournament_matches')
+          .select('id,tournament_id,round_name,match_number,scheduled_at,status,score_a,score_b')
+          .inFilter('tournament_id', ids)
+          .order('scheduled_at', ascending: true)
+          .limit(30);
+      matches = List<Map<String, dynamic>>.from(rows);
+    }
+    return {
+      'members': List<Map<String, dynamic>>.from(members),
+      'tournaments': List<Map<String, dynamic>>.from(tournaments),
+      'matches': matches,
+    };
+  }
+
+  Future<void> removeDashboardMember(String userId, String memberLabel) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ondoa mwanachama?'),
+        content: Text('Una uhakika unataka kumwondoa $memberLabel kwenye group hili?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('ONDOA MWANACHAMA'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    try {
+      await Supabase.instance.client.rpc('remove_group_member', params: {
+        'p_group_id': widget.groupId,
+        'p_user_id': userId,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$memberLabel ameondolewa kwenye group.')),
+      );
+      await refreshDashboard();
+    } on PostgrestException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Imeshindikana kuondoa mwanachama: ${error.message}')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Hitilafu wakati wa kuondoa mwanachama: $error')),
+      );
+    }
+  }
+
+  Future<void> refreshDashboard() async {
+    setState(() => dashboardFuture = loadDashboard());
+    await dashboardFuture;
+  }
+
+  Future<void> deleteMatch(String matchId, String matchLabel) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Futa mechi/tukio?'),
+        content: Text('Una uhakika unataka kufuta "$matchLabel"? Hatua hii haiwezi kurudishwa.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('FUTA'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.from('tournament_matches').delete().eq('id', matchId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Mechi/tukio limefutwa.')),
+      );
+      await refreshDashboard();
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Imeshindikana kufuta mechi: ${error.message}')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage('Hitilafu wakati wa kufuta mechi: $error')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ADMIN DASHBOARD'),
+        actions: [
+          IconButton(
+            tooltip: 'Usalama wa akaunti / Badilisha password',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AdminSecurityPage()),
+            ),
+            icon: const Icon(Icons.security),
+          ),
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: refreshDashboard,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: dashboardFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline, size: 42, color: Colors.orange),
+                    const SizedBox(height: 10),
+                    Text('Imeshindikana kupakia taarifa za Admin: ${snapshot.error}'),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(onPressed: refreshDashboard, icon: const Icon(Icons.refresh), label: const Text('JARIBU TENA')),
+                  ],
+                ),
+              ),
+            );
+          }
+          final data = snapshot.data ?? {};
+          final members = data['members'] as List<Map<String, dynamic>>? ?? [];
+          final tournaments = data['tournaments'] as List<Map<String, dynamic>>? ?? [];
+          final matches = data['matches'] as List<Map<String, dynamic>>? ?? [];
+          final admins = members.where((m) => ['owner', 'admin'].contains(m['role'])).length;
+          final active = tournaments.where((t) => (t['status']?.toString() ?? '').toLowerCase() == 'active').length;
+          String tournamentName(dynamic id) {
+            final found = tournaments.where((t) => t['id'].toString() == id.toString());
+            return found.isEmpty ? 'Mashindano' : found.first['title']?.toString() ?? 'Mashindano';
+          }
+          return RefreshIndicator(
+            onRefresh: refreshDashboard,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('KARIBU KWENYE PANELI YA ADMIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                        const SizedBox(height: 6),
+                        Text('Group: ${widget.groupName}', style: const TextStyle(color: Colors.white70)),
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 10, runSpacing: 10, children: [
+                          _ReportCount(label: 'Wanachama', count: members.length, icon: Icons.groups),
+                          _ReportCount(label: 'Admins', count: admins, icon: Icons.admin_panel_settings),
+                          _ReportCount(label: 'Mashindano', count: tournaments.length, icon: Icons.emoji_events),
+                          _ReportCount(label: 'Yanayoendelea', count: active, icon: Icons.play_circle),
+                          _ReportCount(label: 'Mechi', count: matches.length, icon: Icons.sports_esports),
+                        ]),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TournamentsPage())),
+                  icon: const Icon(Icons.add),
+                  label: const Text('SIMAMIA / UNDA MASHINDANO'),
+                ),
+                const SizedBox(height: 18),
+                const Text('MATUKIO YA MASHINDANO', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (tournaments.isEmpty)
+                  const Card(child: ListTile(leading: Icon(Icons.event_busy), title: Text('Hakuna mashindano bado'), subtitle: Text('Tumia kitufe hapo juu kuunda mashindano ya group hili.')))
+                else
+                  ...tournaments.map((t) => Card(
+                    child: ListTile(
+                      leading: const CircleAvatar(child: Icon(Icons.emoji_events)),
+                      title: Text(t['title']?.toString() ?? 'Mashindano'),
+                      subtitle: Text('${t['game'] ?? 'Mchezo'} • Hali: ${t['status'] ?? 'Haijatajwa'} • Code: ${t['join_code'] ?? '-'}'),
+                      isThreeLine: true,
+                    ),
+                  )),
+                const SizedBox(height: 18),
+                const Text('MECHI ZINAZOFUATA / MATUKIO', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (matches.isEmpty)
+                  const Card(child: ListTile(leading: Icon(Icons.event_note), title: Text('Hakuna mechi zilizopangwa'), subtitle: Text('Mechi zitaonekana hapa zikishapangwa kwenye mashindano.')))
+                else
+                  ...matches.map((m) => Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.sports_esports),
+                      title: Text('${tournamentName(m['tournament_id'])} • ${m['round_name'] ?? 'Mechi'} #${m['match_number'] ?? ''}'),
+                      subtitle: Text('Muda: ${m['scheduled_at'] ?? 'Bado haujapangwa'}\nHali: ${m['status'] ?? 'Inasubiri'} • Matokeo: ${m['score_a'] ?? '-'} : ${m['score_b'] ?? '-'}'),
+                      isThreeLine: true,
+                      trailing: IconButton(
+                        tooltip: 'Futa mechi/tukio',
+                        icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+                        onPressed: () => deleteMatch(
+                          m['id'].toString(),
+                          '${tournamentName(m['tournament_id'])} • Mechi #${m['match_number'] ?? ''}',
+                        ),
+                      ),
+                    ),
+                  )),
+                const SizedBox(height: 18),
+                const Text('WANACHAMA WA GROUP', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                ...members.map((m) {
+                  final memberId = m['user_id']?.toString() ?? '';
+                  final memberRole = m['role']?.toString() ?? 'player';
+                  final memberLabel = 'Mwanachama • ${memberId.length > 8 ? memberId.substring(0, 8) : memberId}';
+                  return Card(
+                    child: ListTile(
+                      leading: Icon(memberRole == 'owner' ? Icons.verified_user : memberRole == 'admin' ? Icons.admin_panel_settings : Icons.person),
+                      title: Text(memberLabel),
+                      subtitle: Text('Nafasi: $memberRole • Alijiunga: ${m['joined_at'] ?? '-'}'),
+                      trailing: memberRole == 'owner' ? const Chip(label: Text('OWNER')) : IconButton(
+                        tooltip: 'Ondoa mwanachama',
+                        icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFEF4444)),
+                        onPressed: memberId.isEmpty ? null : () => removeDashboardMember(memberId, memberLabel),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class GroupsPage extends StatefulWidget {
+  const GroupsPage({super.key});
+  @override
+  State<GroupsPage> createState() => _GroupsPageState();
+}
+
+class _GroupsPageState extends State<GroupsPage> {
+  final nameController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final codeController = TextEditingController();
+  final accessCodeController = TextEditingController();
+  bool loading = false;
+  bool showAccessCodeStep = false;
+  bool accessCodeVerified = false;
+  String verifiedAccessPlan = '';
+  List<Map<String, dynamic>> groups = [];
+  final Set<String> backingUpGroups = {};
+  final Set<String> unlockedAdminGroups = {};
+  final Set<String> backupActionsInProgress = <String>{};
+  late Future<List<Map<String, dynamic>>> backupHistoryFuture;
+
+  Future<List<Map<String, dynamic>>> _fetchBackupHistory() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return <Map<String, dynamic>>[];
+    final rows = await Supabase.instance.client.from('backup_export_requests')
+      .select('id,created_at,restored_at,restore_count')
+      .eq('requested_by', user.id)
+      .eq('scope', 'group')
+      .eq('status', 'ready')
+      .order('created_at', ascending: false)
+      .limit(10);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _refreshBackupHistory() {
+    if (!mounted) return;
+    setState(() => backupHistoryFuture = _fetchBackupHistory());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    backupHistoryFuture = _fetchBackupHistory();
+    loadGroups();
+  }
+  @override
+  void dispose() {
+    nameController.dispose(); descriptionController.dispose(); codeController.dispose(); accessCodeController.dispose(); super.dispose();
+  }
+  void message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(value)));
+  }
+  Future<void> loadGroups() async {
+    if (!supabaseReady || Supabase.instance.client.auth.currentUser == null) return;
+    setState(() => loading = true);
+    try {
+      final rows = await Supabase.instance.client.from('group_members')
+        .select('group_id,role,groups(name,description,invite_code,owner_id)')
+        .eq('user_id', Supabase.instance.client.auth.currentUser!.id)
+        .order('joined_at', ascending: false);
+      if (mounted) setState(() => groups = List<Map<String, dynamic>>.from(rows));
+    } catch (e) { message('Imeshindikana kupakia groups: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> verifyGroupAccessCode() async {
+    final code = accessCodeController.text.trim().toUpperCase();
+    if (code.isEmpty) { message(tr('Enter your verified access code.')); return; }
+    setState(() => loading = true);
+    try {
+      final result = await Supabase.instance.client.rpc(
+        'validate_platform_access_code',
+        params: {'p_code': code},
+      );
+      final plan = result?.toString().trim() ?? '';
+      if (plan.isEmpty) throw Exception(tr('Access code is invalid, expired, or already used.'));
+      if (mounted) setState(() {
+        accessCodeVerified = true;
+        verifiedAccessPlan = plan.toUpperCase();
+      });
+      message('${tr('Access code verified.')}: ${plan.toUpperCase()}');
+    } catch (e) {
+      if (mounted) setState(() => accessCodeVerified = false);
+      message(tr('Access code is invalid, expired, or already used.'));
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> createGroup() async {
+    final name = nameController.text.trim();
+    if (!accessCodeVerified || accessCodeController.text.trim().isEmpty) {
+      message(tr('Enter your verified access code.'));
+      return;
+    }
+    if (name.length < 3) { message(tr('Group name must be at least 3 characters.')); return; }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.rpc('create_group', params: {
+        'p_name': name,
+        'p_description': descriptionController.text.trim(),
+        'p_access_code': accessCodeController.text.trim().toUpperCase(),
+      });
+      nameController.clear(); descriptionController.clear(); accessCodeController.clear();
+      if (mounted) setState(() {
+        showAccessCodeStep = false;
+        accessCodeVerified = false;
+        verifiedAccessPlan = '';
+      });
+      message(tr('Group created successfully. You are the Admin/Owner.'));
+      await loadGroups();
+    } on PostgrestException catch (e) { message('${tr('Could not create group:')} ${e.message}'); }
+    catch (e) { message('${tr('Unexpected error:')} $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> joinGroup() async {
+    final code = codeController.text.trim().toUpperCase();
+    if (code.isEmpty) { message('Weka Invite Code.'); return; }
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.rpc('join_group', params: {'p_invite_code': code});
+      codeController.clear(); message('Umejiunga na group kikamilifu.');
+      await loadGroups();
+    } on PostgrestException catch (e) { message('Imeshindikana kujiunga: ${e.message}'); }
+    catch (e) { message('Hitilafu: $e'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> removeMember(String groupId, String userId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Ondoa mwanachama?'),
+        content: const Text('Mwanachama huyu ataondolewa kwenye group hili.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ondoa'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('remove_group_member', params: {
+        'p_group_id': groupId, 'p_user_id': userId,
+      });
+      message('Mwanachama ameondolewa.');
+      await loadGroups();
+    } catch (e) { message('Imeshindikana kuondoa mwanachama: $e'); }
+  }
+
+  Future<void> leaveGroup(String groupId, String groupName) async {
+    final confirm = await showPassThroughDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Ondoka kwenye group?'),
+        content: LocalizedSelectableText('Utaondolewa kwenye "$groupName" na hutakuwa tena mwanachama. Unaweza kujiunga tena kwa Invite Code ikiwa group lipo wazi.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF97316)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ondoka'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('leave_group', params: {'p_group_id': groupId});
+      message('Umeondoka kwenye group.');
+      await loadGroups();
+    } catch (e) { message('Imeshindikana kuondoka: $e'); }
+  }
+
+  Future<void> deleteGroup(String groupId, String groupName) async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      message('Ingia kwenye akaunti kwanza.');
+      return;
+    }
+
+    // Require the PIN belonging to this exact group before showing the
+    // irreversible group-deletion confirmation.
+    final pinController = TextEditingController();
+    var checkingPin = false;
+    String? pinError;
+    bool? authorized;
+    String? verifiedPin;
+    try {
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPin) {
+        message('PIN/Password ya Admin haijawekwa kwenye group hili. Owner aiweke kwanza.');
+        return;
+      }
+
+      authorized = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: const Text('ULINZI: PIN YA ADMIN WA GROUP'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Ingiza PIN/Password ya Admin wa "$groupName". PIN ya group nyingine haitaruhusu kufuta group hili.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: pinController,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enabled: !checkingPin,
+                  decoration: InputDecoration(
+                    labelText: 'PIN/Password ya Admin wa group',
+                    errorText: pinError,
+                  ),
+                ),
+                if (checkingPin) const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checkingPin ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                onPressed: checkingPin ? null : () async {
+                  if (pinController.text.isEmpty) {
+                    updateDialog(() { pinError = 'Weka PIN/Password kwanza.'; });
+                    return;
+                  }
+                  updateDialog(() { checkingPin = true; pinError = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': pinController.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      verifiedPin = pinController.text;
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() {
+                        checkingPin = false;
+                        pinError = 'PIN si sahihi au huna ruhusa ya Admin wa group hili.';
+                      });
+                    }
+                  } catch (_) {
+                    if (!dialogContext.mounted) return;
+                    updateDialog(() {
+                      checkingPin = false;
+                      pinError = 'Imeshindikana kuthibitisha PIN. Hakuna kilichofutwa.';
+                    });
+                  }
+                },
+                child: Text(checkingPin ? 'INATHIBITISHA...' : 'THIBITISHA PIN'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      message('Imeshindikana kuthibitisha PIN ya group: $e');
+      return;
+    } finally {
+      pinController.dispose();
+    }
+    if (authorized != true || !mounted) return;
+
+    try {
+      final confirm = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('FUTA GROUP LOTE KABISA?'),
+          content: LocalizedSelectableText(
+            'PIN imethibitishwa. Una uhakika unataka kufuta "$groupName"? Mashindano na taarifa zake zinazohusiana na group hili pia zinaweza kufutwa. HATUA HII HAIWEZI KURUDISHWA.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('GHAIRI'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('NDIYO, FUTA GROUP KABISA'),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true || !mounted) return;
+
+      if (verifiedPin == null || verifiedPin!.isEmpty) {
+        message('PIN haijathibitishwa. Hakuna kilichofutwa.');
+        return;
+      }
+      await client.rpc('delete_group', params: {
+        'p_group_id': groupId,
+        'p_pin': verifiedPin,
+      });
+
+      if (!mounted) return;
+      message('Group "$groupName" limefutwa kikamilifu.');
+      await loadGroups();
+    } on PostgrestException catch (e) {
+      message('Imeshindikana kufuta group: ${e.message}');
+    } catch (e) {
+      message('Imeshindikana kufuta group: $e');
+    }
+  }
+
+  Future<void> createGroupBackup(String groupId, String groupName) async {
+    if (backingUpGroups.contains(groupId)) return;
+    setState(() => backingUpGroups.add(groupId));
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'create-backup',
+        body: {'scope': 'group', 'group_id': groupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true || data['download_url'] == null) {
+        throw Exception(data is Map ? (data['error'] ?? 'Backup imeshindwa.') : 'Majibu ya backup si sahihi.');
+      }
+      // Open the human-readable report instead of showing raw JSON.
+      // The original JSON backup remains stored for the restore process.
+      final viewLink = data['view_url']?.toString();
+      final reportData = data['report_data'];
+      if (reportData is! Map) {
+        throw Exception('Taarifa za jedwali hazijarudishwa na server. Tafadhali jaribu tena.');
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => BackupReportPage(
+          groupName: groupName,
+          reportData: Map<String, dynamic>.from(reportData),
+        ),
+      ));
+    } on FunctionException catch (e) {
+      message('Backup imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Backup imeshindwa: $e');
+    } finally {
+      if (mounted) setState(() => backingUpGroups.remove(groupId));
+    }
+  }
+
+  Future<void> setGroupAdmin(String groupId, String userId, bool makeAdmin) async {
+    try {
+      await Supabase.instance.client.rpc('set_group_admin', params: {
+        'p_group_id': groupId,
+        'p_user_id': userId,
+        'p_make_admin': makeAdmin,
+      });
+      message(makeAdmin ? 'Mwanachama amekuwa Admin wa group hili.' : 'Ruhusa za Admin zimeondolewa.');
+      await loadGroups();
+    } catch (e) {
+      message('Imeshindikana kubadilisha role: $e');
+    }
+  }
+
+  Future<void> transferOwnership(String groupId, String userId, String groupName) async {
+    final confirm = await showPassThroughDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hamisha umiliki wa group?'),
+        content: LocalizedSelectableText('Unahamisha umiliki wa "$groupName" kwa mwanachama huyu. Wewe utakuwa Admin badala ya Owner.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hamisha umiliki')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await Supabase.instance.client.rpc('transfer_group_ownership', params: {
+        'p_group_id': groupId,
+        'p_new_owner_id': userId,
+      });
+      message('Umiliki wa group umehamishwa kikamilifu.');
+      await loadGroups();
+    } catch (e) {
+      message('Imeshindikana kuhamisha umiliki: $e');
+    }
+  }
+
+  Future<void> unlockGroupAdmin(String groupId, String groupName) async {
+    final client = Supabase.instance.client;
+    final controller = TextEditingController();
+    var checking = false;
+    String? errorText;
+    try {
+      // The group dashboard must use the shared Group Admin password,
+      // not the member's separate Supabase account password.
+      final hasPassword = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPassword) {
+        message('Password ya Admin haijawekwa. Owner afungue Usalama wa Admin na kuiweka kwanza.');
+        return;
+      }
+
+      final verified = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: Text('INGIA ADMIN • $groupName'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Ingiza password ya Group iliyowekwa kwenye Usalama wa Admin.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  textCapitalization: TextCapitalization.none,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enabled: !checking,
+                  onChanged: (_) => updateDialog(() {}),
+                  onSubmitted: (_) async {
+                    if (checking || controller.text.isEmpty) return;
+                    updateDialog(() { checking = true; errorText = null; });
+                    try {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': controller.text,
+                      }) as bool;
+                      if (!dialogContext.mounted) return;
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        updateDialog(() {
+                          checking = false;
+                          errorText = 'Password ya Group si sahihi.';
+                        });
+                      }
+                    } catch (e) {
+                      if (!dialogContext.mounted) return;
+                      updateDialog(() {
+                        checking = false;
+                        errorText = 'Imeshindikana kuthibitisha: $e';
+                      });
+                    }
+                  },
+                  decoration: InputDecoration(
+                    labelText: tr('Password ya Group'),
+                    errorText: errorText,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                onPressed: checking || controller.text.isEmpty ? null : () async {
+                  updateDialog(() { checking = true; errorText = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': controller.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() {
+                        checking = false;
+                        errorText = 'Password ya Group si sahihi.';
+                      });
+                    }
+                  } catch (e) {
+                    if (!dialogContext.mounted) return;
+                    updateDialog(() {
+                      checking = false;
+                      errorText = 'Imeshindikana kuthibitisha: $e';
+                    });
+                  }
+                },
+                child: Text(checking ? 'INATHIBITISHA...' : 'FUNGUA ADMIN'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      if (verified == true && mounted) {
+        message('Password ya Group imekubaliwa. Unafungua dashboard...');
+        await Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => GroupAdminDashboardPage(
+            groupId: groupId,
+            groupName: groupName,
+          ),
+        ));
+      }
+    } catch (e) {
+      message('Imeshindikana kuthibitisha password ya Group: $e');
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> manageGroupAdminPin(String groupId, String groupName) async {
+    final client = Supabase.instance.client;
+    final oldPin = TextEditingController();
+    final newPin = TextEditingController();
+    final confirmPin = TextEditingController();
+    var saving = false;
+
+    try {
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: Text('Usalama wa Admin • $groupName'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasPin) ...[
+                    const Text('Tumia keyboard ya kawaida: unaweza kuweka herufi kubwa/ndogo, namba na alama. Angalau vibambo 6.'),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: oldPin,
+                      obscureText: true,
+                      keyboardType: TextInputType.visiblePassword,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(labelText: tr('PIN/Password ya sasa')),
+                    ),
+                    const SizedBox(height: 10),
+                  ] else
+                    const Text('Weka PIN au password ya kwanza ya Admin wa group hili.'),
+                  TextField(
+                    controller: newPin,
+                    obscureText: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(labelText: tr('PIN/Password mpya (herufi, namba au alama 6+)')),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: confirmPin,
+                    obscureText: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(labelText: tr('Rudia PIN/Password mpya')),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Ghairi'),
+              ),
+              FilledButton(
+                onPressed: saving ? null : () async {
+                  if (newPin.text.trim().length < 6 ||
+                      newPin.text != confirmPin.text ||
+                      (hasPin && oldPin.text.isEmpty)) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      const SnackBar(content: Text('PIN mpya lazima iwe na angalau herufi/namba 6 na zote mbili zifanane.')),
+                    );
+                    return;
+                  }
+
+                  updateDialog(() => saving = true);
+                  try {
+                    if (hasPin) {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': oldPin.text,
+                      }) as bool;
+                      if (!valid) {
+                        throw Exception('PIN/Password ya sasa si sahihi.');
+                      }
+                    }
+
+                    await client.rpc('set_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': newPin.text,
+                    });
+
+                    if (!dialogContext.mounted) return;
+                    Navigator.of(dialogContext).pop(true);
+                    message('PIN ya Admin wa "$groupName" imehifadhiwa kikamilifu.');
+                  } catch (e) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() => saving = false);
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        SnackBar(content: CopyableMessage('Imeshindikana kuhifadhi PIN: $e')),
+                      );
+                    }
+                  }
+                },
+                child: Text(saving ? 'INAHIFADHI...' : 'HIFADHI'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      message('Imeshindikana kufungua mipangilio ya PIN: $e');
+    } finally {
+      oldPin.dispose();
+      newPin.dispose();
+      confirmPin.dispose();
+    }
+  }
+
+  Future<void> restoreGroupBackup(String backupId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rejesha backup ya Group?'),
+        content: const Text('Taarifa za backup zitaunganishwa kwenye database. Kama Group lilifutwa, litaundwa tena na wewe utakuwa Owner; roles za zamani za Admin hazitarejeshwa moja kwa moja.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Ghairi')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Rejesha sasa')),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    if (backupActionsInProgress.contains(backupId)) return;
+    setState(() => backupActionsInProgress.add(backupId));
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'restore-backup',
+        body: {'backup_id': backupId},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map ? (data['error'] ?? 'Restore imeshindwa.') : 'Majibu ya restore si sahihi.');
+      }
+      message(data['message']?.toString() ?? 'Backup imerejeshwa.');
+      _refreshBackupHistory();
+      await loadGroups();
+    } on FunctionException catch (e) {
+      message('Restore imeshindwa: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Restore imeshindwa: $e');
+    } finally {
+      if (mounted) setState(() => backupActionsInProgress.remove(backupId));
+    }
+  }
+
+  Future<void> deleteGroupBackup(String backupId) async {
+    if (backupActionsInProgress.contains(backupId)) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      message('Ingia kwenye akaunti kwanza.');
+      return;
+    }
+
+    final pinController = TextEditingController();
+    var checkingPin = false;
+    String? pinError;
+    bool? authorized;
+    String? verifiedPin;
+    String? verifiedGroupId;
+    try {
+      // Resolve the exact group attached to this user's backup. Never trust a
+      // group ID supplied by the UI or allow a backup belonging to another user.
+      final backup = await client.from('backup_export_requests')
+        .select('group_id')
+        .eq('id', backupId)
+        .eq('requested_by', user.id)
+        .eq('scope', 'group')
+        .eq('status', 'ready')
+        .maybeSingle();
+      final groupId = backup?['group_id']?.toString();
+      if (groupId == null || groupId.isEmpty) {
+        message('Backup haijapatikana au si yako. Hakuna kilichofutwa.');
+        return;
+      }
+      verifiedGroupId = groupId;
+
+      final hasPin = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasPin) {
+        message('PIN/Password ya Admin haijawekwa kwenye group hili. Owner aiweke kwanza.');
+        return;
+      }
+
+      authorized = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: const Text('ULINZI: PIN YA ADMIN WA GROUP'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Ingiza PIN/Password ya Admin ya group hili. PIN ya group nyingine haitaruhusu kufuta backup hii.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: pinController,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  textCapitalization: TextCapitalization.none,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enabled: !checkingPin,
+                  decoration: InputDecoration(
+                    labelText: 'PIN/Password ya Admin wa group',
+                    errorText: pinError,
+                  ),
+                ),
+                if (checkingPin) const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checkingPin ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                onPressed: checkingPin ? null : () async {
+                  if (pinController.text.isEmpty) {
+                    updateDialog(() { pinError = 'Weka PIN/Password kwanza.'; });
+                    return;
+                  }
+                  updateDialog(() { checkingPin = true; pinError = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': pinController.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      verifiedPin = pinController.text;
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() {
+                        checkingPin = false;
+                        pinError = 'PIN si sahihi au huna ruhusa ya Admin wa group hili.';
+                      });
+                    }
+                  } catch (_) {
+                    if (!dialogContext.mounted) return;
+                    updateDialog(() {
+                      checkingPin = false;
+                      pinError = 'Imeshindikana kuthibitisha PIN. Hakuna kilichofutwa.';
+                    });
+                  }
+                },
+                child: Text(checkingPin ? 'INATHIBITISHA...' : 'THIBITISHA PIN'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      message('Imeshindikana kuthibitisha PIN ya group: $e');
+      return;
+    } finally {
+      pinController.dispose();
+    }
+    if (authorized != true || !mounted) return;
+    if (verifiedPin == null || verifiedPin!.isEmpty || verifiedGroupId == null) {
+      message('PIN haijathibitishwa. Hakuna kilichofutwa.');
+      return;
+    }
+
+    final finalConfirm = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('FUTA BACKUP KABISA?'),
+        content: const Text('PIN ya Admin wa group imethibitishwa. Backup hii na faili lake zitafutwa kabisa. Group lenyewe na data zake hazitafutwa. HATUA HII HAIWEZI KURUDISHWA.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('GHAIRI')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('NDIYO, FUTA KABISA'),
+          ),
+        ],
+      ),
+    );
+    if (finalConfirm != true || !mounted) return;
+
+    setState(() => backupActionsInProgress.add(backupId));
+    try {
+      final response = await client.functions.invoke(
+        'delete-backup',
+        body: {'backup_id': backupId, 'p_pin': verifiedPin},
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map ? (data['error'] ?? 'Kufuta backup kumeshindikana.') : 'Majibu ya server si sahihi.');
+      }
+      message(data['message']?.toString() ?? 'Backup imefutwa kabisa.');
+      _refreshBackupHistory();
+    } on FunctionException catch (e) {
+      message('Imeshindikana kufuta backup: ${e.details ?? e.reasonPhrase ?? e.toString()}');
+    } catch (e) {
+      message('Imeshindikana kufuta backup: $e');
+    } finally {
+      if (mounted) setState(() => backupActionsInProgress.remove(backupId));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = supabaseReady && Supabase.instance.client.auth.currentUser != null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('GROUPS ZANGU')),
+      body: !signedIn
+        ? const Padding(padding: EdgeInsets.all(18),
+            child: EmptyState(message: 'Ingia kwenye akaunti kwanza ili kuunda au kujiunga na group.'))
+        : ListView(padding: const EdgeInsets.all(16), children: [
+          const Text('CREATE GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          if (!showAccessCodeStep)
+            FilledButton.icon(
+              onPressed: loading ? null : () => setState(() => showAccessCodeStep = true),
+              icon: const Icon(Icons.add_circle_outline),
+              label: Text(tr('CREATE MY GROUP')),
+            )
+          else ...[
+            Text(tr('PAYMENT BEFORE REGISTRATION'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(tr('Enter the one-time code the administrator gave you after verifying payment.')),
+            const SizedBox(height: 10),
+            TextField(
+              controller: accessCodeController,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                labelText: tr('Verified access code'),
+                hintText: 'KICK-XXXXXXXX-XXXXXXXX-XXXXXXXX',
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) {
+                if (accessCodeVerified) setState(() => accessCodeVerified = false);
+              },
+            ),
+            const SizedBox(height: 10),
+            if (!accessCodeVerified)
+              FilledButton.icon(
+                onPressed: loading ? null : verifyGroupAccessCode,
+                icon: const Icon(Icons.verified_user_outlined),
+                label: Text(loading ? tr('Checking...') : tr('Verify code')),
+              ),
+            if (accessCodeVerified) ...[
+              Text('${tr('Access code verified.')}: $verifiedAccessPlan',
+                style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.green)),
+              const SizedBox(height: 10),
+              TextField(controller: nameController,
+                decoration: InputDecoration(labelText: tr('Jina la group'))),
+              const SizedBox(height: 10),
+              TextField(controller: descriptionController, maxLines: 2,
+                decoration: InputDecoration(labelText: tr('Maelezo (si lazima)'))),
+              const SizedBox(height: 10),
+              FilledButton.icon(onPressed: loading ? null : createGroup,
+                icon: const Icon(Icons.add_circle_outline),
+                label: Text(tr('Create Group — kuwa Admin'))),
+            ],
+            TextButton(
+              onPressed: loading ? null : () => setState(() {
+                showAccessCodeStep = false;
+                accessCodeVerified = false;
+                accessCodeController.clear();
+              }),
+              child: Text(tr('Cancel')),
+            ),
+          ],
+          const Divider(height: 30),
+          const Text('JOIN GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+          const SizedBox(height: 10),
+          TextField(controller: codeController, textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(labelText: tr('Group Invite Code'), hintText: tr('GRP-XXXXXXXX'))),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(onPressed: loading ? null : joinGroup,
+            icon: const Icon(Icons.login), label: const Text('Join Group')),
+          const Divider(height: 30),
+          const SectionTitle(title: 'BACKUP ZILIZOHIFADHIWA'),
+          const SizedBox(height: 8),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: backupHistoryFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Text('Backup history haijapatikana: ${snapshot.error}');
+              }
+              final backups = snapshot.data ?? [];
+              if (backups.isEmpty) {
+                return const Text('Hakuna backup za Group zilizohifadhiwa bado.',
+                  style: TextStyle(color: Colors.white60));
+              }
+              return Column(children: backups.map((backup) => Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.backup, color: Color(0xFF86EFAC)),
+                        title: Text('Backup • ${backup['created_at']?.toString().substring(0, 10) ?? ''}'),
+                        subtitle: Text('Marejesho: ${backup['restore_count'] ?? 0}'),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: backupActionsInProgress.contains(backup['id'].toString())
+                                  ? null
+                                  : () => restoreGroupBackup(backup['id'].toString()),
+                              icon: backupActionsInProgress.contains(backup['id'].toString())
+                                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                  : const Icon(Icons.restore),
+                              label: const Text('REJESHA'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFEF4444)),
+                              onPressed: backupActionsInProgress.contains(backup['id'].toString())
+                                  ? null
+                                  : () => deleteGroupBackup(backup['id'].toString()),
+                              icon: const Icon(Icons.delete_forever),
+                              label: const Text('FUTA KABISA'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              )).toList());
+            },
+          ),
+          const Divider(height: 28),
+          const SectionTitle(title: 'GROUPS ULIZOJIUNGA'),
+          const SizedBox(height: 10),
+          if (loading) const Center(child: CircularProgressIndicator()),
+          if (!loading && groups.isEmpty) const EmptyState(message: 'Bado hujaunda au kujiunga na group.'),
+          ...groups.map((entry) {
+            final group = entry['groups'] as Map<String, dynamic>? ?? {};
+            final groupId = entry['group_id'].toString();
+            final role = entry['role']?.toString() ?? 'player';
+            final isAdmin = role == 'owner' || role == 'admin';
+            final isOwner = role == 'owner';
+            return Card(
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFF16A34A).withValues(alpha: .18),
+                  child: Icon(isAdmin ? Icons.admin_panel_settings : Icons.groups,
+                    color: const Color(0xFF86EFAC))),
+                title: Text(group['name']?.toString() ?? 'Group'),
+                subtitle: Text(isAdmin ? 'OWNER / ADMIN' : role.toUpperCase()),
+                children: [
+                  if (isAdmin)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: LocalizedSelectableText('Invite Code: ${group['invite_code'] ?? ''}'),
+                    ),
+                  if (isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => manageGroupAdminPin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_outline),
+                          label: const Text('WEKA / BADILI PIN YA ADMIN (OWNER)'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && !unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => unlockGroupAdmin(
+                            groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.lock_open),
+                          label: const Text('INGIA ADMIN • WEKA PIN'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() => unlockedAdminGroups.remove(groupId)),
+                        icon: const Icon(Icons.lock),
+                        label: const Text('FUNGA ADMIN'),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: backingUpGroups.contains(groupId)
+                              ? null
+                              : () => createGroupBackup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: backingUpGroups.contains(groupId)
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.cloud_download_outlined),
+                          label: Text(backingUpGroups.contains(groupId) ? 'INATENGENEZA BACKUP...' : 'ANGALIA TAARIFA ZA BACKUP'),
+                        ),
+                      ),
+                    ),
+                  if (isAdmin && unlockedAdminGroups.contains(groupId))
+                    FutureBuilder<List<Map<String, dynamic>>>(
+                      future: Supabase.instance.client.from('group_members')
+                        .select('user_id,role')
+                        .eq('group_id', groupId)
+                        .order('joined_at'),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        if (snapshot.hasError) {
+                          return Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text('Imeshindikana kupakia wanachama: ${snapshot.error}'),
+                          );
+                        }
+                        final members = snapshot.data ?? [];
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Card(
+                              margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                              child: ListTile(
+                                leading: const CircleAvatar(
+                                  child: Icon(Icons.groups_2, color: Color(0xFF86EFAC)),
+                                ),
+                                title: const Text('Wachezaji waliojisajili kwenye group'),
+                                subtitle: Text('${members.length} wanachama'),
+                                trailing: Text('${members.length}',
+                                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                              ),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text('ORODHA YA WANACHAMA',
+                                style: TextStyle(fontWeight: FontWeight.w900)),
+                            ),
+                            ...members.map((member) {
+                            final memberId = member['user_id'].toString();
+                            final memberRole = member['role'].toString();
+                            final canRemove = memberId != Supabase.instance.client.auth.currentUser?.id &&
+                              memberRole != 'owner' &&
+                              (isOwner || memberRole == 'player');
+                            return ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.person_outline),
+                              title: Text('Mchezaji ${memberId.substring(0, 8)}…'),
+                              subtitle: Text(memberRole.toUpperCase()),
+                              trailing: isOwner && memberId != Supabase.instance.client.auth.currentUser?.id
+                                ? PopupMenuButton<String>(
+                                    tooltip: 'Simamia mwanachama',
+                                    onSelected: (action) {
+                                      if (action == 'promote') setGroupAdmin(groupId, memberId, true);
+                                      if (action == 'demote') setGroupAdmin(groupId, memberId, false);
+                                      if (action == 'transfer') transferOwnership(
+                                        groupId, memberId, group['name']?.toString() ?? 'Group');
+                                      if (action == 'remove') removeMember(groupId, memberId);
+                                    },
+                                    itemBuilder: (_) => [
+                                      if (memberRole == 'player')
+                                        const PopupMenuItem(value: 'promote', child: Text('Mteue Admin')),
+                                      if (memberRole == 'admin')
+                                        const PopupMenuItem(value: 'demote', child: Text('Mshushe kuwa Player')),
+                                      const PopupMenuItem(value: 'transfer', child: Text('Hamisha umiliki hapa')),
+                                      if (memberRole != 'owner')
+                                        const PopupMenuItem(value: 'remove', child: Text('Ondoa kwenye group')),
+                                    ],
+                                  )
+                                : canRemove ? IconButton(
+                                    tooltip: 'Ondoa mwanachama',
+                                    icon: const Icon(Icons.person_remove_alt_1, color: Color(0xFFF97316)),
+                                    onPressed: () => removeMember(groupId, memberId),
+                                  ) : null,
+                            );
+                          }),
+                          ],
+                        );
+                      },
+                    ),
+                  if (!isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => leaveGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.logout, color: Color(0xFFF97316)),
+                          label: const Text('LEAVE GROUP', style: TextStyle(color: Color(0xFFF97316))),
+                        ),
+                      ),
+                    ),
+                  if (isOwner)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => deleteGroup(groupId, group['name']?.toString() ?? 'Group'),
+                          icon: const Icon(Icons.delete_forever, color: Color(0xFFEF4444)),
+                          label: const Text('FUTA GROUP ZIMA', style: TextStyle(color: Color(0xFFEF4444))),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ]),
+    );
+  }
+}
+const Map<String, Map<String, String>> _accountSecurityTranslations = {
+  'en': {
+    'ACCOUNT BAN & SECURITY':'ACCOUNT BAN & SECURITY',
+    'ACCOUNT BANNED':'ACCOUNT BANNED','Your account has been banned.':'Your account has been banned.','Ban reason:':'Ban reason:','Ban until':'Ban until','Contact management to appeal.':'Contact management to appeal.','View Generated Code':'View Generated Code','Sign out':'Sign out','Manage account restrictions':'Manage account restrictions',
+    'BAN HISTORY & SECURITY LOGS':'BAN HISTORY & SECURITY LOGS','Changed by':'Changed by',
+    'ABUSE REPORT REVIEW QUEUE':'ABUSE REPORT REVIEW QUEUE','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Accounts reported by at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.','No accounts currently meet the review threshold.':'No accounts currently meet the review threshold.','Different reporters':'Different reporters','Total reports':'Total reports','Tournaments':'Tournaments','HIGH':'HIGH','REVIEW':'REVIEW',
+    'Ban account':'Ban account','Unban account':'Unban account','Ban reason':'Ban reason',
+    'Enter a clear reason for this restriction.':'Enter a clear reason for this restriction.',
+    'Permanent ban':'Permanent ban','Ban for 1 day':'Ban for 1 day','Ban for 7 days':'Ban for 7 days',
+    'Ban for 30 days':'Ban for 30 days','Confirm ban':'Confirm ban','Account banned':'Account banned',
+    'Account unbanned':'Account unbanned','No accounts found':'No accounts found',
+    'Banned':'Banned','Active':'Active','Account restricted':'Account restricted',
+    'Your account is restricted. Reason:':'Your account is restricted. Reason:',
+    'Contact support to appeal this decision.':'Contact support to appeal this decision.',
+    'Only the system administrator can manage account bans.':'Only the system administrator can manage account bans.',
+  },
+  'sw': {
+    'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA',
+    'ACCOUNT BANNED':'AKAUNTI IMEFUNGIWA','Your account has been banned.':'Akaunti yako imefungiwa.','Ban reason:':'Sababu ya Ban:','Ban until':'Ban inaisha','Contact management to appeal.':'Wasiliana na usimamizi kuomba mapitio.','View Generated Code':'Angalia Code Iliyotengenezwa','Sign out':'Toka','Manage account restrictions':'Simamia vizuizi vya akaunti',
+    'BAN HISTORY & SECURITY LOGS':'HISTORIA YA BAN NA REKODI ZA USALAMA','Changed by':'Aliyebadilisha',
+    'ABUSE REPORT REVIEW QUEUE':'ORODHA YA UKAGUZI WA RIPOTI ZA MATUMIZI MABAYA','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Akaunti zilizoripotiwa na watu wasiopungua 3 tofauti ndani ya siku 30 hupelekwa kwa Admin Mkuu kukagua. Ripoti hazifungi akaunti moja kwa moja.','No accounts currently meet the review threshold.':'Hakuna akaunti iliyofikia kiwango cha ukaguzi kwa sasa.','Different reporters':'Watu tofauti walioripoti','Total reports':'Jumla ya ripoti','Tournaments':'Mashindano','HIGH':'HATARI KUBWA','REVIEW':'KAGUA',
+    'Ban account':'Fungia akaunti','Unban account':'Ruhusu akaunti','Ban reason':'Sababu ya kufungia',
+    'Enter a clear reason for this restriction.':'Andika sababu iliyo wazi ya kizuizi hiki.',
+    'Permanent ban':'Kufungia moja kwa moja','Ban for 1 day':'Fungia siku 1','Ban for 7 days':'Fungia siku 7',
+    'Ban for 30 days':'Fungia siku 30','Confirm ban':'Thibitisha kufungia','Account banned':'Akaunti imefungiwa',
+    'Account unbanned':'Akaunti imeruhusiwa','No accounts found':'Hakuna akaunti zilizopatikana',
+    'Banned':'Imefungiwa','Active':'Hai','Account restricted':'Akaunti imewekewa kizuizi',
+    'Your account is restricted. Reason:':'Akaunti yako imewekewa kizuizi. Sababu:',
+    'Contact support to appeal this decision.':'Wasiliana na msaada kuwasilisha rufaa.',
+    'Only the system administrator can manage account bans.':'Msimamizi mkuu pekee ndiye anayeruhusiwa kusimamia vifungio vya akaunti.',
+  },
+  'fr': {
+    'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ',
+    'ACCOUNT BANNED':'COMPTE BLOQUÉ','Your account has been banned.':'Votre compte a été bloqué.','Ban reason:':'Motif du blocage :','Ban until':'Blocage jusqu’au','Contact management to appeal.':'Contactez la direction pour faire appel.','View Generated Code':'Voir le code généré','Sign out':'Se déconnecter','Manage account restrictions':'Gérer les restrictions de compte',
+    'BAN HISTORY & SECURITY LOGS':'HISTORIQUE DES BLOCAGES ET JOURNAL DE SÉCURITÉ','Changed by':'Modifié par',
+    'ABUSE REPORT REVIEW QUEUE':'FILE DE VÉRIFICATION DES SIGNALEMENTS','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Les comptes signalés par au moins 3 personnes différentes en 30 jours sont soumis à Admin Mkuu. Les signalements ne bloquent pas automatiquement un compte.','No accounts currently meet the review threshold.':'Aucun compte ne remplit actuellement le seuil de vérification.','Different reporters':'Signaleurs différents','Total reports':'Total des signalements','Tournaments':'Tournois','HIGH':'ÉLEVÉ','REVIEW':'À VÉRIFIER',
+    'Ban account':'Bloquer le compte','Unban account':'Débloquer le compte','Ban reason':'Motif du blocage',
+    'Enter a clear reason for this restriction.':'Saisissez un motif clair pour cette restriction.',
+    'Permanent ban':'Blocage permanent','Ban for 1 day':'Bloquer 1 jour','Ban for 7 days':'Bloquer 7 jours',
+    'Ban for 30 days':'Bloquer 30 jours','Confirm ban':'Confirmer le blocage','Account banned':'Compte bloqué',
+    'Account unbanned':'Compte débloqué','No accounts found':'Aucun compte trouvé',
+    'Banned':'Bloqué','Active':'Actif','Account restricted':'Compte restreint',
+    'Your account is restricted. Reason:':'Votre compte est restreint. Motif :',
+    'Contact support to appeal this decision.':'Contactez le support pour faire appel.',
+    'Only the system administrator can manage account bans.':'Seul l’administrateur système peut gérer les blocages.',
+  },
+  'ar': {
+    'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان',
+    'ACCOUNT BANNED':'الحساب محظور','Your account has been banned.':'تم حظر حسابك.','Ban reason:':'سبب الحظر:','Ban until':'ينتهي الحظر في','Contact management to appeal.':'تواصل مع الإدارة لتقديم استئناف.','View Generated Code':'عرض الرمز الذي تم إنشاؤه','Sign out':'تسجيل الخروج','Manage account restrictions':'إدارة قيود الحساب',
+    'BAN HISTORY & SECURITY LOGS':'سجل الحظر وسجلات الأمان','Changed by':'تم التغيير بواسطة',
+    'ABUSE REPORT REVIEW QUEUE':'قائمة مراجعة بلاغات إساءة الاستخدام','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'تُحال الحسابات التي أبلغ عنها 3 أشخاص مختلفين على الأقل خلال 30 يومًا إلى المسؤول الرئيسي للمراجعة. لا تؤدي البلاغات إلى الحظر تلقائيًا.','No accounts currently meet the review threshold.':'لا توجد حسابات بلغت حد المراجعة حاليًا.','Different reporters':'المبلّغون المختلفون','Total reports':'إجمالي البلاغات','Tournaments':'البطولات','HIGH':'مرتفع','REVIEW':'مراجعة',
+    'Ban account':'حظر الحساب','Unban account':'إلغاء حظر الحساب','Ban reason':'سبب الحظر',
+    'Enter a clear reason for this restriction.':'أدخل سببًا واضحًا لهذا التقييد.',
+    'Permanent ban':'حظر دائم','Ban for 1 day':'حظر لمدة يوم','Ban for 7 days':'حظر لمدة 7 أيام',
+    'Ban for 30 days':'حظر لمدة 30 يومًا','Confirm ban':'تأكيد الحظر','Account banned':'تم حظر الحساب',
+    'Account unbanned':'تم إلغاء حظر الحساب','No accounts found':'لم يتم العثور على حسابات',
+    'Banned':'محظور','Active':'نشط','Account restricted':'الحساب مقيّد',
+    'Your account is restricted. Reason:':'حسابك مقيّد. السبب:',
+    'Contact support to appeal this decision.':'تواصل مع الدعم لتقديم استئناف.',
+    'Only the system administrator can manage account bans.':'يمكن لمسؤول النظام فقط إدارة حظر الحسابات.',
+  },
+};
+
+class AccountSecurityAdminPanel extends StatefulWidget {
+  const AccountSecurityAdminPanel({super.key});
+  @override
+  State<AccountSecurityAdminPanel> createState() => _AccountSecurityAdminPanelState();
+}
+
+class _AccountSecurityAdminPanelState extends State<AccountSecurityAdminPanel> {
+  bool loading = true;
+  String? error;
+  List<Map<String, dynamic>> accounts = [];
+  List<Map<String, dynamic>> audit = [];
+  List<Map<String, dynamic>> abuseQueue = [];
+
+  @override
+  void initState() { super.initState(); load(); }
+
+  Future<void> load() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final client = Supabase.instance.client;
+      final rows = await client.from('profiles').select('id,display_name,role').order('created_at', ascending: false).limit(300);
+      final security = await client.from('account_security').select('user_id,is_banned,ban_reason,ban_until');
+      final auditRows = await client.from('account_security_audit')
+          .select('user_id,action,reason,ban_until,changed_by,changed_at')
+          .order('changed_at', ascending: false).limit(50);
+      audit = List<Map<String, dynamic>>.from(auditRows);
+      final queueRows = await client.rpc('get_abuse_review_queue');
+      abuseQueue = List<Map<String, dynamic>>.from(queueRows);
+      final byId = <String, Map<String, dynamic>>{};
+      for (final item in security) { byId[item['user_id'].toString()] = Map<String, dynamic>.from(item); }
+      accounts = List<Map<String, dynamic>>.from(rows).map((row) {
+        final item = Map<String, dynamic>.from(row);
+        item['security'] = byId[item['id'].toString()];
+        return item;
+      }).toList();
+    } catch (e) { error = e.toString(); }
+    if (mounted) setState(() => loading = false);
+  }
+
+  Future<void> changeBan(Map<String, dynamic> account, bool ban) async {
+    final userId = account['id'].toString();
+    final reasonController = TextEditingController();
+    int days = 0;
+    if (ban) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
+          title: Text(tr('Ban account')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: reasonController, maxLines: 3,
+              decoration: InputDecoration(labelText: tr('Ban reason'), hintText: tr('Enter a clear reason for this restriction.'))),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              value: 0,
+              decoration: InputDecoration(labelText: tr('Ban duration')),
+              items: [0,1,7,30].map((d) => DropdownMenuItem(value:d, child: Text(tr(d==0?'Permanent ban':d==1?'Ban for 1 day':d==7?'Ban for 7 days':'Ban for 30 days')))).toList(),
+              onChanged: (v) => refresh(() => days = v ?? 0),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx,false), child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx,true), child: Text(tr('Confirm ban'))),
+          ],
+        )),
+      );
+      if (confirmed != true) { reasonController.dispose(); return; }
+      if (reasonController.text.trim().length < 5) {
+        reasonController.dispose();
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Enter a clear reason for this restriction.'))));
+        return;
+      }
+    }
+    try {
+      final current = Supabase.instance.client.auth.currentUser;
+      if (current == null || current.id == userId) {
+        throw Exception('You cannot ban your own signed-in account.');
+      }
+      await Supabase.instance.client.rpc(
+        'admin_set_account_ban',
+        params: {
+          'p_user_id': userId,
+          'p_ban': ban,
+          'p_reason': ban ? reasonController.text.trim() : null,
+          'p_days': ban ? days : 0,
+        },
+      );
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(ban ? 'Account banned' : 'Account unbanned'))));
+      await load();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally { reasonController.dispose(); }
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.security, color: Color(0xFF4ADE80)),
+          const SizedBox(width: 8),
+          Expanded(child: Text(tr('ACCOUNT BAN & SECURITY'), style: const TextStyle(fontWeight: FontWeight.w900))),
+          IconButton(onPressed: loading ? null : load, icon: const Icon(Icons.refresh)),
+        ]),
+        Text(tr('Manage account restrictions'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        if (loading) const Padding(padding: EdgeInsets.all(14), child: Center(child: CircularProgressIndicator()))
+        else if (error != null) Text(error!)
+        else if (accounts.isEmpty) Text(tr('No accounts found'))
+        else ...accounts.map((account) {
+          final status = account['security'] as Map<String,dynamic>?;
+          final banned = status?['is_banned'] == true &&
+            (status?['ban_until'] == null || DateTime.tryParse(status!['ban_until'].toString())?.isAfter(DateTime.now().toUtc()) == true);
+          final name = (account['display_name'] ?? account['id']).toString();
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(banned ? Icons.lock : Icons.person, color: banned ? Colors.redAccent : Colors.greenAccent),
+            title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${account['role']} • ${tr(banned ? 'Banned' : 'Active')}${banned && status?['ban_reason'] != null ? ' • ${status?['ban_reason']}' : ''}', maxLines: 2, overflow: TextOverflow.ellipsis),
+            trailing: TextButton(
+              onPressed: () => changeBan(account, !banned),
+              child: Text(tr(banned ? 'Unban account' : 'Ban account'),
+                style: TextStyle(color: banned ? Colors.greenAccent : Colors.redAccent)),
+            ),
+          );
+        }),
+        const Divider(height: 24),
+        Text(tr('ABUSE REPORT REVIEW QUEUE'),
+          style: const TextStyle(fontWeight: FontWeight.w900)),
+        Text(tr('Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.'),
+          style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        if (abuseQueue.isEmpty)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(tr('No accounts currently meet the review threshold.')))
+        else
+          ...abuseQueue.map((entry) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              entry['risk_level'] == 'high' ? Icons.warning_amber_rounded : Icons.flag_outlined,
+              color: entry['risk_level'] == 'high' ? Colors.redAccent : Colors.orangeAccent,
+            ),
+            title: Text('${entry['reported_user_id']}',
+              maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${tr('Different reporters')}: ${entry['unique_reporters']} • ${tr('Total reports')}: ${entry['total_reports']}\n${tr('Tournaments')}: ${entry['tournament_count']} • ${(entry['categories'] as List?)?.join(', ') ?? ''}',
+              maxLines: 3, overflow: TextOverflow.ellipsis),
+            trailing: Text(tr(entry['risk_level'] == 'high' ? 'HIGH' : 'REVIEW'),
+              style: TextStyle(fontWeight: FontWeight.w900,
+                color: entry['risk_level'] == 'high' ? Colors.redAccent : Colors.orangeAccent)),
+          )),
+        if (audit.isNotEmpty) ...[
+          const Divider(height: 24),
+          Text(tr('BAN HISTORY & SECURITY LOGS'),
+            style: const TextStyle(fontWeight: FontWeight.w900)),
+          ...audit.map((entry) => ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              entry['action'] == 'banned' ? Icons.gpp_bad_outlined : Icons.verified_user_outlined,
+              color: entry['action'] == 'banned' ? Colors.redAccent : Colors.greenAccent,
+            ),
+            title: Text('${entry['action']} • ${entry['user_id']}',
+              maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${entry['reason'] ?? ''}\n${tr('Changed by')}: ${entry['changed_by'] ?? ''} • ${entry['changed_at'] ?? ''}',
+              maxLines: 3, overflow: TextOverflow.ellipsis),
+          )),
+        ],
+      ],
+    )),
+  );
+}
+
+
+class PlatformSubscriptionPanel extends StatefulWidget {
+  const PlatformSubscriptionPanel({super.key});
+  @override
+  State<PlatformSubscriptionPanel> createState() => _PlatformSubscriptionPanelState();
+}
+
+class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
+  final referenceController = TextEditingController();
+  String selectedPlan = 'starter';
+  bool generatingAccessCode = false;
+  String? generatedAccessCode;
+  String? generatedCodePaymentId;
+  bool loading = true;
+  bool sending = false;
+  bool isSystemAdmin = false;
+  Map<String, dynamic>? subscription;
+  List<Map<String, dynamic>> payments = const [];
+  List<Map<String, dynamic>> paymentMethods = const [];
+  List<Map<String, dynamic>> monitoredSubscriptions = const [];
+  Timer? _subscriptionMonitorTimer;
+  Map<String, dynamic> paymentSettings = {
+    'paybill_number': '326391897',
+    'mobile_number': '0725110652',
+    'account_name': 'MESHACK ASERI MBISE',
+  };
+
+  static const String adminMkuuId = 'f6f7be77-40e0-4d56-a4cd-074516a26d53';
+  Map<String, int> prices = {
+    'starter': 10000, 'pro': 25000, 'business': 50000,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    loadSubscription();
+  }
+
+  @override
+  void dispose() {
+    _subscriptionMonitorTimer?.cancel();
+    referenceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadSubscription() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null || !supabaseReady) {
+      if (mounted) setState(() => loading = false);
+      return;
+    }
+    try {
+      final groupRows = await client.from('group_members')
+          .select('group_id').eq('user_id', user.id)
+          .inFilter('role', ['owner', 'admin']);
+      final tournamentRows = await client.from('tournaments')
+          .select('id').eq('created_by', user.id).limit(1);
+      final organizer = groupRows.isNotEmpty || tournamentRows.isNotEmpty;
+      final adminMkuu = user.id == adminMkuuId;
+      Map<String, int> loadedPrices = Map<String, int>.from(prices);
+      final ownSubscription = await client.from('platform_subscriptions')
+          .select('plan_code,status,starts_at,expires_at')
+          .eq('organizer_id', user.id).maybeSingle();
+      try {
+        final settings = await client.from('platform_payment_settings')
+            .select('paybill_number,mobile_number,account_name,starter_price_tzs,pro_price_tzs,business_price_tzs')
+            .eq('id', true).single();
+        paymentSettings = Map<String, dynamic>.from(settings);
+        loadedPrices = {
+          'starter': (settings['starter_price_tzs'] as num?)?.toInt() ?? 10000,
+          'pro': (settings['pro_price_tzs'] as num?)?.toInt() ?? 25000,
+          'business': (settings['business_price_tzs'] as num?)?.toInt() ?? 50000,
+        };
+      } catch (settingsError) {
+        debugPrint('Platform payment settings load failed: $settingsError');
+      }
+      List<Map<String, dynamic>> methodRows = [];
+      try {
+        final methods = await client.from('platform_payment_methods')
+            .select('id,category,provider_name,account_holder,account_number,phone_number,is_active,sort_order')
+            .eq('is_active', true).order('category').order('sort_order').order('provider_name');
+        methodRows = List<Map<String, dynamic>>.from(methods);
+      } catch (methodsError) {
+        debugPrint('Platform payment methods load failed: $methodsError');
+      }
+      List<Map<String, dynamic>> adminSubscriptionRows = [];
+      if (adminMkuu) {
+        final monitoredRows = await client.from('platform_subscriptions')
+            .select('id,organizer_id,plan_code,status,starts_at,expires_at')
+            .order('expires_at');
+        adminSubscriptionRows = List<Map<String, dynamic>>.from(monitoredRows);
+      }
+      List<Map<String, dynamic>> paymentRows = [];
+      if (adminMkuu) {
+        final rows = await client.from('platform_subscription_payments')
+            .select('id,organizer_id,plan_code,amount_tzs,payer_reference,status,submitted_at')
+            .eq('status', 'pending').order('submitted_at');
+        paymentRows = List<Map<String, dynamic>>.from(rows);
+      } else {
+        final rows = await client.from('platform_subscription_payments')
+            .select('id,plan_code,amount_tzs,payer_reference,status,submitted_at,period_ends_at,access_code_generated_at')
+            .eq('organizer_id', user.id).order('submitted_at', ascending: false).limit(10);
+        paymentRows = List<Map<String, dynamic>>.from(rows);
+      }
+      if (!mounted) return;
+      setState(() {
+        isSystemAdmin = adminMkuu;
+        subscription = ownSubscription;
+        payments = paymentRows;
+        paymentMethods = methodRows;
+        monitoredSubscriptions = adminSubscriptionRows;
+        prices = loadedPrices;
+        loading = false;
+      });
+      if (adminMkuu && _subscriptionMonitorTimer == null) {
+        _subscriptionMonitorTimer = Timer.periodic(
+          const Duration(minutes: 15),
+          (_) => refreshAdminSubscriptionMonitor(),
+        );
+      }
+    } catch (error) {
+      if (mounted) setState(() => loading = false);
+      debugPrint('Subscription load failed: $error');
+    }
+  }
+
+  Future<void> refreshAdminSubscriptionMonitor() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null || user.id != adminMkuuId || !mounted) return;
+    try {
+      final rows = await Supabase.instance.client.from('platform_subscriptions')
+          .select('id,organizer_id,plan_code,status,starts_at,expires_at')
+          .order('expires_at');
+      if (!mounted || Supabase.instance.client.auth.currentUser?.id != adminMkuuId) return;
+      setState(() {
+        monitoredSubscriptions = List<Map<String, dynamic>>.from(rows);
+      });
+    } catch (error) {
+      debugPrint('Admin subscription monitor refresh failed: $error');
+    }
+  }
+
+  Future<void> submitPayment() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    final reference = referenceController.text.trim();
+    if (user == null || reference.length < 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Enter a valid payment transaction reference.'))),
+      );
+      return;
+    }
+    setState(() => sending = true);
+    try {
+      await Supabase.instance.client.from('platform_subscription_payments').insert({
+        'organizer_id': user.id,
+        'plan_code': selectedPlan,
+        'amount_tzs': prices[selectedPlan] ?? 0,
+        'payment_method': 'mobile_money',
+        'payer_reference': reference,
+      });
+      referenceController.clear();
+      await loadSubscription();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Payment submitted for admin verification.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Could not submit payment')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  Future<void> generateMyCode(String paymentId) async {
+    setState(() {
+      generatingAccessCode = true;
+      generatedAccessCode = null;
+      generatedCodePaymentId = null;
+    });
+    try {
+      final value = await Supabase.instance.client.rpc(
+        'generate_my_platform_access_code',
+        params: {'p_payment_id': paymentId},
+      );
+      final code = value?.toString().trim() ?? '';
+      if (code.isEmpty) throw Exception('Server did not return an access code.');
+      if (mounted) setState(() {
+        generatedAccessCode = code;
+        generatedCodePaymentId = paymentId;
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Could not generate access code')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => generatingAccessCode = false);
+    }
+  }
+
+  Future<void> reviewPayment(String paymentId, bool approve) async {
+    try {
+      await Supabase.instance.client.rpc(
+        'approve_platform_subscription_payment',
+        params: {
+          'p_payment_id': paymentId,
+          'p_approve': approve,
+          'p_admin_note': approve ? 'Approved by Admin Mkuu' : 'Rejected by Admin Mkuu',
+        },
+      );
+      await loadSubscription();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Review failed')}: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> editPlatformPaymentMethod({Map<String, dynamic>? existing}) async {
+    if (!isSystemAdmin) return;
+    final name = TextEditingController(text: existing?['provider_name']?.toString() ?? '');
+    final holder = TextEditingController(text: existing?['account_holder']?.toString() ?? '');
+    final number = TextEditingController(text: existing?['account_number']?.toString() ?? '');
+    final phone = TextEditingController(text: existing?['phone_number']?.toString() ?? '');
+    String category = existing?['category']?.toString() ?? 'mobile_money';
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+          title: Text(tr(existing == null ? 'Add payment method' : 'Edit payment method')),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: category,
+              decoration: InputDecoration(labelText: tr('Payment category')),
+              items: [
+                DropdownMenuItem(value: 'mobile_money', child: Text(tr('Mobile money networks'))),
+                DropdownMenuItem(value: 'bank', child: Text(tr('Banks'))),
+              ],
+              onChanged: (v) { if (v != null) setDialogState(() => category = v); },
+            ),
+            const SizedBox(height: 10),
+            TextField(controller: name, decoration: InputDecoration(
+              labelText: tr(category == 'bank' ? 'Bank name' : 'Network name'))),
+            const SizedBox(height: 10),
+            TextField(controller: holder, decoration: InputDecoration(labelText: tr('Account holder name'))),
+            const SizedBox(height: 10),
+            TextField(controller: number, keyboardType: TextInputType.text,
+              decoration: InputDecoration(labelText: tr(category == 'bank' ? 'Bank account number' : 'Payment number'))),
+            if (category == 'mobile_money') ...[
+              const SizedBox(height: 10),
+              TextField(controller: phone, keyboardType: TextInputType.phone,
+                decoration: InputDecoration(labelText: tr('Phone number (optional)'))),
+            ],
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(tr('Save changes'))),
+          ],
+        )),
+      );
+      if (saved != true) return;
+      if (name.text.trim().length < 2 || holder.text.trim().length < 2 || number.text.trim().length < 3) {
+        throw Exception(tr('Complete all required payment details.'));
+      }
+      final payload = {
+        'category': category,
+        'provider_name': name.text.trim(),
+        'account_holder': holder.text.trim(),
+        'account_number': number.text.trim(),
+        'phone_number': phone.text.trim().isEmpty ? null : phone.text.trim(),
+        'is_active': true,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'updated_by': Supabase.instance.client.auth.currentUser!.id,
+      };
+      final db = Supabase.instance.client.from('platform_payment_methods');
+      if (existing == null) {
+        await db.insert(payload);
+      } else {
+        await db.update(payload).eq('id', existing['id']);
+      }
+      await loadSubscription();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+      );
+    } finally {
+      name.dispose(); holder.dispose(); number.dispose(); phone.dispose();
+    }
+  }
+
+  Future<void> deletePlatformPaymentMethod(Map<String, dynamic> method) async {
+    if (!isSystemAdmin) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Delete payment method')),
+        content: Text(tr('Are you sure you want to delete this payment method?')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr('Delete'))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await Supabase.instance.client.from('platform_payment_methods')
+          .delete().eq('id', method['id']);
+      await loadSubscription();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+      );
+    }
+  }
+
+  Widget _platformPaymentMethods({required bool adminView}) {
+    final mobile = paymentMethods.where((m) => m['category'] == 'mobile_money').toList();
+    final banks = paymentMethods.where((m) => m['category'] == 'bank').toList();
+    Widget methodTile(Map<String, dynamic> method) {
+      final isBank = method['category'] == 'bank';
+      final label = isBank ? tr('Bank account number') : tr('Payment number');
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(isBank ? Icons.account_balance : Icons.phone_android),
+        title: Text(method['provider_name']?.toString() ?? ''),
+        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${tr('Account holder name')}: ${method['account_holder'] ?? ''}'),
+          SelectableText('$label: ${method['account_number'] ?? ''}'),
+          if ((method['phone_number'] ?? '').toString().isNotEmpty)
+            SelectableText('${tr('Phone number')}: ${method['phone_number']}'),
+        ]),
+        trailing: adminView ? Wrap(children: [
+          IconButton(onPressed: () => editPlatformPaymentMethod(existing: method),
+            icon: const Icon(Icons.edit, size: 19)),
+          IconButton(onPressed: () => deletePlatformPaymentMethod(method),
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 19)),
+        ]) : IconButton(
+          tooltip: tr('Copy number'),
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: method['account_number'].toString()));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(tr('Payment number copied.'))),
+            );
+          },
+          icon: const Icon(Icons.copy, size: 19),
+        ),
+      );
+    }
+    Widget group(String title, List<Map<String, dynamic>> items) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        if (items.isEmpty) Text(tr('No payment methods added yet.'))
+        else ...items.map(methodTile),
+      ],
+    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      group(tr('Mobile money networks'), mobile),
+      const SizedBox(height: 12),
+      group(tr('Banks'), banks),
+      if (adminView) ...[
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => editPlatformPaymentMethod(),
+          icon: const Icon(Icons.add),
+          label: Text(tr('Add payment method')),
+        ),
+      ],
+    ]);
+  }
+
+  Future<void> editPlatformPlanPrices() async {
+    if (!isSystemAdmin) return;
+    final starter = TextEditingController(text: prices['starter']!.toString());
+    final pro = TextEditingController(text: prices['pro']!.toString());
+    final business = TextEditingController(text: prices['business']!.toString());
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Edit plan prices')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(tr('New prices apply to future payment submissions only.')),
+              const SizedBox(height: 12),
+              TextField(
+                controller: starter,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: tr('Starter monthly price (TZS)')),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: pro,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: tr('Pro monthly price (TZS)')),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: business,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: tr('Business monthly price (TZS)')),
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(tr('Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(tr('Save plan prices')),
+            ),
+          ],
+        ),
+      );
+      if (saved != true) return;
+      final starterValue = int.tryParse(starter.text.trim());
+      final proValue = int.tryParse(pro.text.trim());
+      final businessValue = int.tryParse(business.text.trim());
+      const maxPrice = 100000000;
+      if (starterValue == null || proValue == null || businessValue == null ||
+          starterValue < 0 || proValue < 0 || businessValue < 0 ||
+          starterValue > maxPrice || proValue > maxPrice || businessValue > maxPrice) {
+        throw Exception('Weka bei sahihi kuanzia TZS 0 hadi TZS 100,000,000.');
+      }
+      final updated = await Supabase.instance.client
+          .from('platform_payment_settings')
+          .update({
+            'starter_price_tzs': starterValue,
+            'pro_price_tzs': proValue,
+            'business_price_tzs': businessValue,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+            'updated_by': Supabase.instance.client.auth.currentUser!.id,
+          })
+          .eq('id', true)
+          .select('starter_price_tzs,pro_price_tzs,business_price_tzs')
+          .maybeSingle();
+      if (updated == null) {
+        throw Exception('Hakuna rekodi iliyosasishwa. Hakikisha ruhusa za Admin Mkuu.');
+      }
+      if (!mounted) return;
+      setState(() {
+        prices = {
+          'starter': (updated['starter_price_tzs'] as num).toInt(),
+          'pro': (updated['pro_price_tzs'] as num).toInt(),
+          'business': (updated['business_price_tzs'] as num).toInt(),
+        };
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Payment details updated successfully.'))),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+        );
+      }
+    } finally {
+      starter.dispose();
+      pro.dispose();
+      business.dispose();
+    }
+  }
+
+  Future<void> editPlatformPaymentDetails() async {
+    if (!isSystemAdmin) return;
+    final paybill = TextEditingController(text: paymentSettings['paybill_number']?.toString() ?? '');
+    final mobile = TextEditingController(text: paymentSettings['mobile_number']?.toString() ?? '');
+    final account = TextEditingController(text: paymentSettings['account_name']?.toString() ?? '');
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Edit platform payment details')),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: paybill, keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: tr('PayBill number'))),
+            const SizedBox(height: 10),
+            TextField(controller: mobile, keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: tr('Mobile payment number'))),
+            const SizedBox(height: 10),
+            TextField(controller: account,
+              decoration: InputDecoration(labelText: tr('Account name'))),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(tr('Save changes'))),
+          ],
+        ),
+      );
+      if (saved != true) return;
+      final paybillValue = paybill.text.trim();
+      final mobileValue = mobile.text.trim();
+      final accountValue = account.text.trim();
+      if (paybillValue.isEmpty && mobileValue.isEmpty) {
+        throw Exception(tr('At least one payment number is required.'));
+      }
+      if (accountValue.isEmpty) throw Exception(tr('Enter the account holder name.'));
+      await Supabase.instance.client.from('platform_payment_settings')
+          .update({
+            'paybill_number': paybillValue,
+            'mobile_number': mobileValue,
+            'account_name': accountValue,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+            'updated_by': Supabase.instance.client.auth.currentUser!.id,
+          }).eq('id', true);
+      final refreshed = await Supabase.instance.client.from('platform_payment_settings')
+          .select('paybill_number,mobile_number,account_name').eq('id', true).single();
+      if (!mounted) return;
+      setState(() => paymentSettings = Map<String, dynamic>.from(refreshed));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Payment details updated successfully.'))),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+      );
+    } finally {
+      paybill.dispose();
+      mobile.dispose();
+      account.dispose();
+    }
+  }
+
+  Widget _paymentNumberRow(String label, String value) {
+    if (value.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(children: [
+        Expanded(child: SelectableText('$label: $value',
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+        IconButton(
+          tooltip: tr('Copy number'),
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: value));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(tr('Payment number copied.'))),
+            );
+          },
+          icon: const Icon(Icons.copy, size: 19),
+        ),
+      ]),
+    );
+  }
+
+  String planName(String code) => switch (code) {
+    'starter' => 'Starter',
+    'pro' => 'Pro',
+    'business' => 'Business',
+    _ => code,
+  };
+
+  Widget _healthLegend(Color color, String label) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(Icons.circle, size: 11, color: color),
+      const SizedBox(width: 5),
+      Text(label, style: const TextStyle(fontSize: 12)),
+    ],
+  );
+
+  Widget _buildAdminSubscriptionMonitor() {
+    final now = DateTime.now().toUtc();
+    final rows = monitoredSubscriptions.where((row) =>
+      row['plan_code'] == 'starter' || row['plan_code'] == 'pro' || row['plan_code'] == 'business'
+    ).toList()
+      ..sort((a, b) => (DateTime.tryParse(a['expires_at']?.toString() ?? '') ?? DateTime(2100))
+          .compareTo(DateTime.tryParse(b['expires_at']?.toString() ?? '') ?? DateTime(2100)));
+    int remainingDays(Map<String, dynamic> row) {
+      final end = DateTime.tryParse(row['expires_at']?.toString() ?? '');
+      if (end == null) return -9999;
+      final difference = end.difference(now);
+      if (difference.isNegative) return -((difference.inHours.abs() + 23) ~/ 24);
+      return difference.inHours ~/ 24;
+    }
+    final expired = rows.where((row) => remainingDays(row) < 0).length;
+    final expiring = rows.where((row) =>
+      remainingDays(row) >= 0 && remainingDays(row) <= 7 &&
+      row['status'] == 'active'
+    ).length;
+    final active = rows.where((row) =>
+      row['status'] == 'active' && remainingDays(row) > 7
+    ).length;
+    return Card(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text(tr('SUBSCRIPTION EXPIRY MONITOR'),
+              style: const TextStyle(fontWeight: FontWeight.w900))),
+            IconButton(
+              tooltip: tr('Refresh'),
+              onPressed: refreshAdminSubscriptionMonitor,
+              icon: const Icon(Icons.refresh),
+            ),
+          ]),
+          Text(tr('ACCOUNT HEALTH'), style: const TextStyle(fontWeight: FontWeight.w900)),
+          Wrap(spacing: 12, runSpacing: 6, children: [
+            _healthLegend(Colors.green, tr('Healthy / Active')),
+            _healthLegend(Colors.amber, tr('Expiring soon')),
+            _healthLegend(Colors.red, tr('Expired')),
+          ]),
+          const SizedBox(height: 8),
+          Text('${tr('Active')}: $active  •  ${tr('Expiring within 7 days')}: $expiring  •  ${tr('Expired')}: $expired'),
+          const SizedBox(height: 8),
+          if (expiring > 0 || expired > 0)
+            Text(tr('ADMIN ALERT: Some subscriptions need attention.'),
+              style: const TextStyle(color: Colors.orangeAccent, fontWeight: FontWeight.w900)),
+          if (rows.isEmpty) Text(tr('No subscription records found.')),
+          ...rows.map((row) {
+            final days = remainingDays(row);
+            final isExpired = days < 0;
+            final isActive = row['status'] == 'active' && !isExpired;
+            final warning = isActive && days <= 7;
+            final healthColor = isExpired
+                ? Colors.red
+                : warning ? Colors.amber : isActive ? Colors.green : Colors.grey;
+            final expiry = DateTime.tryParse(row['expires_at']?.toString() ?? '')?.toLocal();
+            final remaining = days < 0
+                ? '${tr('Expired')}: ${days.abs()} ${tr('days ago')}'
+                : '${days == 0 ? tr('Less than one day') : '$days ${tr('days left')}'}';
+            return ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.circle,
+                size: 17,
+                color: healthColor,
+              ),
+              title: Text('${planName(row['plan_code']?.toString() ?? '')} • ${row['organizer_id']}',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text('${tr(isExpired ? 'Expired' : warning ? 'Expiring soon' : isActive ? 'Healthy / Active' : 'Inactive')} • $remaining • ${expiry?.toString().split(' ').first ?? '—'}',
+                maxLines: 2, overflow: TextOverflow.ellipsis),
+            );
+          }),
+          const SizedBox(height: 4),
+          Text(tr('Only Admin Mkuu can view these subscription monitoring alerts.'),
+            style: const TextStyle(fontSize: 11, color: Colors.white70)),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    final expiry = subscription?['expires_at'] == null
+        ? null : DateTime.tryParse(subscription!['expires_at'].toString())?.toLocal();
+    final active = subscription?['status'] == 'active' &&
+        expiry != null && expiry.isAfter(DateTime.now());
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('PLATFORM MONTHLY SUBSCRIPTION'),
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          const SizedBox(height: 8),
+          if (!isSystemAdmin) ...[
+            Text(active
+                ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
+                : tr('No active subscription. Submit payment for monthly verification.')),
+            const SizedBox(height: 10),
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr('PLATFORM PAYMENT DETAILS'),
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  _platformPaymentMethods(adminView: false),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: selectedPlan,
+              decoration: InputDecoration(labelText: tr('Choose monthly plan')),
+              items: prices.entries.map((entry) => DropdownMenuItem(
+                value: entry.key,
+                child: Text('${planName(entry.key)} — TZS ${entry.value} ${tr('per month')}'),
+              )).toList(),
+              onChanged: sending ? null : (value) {
+                if (value != null) setState(() => selectedPlan = value);
+              },
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: referenceController,
+              decoration: InputDecoration(
+                labelText: tr('Mobile money transaction reference'),
+                helperText: tr('Pay using the platform payment details provided by the owner, then enter the transaction code.'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: sending ? null : submitPayment,
+              icon: const Icon(Icons.receipt_long),
+              label: Text(sending ? tr('Submitting...') : tr('Submit payment for verification')),
+            ),
+            if (payments.isNotEmpty) ...[
+              const Divider(height: 24),
+              Text(tr('PAYMENT HISTORY'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              ...payments.map((payment) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('${planName(payment['plan_code'].toString())} • TZS ${payment['amount_tzs']}'),
+                    subtitle: Text('${payment['payer_reference']} • ${payment['status']}'),
+                  ),
+                  if (payment['status'] == 'approved' &&
+                      payment['access_code_generated_at'] != null &&
+                      payment['period_ends_at'] != null &&
+                      DateTime.tryParse(payment['period_ends_at'].toString())?.isAfter(DateTime.now().toUtc()) == true)
+                    FilledButton.icon(
+                      onPressed: generatingAccessCode ? null : () => generateMyCode(payment['id'].toString()),
+                      icon: generatingAccessCode
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.vpn_key),
+                      label: Text(tr('View Generated Code')),
+                    ),
+                  if (generatedAccessCode != null && generatedCodePaymentId == payment['id'].toString()) ...[
+                    SelectableText(generatedAccessCode!,
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: generatedAccessCode!));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(tr('Code copied.'))),
+                        );
+                      },
+                      icon: const Icon(Icons.copy),
+                      label: Text(tr('Copy code')),
+                    ),
+                  ],
+                ],
+              )),
+            ],
+          ],
+          if (isSystemAdmin) ...[
+            _buildAdminSubscriptionMonitor(),
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(tr('MONTHLY PLAN PRICES'),
+                    style: const TextStyle(fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 6),
+                  Text('Starter • TZS ${prices['starter']} / ${tr('per month')}'),
+                  Text('Pro • TZS ${prices['pro']} / ${tr('per month')}'),
+                  Text('Business • TZS ${prices['business']} / ${tr('per month')}'),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: editPlatformPlanPrices,
+                    icon: const Icon(Icons.price_change_outlined),
+                    label: Text(tr('Edit plan prices')),
+                  ),
+                ]),
+              ),
+            ),
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(tr('Platform payment destination'),
+                    style: const TextStyle(fontWeight: FontWeight.w900)),
+                  _platformPaymentMethods(adminView: true),
+                ]),
+              ),
+            ),
+            Text(tr('ADMIN MKUU • PENDING SUBSCRIPTION PAYMENTS'),
+                style: const TextStyle(fontWeight: FontWeight.w900)),
+            if (payments.isEmpty) Text(tr('No pending subscription payments.')),
+            ...payments.map((payment) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('${payment['plan_code']} • TZS ${payment['amount_tzs']}'),
+              subtitle: Text('User: ${payment['organizer_id']}\nRef: ${payment['payer_reference']}'),
+              isThreeLine: true,
+              trailing: Wrap(spacing: 2, children: [
+                IconButton(
+                  tooltip: tr('Approve'),
+                  onPressed: () => reviewPayment(payment['id'].toString(), true),
+                  icon: const Icon(Icons.check_circle, color: Colors.green),
+                ),
+                IconButton(
+                  tooltip: tr('Reject'),
+                  onPressed: () => reviewPayment(payment['id'].toString(), false),
+                  icon: const Icon(Icons.cancel, color: Colors.redAccent),
+                ),
+              ]),
+            )),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class AccountPage extends StatefulWidget {
+  const AccountPage({super.key});
+
+  @override
+  State<AccountPage> createState() => _AccountPageState();
+}
+
+class _AccountPageState extends State<AccountPage> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final nameController = TextEditingController();
+  bool isSignUp = true;
+  bool loading = false;
+  bool hidePassword = true;
+  bool uploadingAvatar = false;
+  String? avatarUrl;
+  String? _avatarLoadedForUserId;
+  bool isSystemAdmin = false;
+  bool loadingSystemStats = false;
+  String? systemStatsError;
+  int systemAdminCount = 0;
+  int systemUserCount = 0;
+  int systemMemberCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      loadAvatar();
+      loadSystemStats();
+    });
+  }
+
+  Future<void> loadSystemStats() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null || !supabaseReady) return;
+    if (mounted) setState(() { loadingSystemStats = true; systemStatsError = null; });
+    try {
+      final ownProfile = await client.from('profiles')
+          .select('role').eq('id', user.id).maybeSingle();
+      final isAdmin = user.id == 'f6f7be77-40e0-4d56-a4cd-074516a26d53';
+      if (!mounted) return;
+      setState(() => isSystemAdmin = isAdmin);
+      if (!isAdmin) {
+        setState(() => loadingSystemStats = false);
+        return;
+      }
+      final profileRows = await client.from('profiles').select('id,role');
+      final memberRows = await client.from('group_members').select('user_id,role');
+      final adminIds = <String>{};
+      for (final row in profileRows) {
+        if (row['role']?.toString() == 'admin') adminIds.add(row['id'].toString());
+      }
+      final memberIds = <String>{};
+      for (final row in memberRows) {
+        final memberId = row['user_id']?.toString();
+        if (memberId != null && memberId.isNotEmpty) {
+          memberIds.add(memberId);
+          if (row['role'] == 'owner' || row['role'] == 'admin') adminIds.add(memberId);
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        systemAdminCount = adminIds.length;
+        systemUserCount = profileRows.where((row) => row['role'] == 'player').length;
+        systemMemberCount = memberIds.length;
+        loadingSystemStats = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        loadingSystemStats = false;
+        systemStatsError = error.toString();
+      });
+    }
+  }
+
+  Future<void> loadAvatar() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      if (mounted) {
+        setState(() {
+          avatarUrl = null;
+          _avatarLoadedForUserId = null;
+        });
+      }
+      return;
+    }
+    if (_avatarLoadedForUserId == user.id && avatarUrl != null) return;
+    try {
+      final row = await Supabase.instance.client
+          .from('profiles')
+          .select('avatar_path')
+          .eq('id', user.id)
+          .maybeSingle();
+      final path = row?['avatar_path']?.toString();
+      final url = (path == null || path.isEmpty)
+          ? null
+          : '${Supabase.instance.client.storage.from('game-assets').getPublicUrl(path)}?v=${DateTime.now().millisecondsSinceEpoch}';
+      if (!mounted || Supabase.instance.client.auth.currentUser?.id != user.id) return;
+      setState(() {
+        avatarUrl = url;
+        _avatarLoadedForUserId = user.id;
+      });
+    } catch (error) {
+      // Keep the account usable even if an older profile has no saved avatar.
+      debugPrint('Failed to load profile avatar: $error');
+    }
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final playerName = nameController.text.trim();
+
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email sahihi.');
+      return;
+    }
+    if (password.length < 6) {
+      showMessage('Password iwe na angalau herufi/namba 6.');
+      return;
+    }
+    if (isSignUp && playerName.length < 2) {
+      showMessage('Weka jina la mchezaji lenye angalau herufi 2.');
+      return;
+    }
+
+    setState(() => loading = true);
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (isSignUp) {
+        final response = await auth.signUp(
+          email: email,
+          password: password,
+          data: {'display_name': playerName},
+        );
+        if (response.session != null) {
+          showMessage('Akaunti imefunguliwa na umeingia. Karibu KICK OFF AND WINS!');
+          if (mounted) setState(() => isSignUp = false);
+        } else {
+          showMessage('Usajili umepokelewa. Fungua email yako uthibitishe akaunti, kisha ingia.');
+        }
+      } else {
+        await auth.signInWithPassword(email: email, password: password);
+        final signedInUser = auth.currentUser;
+        if (signedInUser != null) {
+          final security = await Supabase.instance.client.rpc('get_my_account_ban_status');
+          final status = security is Map ? Map<String, dynamic>.from(security) : <String, dynamic>{};
+          if (status['is_banned'] == true) {
+            final reason = (status['ban_reason'] ?? tr('No reason provided')).toString();
+            await auth.signOut();
+            showMessage('${tr('ACCOUNT BANNED')} • ${tr('Ban reason:')} $reason ${tr('Contact management to appeal.')}');
+            return;
+          }
+        }
+        await loadAvatar();
+        showMessage('Umeingia kikamilifu.');
+      }
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kuwasiliana na server: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> signInWithGoogle() async {
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      final currentUri = Uri.base;
+      final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
+      final redirect = isWebOrigin ? currentUri.origin + currentUri.path : null;
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: redirect,
+      );
+      // On web, Supabase redirects to Google; the app resumes after OAuth callback.
+    } on AuthException catch (error) {
+      showMessage(error.message);
+      if (mounted) setState(() => loading = false);
+    } catch (error) {
+      showMessage('Imeshindikana kuanza kuingia kwa Google: $error');
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> signInWithPhone() async {
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    final phoneController = TextEditingController();
+    final phone = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Sign in with phone')),
+        content: TextField(
+          controller: phoneController,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            labelText: tr('Phone number'),
+            hintText: '+2557XXXXXXXX',
+            helperText: tr('Include country code, for example +255'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, phoneController.text.trim()),
+            child: Text(tr('Send code')),
+          ),
+        ],
+      ),
+    );
+    phoneController.dispose();
+    if (phone == null || phone.isEmpty) return;
+    final normalizedPhone = phone.replaceAll(RegExp(r'[\s()-]'), '');
+    if (!RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(normalizedPhone)) {
+      showMessage(tr('Enter a valid phone number with country code.'));
+      return;
+    }
+
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.auth.signInWithOtp(
+        phone: normalizedPhone,
+        shouldCreateUser: true,
+      );
+      if (!mounted) return;
+      final codeController = TextEditingController();
+      final code = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Verify phone number')),
+          content: TextField(
+            controller: codeController,
+            keyboardType: TextInputType.number,
+            maxLength: 8,
+            decoration: InputDecoration(labelText: tr('SMS verification code')),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr('Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, codeController.text.trim()),
+              child: Text(tr('Verify and sign in')),
+            ),
+          ],
+        ),
+      );
+      codeController.dispose();
+      if (code == null || code.isEmpty) return;
+      await Supabase.instance.client.auth.verifyOTP(
+        phone: normalizedPhone,
+        token: code,
+        type: OtpType.sms,
+      );
+      final auth = Supabase.instance.client.auth;
+      final signedInUser = auth.currentUser;
+      if (signedInUser != null) {
+        final security = await Supabase.instance.client.rpc('get_my_account_ban_status');
+        final status = security is Map
+            ? Map<String, dynamic>.from(security)
+            : <String, dynamic>{};
+        if (status['is_banned'] == true) {
+          final reason = (status['ban_reason'] ?? tr('No reason provided')).toString();
+          await auth.signOut();
+          showMessage('${tr('ACCOUNT BANNED')} • ${tr('Ban reason:')} $reason ${tr('Contact management to appeal.')}');
+          return;
+        }
+      }
+      await loadAvatar();
+      if (mounted) showMessage(tr('Phone number verified. You are signed in.'));
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kuingia kwa namba ya simu: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> sendPasswordReset() async {
+    final email = emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email yako kwanza ili tutume link ya kubadilisha password.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      // Uri.origin is only valid for http/https. When the app is opened
+      // from a local file (file:///), omit redirectTo and let Supabase use
+      // its configured Site URL instead of throwing before sending the email.
+      final currentUri = Uri.base;
+      final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        // Use the clean, allow-listed app URL. Supabase appends its
+        // one-time PKCE code; an extra custom query can make an exact
+        // Redirect URL entry fail and fall back to the Site URL.
+        redirectTo: isWebOrigin ? currentUri.origin + currentUri.path : null,
+      );
+      showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kutuma link: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> showPasswordUpdateDialog() async {
+    final controller = TextEditingController();
+    String? errorText;
+    await showPassThroughDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: const Text('Weka password mpya'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: tr('Password mpya'),
+              helperText: 'Tumia angalau herufi/namba 6.',
+              errorText: errorText,
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () async {
+                if (controller.text.length < 6) {
+                  updateDialog(() => errorText = 'Password iwe na angalau 6.');
+                  return;
+                }
+                try {
+                  await Supabase.instance.client.auth.updateUser(
+                    UserAttributes(password: controller.text),
+                  );
+                  if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                  showMessage('Password imebadilishwa kikamilifu. Sasa unaweza kuingia.');
+                } on AuthException catch (error) {
+                  updateDialog(() => errorText = error.message);
+                } catch (error) {
+                  updateDialog(() => errorText = 'Imeshindikana: $error');
+                }
+              },
+              child: const Text('Hifadhi password'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+  }
+
+  Future<void> uploadAvatar() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null) return;
+      setState(() => uploadingAvatar = true);
+      final extension = picked.path.split('.').last.toLowerCase();
+      final mimeType = switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+      final safeExtension = ['png', 'webp'].contains(extension) ? extension : 'jpg';
+      final path = '${user.id}/avatar.$safeExtension';
+      await Supabase.instance.client.storage.from('game-assets').uploadBinary(
+        path,
+        await picked.readAsBytes(),
+        fileOptions: FileOptions(
+          upsert: true,
+          contentType: mimeType,
+          cacheControl: '3600',
+        ),
+      );
+      // Persist the Storage object path in the signed-in user's profile.
+      // Upsert creates the profile row when it does not exist. A plain
+      // update can silently affect zero rows, leaving the image unlinked.
+      final savedProfile = await Supabase.instance.client
+          .from('profiles')
+          .upsert({
+            'id': user.id,
+            'avatar_path': path,
+          }, onConflict: 'id')
+          .select('id, avatar_path')
+          .single();
+      if (savedProfile['avatar_path']?.toString() != path) {
+        throw Exception('Picha imepakiwa lakini haikuunganishwa na profile. Jaribu tena.');
+      }
+      final url = '${Supabase.instance.client.storage.from('game-assets').getPublicUrl(path)}?v=${DateTime.now().millisecondsSinceEpoch}';
+      if (mounted) {
+        setState(() {
+          avatarUrl = url;
+          _avatarLoadedForUserId = user.id;
+        });
+      }
+      showMessage('Picha imehifadhiwa kwenye cloud na profile yako.');
+    } on StorageException catch (error) {
+      showMessage('Storage: ${error.message}');
+    } catch (error) {
+      showMessage('Imeshindikana kupakia picha: $error');
+    } finally {
+      if (mounted) setState(() => uploadingAvatar = false);
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
+  }
+
+  Widget _systemCountTile(IconData icon, String label, int count, Color color) {
+    return SizedBox(
+      width: 102,
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: Column(children: [
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 6),
+            Text('$count', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            Text(label, textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = supabaseReady ? Supabase.instance.client.auth.currentUser : null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Akaunti')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          if (user != null) ...[
+            Center(
+              child: CircleAvatar(
+                radius: 42,
+                backgroundColor: const Color(0xFF16A34A),
+                backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl!),
+                child: avatarUrl == null
+                    ? const Icon(Icons.person, size: 44, color: Colors.white)
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(child: Text(user.email ?? 'Mchezaji')),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: uploadingAvatar ? null : uploadAvatar,
+              icon: uploadingAvatar
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.cloud_upload_outlined),
+              label: Text(uploadingAvatar ? 'Inapakia picha...' : 'Pakia picha ya profile'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GroupsPage()),
+              ),
+              icon: const Icon(Icons.groups_2),
+              label: const Text('Groups zangu / Create Group'),
+            ),
+            const SizedBox(height: 16),
+            const PlatformSubscriptionPanel(),
+            if (isSystemAdmin) ...[
+              const SizedBox(height: 18),
+              const AccountSecurityAdminPanel(),
+              const SizedBox(height: 18),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [
+                        Expanded(child: Text(tr('SYSTEM USER STATISTICS'),
+                          style: TextStyle(fontWeight: FontWeight.w900))),
+                        IconButton(
+                          tooltip: tr('Refresh statistics'),
+                          onPressed: loadingSystemStats ? null : loadSystemStats,
+                          icon: const Icon(Icons.refresh),
+                        ),
+                      ]),
+                      if (loadingSystemStats)
+                        const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (systemStatsError != null)
+                        Text('${tr('Could not load statistics')}: $systemStatsError')
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _systemCountTile(Icons.admin_panel_settings, tr('Admins'), systemAdminCount, const Color(0xFFF97316)),
+                            _systemCountTile(Icons.people_alt, tr('Users'), systemUserCount, const Color(0xFF38BDF8)),
+                            _systemCountTile(Icons.groups_2, tr('Members'), systemMemberCount, const Color(0xFF4ADE80)),
+                          ],
+                        ),
+                      const SizedBox(height: 6),
+                      Text(tr('Admins include system and group admins; Users are player accounts; Members are unique users in groups.'),
+                        style: TextStyle(fontSize: 11, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            FilledButton(
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+                if (mounted) {
+                  setState(() {
+                    avatarUrl = null;
+                    _avatarLoadedForUserId = null;
+                  });
+                }
+              },
+              child: const Text('Toka kwenye akaunti'),
+            ),
+          ] else ...[
+            Text(isSignUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti',
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            const Text('Akaunti moja kwa mashindano, timu na Match Rooms.'),
+            const SizedBox(height: 20),
+            if (isSignUp) ...[
+              TextField(controller: nameController, decoration: InputDecoration(labelText: tr('Jina la mchezaji'))),
+              const SizedBox(height: 12),
+            ],
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(labelText: tr('Email')),
+            ),
+            const SizedBox(height: 12),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordController,
+              obscureText: hidePassword,
+              decoration: InputDecoration(
+                labelText: tr('Password'),
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => hidePassword = !hidePassword),
+                  icon: Icon(hidePassword ? Icons.visibility : Icons.visibility_off),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              onPressed: loading ? null : submit,
+              child: Text(loading ? 'Subiri...' : (isSignUp ? 'Jisajili' : 'Ingia')),
+            ),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
+              onPressed: loading ? null : signInWithGoogle,
+              icon: const Icon(Icons.g_mobiledata, size: 28),
+              label: Text(loading ? tr('Please wait...') : tr('Continue with Google')),
+            ),
+            if (!isSignUp) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: loading ? null : signInWithPhone,
+                icon: const Icon(Icons.phone_android),
+                label: Text(loading ? tr('Please wait...') : tr('Continue with phone number')),
+              ),
+            ],
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: () => setState(() => isSignUp = !isSignUp),
+              child: Text(isSignUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),
+            ),
+            if (!isSignUp)
+              TextButton(
+                onPressed: loading ? null : sendPasswordReset,
+                child: const Text('Umesahau password? / Forgot Password'),
+              ),
+            if (!supabaseReady)
+              const Text('Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.',
+                style: TextStyle(color: Color(0xFFFDE68A), fontSize: 12)),
+          ],
+        ],
+      ),
+    );
+  }
+}), '') + ' ' + code;
+  }
+
+  Widget _tile(String label, String value, IconData icon) => Card(
+    child: ListTile(leading: Icon(icon), title: Text(label),
+      subtitle: Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr('TAARIFA ZA FEDHA'))),
+    body: FutureBuilder<Map<String, dynamic>>(
+      future: finance,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Center(child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(tr('Taarifa hazijapatikana') + ': ' + snapshot.error.toString(), textAlign: TextAlign.center),
+        ));
+        final data = snapshot.data!;
+        final prizes = data['prizes'] as List<Map<String, dynamic>>;
+        final accounts = data['accounts'] as List<Map<String, dynamic>>;
+        final payouts = data['payouts'] as List<Map<String, dynamic>>;
+        return ListView(padding: const EdgeInsets.all(16), children: [
+          Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(tr('TAARIFA ZA KUANGALIA PEKEE'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          _tile(tr('Ada ya kuingia'), _money(data['fee']), Icons.confirmation_number_outlined),
+          _tile(tr('Washiriki waliosajiliwa'), data['registration_count'].toString(), Icons.groups_outlined),
+          _tile(tr('Makusanyo yanayotarajiwa (kadirio)'), _money(data['estimated_collection']), Icons.account_balance_wallet_outlined),
+          _tile(tr('Jumla ya zawadi zilizotengwa'), _money(data['prize_total']), Icons.emoji_events_outlined),
+          const SizedBox(height: 16),
+          Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
+          if ((data['financial_entries'] as List<Map<String, dynamic>>).isEmpty)
+            Text(tr('Admin bado hajaweka taarifa za bajeti au mapato.')),
+          ...((data['financial_entries'] as List<Map<String, dynamic>>).map((entry) => Card(
+            child: ListTile(
+              leading: Icon(entry['entry_type'] == 'income' ? Icons.trending_up :
+                entry['entry_type'] == 'expense' ? Icons.trending_down :
+                entry['entry_type'] == 'prize' ? Icons.emoji_events : Icons.account_balance_wallet),
+              title: Text(entry['title']?.toString() ?? ''),
+              subtitle: Text((entry['description']?.toString() ?? '') + '\n' +
+                tr(entry['entry_type'] == 'budget' ? 'Bajeti' : entry['entry_type'] == 'income' ? 'Mapato' : entry['entry_type'] == 'expense' ? 'Matumizi' : 'Zawadi') + ' • ' +
+                (entry['created_at']?.toString() ?? '')),
+              trailing: Text((entry['amount']?.toString() ?? '0') + ' ' + (entry['currency_code']?.toString() ?? 'TZS')),
+            ),
+          ))),
+          const SizedBox(height: 16),
+          Text(tr('AKAUNTI YA MALIPO YA ADMIN'), style: Theme.of(context).textTheme.titleMedium),
+          if (accounts.isEmpty) Text(tr('Admin bado hajaweka akaunti ya malipo.')),
+          ...accounts.map((account) => Card(child: ListTile(
+            leading: const Icon(Icons.account_balance),
+            title: Text(account['provider_name']?.toString() ?? ''),
+            subtitle: Text([
+              account['account_holder']?.toString() ?? '',
+              account['account_number']?.toString() ?? '',
+              account['phone_number']?.toString() ?? '',
+              account['payment_type'] == 'bank' ? tr('Benki') : tr('Malipo ya simu'),
+            ].where((v) => v.trim().isNotEmpty).join('\n')),
+          ))),
+          const SizedBox(height: 16),
+          Text(tr('ZAWADI ZA MASHINDANO'), style: Theme.of(context).textTheme.titleMedium),
+          if (prizes.isEmpty) Text(tr('Hakuna zawadi zilizowekwa bado.')),
+          ...prizes.map((prize) => Card(child: ListTile(
+            leading: const Icon(Icons.emoji_events),
+            title: Text(prize['title']?.toString() ?? ''),
+            subtitle: Text([
+              if ((prize['winner_name']?.toString() ?? '').isNotEmpty) tr('Mshindi') + ': ' + prize['winner_name'].toString(),
+              if (prize['prize_type'] == 'cash') tr('Kiasi') + ': ' + _money(prize['amount_tzs']),
+              tr('Hali') + ': ' + (prize['fulfillment_status']?.toString() ?? tr('Inasubiri')),
+            ].join('\n')),
+          ))),
+          const SizedBox(height: 16),
+          Text(tr('HISTORIA YA ZAWADI ZILIZOLIPWA'), style: Theme.of(context).textTheme.titleMedium),
+          if (payouts.isEmpty) Text(tr('Hakuna malipo ya zawadi yaliyorekodiwa bado.')),
+          ...payouts.map((payout) => Card(child: ListTile(
+            leading: const Icon(Icons.verified_outlined),
+            title: Text(payout['winner_name'].toString() + ' • ' + payout['amount'].toString() + ' ' + payout['currency_code'].toString()),
+            subtitle: Text(tr('Njia') + ': ' + payout['payment_method'].toString() + '\n' + tr('Rejea') + ': ' + payout['transaction_reference'].toString()),
+          ))),
+          const SizedBox(height: 20),
+          Text(tr('Huu ni ukurasa wa kuangalia tu. Memba hawezi kuongeza, kubadilisha, kufuta au kurekodi taarifa za fedha.'),
+            textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
+        ]);
+      },
+    ),
+  );
+}
+
+
+class AdminWalletPage extends StatefulWidget {
+  const AdminWalletPage({super.key});
+  @override
+  State<AdminWalletPage> createState() => _AdminWalletPageState();
+}
+
+class _AdminWalletPageState extends State<AdminWalletPage> {
+  late Future<Map<String, dynamic>> walletData;
+  int _selectedCommission = 0;
+  bool _savingCommission = false;
+
+  @override
+  void initState() {
+    super.initState();
+    walletData = _loadWallet();
+  }
+
+  Future<Map<String, dynamic>> _loadWallet() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception(tr('Ingia kwanza.'));
+    final accounts = await client.from('wallet_accounts')
+        .select('id,account_type,currency_code')
+        .eq('user_id', user.id)
+        .order('created_at');
+    final accountRows = List<Map<String, dynamic>>.from(accounts);
+    final settings = await client.from('platform_wallet_settings')
+        .select('owner_user_id,commission_bps').eq('id', true).maybeSingle();
+    final isOwner = settings != null && settings['owner_user_id']?.toString() == user.id;
+    final configuredRate = (settings?['commission_bps'] as num?)?.toInt();
+    if (configuredRate != null) _selectedCommission = configuredRate ~/ 100;
+    if (accountRows.isEmpty) {
+      return {'accounts': <Map<String, dynamic>>[], 'ledger': <Map<String, dynamic>>[], 'balance': 0,
+        'is_owner': isOwner, 'commission_bps': configuredRate};
+    }
+    final ids = accountRows.map((a) => a['id'].toString()).toList();
+    final ledger = await client.from('wallet_ledger')
+        .select('id,wallet_account_id,entry_type,source_type,amount_minor,currency_code,description,created_at')
+        .inFilter('wallet_account_id', ids)
+        .order('created_at', ascending: false)
+        .limit(100);
+    var balance = 0;
+    for (final row in ledger) {
+      final amount = (row['amount_minor'] as num?)?.toInt() ?? 0;
+      balance += row['entry_type'] == 'credit' ? amount : -amount;
+    }
+    return {
+      'accounts': accountRows,
+      'ledger': List<Map<String, dynamic>>.from(ledger),
+      'balance': balance,
+      'is_owner': isOwner,
+      'commission_bps': configuredRate,
+    };
+  }
+
+  String _money(dynamic amount) {
+    final value = (amount as num?)?.toInt() ?? 0;
+    return 'TZS ' + value.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (m) => ',',
+    );
+  }
+
+  Future<void> _saveCommission() async {
+    setState(() => _savingCommission = true);
+    try {
+      await Supabase.instance.client.rpc('set_platform_commission_bps', params: {
+        'p_commission_bps': _selectedCommission * 100,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('commission_updated'))),
+      );
+      setState(() => walletData = _loadWallet());
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('wallet_load_error')}: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _savingCommission = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tr('wallet_dashboard')),
+        actions: [
+          IconButton(
+            tooltip: tr('wallet_refresh'),
+            onPressed: () => setState(() => walletData = _loadWallet()),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: walletData,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(tr('wallet_load_error') + ': ${snapshot.error}'),
+            ));
+          }
+          final data = snapshot.data ?? {};
+          final balance = (data['balance'] as num?)?.toInt() ?? 0;
+          final accounts = List<Map<String, dynamic>>.from(data['accounts'] ?? []);
+          final ledger = List<Map<String, dynamic>>.from(data['ledger'] ?? []);
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(accounts.any((a) => a['account_type'] == 'owner') ? tr('owner_wallet') : tr('admin_wallet'), style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 12),
+                    Text(_money(balance), style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: const Color(0xFF16A34A), fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    Text(tr('available_balance')),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (data['is_owner'] == true) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('owner_commission_title'), style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (data['commission_bps'] == null)
+                        Text(tr('commission_not_set')),
+                      Text('${tr('commission_percent')}: $_selectedCommission%'),
+                      Slider(
+                        value: _selectedCommission.toDouble().clamp(0, 30).toDouble(),
+                        min: 0, max: 30, divisions: 30,
+                        label: '$_selectedCommission%',
+                        onChanged: _savingCommission ? null : (value) =>
+                          setState(() => _selectedCommission = value.round()),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: _savingCommission ? null : _saveCommission,
+                          child: _savingCommission
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                              : Text(tr('save_commission')),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ],
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminPayBillAccountsPage()),
+                  ),
+                  icon: const Icon(Icons.account_balance),
+                  label: Text(tr('paybill_accounts')),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(tr('wallet_security_note'), style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 16),
+              Text(tr('transaction_history'), style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              if (accounts.isEmpty || ledger.isEmpty)
+                Card(child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Center(child: Text(tr('no_wallet_yet'))),
+                ))
+              else
+                ...ledger.map((row) {
+                  final credit = row['entry_type'] == 'credit';
+                  final amount = (row['amount_minor'] as num?)?.toInt() ?? 0;
+                  final date = DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal();
+                  return Card(
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        child: Icon(credit ? Icons.arrow_downward : Icons.arrow_upward,
+                          color: credit ? const Color(0xFF16A34A) : const Color(0xFFDC2626)),
+                      ),
+                      title: Text(row['description']?.toString() ?? (credit ? tr('ledger_credit') : tr('ledger_debit'))),
+                      subtitle: Text(date == null ? '' : date.toString()),
+                      trailing: Text((credit ? '+' : '-') + _money(amount),
+                        style: TextStyle(fontWeight: FontWeight.bold,
+                          color: credit ? const Color(0xFF16A34A) : const Color(0xFFDC2626))),
+                    ),
+                  );
+                }),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+class AdminPayBillAccountsPage extends StatefulWidget {
+  const AdminPayBillAccountsPage({super.key});
+  @override
+  State<AdminPayBillAccountsPage> createState() => _AdminPayBillAccountsPageState();
+}
+
+class _AdminPayBillAccountsPageState extends State<AdminPayBillAccountsPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _business = TextEditingController();
+  final _number = TextEditingController();
+  final _reference = TextEditingController();
+  final _label = TextEditingController();
+  String _provider = 'vodacom_mpesa';
+  bool _saving = false;
+  late Future<List<Map<String, dynamic>>> _accounts;
+
+  @override
+  void initState() {
+    super.initState();
+    _accounts = _loadAccounts();
+  }
+
+  @override
+  void dispose() {
+    _business.dispose();
+    _number.dispose();
+    _reference.dispose();
+    _label.dispose();
+    super.dispose();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadAccounts() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) throw Exception(tr('Ingia kwanza.'));
+    final rows = await Supabase.instance.client
+        .from('admin_paybill_accounts')
+        .select('id,provider,business_name,paybill_number,account_reference,display_label,verification_status,created_at')
+        .eq('admin_user_id', user.id)
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  String _providerName(String provider) {
+    switch (provider) {
+      case 'vodacom_mpesa': return tr('provider_vodacom');
+      case 'airtel_money': return tr('provider_airtel');
+      case 'mixx_yas': return tr('provider_mixx');
+      case 'halopesa': return tr('provider_halo');
+      default: return tr('provider_other');
+    }
+  }
+
+  String _statusName(String status) {
+    switch (status) {
+      case 'verified': return tr('paybill_verified');
+      case 'rejected': return tr('paybill_rejected');
+      case 'suspended': return tr('paybill_suspended');
+      default: return tr('paybill_pending');
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    setState(() => _saving = true);
+    try {
+      await Supabase.instance.client.from('admin_paybill_accounts').insert({
+        'admin_user_id': user.id,
+        'provider': _provider,
+        'business_name': _business.text.trim(),
+        'paybill_number': _number.text.trim(),
+        'account_reference': _reference.text.trim().isEmpty ? null : _reference.text.trim(),
+        'display_label': _label.text.trim().isEmpty ? null : _label.text.trim(),
+        'verification_status': 'pending',
+      });
+      _business.clear();
+      _number.clear();
+      _reference.clear();
+      _label.clear();
+      if (!mounted) return;
+      setState(() => _accounts = _loadAccounts());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('paybill_saved'))),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('wallet_load_error')}: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('paybill_accounts'))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(tr('add_paybill'), style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(tr('paybill_notice'), style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _provider,
+                  decoration: InputDecoration(labelText: tr('paybill_provider'), border: const OutlineInputBorder()),
+                  items: [
+                    DropdownMenuItem(value: 'vodacom_mpesa', child: Text(tr('provider_vodacom'))),
+                    DropdownMenuItem(value: 'airtel_money', child: Text(tr('provider_airtel'))),
+                    DropdownMenuItem(value: 'mixx_yas', child: Text(tr('provider_mixx'))),
+                    DropdownMenuItem(value: 'halopesa', child: Text(tr('provider_halo'))),
+                    DropdownMenuItem(value: 'other', child: Text(tr('provider_other'))),
+                  ],
+                  onChanged: _saving ? null : (value) { if (value != null) setState(() => _provider = value); },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(controller: _business, decoration: InputDecoration(labelText: tr('paybill_business'), border: const OutlineInputBorder()), validator: (v) => (v == null || v.trim().isEmpty) ? tr('Weka jina la biashara') : null),
+                const SizedBox(height: 12),
+                TextFormField(controller: _number, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('paybill_number'), border: const OutlineInputBorder()), validator: (v) => (v == null || v.trim().isEmpty) ? tr('Weka namba ya PayBill') : null),
+                const SizedBox(height: 12),
+                TextFormField(controller: _reference, decoration: InputDecoration(labelText: tr('paybill_reference'), border: const OutlineInputBorder())),
+                const SizedBox(height: 12),
+                TextFormField(controller: _label, decoration: InputDecoration(labelText: tr('paybill_label'), border: const OutlineInputBorder())),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _saving ? null : _submit,
+                  icon: _saving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
+                  label: Text(tr('save_paybill')),
+                ),
+              ]),
+            ),
+          )),
+          const SizedBox(height: 18),
+          Text(tr('paybill_accounts'), style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: _accounts,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+              if (snapshot.hasError) return Text('${tr('wallet_load_error')}: ${snapshot.error}');
+              final rows = snapshot.data ?? [];
+              if (rows.isEmpty) return Card(child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Text(tr('no_paybill')),
+              ));
+              return Column(
+                children: rows.map((row) {
+                  final status = row['verification_status']?.toString() ?? 'pending';
+                  final provider = _providerName(row['provider']?.toString() ?? '');
+                  final businessName = row['business_name']?.toString() ?? '';
+                  final paybillNumber = row['paybill_number']?.toString() ?? '';
+                  final displayLabel = row['display_label']?.toString().trim() ?? '';
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const CircleAvatar(
+                                child: Icon(Icons.account_balance_wallet),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  businessName.isEmpty ? provider : businessName,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Chip(label: Text(_statusName(status))),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(provider, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 4),
+                          SelectableText(
+                            paybillNumber,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          if (displayLabel.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(displayLabel, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AdminTournamentPaymentsPage extends StatefulWidget {
+  const AdminTournamentPaymentsPage({
+    super.key,
+    required this.tournamentId,
+    required this.tournamentTitle,
+    required this.entryFeeTzs,
+  });
+
+  final String tournamentId;
+  final String tournamentTitle;
+  final int entryFeeTzs;
+
+  @override
+  State<AdminTournamentPaymentsPage> createState() => _AdminTournamentPaymentsPageState();
+}
+
+class _AdminTournamentPaymentsPageState extends State<AdminTournamentPaymentsPage> {
+  late Future<List<Map<String, dynamic>>> paymentRows;
+  final Set<String> approving = {};
+  int registeredCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    paymentRows = loadPayments();
+  }
+
+  Future<List<Map<String, dynamic>>> loadPayments() async {
+    final rows = await Supabase.instance.client
+        .from('payment_intents')
+        .select('id,user_id,status,provider,amount_minor,paid_amount,provider_status,customer_phone,created_at')
+        .eq('tournament_id', widget.tournamentId)
+        .order('created_at', ascending: false);
+    final payments = List<Map<String, dynamic>>.from(rows);
+    final registrations = await Supabase.instance.client
+        .from('tournament_registrations')
+        .select('id')
+        .eq('tournament_id', widget.tournamentId);
+    if (mounted) setState(() => registeredCount = (registrations as List).length);
+    final userIds = payments.map((row) => row['user_id'].toString()).toSet().toList();
+    if (userIds.isNotEmpty) {
+      final profiles = await Supabase.instance.client
+          .from('profiles')
+          .select('id,display_name')
+          .inFilter('id', userIds);
+      final names = <String, String>{
+        for (final profile in profiles)
+          profile['id'].toString(): (profile['display_name']?.toString().trim().isNotEmpty ?? false)
+              ? profile['display_name'].toString()
+              : 'Mchezaji',
+      };
+      for (final payment in payments) {
+        payment['player_name'] = names[payment['user_id'].toString()] ?? 'Mchezaji';
+      }
+    }
+    return payments;
+  }
+
+  Future<void> refreshPayments() async {
+    setState(() => paymentRows = loadPayments());
+    await paymentRows;
+  }
+
+  Future<void> approvePayment(Map<String, dynamic> payment) async {
+    final id = payment['id'].toString();
+    final status = payment['status']?.toString();
+    if (status != 'pending' && status != 'processing') {
+      showMessage('Malipo hayawezi kuthibitishwa katika hali hii.');
+      return;
+    }
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('THIBITISHA MALIPO'),
+        content: Text(
+          'Je, umepokea na kuthibitisha TSh ' + widget.entryFeeTzs.toString() +
+          ' kutoka kwa mchezaji ' + payment['user_id'].toString().substring(0, 8) +
+          '...? Thibitisha tu baada ya kuona muamala halisi.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('GHAIRI')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('NDIYO, THIBITISHA')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    setState(() => approving.add(id));
+    try {
+      final updated = await Supabase.instance.client.from('payment_intents').update({
+        'status': 'paid',
+        'provider_status': 'admin_verified',
+        'paid_amount': (payment['amount_minor'] as num?)?.toInt() ?? 0,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', id).inFilter('status', ['pending', 'processing']).select('id').maybeSingle();
+      if (updated == null) {
+        showMessage('Hakuna kilichobadilika. Huenda malipo yameshathibitishwa au huna ruhusa.');
+        await refreshPayments();
+        return;
+      }
+      await refreshPayments();
+      showMessage('Malipo yamethibitishwa. Mchezaji anaweza kubonyeza Jiunge tena kuingia Match Room.');
+    } on PostgrestException catch (error) {
+      showMessage('Imeshindikana kuthibitisha. Hakikisha migration ya Admin payments imetekelezwa: ' + error.message);
+    } catch (error) {
+      showMessage('Hitilafu: ' + error.toString());
+    } finally {
+      if (mounted) setState(() => approving.remove(id));
+    }
+  }
+
+  void showMessage(String value) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: CopyableMessage(value)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('USIMAMIZI WA MALIPO'),
+        actions: [
+          IconButton(onPressed: refreshPayments, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
+        ],
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: paymentRows,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('Imeshindikana kupakia washiriki: ' + snapshot.error.toString()),
+            ));
+          }
+          final rows = snapshot.data ?? [];
+          // Count each player once, using their latest payment attempt.
+          final latestByPlayer = <String, Map<String, dynamic>>{};
+          for (final row in rows) {
+            latestByPlayer.putIfAbsent(row['user_id'].toString(), () => row);
+          }
+          final players = latestByPlayer.values.toList();
+          final paidCount = players.where((r) => r['status'] == 'paid').length;
+          final unpaidCount = players.length - paidCount;
+          return RefreshIndicator(
+            onRefresh: refreshPayments,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => AdminTournamentVerificationsPage(
+                        tournamentId: widget.tournamentId,
+                        tournamentTitle: widget.tournamentTitle,
+                      ),
+                    )),
+                    icon: const Icon(Icons.verified_user),
+                    label: const Text('MAOMBI YA VERIFY YA WACHEZAJI'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Card(child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    Text('Ada ya kushiriki: TSh ' + widget.entryFeeTzs.toString()),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      Expanded(child: _PaymentCountTile(label: 'WASHIRIKI', count: registeredCount, icon: Icons.groups)),
+                      const SizedBox(width: 8),
+                      Expanded(child: _PaymentCountTile(label: 'WAMELIPA', count: paidCount, icon: Icons.verified, color: const Color(0xFF16A34A))),
+                      const SizedBox(width: 8),
+                      Expanded(child: _PaymentCountTile(label: 'HAWJALIPA', count: unpaidCount, icon: Icons.pending_actions, color: const Color(0xFFF97316))),
+                    ]),
+                  ]),
+                )),
+                const SizedBox(height: 12),
+                Text('Maombi ya malipo: ' + players.length.toString(),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                const SizedBox(height: 4),
+                const Text('ORODHA YA WASHIRIKI NA MALIPO', style: TextStyle(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                if (rows.isEmpty)
+                  const Card(child: Padding(
+                    padding: EdgeInsets.all(18),
+                    child: Text('Bado hakuna mchezaji aliyeanzisha ombi la malipo.'),
+                  )),
+                ...players.map((payment) {
+                  final isPaid = payment['status'] == 'paid';
+                  final userId = payment['user_id'].toString();
+                  final status = payment['status']?.toString() ?? 'pending';
+                  final phone = payment['customer_phone']?.toString();
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 9),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Icon(isPaid ? Icons.verified : Icons.account_circle, color: isPaid ? const Color(0xFF86EFAC) : const Color(0xFFFDE68A)),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(payment['player_name']?.toString() ?? ('Mchezaji ' + userId.substring(0, 8) + '…'), style: const TextStyle(fontWeight: FontWeight.bold))),
+                          Chip(label: Text(isPaid ? 'AMELIPA' : status.toUpperCase())),
+                        ]),
+                        Text('Njia: ' + (payment['provider']?.toString() ?? 'Haijulikani') + ' • Ada: TSh ' + widget.entryFeeTzs.toString()),
+                        if (phone != null && phone.isNotEmpty) Text('Simu: ' + phone),
+                        if (payment['provider_status'] == 'admin_verified')
+                          const Text('Imethibitishwa na Admin', style: TextStyle(color: Color(0xFF86EFAC))),
+                        if (!isPaid && (status == 'pending' || status == 'processing'))
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.icon(
+                              onPressed: approving.contains(payment['id'].toString()) ? null : () => approvePayment(payment),
+                              icon: approving.contains(payment['id'].toString())
+                                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                  : const Icon(Icons.verified),
+                              label: const Text('THIBITISHA MALIPO'),
+                            ),
+                          ),
+                      ]),
+                    ),
+                  );
+                }),
+                const SizedBox(height: 12),
+                const Text(
+                  'Muhimu: Admin athibitishe tu baada ya kuona muamala halisi. Usithibitishe kwa kutegemea picha au ujumbe usiothibitishwa.',
+                  style: TextStyle(fontSize: 12, color: Colors.white70),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+Future<bool> _confirmCurrentAdminPassword(
+  BuildContext context, {
+  required String title,
+  required String description,
+}) async {
+  final client = Supabase.instance.client;
+  final user = client.auth.currentUser;
+  if (user == null || user.email == null || user.email!.isEmpty) {
+    throw Exception('Akaunti ya Admin haijathibitishwa. Ingia tena kwa barua pepe.');
+  }
+  final controller = TextEditingController();
+  var checking = false;
+  String? error;
+  try {
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: Text(title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(description),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                obscureText: true,
+                enabled: !checking,
+                onChanged: (_) => updateDialog(() {}),
+                decoration: InputDecoration(
+                  labelText: tr('Password ya akaunti yako ya Admin'),
+                  errorText: error,
+                ),
+                onSubmitted: (_) async {
+                  if (checking || controller.text.isEmpty) return;
+                  updateDialog(() { checking = true; error = null; });
+                  try {
+                    final response = await client.auth.signInWithPassword(
+                      email: user.email!,
+                      password: controller.text,
+                    );
+                    if (!dialogContext.mounted) return;
+                    if (response.user?.id == user.id) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() { checking = false; error = 'Password haijathibitishwa.'; });
+                    }
+                  } catch (_) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() { checking = false; error = 'Password si sahihi. Jaribu tena.'; });
+                    }
+                  }
+                },
+              ),
+              if (checking) const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: checking ? null : () => Navigator.of(dialogContext).pop(false),
+              child: const Text('GHAIRI'),
+            ),
+            FilledButton(
+              onPressed: checking || controller.text.isEmpty ? null : () async {
+                updateDialog(() { checking = true; error = null; });
+                try {
+                  final response = await client.auth.signInWithPassword(
+                    email: user.email!,
+                    password: controller.text,
+                  );
+                  if (!dialogContext.mounted) return;
+                  if (response.user?.id == user.id) {
+                    Navigator.of(dialogContext).pop(true);
+                  } else {
+                    updateDialog(() { checking = false; error = 'Password haijathibitishwa.'; });
+                  }
+                } catch (_) {
+                  if (dialogContext.mounted) {
+                    updateDialog(() { checking = false; error = 'Password si sahihi. Jaribu tena.'; });
+                  }
+                }
+              },
+              child: Text(checking ? 'INATHIBITISHA...' : 'THIBITISHA PASSWORD'),
+            ),
+          ],
+        ),
+      ),
+    );
+    return accepted == true;
+  } finally {
+    controller.dispose();
+  }
+}
+
+class AdminTournamentVerificationsPage extends StatefulWidget {
+  const AdminTournamentVerificationsPage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<AdminTournamentVerificationsPage> createState() => _AdminTournamentVerificationsPageState();
+}
+
+class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerificationsPage> {
+  late Future<List<Map<String, dynamic>>> requests;
+  final Set<String> busyIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    requests = loadRequests();
+  }
+
+  Future<List<Map<String, dynamic>>> loadRequests() async {
+    // Route-level protection: a normal player must not open the Admin
+    // verification page, even by navigating to it directly.
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) throw Exception('Ingia kwanza. Ukurasa huu ni wa Admin pekee.');
+
+    final tournament = await client.from('tournaments')
+      .select('created_by,group_id')
+      .eq('id', widget.tournamentId)
+      .maybeSingle();
+    if (tournament == null) throw Exception('Mashindano hayajapatikana.');
+
+    final isTournamentCreator = tournament['created_by']?.toString() == user.id;
+    final isGroupAdmin = await client.rpc(
+      'is_group_admin_for_tournament',
+      params: {'p_tournament_id': widget.tournamentId},
+    ) as bool;
+    if (!isTournamentCreator && !isGroupAdmin) {
+      throw Exception('HUNA RUHUSA: Ni Admin wa mashindano haya au Owner/Admin wa group husika pekee anayeruhusiwa kuona na kuhakiki maombi.');
+    }
+
+    // Keep the shared group-password check for group tournaments.
+    // A standalone tournament creator manages their own requests directly.
+    final groupId = tournament['group_id']?.toString();
+    if (groupId != null && groupId.isNotEmpty) {
+      final hasGroupPassword = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasGroupPassword) {
+        throw Exception('Password ya Admin wa group haijawekwa. Owner aweke password kwenye Usalama wa Admin.');
+      }
+    final groupPassword = TextEditingController();
+    var checkingGroupPassword = false;
+    String? groupPasswordError;
+    try {
+      final accepted = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, updateDialog) => AlertDialog(
+            title: const Text('THIBITISHA PASSWORD YA GROUP'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Ingiza password ya Admin iliyowekwa kwa group hili. Admin wa group ndiye mwenye ruhusa ya kuhakiki maombi ya washiriki.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: groupPassword,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enabled: !checkingGroupPassword,
+                  onChanged: (_) => updateDialog(() {}),
+                  decoration: InputDecoration(
+                    labelText: tr('Password ya group'),
+                    errorText: groupPasswordError,
+                  ),
+                  onSubmitted: (_) async {
+                    if (checkingGroupPassword || groupPassword.text.isEmpty) return;
+                    updateDialog(() { checkingGroupPassword = true; groupPasswordError = null; });
+                    try {
+                      final valid = await client.rpc('verify_group_admin_pin', params: {
+                        'p_group_id': groupId,
+                        'p_pin': groupPassword.text,
+                      }) as bool;
+                      if (!dialogContext.mounted) return;
+                      if (valid) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Password ya group si sahihi.'; });
+                      }
+                    } catch (_) {
+                      if (dialogContext.mounted) {
+                        updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Imeshindikana kuthibitisha password ya group.'; });
+                      }
+                    }
+                  },
+                ),
+                if (checkingGroupPassword) const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: checkingGroupPassword ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('GHAIRI'),
+              ),
+              FilledButton(
+                // Keep the action tappable after typing on Flutter Web/mobile;
+                // validate the field inside the callback instead of disabling it
+                // based on a controller value during a dialog rebuild.
+                onPressed: checkingGroupPassword ? null : () async {
+                  if (groupPassword.text.trim().isEmpty) {
+                    updateDialog(() { groupPasswordError = 'Weka password ya Admin wa group kwanza.'; });
+                    return;
+                  }
+                  updateDialog(() { checkingGroupPassword = true; groupPasswordError = null; });
+                  try {
+                    final valid = await client.rpc('verify_group_admin_pin', params: {
+                      'p_group_id': groupId,
+                      'p_pin': groupPassword.text,
+                    }) as bool;
+                    if (!dialogContext.mounted) return;
+                    if (valid) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Password ya group si sahihi.'; });
+                    }
+                  } catch (_) {
+                    if (dialogContext.mounted) {
+                      updateDialog(() { checkingGroupPassword = false; groupPasswordError = 'Imeshindikana kuthibitisha password ya group.'; });
+                    }
+                  }
+                },
+                child: Text(checkingGroupPassword ? 'INATHIBITISHA...' : 'THIBITISHA'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (accepted != true) throw Exception('Umeghairi uthibitisho wa password ya group.');
+      } finally {
+        groupPassword.dispose();
+      }
+    }
+
+    final data = await client.from('tournament_access_requests')
+      .select('id,player_id,status,requested_at')
+      .eq('tournament_id', widget.tournamentId)
+      .order('requested_at', ascending: false);
+    final rows = List<Map<String, dynamic>>.from(data);
+    final ids = rows.map((r) => r['player_id'].toString()).toSet().toList();
+    if (ids.isNotEmpty) {
+      final profiles = await Supabase.instance.client.from('profiles')
+        .select('id,display_name').inFilter('id', ids);
+      final names = <String, String>{
+        for (final p in profiles)
+          p['id'].toString(): (p['display_name']?.toString().trim().isNotEmpty ?? false)
+            ? p['display_name'].toString() : 'Mchezaji',
+      };
+      for (final row in rows) {
+        row['player_name'] = names[row['player_id'].toString()] ?? 'Mchezaji';
+      }
+    }
+    return rows;
+  }
+
+  Future<void> refreshRequests() async {
+    setState(() => requests = loadRequests());
+    await requests;
+  }
+
+  Future<void> removeVerifiedPlayer(Map<String, dynamic> request) async {
+    final id = request['id'].toString();
+    final playerName = request['player_name']?.toString() ?? 'Mchezaji';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('MWONDOE MSHIRIKI?'),
+        content: Text('Unataka kumwondoa $playerName kwenye mashindano haya? Hatakuwa na ruhusa ya kuingia Match Room mpaka Admin amthibitishe tena.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('GHAIRI')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('NDIYO, MWONDOE'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => busyIds.add(id));
+    try {
+      await Supabase.instance.client.rpc('admin_remove_verified_tournament_player', params: {
+        'p_request_id': id,
+      });
+      await refreshRequests();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$playerName ameondolewa kwenye mashindano.')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage('Imeshindikana kumwondoa mshiriki: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => busyIds.remove(id));
+    }
+  }
+
+  Future<void> reviewRequest(Map<String, dynamic> request, String decision) async {
+    final id = request['id'].toString();
+    setState(() => busyIds.add(id));
+    try {
+      await Supabase.instance.client.rpc('admin_review_tournament_access', params: {
+        'p_request_id': id, 'p_decision': decision,
+      });
+      await refreshRequests();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(decision == 'approved'
+          ? 'Mchezaji ameverifyiwa na kuruhusiwa kuingia Match Room hata kama hajalipa.'
+          : 'Ombi limekataliwa.'),
+      ));
+    } catch (error) {
+      if (mounted) {
+        final raw = error.toString();
+        final message = raw.contains('PLAN_LIMIT_REACHED')
+            ? tr('Revenue limit reached. Upgrade to Pro or Business to resume service.')
+            : raw.contains('INCOME_REPORT_REQUIRED')
+                ? tr('Enter income for every tournament with paid participants before continuing.')
+                : raw.contains('SUBSCRIPTION_REQUIRED')
+                    ? tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.')
+                    : 'Imeshindikana kushughulikia ombi: $error';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage(message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busyIds.remove(id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('MAOMBI YA VERIFY'),
+      actions: [IconButton(onPressed: refreshRequests, icon: const Icon(Icons.refresh))],
+    ),
+    body: FutureBuilder<List<Map<String, dynamic>>>(
+      future: requests,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) return Center(child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text('Imeshindikana kupakia maombi: ${snapshot.error}'),
+        ));
+        final rows = snapshot.data ?? [];
+        final pending = rows.where((r) => r['status'] == 'pending').toList();
+        return RefreshIndicator(
+          onRefresh: refreshRequests,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 6),
+              Text('Maombi mapya: ${pending.length} • Yote: ${rows.length}'),
+              const SizedBox(height: 12),
+              if (rows.isEmpty) const Card(child: Padding(
+                padding: EdgeInsets.all(18), child: Text('Bado hakuna maombi ya verify.'),
+              )),
+              ...rows.map((request) {
+                final id = request['id'].toString();
+                final playerId = request['player_id'].toString();
+                final status = request['status'].toString();
+                final busy = busyIds.contains(id);
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        const Icon(Icons.person, color: Color(0xFF86EFAC)),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(request['player_name']?.toString() ?? 'Mchezaji',
+                          style: const TextStyle(fontWeight: FontWeight.bold))),
+                        Chip(label: Text(status.toUpperCase())),
+                      ]),
+                      Text('ID: ${playerId.substring(0, 8)}…'),
+                      if (status == 'pending') Row(children: [
+                        Expanded(child: OutlinedButton(
+                          onPressed: busy ? null : () => reviewRequest(request, 'rejected'),
+                          child: const Text('KATAA'),
+                        )),
+                        const SizedBox(width: 8),
+                        Expanded(child: FilledButton.icon(
+                          onPressed: busy ? null : () => reviewRequest(request, 'approved'),
+                          icon: busy
+                            ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.verified),
+                          label: const Text('VERIFY / RUHUSU'),
+                        )),
+                      ]),
+                      if (status == 'approved')
+                        const Text(
+                          'Admin amemruhusu kuingia Match Room bila kujali malipo.',
+                          style: TextStyle(color: Color(0xFF86EFAC)),
+                        ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFFCA5A5),
+                            side: const BorderSide(color: Color(0xFFDC2626)),
+                          ),
+                          onPressed: busy ? null : () => removeVerifiedPlayer(request),
+                          icon: busy
+                            ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.person_remove_alt_1),
+                          label: Text(status == 'approved' ? 'MWONDOE MSHIRIKI' : 'ONDOA OMBI / MSHIRIKI'),
+                        ),
+                      ),
+                    ]),
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _PaymentCountTile extends StatelessWidget {
+  const _PaymentCountTile({
+    required this.label,
+    required this.count,
+    required this.icon,
+    this.color,
+  });
+
+  final String label;
+  final int count;
+  final IconData icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(children: [
+      Icon(icon, color: color ?? Colors.white70),
+      const SizedBox(height: 6),
+      Text(count.toString(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+      Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+    ]),
+  );
+}
+
+
+class TournamentPaymentPage extends StatefulWidget {
+  const TournamentPaymentPage({
+    super.key,
+    required this.tournamentId,
+    required this.tournamentTitle,
+    required this.amountTzs,
+  });
+
+  final String tournamentId;
+  final String tournamentTitle;
+  final int amountTzs;
+
+  @override
+  State<TournamentPaymentPage> createState() => _TournamentPaymentPageState();
+}
+
+class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
+  String method = 'mpesa';
+  final phoneController = TextEditingController();
+  String? paymentId;
+  String statusMessage = 'Chagua njia ya malipo ili kuendelea.';
+  bool submitting = false;
+  bool checking = false;
+  bool paid = false;
+  Timer? statusTimer;
+
+  @override
+  void dispose() {
+    statusTimer?.cancel();
+    phoneController.dispose();
+    super.dispose();
+  }
+
+  String _paymentErrorMessage(Object error) {
+    final value = error.toString();
+    if (value.contains('INCOME_REPORT_REQUIRED') || value.contains('income_report_required')) {
+      return tr('Enter income for every tournament with paid participants before continuing.');
+    }
+    if (value.contains('SUBSCRIPTION_REQUIRED') || value.contains('subscription_required')) {
+      return tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.');
+    }
+    if (value.contains('PLAN_LIMIT_REACHED') || value.contains('plan_limit_reached')) {
+      return tr('Revenue limit reached. Upgrade to Pro or Business to resume service.');
+    }
+    if (value.contains('REVENUE_CHECK_FAILED')) return tr('Could not verify the revenue limit. Please try again.');
+    if (value.contains('PAYMENT_CREATE_FAILED')) return tr('Could not start payment. Please try again.');
+    return value;
+  }
+
+  Future<void> startPayment() async {
+    if (method == 'mpesa' && !RegExp(r'^255[0-9]{9}$').hasMatch(phoneController.text.trim())) {
+      setState(() => statusMessage = 'Weka namba sahihi ya Tanzania, mfano 255712345678.');
+      return;
+    }
+    setState(() {
+      submitting = true;
+      statusMessage = 'Tunaandaa ombi la malipo...';
+    });
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'create-payment',
+        body: {
+          'tournament_id': widget.tournamentId,
+          'method': method,
+          'phone': phoneController.text.trim(),
+        },
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true) {
+        throw Exception(data is Map
+          ? (data['error_code'] ?? data['error'] ?? 'PAYMENT_CREATE_FAILED')
+          : 'PAYMENT_CREATE_FAILED');
+      }
+      paymentId = data['payment_id']?.toString();
+      final checkout = data['checkout_url']?.toString();
+      if (paymentId == null || paymentId!.isEmpty) {
+        throw Exception('Mfumo haukurudisha namba ya ombi la malipo. Jaribu tena.');
+      }
+
+      if (method == 'card') {
+        final uri = checkout == null ? null : Uri.tryParse(checkout);
+        if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+          if (!mounted) return;
+          setState(() {
+            statusMessage = 'Ombi limehifadhiwa lakini kiungo salama cha Visa/Mastercard hakijarudishwa. Bonyeza ENDELEA KULIPA tena kujaribu kufungua ombi hilo hilo.';
+          });
+          return;
+        }
+        final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!opened) {
+          if (!mounted) return;
+          setState(() {
+            statusMessage = 'Kiungo cha malipo kipo, lakini simu haikuweza kukifungua. Bonyeza ENDELEA KULIPA tena.';
+          });
+          return;
+        }
+      }
+
+      if (!mounted) return;
+      setState(() {
+        statusMessage = method == 'mpesa'
+            ? 'Ombi la M-Pesa limeanzishwa. Angalia simu yako na thibitisha malipo; bonyeza ANGALIA HALI YA MALIPO kama uthibitisho haujaja.'
+            : 'Ukurasa salama wa Visa/Mastercard umefunguliwa. Kamilisha malipo kisha urudi hapa.';
+      });
+      if (paymentId != null && paymentId!.isNotEmpty) {
+        statusTimer?.cancel();
+        statusTimer = Timer.periodic(const Duration(seconds: 5), (_) => refreshPaymentStatus());
+        await refreshPaymentStatus();
+      }
+    } on FunctionException catch (e) {
+      if (mounted) setState(() => statusMessage = tr('Payment failed: ') + _paymentErrorMessage(e.details ?? e));
+    } catch (e) {
+      if (mounted) setState(() => statusMessage = tr('Payment failed: ') + _paymentErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => submitting = false);
+    }
+  }
+
+  Future<void> refreshPaymentStatus() async {
+    final id = paymentId;
+    if (id == null || id.isEmpty || checking || paid) return;
+    checking = true;
+    try {
+      final row = await Supabase.instance.client
+          .from('payment_intents')
+          .select('status')
+          .eq('id', id)
+          .maybeSingle();
+      final currentStatus = row?['status']?.toString() ?? 'pending';
+      if (!mounted) return;
+      if (currentStatus == 'paid') {
+        statusTimer?.cancel();
+        setState(() {
+          paid = true;
+          statusMessage = 'Malipo yamethibitishwa kikamilifu. Tunakupeleka kwenye Match Room...';
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+        if (mounted) Navigator.of(context).pop(true);
+      } else if (currentStatus == 'failed' || currentStatus == 'cancelled') {
+        statusTimer?.cancel();
+        setState(() {
+          statusMessage = 'Malipo hayajakamilika (' + currentStatus + '). Unaweza kuanzisha malipo mapya.';
+          paymentId = null;
+        });
+      } else {
+        setState(() => statusMessage = 'Bado tunasubiri uthibitisho wa malipo (' + currentStatus + ').');
+      }
+    } catch (e) {
+      if (mounted) setState(() => statusMessage = 'Imeshindikana kukagua malipo: ' + e.toString());
+    } finally {
+      checking = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('KAMILISHA MALIPO'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.sports_esports, size: 34),
+                    const SizedBox(height: 12),
+                    Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    const Text('Ada ya kujiunga'),
+                    Text(
+                      'TSh ' + widget.amountTzs.toString(),
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text('CHAGUA NJIA YA MALIPO', style: TextStyle(fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: method,
+              decoration: InputDecoration(labelText: tr('Njia ya malipo'), border: OutlineInputBorder()),
+              items: const [
+                DropdownMenuItem(value: 'mpesa', child: Text('M-Pesa / Mobile Money')),
+                DropdownMenuItem(value: 'card', child: Text('Visa / Mastercard')),
+              ],
+              onChanged: paymentId == null ? (value) => setState(() => method = value ?? 'mpesa') : null,
+            ),
+            if (method == 'mpesa') ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: phoneController,
+                enabled: paymentId == null,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(
+                  labelText: tr('Namba ya simu ya kulipia'),
+                  hintText: tr('255712345678'),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: submitting || paid ? null : startPayment,
+              icon: submitting
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.payment),
+              label: Text(submitting
+                  ? 'INAANDAA...'
+                  : paymentId == null ? 'ENDELEA KULIPA' : 'ENDELEA NA OMBI HILI'),
+            ),
+            if (paymentId != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: checking || paid ? null : refreshPaymentStatus,
+                icon: checking
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.refresh),
+                label: const Text('ANGALIA HALI YA MALIPO'),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(paid ? Icons.verified : Icons.info_outline),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(statusMessage)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Utaingia Match Room baada tu ya mfumo kuthibitisha malipo. Usitume PIN au nenosiri lako kwa mtu yeyote.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TournamentMatchRoomPage extends StatefulWidget {
+  const TournamentMatchRoomPage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<TournamentMatchRoomPage> createState() => _TournamentMatchRoomPageState();
+}
+
+class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
+  late Future<List<Map<String, dynamic>>> matchRows;
+  late Future<int> playerCount;
+  late Future<List<Map<String, dynamic>>> teams;
+  bool isAdmin = false;
+  bool checkingAdmin = true;
+  late Future<bool> accessCheck;
+
+  @override
+  void initState() {
+    super.initState();
+    accessCheck = verifyRoomPayment();
+    matchRows = loadMatches();
+    playerCount = loadPlayerCount();
+    teams = loadTeams();
+    checkAdmin();
+  }
+
+  Future<bool> verifyRoomPayment() async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return false;
+      final tournament = await Supabase.instance.client.from('tournaments')
+          .select('entry_fee_tzs,entry_fee_amount')
+          .eq('id', widget.tournamentId)
+          .single();
+      final fee = (tournament['entry_fee_amount'] as num?)?.toDouble() ?? (tournament['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
+
+      // A zero-stake match is free. A match with a stake requires an explicit
+      // approval by the Admin of this tournament; payment records are ignored.
+      if (fee <= 0) return true;
+      final approval = await Supabase.instance.client
+          .from('tournament_access_requests')
+          .select('id')
+          .eq('tournament_id', widget.tournamentId)
+          .eq('player_id', user.id)
+          .eq('status', 'approved')
+          .maybeSingle();
+      return approval != null;
+    } catch (error) {
+      debugPrint('Match Room Admin approval check denied: $error');
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> loadMatches() async {
+    final rows = await Supabase.instance.client.from('tournament_matches')
+      .select('id,round_name,match_number,scheduled_at,status,score_a,score_b,notes,team_a_id,team_b_id,team_a:teams!tournament_matches_team_a_id_fkey(name),team_b:teams!tournament_matches_team_b_id_fkey(name)')
+      .eq('tournament_id', widget.tournamentId).order('scheduled_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<int> loadPlayerCount() async {
+    final rows = await Supabase.instance.client.from('tournament_registrations')
+      .select('id').eq('tournament_id', widget.tournamentId);
+    return (rows as List).length;
+  }
+
+  Future<List<Map<String, dynamic>>> loadTeams() async {
+    final t = await Supabase.instance.client.from('tournaments')
+      .select('group_id').eq('id', widget.tournamentId).single();
+    if (t['group_id'] == null) return [];
+    final rows = await Supabase.instance.client.from('teams')
+      .select('id,name').eq('group_id', t['group_id']).order('name');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> checkAdmin() async {
+    try {
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      final t = await client.from('tournaments')
+        .select('created_by,group_id').eq('id', widget.tournamentId).single();
+      isAdmin = user != null && t['created_by']?.toString() == user.id;
+      // A group owner/admin may manage every tournament belonging to that group.
+      final groupId = t['group_id']?.toString();
+      if (!isAdmin && user != null && groupId != null) {
+        final membership = await client.from('group_members')
+          .select('id').eq('group_id', groupId).eq('user_id', user.id)
+          .inFilter('role', ['owner', 'admin']).maybeSingle();
+        isAdmin = membership != null;
+      }
+    } catch (error) {
+      isAdmin = false;
+      debugPrint('Match Room creator check failed: $error');
+    } finally {
+      if (mounted) setState(() => checkingAdmin = false);
+    }
+  }
+
+  Future<void> refreshRoom() async {
+    setState(() {
+      matchRows = loadMatches();
+      playerCount = loadPlayerCount();
+      teams = loadTeams();
+    });
+    await Future.wait([matchRows, playerCount, teams]);
+  }
+
+  void showMessage(String value) {
+    if (mounted) ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: CopyableMessage(value)));
+  }
+
+  String _matchPasswordHash(String salt, String password) =>
+      sha256.convert(utf8.encode('$salt:$password')).toString();
+
+  Future<bool> _verifyMatchPassword(String matchId, String password) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return false;
+    final row = await Supabase.instance.client
+        .from('tournament_match_passwords')
+        .select('salt,password_hash')
+        .eq('match_id', matchId)
+        .maybeSingle();
+    if (row == null) return false;
+    return _matchPasswordHash(row['salt'].toString(), password) ==
+        row['password_hash'].toString();
+  }
+
+  Future<String?> _askMatchPassword({required bool creating}) async {
+    final controller = TextEditingController();
+    String? errorText;
+    final result = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: Text(creating ? 'WEKA PASSWORD YA MECHI HII' : 'THIBITISHA PASSWORD YA MECHI'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: creating ? 'Password mpya ya mechi' : 'Password ya mechi',
+              helperText: creating
+                  ? 'Password hii itatumika kwa mechi hii pekee (angalau herufi 6).'
+                  : 'Ingiza password uliyoweka wakati wa kutengeneza mechi.',
+              errorText: errorText,
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('GHAIRI')),
+            FilledButton(
+              onPressed: () {
+                if (controller.text.trim().length < 6) {
+                  setDialog(() => errorText = 'Password iwe na angalau herufi 6.');
+                  return;
+                }
+                Navigator.pop(ctx, controller.text);
+              },
+              child: const Text('ENDELEA'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+    return result;
+  }
+
+  Future<void> setMatchPassword(String matchId) async {
+    if (!isAdmin) {
+      showMessage('Ni Admin wa mashindano haya pekee anayeruhusiwa.');
+      return;
+    }
+    final password = await _askMatchPassword(creating: true);
+    if (password == null) return;
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) throw Exception('Ingia kwanza.');
+      final salt = DateTime.now().microsecondsSinceEpoch.toString() +
+          user.id.substring(0, 8);
+      await Supabase.instance.client.from('tournament_match_passwords').upsert({
+        'match_id': matchId,
+        'created_by': user.id,
+        'salt': salt,
+        'password_hash': _matchPasswordHash(salt, password),
+      }, onConflict: 'match_id');
+      showMessage('Password ya mechi hii imehifadhiwa. Itatumika kwenye Hariri na Futa.');
+    } catch (e) {
+      showMessage('Imeshindikana kuhifadhi password: $e');
+    }
+  }
+
+  Future<void> manageMatch({Map<String, dynamic>? match}) async {
+    if (!isAdmin) {
+      showMessage('Ni Admin wa mashindano haya pekee anayeruhusiwa.');
+      return;
+    }
+    final password = await _askMatchPassword(creating: match == null);
+    if (password == null) return;
+    if (match != null) {
+      try {
+        if (!await _verifyMatchPassword(match['id'].toString(), password)) {
+          showMessage('Password ya mechi si sahihi.');
+          return;
+        }
+      } catch (e) {
+        showMessage('Imeshindikana kuthibitisha password: $e');
+        return;
+      }
+    }
+
+    final teamRows = await teams;
+    if (!mounted) return;
+    // Choose the first unused match number for this tournament. Previously every
+    // new match defaulted to 1, which violated the unique tournament/number key.
+    var nextMatchNumber = 1;
+    if (match == null) {
+      final existing = await Supabase.instance.client
+          .from('tournament_matches').select('match_number')
+          .eq('tournament_id', widget.tournamentId);
+      final usedNumbers = (existing as List)
+          .map((row) => (row['match_number'] as num?)?.toInt())
+          .whereType<int>().toSet();
+      while (usedNumbers.contains(nextMatchNumber)) {
+        nextMatchNumber++;
+      }
+    }
+    final round = TextEditingController(text: match?['round_name']?.toString() ?? 'Round 1');
+    final number = TextEditingController(text: match?['match_number']?.toString() ?? nextMatchNumber.toString());
+    final scoreA = TextEditingController(text: match?['score_a']?.toString() ?? '');
+    final scoreB = TextEditingController(text: match?['score_b']?.toString() ?? '');
+    final notes = TextEditingController(text: match?['notes']?.toString() ?? '');
+    String status = match?['status']?.toString() ?? 'scheduled';
+    String? teamA = match?['team_a_id']?.toString();
+    String? teamB = match?['team_b_id']?.toString();
+    DateTime? when = DateTime.tryParse(match?['scheduled_at']?.toString() ?? '');
+    final saved = await showDialog<bool>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: Text(match == null ? 'PANGA MECHI' : 'HARIRI MECHI'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: round, decoration: InputDecoration(labelText: tr('Round / Hatua'))),
+          const SizedBox(height: 8),
+          TextField(controller: number, keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: tr('Namba ya mechi'))),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            value: teamA, decoration: InputDecoration(labelText: tr('Timu A')),
+            items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
+              ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
+            onChanged: (v) => setDialog(() => teamA = v)),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            value: teamB, decoration: InputDecoration(labelText: tr('Timu B')),
+            items: [const DropdownMenuItem<String?>(value: null, child: Text('Haijachaguliwa')),
+              ...teamRows.map((t) => DropdownMenuItem<String?>(value: t['id'].toString(), child: Text(t['name'].toString())))],
+            onChanged: (v) => setDialog(() => teamB = v)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.calendar_month),
+            label: Text(when == null ? 'Chagua tarehe na muda' :
+              when!.toLocal().toString().substring(0, 16)),
+            onPressed: () async {
+              final d = await showDatePicker(context: ctx,
+                initialDate: when ?? DateTime.now(),
+                firstDate: DateTime(2020), lastDate: DateTime(2100));
+              if (d == null || !ctx.mounted) return;
+              final tm = await showTimePicker(context: ctx,
+                initialTime: when == null ? TimeOfDay.now() : TimeOfDay.fromDateTime(when!));
+              if (tm != null) setDialog(() => when = DateTime(d.year, d.month, d.day, tm.hour, tm.minute));
+            }),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: status, decoration: InputDecoration(labelText: tr('Hali')),
+            items: const [
+              DropdownMenuItem(value: 'scheduled', child: Text('Imepangwa')),
+              DropdownMenuItem(value: 'live', child: Text('LIVE')),
+              DropdownMenuItem(value: 'completed', child: Text('Imekamilika')),
+              DropdownMenuItem(value: 'postponed', child: Text('Imeahirishwa')),
+              DropdownMenuItem(value: 'cancelled', child: Text('Imefutwa')),
+            ], onChanged: (v) => setDialog(() => status = v ?? status)),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: TextField(controller: scoreA, keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: tr('Score A')))),
+            const SizedBox(width: 8),
+            Expanded(child: TextField(controller: scoreB, keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: tr('Score B')))),
+          ]),
+          const SizedBox(height: 8),
+          TextField(controller: notes, maxLength: 1000, minLines: 2, maxLines: 3,
+            decoration: InputDecoration(labelText: tr('Maelezo (hiari)'))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+          FilledButton(onPressed: () async {
+            final n = int.tryParse(number.text.trim());
+            final aText = scoreA.text.trim(), bText = scoreB.text.trim();
+            final a = aText.isEmpty ? null : int.tryParse(aText);
+            final b = bText.isEmpty ? null : int.tryParse(bText);
+            if (round.text.trim().isEmpty || n == null || n < 1 ||
+                (aText.isNotEmpty && (a == null || a < 0)) ||
+                (bText.isNotEmpty && (b == null || b < 0)) ||
+                ((a == null) != (b == null)) || (teamA != null && teamA == teamB)) {
+              showMessage('Kagua taarifa. Scores zote ziwekwe pamoja na timu zisiwe sawa.');
+              return;
+            }
+            try {
+              final user = Supabase.instance.client.auth.currentUser;
+              if (user == null) throw Exception('Ingia kwanza.');
+              final data = <String, dynamic>{
+                'round_name': round.text.trim(), 'match_number': n,
+                'team_a_id': teamA, 'team_b_id': teamB,
+                'scheduled_at': when?.toUtc().toIso8601String(),
+                'status': status, 'score_a': a, 'score_b': b,
+                'notes': notes.text.trim(), 'updated_at': DateTime.now().toUtc().toIso8601String(),
+              };
+              if (match == null) {
+                data['tournament_id'] = widget.tournamentId;
+                data['created_by'] = user.id;
+                // Guard against another admin saving the same number at the same time.
+                final duplicate = await Supabase.instance.client
+                    .from('tournament_matches').select('id')
+                    .eq('tournament_id', widget.tournamentId)
+                    .eq('match_number', n).maybeSingle();
+                if (duplicate != null) {
+                  showMessage('Namba ya mechi $n tayari imetumika. Tumia namba nyingine.');
+                  return;
+                }
+                final inserted = await Supabase.instance.client
+                    .from('tournament_matches').insert(data).select('id').single();
+                final salt = DateTime.now().microsecondsSinceEpoch.toString() +
+                    user.id.substring(0, 8);
+                try {
+                  await Supabase.instance.client.from('tournament_match_passwords').insert({
+                    'match_id': inserted['id'],
+                    'created_by': user.id,
+                    'salt': salt,
+                    'password_hash': _matchPasswordHash(salt, password),
+                  });
+                } catch (e) {
+                  await Supabase.instance.client.from('tournament_matches')
+                      .delete().eq('id', inserted['id'].toString());
+                  rethrow;
+                }
+              } else {
+                await Supabase.instance.client.from('tournament_matches')
+                  .update(data).eq('id', match['id'].toString());
+              }
+              if (ctx.mounted) Navigator.pop(ctx, true);
+            } on PostgrestException catch (e) {
+              if (e.code == '23505' &&
+                  e.message.contains('tournament_matches_tournament_id_match_number_key')) {
+                showMessage('Namba hiyo ya mechi imetumika tayari. Badili namba kisha hifadhi tena.');
+              } else {
+                showMessage('Imeshindikana kuhifadhi: ' + e.message);
+              }
+            } catch (e) {
+              showMessage('Imeshindikana kuhifadhi: ' + e.toString());
+            }
+          }, child: const Text('HIFADHI')),
+        ],
+      )));
+    if (saved == true) {
+      await refreshRoom();
+      showMessage('Mechi na ratiba vimehifadhiwa.');
+    }
+    round.dispose(); number.dispose(); scoreA.dispose(); scoreB.dispose(); notes.dispose();
+  }
+
+  Future<void> deleteMatch(String id) async {
+    if (!isAdmin) {
+      showMessage('Ni Admin wa mashindano haya pekee anayeruhusiwa.');
+      return;
+    }
+    final password = await _askMatchPassword(creating: false);
+    if (password == null) return;
+    try {
+      if (!await _verifyMatchPassword(id, password)) {
+        showMessage('Password ya mechi si sahihi. Mechi haijafutwa.');
+        return;
+      }
+    } catch (e) {
+      showMessage('Imeshindikana kuthibitisha password: $e');
+      return;
+    }
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Futa mechi?'),
+      content: const Text('Mechi hii itaondolewa kwenye ratiba.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Futa')),
+      ],
+    ));
+    if (ok != true) return;
+    try {
+      await Supabase.instance.client.from('tournament_matches').delete().eq('id', id);
+      await refreshRoom();
+      showMessage('Mechi imefutwa.');
+    } catch (e) { showMessage('Imeshindikana kufuta: ' + e.toString()); }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: accessCheck,
+    builder: (context, access) {
+      if (access.connectionState != ConnectionState.done) {
+        return Scaffold(appBar: AppBar(title: const Text('MATCH ROOM')),
+          body: const Center(child: CircularProgressIndicator()));
+      }
+      if (access.data != true) {
+        return Scaffold(
+          appBar: AppBar(title: Text(tr('UNASUBIRI UTHIBITISHO WA ADMIN'))),
+          body: Center(child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.lock, size: 56),
+              const SizedBox(height: 12),
+              Text(tr('Match hii ina dau. Unasubiri Admin athibitishe ushiriki wako.'),
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: () => Navigator.of(context).pop(),
+                child: Text(tr('RUDI KWENYE MATCH'))),
+            ]),
+          )),
+        );
+      }
+      return Scaffold(
+    appBar: AppBar(title: const Text('MATCH ROOM')),
+    body: RefreshIndicator(onRefresh: refreshRoom, child: ListView(
+      padding: const EdgeInsets.all(16), children: [
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('UMEINGIA MATCH ROOM', style: TextStyle(fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            FutureBuilder<int>(future: playerCount, builder: (c, s) =>
+              Text('Washiriki: ' + (s.data?.toString() ?? '...'))),
+            const Text('Ratiba na matokeo ya mashindano yataonekana hapa.',
+              style: TextStyle(color: Colors.white70)),
+          ]))),
+        const SizedBox(height: 14),
+        MatchRoomGameResources(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
+        const SizedBox(height: 12),
+        TournamentVoiceChat(tournamentId: widget.tournamentId),
+        const SizedBox(height: 12),
+        TournamentLiveChat(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
+        const SizedBox(height: 18),
+        Row(children: [
+          const Expanded(child: SectionTitle(title: 'MECHI NA RATIBA')),
+          if (!checkingAdmin && isAdmin)
+            FilledButton.icon(onPressed: () => manageMatch(),
+              icon: const Icon(Icons.add), label: const Text('Panga mechi')),
+        ]),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(future: matchRows, builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return EmptyState(message: 'Imeshindikana kupakia mechi: ' + snapshot.error.toString());
+          final rows = snapshot.data ?? [];
+          if (rows.isEmpty) return const EmptyState(message: 'Bado Admin hajaweka mechi. Admin anaweza kubonyeza Panga mechi kuweka ratiba.');
+          return Column(children: rows.map((m) {
+            final dt = DateTime.tryParse(m['scheduled_at']?.toString() ?? '')?.toLocal();
+            final date = dt == null ? 'Muda haujapangwa' :
+              dt.day.toString() + '/' + dt.month.toString() + '/' + dt.year.toString() +
+              ' • ' + dt.hour.toString().padLeft(2, '0') + ':' + dt.minute.toString().padLeft(2, '0');
+            final a = m['team_a'] is Map ? m['team_a']['name']?.toString() : null;
+            final b = m['team_b'] is Map ? m['team_b']['name']?.toString() : null;
+            return Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text((m['round_name'] ?? 'Mechi').toString() + ' • #' + m['match_number'].toString(),
+                    style: const TextStyle(fontWeight: FontWeight.w900))),
+                  Chip(label: Text((m['status'] ?? 'scheduled').toString().toUpperCase())),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: Text(a ?? 'Timu A / Mchezaji A', style: const TextStyle(fontWeight: FontWeight.bold))),
+                  Text((m['score_a']?.toString() ?? '-') + ' : ' + (m['score_b']?.toString() ?? '-'),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFFFDE68A))),
+                  Expanded(child: Text(b ?? 'Timu B / Mchezaji B', textAlign: TextAlign.end,
+                    style: const TextStyle(fontWeight: FontWeight.bold))),
+                ]),
+                const SizedBox(height: 8),
+                Text(date, style: const TextStyle(color: Colors.white70)),
+                if ((m['notes'] ?? '').toString().isNotEmpty) Text(m['notes'].toString()),
+                if (!checkingAdmin && isAdmin) Align(alignment: Alignment.centerRight, child: Wrap(
+                  alignment: WrapAlignment.end, children: [
+                    TextButton.icon(
+                      onPressed: () => setMatchPassword(m['id'].toString()),
+                      icon: const Icon(Icons.lock_reset), label: const Text('Weka password')),
+                    TextButton.icon(onPressed: () => manageMatch(match: m),
+                      icon: const Icon(Icons.edit_outlined), label: const Text('Hariri')),
+                    TextButton.icon(onPressed: () => deleteMatch(m['id'].toString()),
+                      icon: const Icon(Icons.delete_outline), label: const Text('Futa')),
+                  ])),
+              ])));
+          }).toList());
+        }),
+      ],
+    )),
+      );
+    },
+  );
+}
+
+
+
+
+class MatchRoomGameResources extends StatefulWidget {
+  const MatchRoomGameResources({super.key, required this.tournamentId, required this.isAdmin});
+  final String tournamentId;
+  final bool isAdmin;
+  @override
+  State<MatchRoomGameResources> createState() => _MatchRoomGameResourcesState();
+}
+
+class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
+  static const _bucket = 'match-room-games';
+  static const List<Map<String, String>> _games = [
+    {'name':'Dream League Soccer (DLS)','package':'com.firsttouchgames.dls7','store':'https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/'},
+    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
+    {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://esports.pubgmobile.com/third_platform/web/login-alter-guide'},
+    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
+    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/4412920946458-Announcement-How-to-Submit-a-Request'},
+    {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
+    {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','help':'https://support.supercell.com/brawl-stars/en/'},
+    {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
+    {'name':'Arena of Valor','package':'com.ngame.allstar.eu','store':'https://play.google.com/store/apps/details?id=com.ngame.allstar.eu','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
+    {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en'},
+    {'name':'Honor of Kings','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.honorofkings.com/','help':'https://www.honorofkings.com/'},
+    {'name':'EA SPORTS FC Mobile','package':'com.ea.gp.fifamobile','store':'https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile','help':'https://help.ea.com/en/games/ea-sports-fc/fc-mobile/'},
+    {'name':'Delta Force','package':'com.proxima.dfm','store':'https://play.google.com/store/apps/details?id=com.proxima.dfm','website':'https://www.playdeltaforce.com/','help':'https://www.playdeltaforce.com/'},
+    {'name':'Clash of Clans','package':'com.supercell.clashofclans','store':'https://play.google.com/store/apps/details?id=com.supercell.clashofclans','website':'https://supercell.com/en/games/clashofclans/','help':'https://support.supercell.com/clash-of-clans/en/'},
+    {'name':'Standoff 2','package':'com.axlebolt.standoff2','store':'https://play.google.com/store/apps/details?id=com.axlebolt.standoff2','website':'https://standoff2.com/','help':'https://help.standoff2.com/en/'},
+  ];
+  List<Map<String, dynamic>> _resources = [];
+  bool _loading = true;
+  bool _busy = false;
+
+  @override
+  void initState() { super.initState(); _loadResources(); }
+
+  Future<void> _loadResources() async {
+    try {
+      final rows = await Supabase.instance.client.from('match_room_game_resources')
+        .select('id,game_name,title,resource_type,url,storage_path,file_name,file_size')
+        .eq('tournament_id', widget.tournamentId).order('created_at', ascending: false);
+      if (!mounted) return;
+      setState(() { _resources = List<Map<String, dynamic>>.from(rows); _loading = false; });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _message('${tr('Could not load game resources.')} $e');
+    }
+  }
+
+  void _message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: CopyableMessage(value)));
+  }
+
+  Future<void> _openUrl(String value) async {
+    try {
+      final uri = Uri.tryParse(value.trim());
+      if (uri == null || !['http','https'].contains(uri.scheme)) {
+        _message(tr('Enter a valid http or https link.')); return;
+      }
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        _message(tr('Could not open resource.'));
+      }
+    } catch (e) { _message('${tr('Could not open resource.')} $e'); }
+  }
+
+  Future<void> _openOfficialLogin(Map<String, String> game) async {
+    final accountUrl = game['account'];
+    if (accountUrl != null && accountUrl.trim().isNotEmpty) {
+      // Only open a verified publisher account/sign-in portal. Never send
+      // the Login action to a store, download page, help article or homepage.
+      await _openUrl(accountUrl);
+      return;
+    }
+    // Most publishers provide Google/Facebook/email sign-in only inside
+    // their official game. Try opening the installed app without any store
+    // fallback. In Android Chrome, an intent URL can launch an installed app.
+    final packageName = game['package']!;
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        await AndroidIntent(
+          action: 'android.intent.action.MAIN',
+          category: 'android.intent.category.LAUNCHER',
+          package: packageName,
+        ).launch();
+        return;
+      }
+      if (kIsWeb) {
+        final intent = Uri.parse(
+          'intent://launch/#Intent;scheme=android-app;package=$packageName;end',
+        );
+        if (await launchUrl(intent, mode: LaunchMode.externalApplication)) return;
+      }
+    } catch (_) {
+      // Do not fall through to a Play Store/download URL.
+    }
+    _message(tr('This game has no verified web login page. Open the installed official game and sign in there. KICK will not redirect you to a download page.'));
+  }
+
+  Future<void> _launchGame(Map<String, String> game) async {
+    final packageName = game['package']!;
+    // Native Android can launch the installed game's own launcher activity.
+    // This avoids sending existing players to the store or downloading again.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        await AndroidIntent(
+          action: 'android.intent.action.MAIN',
+          category: 'android.intent.category.LAUNCHER',
+          package: packageName,
+        ).launch();
+        return;
+      } catch (_) {
+        // The package has no launchable installed activity: offer its official store.
+      }
+      await _openUrl(game['store']!);
+      return;
+    }
+
+    // A browser cannot reliably inspect Android's installed-app list. Keep the
+    // web preview safe and send users to the publisher's official game page.
+    await _openUrl(game['website']!);
+  }
+
+  Future<void> _addLink() async {
+    if (!widget.isAdmin || _busy) return;
+    final title = TextEditingController();
+    final url = TextEditingController();
+    String game = _games.first['name']!;
+    final saved = await showDialog<bool>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: Text(tr('Add game link')),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<String>(
+            value: game, decoration: InputDecoration(labelText: tr('Game')),
+            items: _games.map((g) => DropdownMenuItem<String>(value: g['name'], child: Text(g['name']!))).toList(),
+            onChanged: (v) { if (v != null) setDialog(() => game = v); }),
+          const SizedBox(height: 10),
+          TextField(controller: title, decoration: InputDecoration(labelText: tr('Link title'))),
+          const SizedBox(height: 10),
+          TextField(controller: url, keyboardType: TextInputType.url,
+            decoration: InputDecoration(labelText: tr('Paste game URL'))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Save link'))),
+        ],
+      )));
+    if (saved == true) {
+      final uri = Uri.tryParse(url.text.trim());
+      if (title.text.trim().isEmpty || uri == null || !['http','https'].contains(uri.scheme)) {
+        _message(tr('Enter a valid http or https link.'));
+      } else {
+        setState(() => _busy = true);
+        try {
+          final user = Supabase.instance.client.auth.currentUser;
+          if (user == null) throw Exception('Sign in first.');
+          await Supabase.instance.client.from('match_room_game_resources').insert({
+            'tournament_id':widget.tournamentId,'game_name':game,'title':title.text.trim(),
+            'resource_type':'link','url':uri.toString(),'created_by':user.id,
+          });
+          _message(tr('Resource saved.'));
+          await _loadResources();
+        } catch (e) { _message('${tr('Could not save resource:')} $e'); }
+        finally { if (mounted) setState(() => _busy = false); }
+      }
+    }
+    title.dispose(); url.dispose();
+  }
+
+  Future<String?> _chooseGame() async {
+    String game = _games.first['name']!;
+    return showDialog<String>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: Text(tr('Choose game')),
+        content: DropdownButtonFormField<String>(
+          value: game,
+          items: _games.map((g) => DropdownMenuItem<String>(value:g['name'], child:Text(g['name']!))).toList(),
+          onChanged: (v) { if (v != null) setDialog(() => game = v); }),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, game), child: Text(tr('Continue'))),
+        ],
+      )));
+  }
+
+  String _mime(String ext) {
+    switch (ext) {
+      case 'apk': return 'application/vnd.android.package-archive';
+      case 'zip': case 'xapk': case 'obb': return 'application/zip';
+      case 'pdf': return 'application/pdf';
+      case 'mp4': return 'video/mp4';
+      default: return 'application/octet-stream';
+    }
+  }
+
+  Future<void> _uploadFile() async {
+    if (!widget.isAdmin || _busy) return;
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom, allowedExtensions: ['apk','xapk','obb','zip','pdf','mp4'],
+        allowMultiple: false, withData: true,
+      );
+      if (picked == null || picked.files.isEmpty) return;
+      final file = picked.files.single;
+      if (file.size > 200 * 1024 * 1024) {
+        _message(tr('This file is too large. Maximum size is 200 MB.')); return;
+      }
+      final bytes = file.bytes;
+      if (bytes == null || bytes.isEmpty) { _message(tr('Select a file to upload.')); return; }
+      final game = await _chooseGame();
+      if (game == null) return;
+      final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
+      if (!['apk','xapk','obb','zip','pdf','mp4'].contains(ext)) {
+        throw FormatException(tr('Unsupported file type. Use APK, XAPK, OBB, ZIP, PDF or MP4.'));
+      }
+      setState(() => _busy = true);
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      if (user == null) throw Exception('Sign in first.');
+      final safeName = file.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final path = '${widget.tournamentId}/${DateTime.now().microsecondsSinceEpoch}_$safeName';
+      await client.storage.from(_bucket).uploadBinary(path, bytes,
+        fileOptions: FileOptions(contentType:_mime(ext), cacheControl:'3600', upsert:false));
+      try {
+        await client.from('match_room_game_resources').insert({
+          'tournament_id':widget.tournamentId,'game_name':game,'title':file.name,
+          'resource_type':'file','storage_path':path,'file_name':file.name,
+          'mime_type':_mime(ext),'file_size':file.size,'created_by':user.id,
+        });
+      } catch (e) {
+        try { await client.storage.from(_bucket).remove([path]); } catch (_) {}
+        rethrow;
+      }
+      _message(tr('Resource saved.'));
+      await _loadResources();
+    } catch (e) { _message('${tr('Could not upload file:')} $e'); }
+    finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _openFile(Map<String, dynamic> item) async {
+    try {
+      final path = item['storage_path']?.toString() ?? '';
+      if (path.isEmpty) throw Exception('Missing file path.');
+      final signed = await Supabase.instance.client.storage.from(_bucket).createSignedUrl(path, 3600);
+      await _openUrl(signed);
+    } catch (e) { _message('${tr('Could not open resource.')} $e'); }
+  }
+
+  Future<void> _delete(Map<String, dynamic> item) async {
+    if (!widget.isAdmin || _busy) return;
+    final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(tr('Delete resource?')),
+      content: Text(tr('Remove this resource from this Match Room?')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Delete'))),
+      ],
+    ));
+    if (yes != true) return;
+    setState(() => _busy = true);
+    try {
+      final client = Supabase.instance.client;
+      final path = item['storage_path']?.toString();
+      if (path != null && path.isNotEmpty) await client.storage.from(_bucket).remove([path]);
+      await client.from('match_room_game_resources').delete().eq('id', item['id'].toString());
+      _message(tr('Resource removed.'));
+      await _loadResources();
+    } catch (e) { _message('${tr('Could not delete resource:')} $e'); }
+    finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  String _size(dynamic value) {
+    final n = (value as num?)?.toInt() ?? 0;
+    if (n >= 1024 * 1024) return '${(n / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (n >= 1024) return '${(n / 1024).toStringAsFixed(0)} KB';
+    return '$n B';
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.sports_esports, color: Color(0xFF4ADE80), size: 25),
+          const SizedBox(width: 9),
+          Expanded(child: Text(tr('GAME DOWNLOADS & LINKS'),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+          if (_busy) const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth:2)),
+        ]),
+        const SizedBox(height: 12),
+        Text(tr('Official game links'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        ..._games.map((g) => Card(margin: const EdgeInsets.only(bottom:6), child: ListTile(
+          dense: true, leading: const Icon(Icons.gamepad, color: Color(0xFF4ADE80)),
+          title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(tr('Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.')), 
+          trailing: Wrap(spacing:0, children:[
+            IconButton(tooltip:tr('Login to game'), icon:const Icon(Icons.login_rounded),
+              onPressed:_busy ? null : () => _openOfficialLogin(g)),
+            IconButton(tooltip:tr('Account help / recovery'), icon:const Icon(Icons.help_outline),
+              onPressed:_busy ? null : () => _openUrl(g['help']!)),
+          ]),
+          // Do not make the game row or a play button open a store/download page.
+          onTap:null,
+        ))),
+        const Divider(height: 22),
+        Text(tr('Files shared by tournament Admin'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        if (_loading) const Center(child:CircularProgressIndicator())
+        else if (_resources.isEmpty) Text(tr('No shared game files yet.'),
+          style: const TextStyle(color:Colors.white70))
+        else ..._resources.map((item) {
+          final isFile = item['resource_type'] == 'file';
+          return Card(margin:const EdgeInsets.only(bottom:6), child:ListTile(
+            leading:Icon(isFile ? Icons.insert_drive_file : Icons.link, color:const Color(0xFF4ADE80)),
+            title:Text(item['title']?.toString() ?? ''),
+            subtitle:Text('${item['game_name'] ?? ''}${isFile ? ' • ${_size(item['file_size'])}' : ' • Link'}'),
+            trailing:Row(mainAxisSize:MainAxisSize.min, children:[
+              IconButton(tooltip:tr('Download'), icon:Icon(isFile ? Icons.download : Icons.open_in_new),
+                onPressed:_busy ? null : () => isFile ? _openFile(item) : _openUrl(item['url']?.toString() ?? '')),
+              if (widget.isAdmin) IconButton(tooltip:tr('Delete'), icon:const Icon(Icons.delete_outline),
+                onPressed:_busy ? null : () => _delete(item)),
+            ]),
+          ));
+        }),
+        if (widget.isAdmin) ...[
+          const SizedBox(height:8),
+          Wrap(spacing:8, runSpacing:8, children:[
+            OutlinedButton.icon(onPressed:_busy ? null : _addLink,
+              icon:const Icon(Icons.add_link), label:Text(tr('Add game link'))),
+            FilledButton.icon(onPressed:_busy ? null : _uploadFile,
+              icon:const Icon(Icons.upload_file), label:Text(tr('Upload game file'))),
+          ]),
+        ] else Text(tr('Only the tournament Admin can add or remove resources.'),
+          style:const TextStyle(fontSize:11, color:Colors.white60)),
+        const SizedBox(height:6),
+        Text(tr('Use official store links. Only download files you trust.'),
+          style:const TextStyle(fontSize:11, color:Colors.white60)),
+      ],
+    )),
+  );
+}
+
+
+class TournamentVoiceChat extends StatefulWidget {
+  const TournamentVoiceChat({super.key, required this.tournamentId});
+  final String tournamentId;
+
+  @override
+  State<TournamentVoiceChat> createState() => _TournamentVoiceChatState();
+}
+
+class _TournamentVoiceChatState extends State<TournamentVoiceChat> {
+  livekit.Room? _room;
+  Timer? _presenceTimer;
+  bool _connecting = false;
+  bool _connected = false;
+  bool _micEnabled = false;
+  String _voiceScope = 'group';
+  int _remoteCount = 0;
+  String? _error;
+
+  Future<void> _joinVoice() async {
+    if (_connecting || _connected) return;
+    setState(() { _connecting = true; _error = null; });
+    livekit.Room? room;
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'livekit-token',
+        body: {'tournament_id': widget.tournamentId, 'voice_scope': _voiceScope},
+      );
+      if (response.status != 200 || response.data is! Map) {
+        final data = response.data;
+        final message = data is Map ? data['error']?.toString() : null;
+        throw Exception(message ?? tr('Imeshindikana kuunganisha sauti'));
+      }
+      final credentials = Map<String, dynamic>.from(response.data as Map);
+      final serverUrl = credentials['server_url']?.toString() ?? '';
+      final token = credentials['participant_token']?.toString() ?? '';
+      if (serverUrl.isEmpty || token.isEmpty) {
+        throw Exception(tr('Huduma ya sauti haijawekwa bado. Admin anahitaji kuweka LiveKit URL, API Key na API Secret kwenye Supabase Secrets.'));
+      }
+      room = livekit.Room();
+      await room.connect(
+        serverUrl,
+        token,
+        roomOptions: const livekit.RoomOptions(adaptiveStream: true, dynacast: true),
+      );
+      final localParticipant = room.localParticipant;
+      if (localParticipant == null) {
+        throw Exception(tr('Imeshindikana kupata kipaza sauti'));
+      }
+      await localParticipant.setMicrophoneEnabled(false);
+      if (!mounted) {
+        await room.disconnect();
+        return;
+      }
+      _room = room;
+      setState(() {
+        _connected = true;
+        _micEnabled = false;
+        _remoteCount = room!.remoteParticipants.length;
+      });
+      _presenceTimer?.cancel();
+      _presenceTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+        if (!mounted || _room == null) return;
+        final count = _room!.remoteParticipants.length;
+        if (count != _remoteCount) setState(() => _remoteCount = count);
+      });
+    } catch (error) {
+      if (room != null) {
+        try { await room.disconnect(); } catch (_) {}
+      }
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _connecting = false);
+    }
+  }
+
+  Future<void> _setMicrophone(bool enabled) async {
+    final room = _room;
+    if (room == null || !_connected) return;
+    try {
+      final localParticipant = room.localParticipant;
+      if (localParticipant == null) {
+        throw Exception(tr('Imeshindikana kupata kipaza sauti'));
+      }
+      await localParticipant.setMicrophoneEnabled(enabled);
+      if (mounted) setState(() => _micEnabled = enabled);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = '${tr('Ruhusu matumizi ya kipaza sauti')}: $error');
+      }
+    }
+  }
+
+  Future<void> _leaveVoice() async {
+    _presenceTimer?.cancel();
+    final room = _room;
+    _room = null;
+    if (room != null) {
+      try { await room.disconnect(); } catch (_) {}
+    }
+    if (mounted) {
+      setState(() {
+        _connected = false;
+        _connecting = false;
+        _micEnabled = false;
+        _remoteCount = 0;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _presenceTimer?.cancel();
+    final room = _room;
+    if (room != null) {
+      room.disconnect();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.graphic_eq, color: Color(0xFF86EFAC)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(tr('VOICE CHAT'),
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+              if (_connected) const Icon(Icons.circle, color: Colors.greenAccent, size: 9),
+            ]),
+            const SizedBox(height: 10),
+            if (!_connected) ...[
+              Wrap(spacing: 8, children: [
+                ChoiceChip(
+                  selected: _voiceScope == 'group',
+                  label: Text(tr('Sauti ya kikundi')),
+                  onSelected: (_) => setState(() => _voiceScope = 'group'),
+                ),
+                ChoiceChip(
+                  selected: _voiceScope == 'everyone',
+                  label: Text(tr('Watumiaji wote')),
+                  onSelected: (_) => setState(() => _voiceScope = 'everyone'),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _connecting ? null : _joinVoice,
+                  icon: _connecting
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.mic, size: 22),
+                  label: Text(_connecting ? tr('Unaunganisha...') : tr('Washa kipaza sauti')),
+                ),
+              ),
+            ] else ...[
+              Row(children: [
+                Expanded(child: Text(tr(_voiceScope == 'everyone' ? 'Watumiaji wote' : 'Sauti ya kikundi'), style: const TextStyle(fontWeight: FontWeight.bold))),
+              ]),
+              Row(children: [
+                const Icon(Icons.people_alt_outlined, size: 19),
+                const SizedBox(width: 7),
+                Expanded(child: Text('${tr('Wachezaji mtandaoni')}: ${_remoteCount + 1}')),
+                IconButton(
+                  tooltip: _micEnabled ? tr('Zima kipaza sauti') : tr('Washa kipaza sauti'),
+                  onPressed: () => _setMicrophone(!_micEnabled),
+                  icon: Icon(_micEnabled ? Icons.mic : Icons.mic_off,
+                    color: _micEnabled ? Colors.greenAccent : Colors.orangeAccent),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Center(child: GestureDetector(
+                onTap: () => _setMicrophone(!_micEnabled),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: _micEnabled ? const Color(0xFF166534) : const Color(0xFF374151),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _micEnabled
+                          ? Colors.greenAccent.withValues(alpha: .75)
+                          : Colors.orangeAccent.withValues(alpha: .65),
+                    ),
+                  ),
+                  child: Column(children: [
+                    Icon(_micEnabled ? Icons.mic : Icons.mic_off,
+                      size: 28, color: Colors.white),
+                    const SizedBox(height: 5),
+                    Text(tr(_micEnabled ? 'Zima kipaza sauti' : 'Washa kipaza sauti'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ]),
+                ),
+              )),
+              const SizedBox(height: 10),
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                onPressed: _leaveVoice,
+                icon: const Icon(Icons.call_end, color: Colors.redAccent),
+                label: Text(tr('Ondoka kwenye sauti')),
+              )),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TournamentLiveChat extends StatefulWidget {
+  const TournamentLiveChat({super.key, required this.tournamentId, required this.isAdmin});
+  final String tournamentId;
+  final bool isAdmin;
+  @override
+  State<TournamentLiveChat> createState() => _TournamentLiveChatState();
+}
+
+class _TournamentLiveChatState extends State<TournamentLiveChat> {
+  final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final List<Map<String, dynamic>> _messages = [];
+  RealtimeChannel? _channel;
+  Timer? _expiryTimer;
+  bool _loading = true;
+  bool _sending = false;
+  bool _savingRetention = false;
+  String? _loadError;
+  int _retentionMinutes = 1440;
+
+  @override
+  void initState() {
+    super.initState();
+    _channel = Supabase.instance.client
+        .channel('tournament-chat-${widget.tournamentId}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'tournament_chat_messages',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'tournament_id',
+            value: widget.tournamentId,
+          ),
+          callback: (payload) {
+            final row = Map<String, dynamic>.from(payload.newRecord);
+            if (!mounted) return;
+            setState(() {
+              if (!_messages.any((item) => item['id'] == row['id']) &&
+                  _isUnexpired(row)) {
+                _messages.add(row);
+                _messages.sort((a, b) => (a['created_at'] ?? '')
+                    .toString().compareTo((b['created_at'] ?? '').toString()));
+              }
+            });
+            _scrollToLatest();
+          },
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.delete,
+          schema: 'public',
+          table: 'tournament_chat_messages',
+          callback: (payload) {
+            final deletedId = payload.oldRecord['id']?.toString();
+            if (!mounted || deletedId == null) return;
+            setState(() => _messages.removeWhere(
+              (item) => item['id']?.toString() == deletedId,
+            ));
+          },
+        )
+        .subscribe();
+    _loadRetention();
+    _loadMessages();
+    // Re-check expiry while the Match Room is open so messages disappear
+    // for everyone even when no new chat message arrives.
+    _expiryTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) _loadMessages();
+    });
+  }
+
+  bool _isUnexpired(Map<String, dynamic> row) {
+    final expires = DateTime.tryParse(row['expires_at']?.toString() ?? '');
+    return expires == null || expires.isAfter(DateTime.now().toUtc());
+  }
+
+  Future<void> _loadRetention() async {
+    try {
+      final row = await Supabase.instance.client
+          .from('tournaments')
+          .select('chat_message_retention_minutes')
+          .eq('id', widget.tournamentId)
+          .single();
+      final value = (row['chat_message_retention_minutes'] as num?)?.toInt() ?? 1440;
+      if (mounted) setState(() => _retentionMinutes = value);
+    } catch (error) {
+      debugPrint('Live Chat retention load failed: $error');
+    }
+  }
+
+  Future<void> _saveRetention() async {
+    if (!widget.isAdmin || _savingRetention) return;
+    setState(() => _savingRetention = true);
+    try {
+      // The database trigger recalculates expires_at for every existing message
+      // in this tournament whenever the retention window changes.
+      await Supabase.instance.client.from('tournaments').update({
+        'chat_message_retention_minutes': _retentionMinutes,
+      }).eq('id', widget.tournamentId).select('id').single();
+      await _loadMessages();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Muda wa ujumbe umehifadhiwa.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Imeshindikana kuhifadhi muda')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingRetention = false);
+    }
+  }
+
+  Future<void> _loadMessages() async {
+    try {
+      final rows = await Supabase.instance.client
+          .from('tournament_chat_messages')
+          .select('id,sender_id,message,created_at,expires_at')
+          .eq('tournament_id', widget.tournamentId)
+          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
+          .order('created_at', ascending: false)
+          .limit(100);
+      if (!mounted) return;
+      final loaded = (rows as List)
+          .map((row) => Map<String, dynamic>.from(row))
+          .where(_isUnexpired)
+          .toList()
+          .reversed
+          .toList();
+      setState(() {
+        _messages..clear()..addAll(loaded);
+        _loading = false;
+        _loadError = null;
+      });
+      _scrollToLatest();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = error.toString();
+      });
+    }
+  }
+
+  Future<void> _deleteMessage(Map<String, dynamic> message) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    final id = message['id']?.toString();
+    final mine = message['sender_id']?.toString() == user?.id;
+    if (id == null || (!mine && !widget.isAdmin)) return;
+    try {
+      final deleted = await Supabase.instance.client
+          .from('tournament_chat_messages')
+          .delete()
+          .eq('id', id)
+          .select('id');
+      if (deleted.isEmpty) {
+        throw Exception(tr('Huna ruhusa ya kufuta ujumbe huu.'));
+      }
+      if (mounted) {
+        setState(() => _messages.removeWhere(
+          (item) => item['id']?.toString() == id,
+        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Ujumbe umefutwa kwa washiriki wote.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Imeshindikana kufuta ujumbe')}: $error')),
+        );
+      }
+    }
+  }
+
+  void _scrollToLatest() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _sendMessage() async {
+    final text = _messageController.text.trim();
+    final user = Supabase.instance.client.auth.currentUser;
+    if (text.isEmpty || _sending || user == null) return;
+    if (text.length > 2000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Ujumbe usizidi herufi 2,000.'))),
+      );
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await Supabase.instance.client.from('tournament_chat_messages').insert({
+        'tournament_id': widget.tournamentId,
+        'sender_id': user.id,
+        'message': text,
+      });
+      _messageController.clear();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Ujumbe haujatumwa')}: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  String _timeLabel(dynamic value) {
+    final date = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
+    if (date == null) return '';
+    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+  }
+
+  String _retentionLabel(int minutes) {
+    if (minutes < 60) return '$minutes ${tr('dakika')}';
+    if (minutes == 60) return '1 ${tr('saa')}';
+    return '${minutes ~/ 60} ${tr('saa')}';
+  }
+
+  @override
+  void dispose() {
+    _expiryTimer?.cancel();
+    _messageController.dispose();
+    _scrollController.dispose();
+    final channel = _channel;
+    if (channel != null) {
+      Supabase.instance.client.removeChannel(channel);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentUserId = Supabase.instance.client.auth.currentUser?.id;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.forum_outlined, color: Color(0xFF86EFAC)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(tr('MAZUNGUMZO YA PAPO HAPO'),
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+              const Icon(Icons.circle, size: 9, color: Colors.greenAccent),
+              const SizedBox(width: 5),
+              Text(tr('LIVE'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            ]),
+            if (widget.isAdmin) ...[
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: Text(tr('Ujumbe ufutike baada ya'),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                DropdownButton<int>(
+                  value: [5, 10, 30, 60, 1440].contains(_retentionMinutes)
+                      ? _retentionMinutes : 1440,
+                  items: [5, 10, 30, 60, 1440].map((minutes) =>
+                    DropdownMenuItem<int>(
+                      value: minutes,
+                      child: Text(minutes == 1440 ? '24 ${tr('saa')}' : _retentionLabel(minutes)),
+                    )).toList(),
+                  onChanged: _savingRetention ? null : (value) {
+                    if (value != null) setState(() => _retentionMinutes = value);
+                  },
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: tr('Hifadhi muda'),
+                  onPressed: _savingRetention ? null : _saveRetention,
+                  icon: _savingRetention
+                    ? const SizedBox(width: 18, height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.save_outlined),
+                ),
+              ]),
+            ],
+            const SizedBox(height: 12),
+            Container(
+              height: 280,
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: .18),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _loadError != null
+                      ? Center(child: Text('${tr('Imeshindikana kupakia chat')}: $_loadError'))
+                      : _messages.isEmpty
+                          ? Center(child: Text(tr('Bado hakuna ujumbe. Anza mazungumzo!'),
+                              textAlign: TextAlign.center))
+                          : ListView.builder(
+                              controller: _scrollController,
+                              itemCount: _messages.length,
+                              itemBuilder: (context, index) {
+                                final message = _messages[index];
+                                final senderId = message['sender_id']?.toString() ?? '';
+                                final mine = senderId == currentUserId;
+                                final canDelete = mine || widget.isAdmin;
+                                final sender = mine ? tr('Wewe') :
+                                  '${tr('Mshiriki')} ${senderId.length >= 6 ? senderId.substring(0, 6) : senderId}';
+                                return Align(
+                                  alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                                  child: Container(
+                                    constraints: const BoxConstraints(maxWidth: 300),
+                                    margin: const EdgeInsets.symmetric(vertical: 4),
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: mine ? const Color(0xFF166534) : const Color(0xFF263449),
+                                      borderRadius: BorderRadius.circular(13),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Flexible(child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(sender, style: const TextStyle(fontSize: 10,
+                                              fontWeight: FontWeight.bold, color: Color(0xFFBBF7D0))),
+                                            const SizedBox(height: 3),
+                                            SelectableText(message['message']?.toString() ?? '',
+                                              style: const TextStyle(color: Colors.white)),
+                                            Align(alignment: Alignment.bottomRight,
+                                              child: Text(_timeLabel(message['created_at']),
+                                                style: const TextStyle(fontSize: 9, color: Colors.white60))),
+                                          ],
+                                        )),
+                                        if (canDelete) ...[
+                                          const SizedBox(width: 3),
+                                          IconButton(
+                                            tooltip: tr('Futa ujumbe'),
+                                            visualDensity: VisualDensity.compact,
+                                            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                            padding: EdgeInsets.zero,
+                                            onPressed: () => _deleteMessage(message),
+                                            icon: const Icon(Icons.delete_outline,
+                                              size: 17, color: Colors.white70),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+            ),
+            const SizedBox(height: 10),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(child: TextField(
+                controller: _messageController,
+                minLines: 1,
+                maxLines: 4,
+                maxLength: 2000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: tr('Andika ujumbe hapa...'),
+                  counterText: '',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+                onSubmitted: (_) => _sendMessage(),
+              )),
+              const SizedBox(width: 8),
+              SizedBox(height: 48, child: FilledButton(
+                onPressed: _sending ? null : _sendMessage,
+                child: _sending
+                    ? const SizedBox(width: 18, height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.send, size: 17),
+                        const SizedBox(width: 5),
+                        Text(tr('Tuma')),
+                      ]),
+              )),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class TournamentInsightsPage extends StatefulWidget {
+  const TournamentInsightsPage({
+    super.key,
+    required this.tournamentId,
+    required this.tournamentTitle,
+  });
+  final String tournamentId;
+  final String tournamentTitle;
+
+  @override
+  State<TournamentInsightsPage> createState() => _TournamentInsightsPageState();
+}
+
+class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
+  late Future<List<Map<String, dynamic>>> rankings;
+  late Future<List<Map<String, dynamic>>> reports;
+  late Future<List<Map<String, dynamic>>> matches;
+  bool isGroupAdmin = false;
+  bool checkingRole = true;
+  int matchDurationMinutes = 15;
+  DateTime currentTime = DateTime.now();
+  Timer? clockTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    rankings = loadRankings();
+    reports = loadReports();
+    matches = loadMatches();
+    clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => currentTime = DateTime.now());
+    });
+    checkAdminRole();
+  }
+
+  Future<List<Map<String, dynamic>>> loadRankings() async {
+    final rows = await Supabase.instance.client
+      .from('tournament_leaderboard')
+      .select('team_name,wins,draws,losses,scored,conceded,goal_difference,points')
+      .eq('tournament_id', widget.tournamentId)
+      .order('points', ascending: false)
+      .order('goal_difference', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> loadReports() async {
+    final rows = await Supabase.instance.client
+      .from('player_reports')
+      .select('id,reporter_id,reported_user_id,category,description,status,admin_note,created_at')
+      .eq('tournament_id', widget.tournamentId)
+      .order('created_at', ascending: false)
+      .limit(50);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> loadMatches() async {
+    final tournament = await Supabase.instance.client.from('tournaments')
+      .select('match_duration_minutes').eq('id', widget.tournamentId).single();
+    matchDurationMinutes = (tournament['match_duration_minutes'] as num?)?.toInt() ?? 15;
+    final rows = await Supabase.instance.client.from('tournament_matches')
+      .select('id,round_name,match_number,scheduled_at,status,score_a,score_b')
+      .eq('tournament_id', widget.tournamentId)
+      .order('scheduled_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  String formatMatchTime(Map<String, dynamic> match) {
+    final scheduled = DateTime.tryParse(match['scheduled_at']?.toString() ?? '');
+    if (scheduled == null) return 'Muda haijapangwa';
+    final status = match['status']?.toString().toLowerCase() ?? 'scheduled';
+    final live = status == 'live' || status == 'in_progress';
+    final target = live
+      ? scheduled.add(Duration(minutes: matchDurationMinutes))
+      : currentTime.isBefore(scheduled)
+        ? scheduled
+        : scheduled.add(Duration(minutes: matchDurationMinutes));
+    final remaining = target.difference(currentTime);
+    if (remaining.isNegative) return 'Muda wa mechi umeisha';
+    final hours = remaining.inHours;
+    final minutes = remaining.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = remaining.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return live
+      ? 'Muda uliobaki: ${hours.toString().padLeft(2, '0')}:$minutes:$seconds'
+      : currentTime.isBefore(scheduled)
+        ? 'Inaanza baada ya: ${hours.toString().padLeft(2, '0')}:$minutes:$seconds'
+        : 'Muda wa mechi umeisha';
+  }
+
+  @override
+  void dispose() {
+    clockTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> checkAdminRole() async {
+    try {
+      final tournament = await Supabase.instance.client.from('tournaments')
+        .select('created_by').eq('id', widget.tournamentId).single();
+      final user = Supabase.instance.client.auth.currentUser;
+      // Reports administration is also restricted to the tournament creator.
+      isGroupAdmin = user != null && tournament['created_by']?.toString() == user.id;
+    } catch (error) {
+      isGroupAdmin = false;
+      debugPrint('Tournament creator check failed: $error');
+    } finally {
+      if (mounted) setState(() => checkingRole = false);
+    }
+  }
+
+  Future<void> sendReport() async {
+    final descriptionController = TextEditingController();
+    final reportedUserController = TextEditingController();
+    String category = 'cheating';
+    final sent = await showPassThroughDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: const Text('Ripoti mchezaji'),
+          content: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: category,
+                decoration: InputDecoration(labelText: tr('Aina ya tatizo')),
+                items: const [
+                  DropdownMenuItem(value: 'cheating', child: Text('Udanganyifu / Cheat')),
+                  DropdownMenuItem(value: 'abuse', child: Text('Matusi')),
+                  DropdownMenuItem(value: 'harassment', child: Text('Unyanyasaji')),
+                  DropdownMenuItem(value: 'spam', child: Text('Spam')),
+                  DropdownMenuItem(value: 'other', child: Text('Nyingine')),
+                ],
+                onChanged: (value) { if (value != null) updateDialog(() => category = value); },
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: reportedUserController,
+                decoration: InputDecoration(labelText: tr('Player ID (si lazima)')),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: descriptionController,
+                minLines: 3,
+                maxLines: 5,
+                decoration: InputDecoration(labelText: tr('Eleza kilichotokea (herufi 10+)')),
+              ),
+            ],
+          )),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Ghairi')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Tuma ripoti')),
+          ],
+        ),
+      ),
+    );
+    if (sent != true) {
+      descriptionController.dispose();
+      reportedUserController.dispose();
+      return;
+    }
+    final user = Supabase.instance.client.auth.currentUser;
+    final description = descriptionController.text.trim();
+    final reportedId = reportedUserController.text.trim();
+    descriptionController.dispose();
+    reportedUserController.dispose();
+    final uuidPattern = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+    if (user == null || description.length < 10) {
+      showMessage('Ingia na eleza tatizo kwa angalau herufi 10.');
+      return;
+    }
+    if (reportedId.isNotEmpty && !uuidPattern.hasMatch(reportedId)) {
+      showMessage('Player ID lazima iwe UUID sahihi, au acha sehemu hiyo wazi.');
+      return;
+    }
+    try {
+      await Supabase.instance.client.from('player_reports').insert({
+        'tournament_id': widget.tournamentId,
+        'reporter_id': user.id,
+        'reported_user_id': reportedId.isEmpty ? null : reportedId,
+        'category': category,
+        'description': description,
+      });
+      showMessage('Ripoti imetumwa kwa Admin wa group.');
+      setState(() => reports = loadReports());
+    } catch (e) {
+      showMessage('Ripoti haijatumwa: $e');
+    }
+  }
+
+  Future<void> updateReport(String reportId, String status) async {
+    final noteController = TextEditingController();
+    final note = await showPassThroughDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Maelezo ya Admin'),
+        content: TextField(
+          controller: noteController,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 1000,
+          decoration: InputDecoration(
+            labelText: tr('Andika hatua au maelezo (si lazima)'),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ghairi')),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, noteController.text.trim()),
+            child: const Text('Hifadhi'),
+          ),
+        ],
+      ),
+    );
+    noteController.dispose();
+    if (note == null) return;
+    try {
+      await Supabase.instance.client.from('player_reports').update({
+        'status': status,
+        'admin_note': note.isEmpty ? null : note,
+        'resolved_at': status == 'resolved' || status == 'dismissed'
+          ? DateTime.now().toUtc().toIso8601String() : null,
+      }).eq('id', reportId);
+      showMessage('Hali na maelezo ya ripoti yamesasishwa.');
+      setState(() => reports = loadReports());
+    } catch (e) {
+      showMessage('Imeshindikana kusasisha ripoti: $e');
+    }
+  }
+
+  void showMessage(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(value)));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.tournamentTitle, maxLines: 1, overflow: TextOverflow.ellipsis)),
+    body: RefreshIndicator(
+      onRefresh: () async {
+        setState(() { rankings = loadRankings(); reports = loadReports(); matches = loadMatches(); });
+        await Future.wait([rankings, reports, matches]);
+      },
+      child: ListView(padding: const EdgeInsets.all(16), children: [
+        const SectionTitle(title: 'leaderboard_title'),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: rankings,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+            if (snapshot.hasError) return EmptyState(message: 'Rankings hazijapatikana: ${snapshot.error}');
+            final rows = snapshot.data ?? [];
+            if (rows.isEmpty) return const EmptyState(message: 'no_results_yet');
+            return Card(child: Column(children: [
+              ListTile(title: Text(tr('team_label'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                trailing: Text(tr('points_label'), style: const TextStyle(fontWeight: FontWeight.bold))),
+              ...rows.asMap().entries.map((entry) {
+                final row = entry.value;
+                return ListTile(
+                  leading: CircleAvatar(child: Text('${entry.key + 1}')),
+                  title: Text(row['team_name']?.toString() ?? 'Timu'),
+                  subtitle: Text('${tr('wins_label')}: ${row['wins']} • ${tr('draws_label')}: ${row['draws']} • ${tr('losses_label')}: ${row['losses']} • ${tr('goal_difference_label')}: ${row['goal_difference']}'),
+                  trailing: Text('${row['points']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                );
+              }),
+            ]));
+          },
+        ),
+        const SizedBox(height: 22),
+        const SectionTitle(title: 'match_timer_title'),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: matches,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+            if (snapshot.hasError) return EmptyState(message: 'Ratiba haijapatikana: ${snapshot.error}');
+            final rows = snapshot.data ?? [];
+            if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna mechi zilizopangwa.');
+            return Column(children: rows.map((match) => Card(child: ListTile(
+              leading: const Icon(Icons.timer_outlined, color: Color(0xFFF97316)),
+              title: Text('${match['round_name'] ?? 'Mechi'} • #${match['match_number'] ?? ''}'),
+              subtitle: Text('Hali: ${match['status'] ?? 'scheduled'} • ${match['score_a'] ?? 0} - ${match['score_b'] ?? 0}'),
+              trailing: Text(formatMatchTime(match), textAlign: TextAlign.end,
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF86EFAC))),
+            ))).toList());
+          },
+        ),
+        const SizedBox(height: 22),
+        Row(children: [
+          const Expanded(child: SectionTitle(title: 'reports_title')),
+          FilledButton.tonalIcon(onPressed: sendReport, icon: const Icon(Icons.flag_outlined), label: const Text('Ripoti')),
+        ]),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: reports,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+            if (snapshot.hasError) return EmptyState(message: 'Reports hazijapatikana: ${snapshot.error}');
+            final rows = snapshot.data ?? [];
+            if (rows.isEmpty) return const EmptyState(message: 'Hakuna ripoti zilizotumwa.');
+            return Column(children: rows.map((row) => Card(child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text(row['category'].toString().toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold))),
+                  Chip(label: Text(row['status'].toString())),
+                ]),
+                Text(row['description'].toString()),
+                if (row['admin_note'] != null) Text('Admin: ${row['admin_note']}'),
+                if (!checkingRole && isGroupAdmin && !['resolved', 'dismissed'].contains(row['status']))
+                  Wrap(spacing: 8, children: [
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'reviewing'), child: const Text('Inachunguzwa')),
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'resolved'), child: const Text('Tatua')),
+                    TextButton(onPressed: () => updateReport(row['id'].toString(), 'dismissed'), child: const Text('Funga')),
+                  ]),
+              ]),
+            ))).toList());
+          },
+        ),
+      ]),
+    ),
+  );
+}
+
+
+class AdminTournamentPrizesPage extends StatefulWidget {
+  const AdminTournamentPrizesPage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<AdminTournamentPrizesPage> createState() => _AdminTournamentPrizesPageState();
+}
+
+class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
+  late Future<List<Map<String, dynamic>>> prizes;
+  bool saving = false;
+  @override
+  bool _dashboardUnlocked = false;
+  void initState() {
+    super.initState();
+    prizes = Future.value([]);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ok = await _verifyPrizeAdminPassword();
+      if (!mounted) return;
+      setState(() => _dashboardUnlocked = ok);
+      if (ok) await refresh();
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> loadPrizes() async {
+    final rows = await Supabase.instance.client.from('tournament_prizes').select()
+      .eq('tournament_id', widget.tournamentId).order('created_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+  Future<void> refresh() async { setState(() => prizes = loadPrizes()); await prizes; }
+
+  Future<bool> _verifyPrizeAdminPassword() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ingia kwenye akaunti ya Group Admin kwanza.')),
+        );
+      }
+      return false;
+    }
+
+    final controller = TextEditingController();
+    String? errorText;
+    bool checking = false;
+    try {
+      final tournament = await client
+          .from('tournaments')
+          .select('group_id')
+          .eq('id', widget.tournamentId)
+          .maybeSingle();
+      final groupId = tournament?['group_id']?.toString();
+      if (groupId == null || groupId.isEmpty) {
+        throw Exception('Mashindano haya hayajaunganishwa na Group.');
+      }
+
+      final verified = await showDialog<bool>(
+        context: context,
+        useRootNavigator: true,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('THIBITISHA PASSWORD YA ADMIN WA GROUP'),
+            content: TextField(
+              controller: controller,
+              obscureText: true,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              keyboardType: TextInputType.visiblePassword,
+              enableSuggestions: false,
+              autocorrect: false,
+              onChanged: (_) => setDialogState(() {}),
+              onSubmitted: (_) {
+                if (!checking && controller.text.trim().isNotEmpty) {
+                  FocusScope.of(dialogContext).unfocus();
+                }
+              },
+              decoration: InputDecoration(
+                labelText: tr('Password / PIN ya Admin'),
+                errorText: errorText,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: checking
+                    ? null
+                    : () => Navigator.of(dialogContext, rootNavigator: true).pop(false),
+                child: const Text('Ghairi'),
+              ),
+              FilledButton(
+                onPressed: checking || controller.text.trim().isEmpty
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          checking = true;
+                          errorText = null;
+                        });
+                        try {
+                          final response = await client.rpc(
+                            'verify_group_admin_pin',
+                            params: {
+                              'p_group_id': groupId,
+                              'p_pin': controller.text.trim(),
+                            },
+                          );
+                          final valid = response == true;
+                          if (!dialogContext.mounted) return;
+                          if (valid) {
+                            Navigator.of(dialogContext, rootNavigator: true).pop(true);
+                          } else {
+                            setDialogState(() {
+                              checking = false;
+                              errorText = 'Password/PIN si sahihi au huna ruhusa ya Admin.';
+                            });
+                          }
+                        } catch (error) {
+                          if (!dialogContext.mounted) return;
+                          setDialogState(() {
+                            checking = false;
+                            errorText = 'Imeshindikana kuthibitisha: $error';
+                          });
+                        }
+                      },
+                child: checking
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('THIBITISHA'),
+              ),
+            ],
+          ),
+        ),
+      );
+      return verified == true;
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kufungua uthibitisho wa Admin: $error')),
+        );
+      }
+      return false;
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> addPrize() async {
+    final authorized = await _verifyPrizeAdminPassword();
+    if (!authorized || !mounted) return;
+
+    final title = TextEditingController();
+    final description = TextEditingController();
+    final amount = TextEditingController();
+    final winner = TextEditingController();
+    String type = 'cash';
+    try {
+      final form = await showDialog<Map<String, String>>(
+        context: context,
+        useRootNavigator: true,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('ONGEZA ZAWADI'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: type,
+                    decoration: InputDecoration(labelText: tr('Aina ya zawadi')),
+                    items: const [
+                      DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
+                      DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu')),
+                    ],
+                    onChanged: (value) => setDialogState(() => type = value ?? 'cash'),
+                  ),
+                  TextField(
+                    controller: title,
+                    decoration: InputDecoration(labelText: tr('Jina la zawadi')),
+                  ),
+                  TextField(
+                    controller: description,
+                    decoration: InputDecoration(labelText: tr('Maelezo (hiari)')),
+                  ),
+                  if (type == 'cash')
+                    TextField(
+                      controller: amount,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: tr('Kiasi (TZS)')),
+                    ),
+                  TextField(
+                    controller: winner,
+                    decoration: InputDecoration(labelText: tr('Jina la mshindi (hiari)')),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext, rootNavigator: true).pop(),
+                child: const Text('Ghairi'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext, rootNavigator: true).pop({
+                  'type': type,
+                  'title': title.text.trim(),
+                  'description': description.text.trim(),
+                  'amount': amount.text.trim(),
+                  'winner': winner.text.trim(),
+                }),
+                child: const Text('Hifadhi'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      if (form == null) return;
+      final prizeTitle = form['title'] ?? '';
+      final prizeAmount = int.tryParse(form['amount'] ?? '');
+      if (prizeTitle.length < 2 ||
+          (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Weka jina la zawadi na kiasi sahihi cha fedha.')),
+          );
+        }
+        return;
+      }
+
+      setState(() => saving = true);
+      await Supabase.instance.client.from('tournament_prizes').insert({
+        'tournament_id': widget.tournamentId,
+        'prize_type': form['type'],
+        'title': prizeTitle,
+        'description': form['description'] ?? '',
+        'amount_tzs': form['type'] == 'cash' ? prizeAmount : null,
+        'winner_name': (form['winner'] ?? '').isEmpty ? null : form['winner'],
+        'fulfillment_status': 'pending',
+      });
+      await refresh();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Zawadi imehifadhiwa kikamilifu.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kuhifadhi zawadi: $error')),
+        );
+      }
+    } finally {
+      title.dispose();
+      description.dispose();
+      amount.dispose();
+      winner.dispose();
+      if (mounted && saving) setState(() => saving = false);
+    }
+  }
+
+  Future<void> updatePrize(String id, String status) async {
+    final authorized = await _verifyPrizeAdminPassword();
+    if (!authorized || !mounted) return;
+    try {
+      await Supabase.instance.client
+          .from('tournament_prizes')
+          .update({'fulfillment_status': status})
+          .eq('id', id)
+          .eq('tournament_id', widget.tournamentId);
+      await refresh();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Hali ya zawadi imebadilishwa.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imeshindikana kubadili hali ya zawadi: $error')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_dashboardUnlocked) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('ADMIN DASHBOARD')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.lock, size: 48),
+              const SizedBox(height: 12),
+              const Text('Dashboard imefungwa. Thibitisha password ya Admin ili kuendelea.'),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () async {
+                  final ok = await _verifyPrizeAdminPassword();
+                  if (!mounted) return;
+                  setState(() => _dashboardUnlocked = ok);
+                  if (ok) await refresh();
+                },
+                icon: const Icon(Icons.lock_open),
+                label: const Text('Fungua Dashboard'),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+    appBar: AppBar(title: const Text('USIMAMIZI WA ZAWADI')),
+    floatingActionButton: FloatingActionButton.extended(onPressed: saving ? null : addPrize,
+      icon: const Icon(Icons.add), label: const Text('Ongeza zawadi')),
+    body: ListView(padding: const EdgeInsets.all(16), children: [
+      Text(widget.tournamentTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      const Text('Admin wa mashindano haya anaweza kuweka zawadi za fedha au vitu na kusasisha utoaji wake.'),
+      const SizedBox(height: 12),
+      FutureBuilder<List<Map<String, dynamic>>>(future: prizes, builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Text('Imeshindikana kupakia zawadi: ${snapshot.error}');
+        final rows = snapshot.data ?? [];
+        if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna zawadi zilizowekwa.');
+        return Column(children: rows.map((p) {
+          final cash = p['prize_type'] == 'cash';
+          final status = p['fulfillment_status']?.toString() ?? 'pending';
+          return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [Icon(cash ? Icons.payments : Icons.card_giftcard, color: const Color(0xFFF97316)),
+                const SizedBox(width: 8), Expanded(child: Text(p['title']?.toString() ?? 'Zawadi',
+                  style: const TextStyle(fontWeight: FontWeight.bold))),
+                Chip(label: Text(status == 'delivered' ? 'Imetolewa' : status == 'awarded' ? 'Imekabidhiwa' : 'Inasubiri'))]),
+              if (cash) Text('TSh ${p['amount_tzs'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if ((p['description'] ?? '').toString().isNotEmpty) Text(p['description'].toString()),
+              if ((p['winner_name'] ?? '').toString().isNotEmpty) Text('Mshindi: ${p['winner_name']}'),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, children: [
+                OutlinedButton(onPressed: status == 'awarded' ? null : () => updatePrize(p['id'].toString(), 'awarded'),
+                  child: const Text('Thibitisha mshindi')),
+                FilledButton.tonal(onPressed: status == 'delivered' ? null : () => updatePrize(p['id'].toString(), 'delivered'),
+                  child: const Text('Weka imetolewa')),
+              ]),
+            ])));
+        }).toList());
+      }),
+    ]),
+  );
+  }
+}
+
+
+
+class AdminTournamentFinancePage extends StatefulWidget {
+  const AdminTournamentFinancePage({super.key, required this.tournamentId, required this.tournamentTitle});
+  final String tournamentId;
+  final String tournamentTitle;
+  @override
+  State<AdminTournamentFinancePage> createState() => _AdminTournamentFinancePageState();
+}
+
+class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage> {
+  bool loading = true, allowed = false, saving = false;
+  String? groupId;
+  final fee = TextEditingController();
+  final provider = TextEditingController();
+  final holder = TextEditingController();
+  final account = TextEditingController();
+  final phone = TextEditingController();
+  final title = TextEditingController();
+  final description = TextEditingController();
+  final amount = TextEditingController();
+  String accountType = 'mobile_money';
+  String entryType = 'budget';
+  String currency = 'TZS';
+  String tournamentCurrency = 'TZS';
+  String? editingFinanceEntryId;
+  List<Map<String, dynamic>> financeEntries = [];
+  Map<String, dynamic>? revenueStatus;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  @override
+  void dispose() {
+    fee.dispose(); provider.dispose(); holder.dispose(); account.dispose(); phone.dispose();
+    title.dispose(); description.dispose(); amount.dispose(); super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final c = Supabase.instance.client;
+      final u = c.auth.currentUser;
+      final t = await c.from('tournaments').select('created_by,group_id,entry_fee_tzs,entry_fee_amount,currency_code')
+        .eq('id', widget.tournamentId).single();
+      groupId = t['group_id']?.toString();
+      final creator = t['created_by']?.toString() == u?.id;
+      var admin = creator;
+      if (!admin && groupId != null && u != null) {
+        final row = await c.from('group_members').select('id').eq('group_id', groupId!)
+          .eq('user_id', u.id).inFilter('role', ['owner','admin']).maybeSingle();
+        admin = row != null;
+      }
+      if (admin && groupId != null && groupId!.isNotEmpty) {
+        final pin = TextEditingController();
+        final ok = await showDialog<bool>(context: context, barrierDismissible: false,
+          builder: (ctx) => AlertDialog(
+            title: const Text('THIBITISHA PASSWORD YA ADMIN'),
+            content: TextField(controller: pin, obscureText: true,
+              decoration: InputDecoration(labelText: tr('Password / PIN ya Admin'))),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
+              FilledButton(onPressed: () async {
+                try {
+                  final v = await c.rpc('verify_group_admin_pin',
+                    params: {'p_group_id': groupId, 'p_pin': pin.text.trim()});
+                  if (ctx.mounted) Navigator.pop(ctx, v == true);
+                } catch (_) { if (ctx.mounted) Navigator.pop(ctx, false); }
+              }, child: const Text('THIBITISHA')),
+            ]));
+        pin.dispose();
+        allowed = ok == true;
+      } else { allowed = admin; }
+      tournamentCurrency = t['currency_code']?.toString() ?? 'TZS';
+      currency = tournamentCurrency;
+      fee.text = (t['entry_fee_amount'] ?? t['entry_fee_tzs'] ?? 0).toString();
+      if (allowed) {
+        try {
+          final status = await c.rpc('get_tournament_revenue_status',
+            params: {'p_tournament_id': widget.tournamentId});
+          if (status is Map) revenueStatus = Map<String, dynamic>.from(status);
+        } catch (revenueError) {
+          debugPrint('Revenue limit status load failed: $revenueError');
+        }
+        await _loadFinanceEntries();
+        final existing = await c.from('tournament_admin_payment_accounts')
+          .select('payment_type,provider_name,account_holder,account_number,phone_number')
+          .eq('admin_user_id', u!.id).eq('is_active', true).limit(1).maybeSingle();
+        if (existing != null) {
+          accountType = existing['payment_type']?.toString() ?? 'mobile_money';
+          provider.text = existing['provider_name']?.toString() ?? '';
+          holder.text = existing['account_holder']?.toString() ?? '';
+          account.text = existing['account_number']?.toString() ?? '';
+          phone.text = existing['phone_number']?.toString() ?? '';
+        }
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana: $e')));
+    } finally { if (mounted) setState(() => loading = false); }
+  }
+
+  Future<void> _saveFee() async {
+    final n = double.tryParse(fee.text.trim());
+    if (n == null || n < 0 || n > 1000000000000) { _message('Weka bei sahihi.'); return; }
+    await _run(() async {
+      await Supabase.instance.client.from('tournaments')
+        .update({'entry_fee_amount': n, 'entry_fee_tzs': tournamentCurrency == 'TZS' ? n.round() : 0, 'currency_code': tournamentCurrency}).eq('id', widget.tournamentId);
+      _message('Bei ya kuingia imehifadhiwa.');
+    });
+  }
+
+  Future<void> _saveAccount() async {
+    if (provider.text.trim().length < 2 || holder.text.trim().length < 2 ||
+        account.text.trim().length < 4) { _message('Jaza jina la mtoa huduma, jina la mmiliki na namba sahihi.'); return; }
+    await _run(() async {
+      final c = Supabase.instance.client;
+      final u = c.auth.currentUser!;
+      await c.from('tournament_admin_payment_accounts').upsert({
+        'admin_user_id': u.id, 'payment_type': accountType,
+        'provider_name': provider.text.trim(), 'account_holder': holder.text.trim(),
+        'account_number': account.text.trim(), 'phone_number': phone.text.trim(),
+        'is_active': true,
+      }, onConflict: 'admin_user_id,payment_type,provider_name,account_number');
+      _message('Namba ya malipo imehifadhiwa.');
+    });
+  }
+
+  String _revenueMoney(dynamic value) {
+    final n = (value as num?)?.toInt() ?? 0;
+    return 'TZS ' + n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
+  }
+
+  Widget _revenueLimitCard() {
+    final s = revenueStatus;
+    if (s == null) return const SizedBox.shrink();
+    final unlimited = s['is_unlimited'] == true;
+    final reportRequired = s['report_required'] == true;
+    final limitReached = s['limit_reached'] == true || s['subscription_status'] == 'suspended';
+    return Card(
+      color: limitReached || reportRequired
+          ? Theme.of(context).colorScheme.errorContainer
+          : Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('Organizer revenue limit'), style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text('${tr('Plan')}: ${s['plan_code'] ?? '-'}'),
+          Text('${tr('Verified entry-fee revenue')}: ${_revenueMoney(s['paid_revenue_tzs'])}'),
+          Text('${tr('Income you reported')}: ${_revenueMoney(s['reported_income_tzs'])}'),
+          Text('${tr('Participants who paid')}: ${s['participant_count'] ?? 0}'),
+          Text('${tr('Monthly revenue limit')}: ${unlimited ? tr('Unlimited') : _revenueMoney(s['limit_tzs'])}'),
+          if (!unlimited) Text('${tr('Remaining limit')}: ${_revenueMoney(s['remaining_tzs'])}'),
+          if (reportRequired) ...[
+            const SizedBox(height: 8),
+            Text(tr('Enter income for every tournament with paid participants before continuing.'),
+              style: const TextStyle(fontWeight: FontWeight.w800)),
+          ],
+          if (limitReached) ...[
+            const SizedBox(height: 8),
+            Text(tr('Revenue limit reached. Upgrade to Pro or Business to resume service.'),
+              style: const TextStyle(fontWeight: FontWeight.w900)),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  Future<void> _loadFinanceEntries() async {
+    final rows = await Supabase.instance.client
+      .from('tournament_financial_entries')
+      .select('id,entry_type,title,description,amount,currency_code,created_at')
+      .eq('tournament_id', widget.tournamentId)
+      .order('created_at', ascending: false);
+    financeEntries = List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _editFinanceEntry(Map<String, dynamic> row) {
+    setState(() {
+      editingFinanceEntryId = row['id'].toString();
+      entryType = row['entry_type']?.toString() ?? 'income';
+      title.text = row['title']?.toString() ?? '';
+      description.text = row['description']?.toString() ?? '';
+      amount.text = row['amount']?.toString() ?? '';
+      currency = row['currency_code']?.toString() ?? 'TZS';
+    });
+    _message('Badilisha taarifa kisha bonyeza kitufe cha kuhifadhi.');
+  }
+
+  Future<void> _addFinanceEntry({String? forcedEntryType}) async {
+    final n = double.tryParse(amount.text.trim());
+    if (title.text.trim().length < 2 || n == null || n < 0) {
+      _message('Weka jina na kiasi sahihi.'); return;
+    }
+    if ((forcedEntryType ?? entryType) == 'income' && (n <= 0 || currency != tournamentCurrency)) {
+      _message(tr('Income report must use the tournament currency and be positive.'));
+      return;
+    }
+    await _run(() async {
+      final c = Supabase.instance.client;
+      final values = {
+        'entry_type': forcedEntryType ?? entryType,
+        'title': title.text.trim(),
+        'description': description.text.trim(),
+        'amount': n,
+        'currency_code': currency,
+      };
+      if (editingFinanceEntryId != null) {
+        await c.from('tournament_financial_entries').update(values)
+          .eq('id', editingFinanceEntryId!)
+          .eq('tournament_id', widget.tournamentId);
+      } else {
+        await c.from('tournament_financial_entries').insert({
+          ...values,
+          'tournament_id': widget.tournamentId,
+          'created_by': c.auth.currentUser!.id,
+        });
+      }
+      await _loadFinanceEntries();
+      if ((forcedEntryType ?? entryType) == 'income') {
+        final status = await c.rpc('get_tournament_revenue_status',
+          params: {'p_tournament_id': widget.tournamentId});
+        if (status is Map) revenueStatus = Map<String, dynamic>.from(status);
+      }
+      title.clear(); description.clear(); amount.clear();
+      setState(() => editingFinanceEntryId = null);
+      _message((forcedEntryType ?? entryType) == 'income'
+        ? 'Mapato yamehifadhiwa na kuonyeshwa kwa wanachama.'
+        : 'Taarifa ya fedha imehifadhiwa na kuonyeshwa kwa wanachama.');
+    });
+  }
+
+  Future<void> _deleteFinanceEntry(String id) async {
+    final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(tr('FUTA TAARIFA YA FEDHA')),
+      content: Text(tr('Una uhakika unataka kufuta taarifa hii?')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Ghairi'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Futa'))),
+      ],
+    ));
+    if (confirm != true) return;
+    await _run(() async {
+      await Supabase.instance.client.from('tournament_financial_entries')
+        .delete().eq('id', id).eq('tournament_id', widget.tournamentId);
+      await _loadFinanceEntries();
+      final status = await Supabase.instance.client.rpc('get_tournament_revenue_status',
+        params: {'p_tournament_id': widget.tournamentId});
+      if (status is Map) revenueStatus = Map<String, dynamic>.from(status);
+      if (editingFinanceEntryId == id) {
+        title.clear(); description.clear(); amount.clear();
+        editingFinanceEntryId = null;
+      }
+      setState(() {});
+      _message('Taarifa imefutwa.');
+    });
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (!allowed || saving) return;
+    setState(() => saving = true);
+    try { await action(); }
+    catch (e) {
+      final raw = e.toString();
+      final message = raw.contains('INCOME_REPORT_TZS_REQUIRED') || raw.contains('INCOME_REPORT_CURRENCY_MISMATCH')
+          ? tr('Income report must use the tournament currency and be positive.')
+          : 'Imeshindikana kuhifadhi: $e';
+      _message(message);
+    }
+    finally { if (mounted) setState(() => saving = false); }
+  }
+
+  void _message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  Widget _field(TextEditingController c, String label, {bool numeric = false}) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: TextField(controller: c, keyboardType: numeric ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
+      decoration: InputDecoration(labelText: tr(label), border: const OutlineInputBorder())),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (!allowed) return Scaffold(appBar: AppBar(title: const Text('ADMIN DASHBOARD')),
+      body: Center(child: Text(tr('Huna ruhusa ya kusimamia mashindano haya.'))));
+    return Scaffold(appBar: AppBar(title: Text(tr('USIMAMIZI WA MASHINDANO • ADMIN'))),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+        _revenueLimitCard(),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('BEI YA KUINGIA'), style: Theme.of(context).textTheme.titleMedium),
+          DropdownButtonFormField<String>(value: tournamentCurrency, decoration: InputDecoration(labelText: tr('Sarafu ya mashindano')),
+            items: const ['TZS','KES','USD','UGX','RWF','NGN','ZAR'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            onChanged: saving ? null : (v) => setState(() { tournamentCurrency = v ?? 'TZS'; currency = tournamentCurrency; })),
+          const SizedBox(height: 10),
+          _field(fee, 'Ada ya kuingia', numeric: true),
+          FilledButton(onPressed: saving ? null : _saveFee, child: Text(tr('HIFADHI BEI'))),
+        ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('NAMBA YA MALIPO YA ADMIN'), style: Theme.of(context).textTheme.titleMedium),
+          DropdownButtonFormField<String>(value: accountType, decoration: InputDecoration(labelText: tr('Aina ya akaunti')),
+            items: [DropdownMenuItem(value: 'mobile_money', child: Text(tr('Malipo ya simu'))),
+              DropdownMenuItem(value: 'bank', child: Text(tr('Benki')))],
+            onChanged: (v) => setState(() => accountType = v ?? 'mobile_money')),
+          const SizedBox(height: 10),
+          _field(provider, 'Mtoa huduma (M-Pesa/Airtel Money/Tigo Pesa/Benki)'),
+          _field(holder, 'Jina la mmiliki wa akaunti'),
+          _field(account, 'Namba ya malipo / akaunti'),
+          _field(phone, 'Namba ya simu (hiari)', numeric: true),
+          FilledButton(onPressed: saving ? null : _saveAccount, child: Text(tr('HIFADHI NAMBA YA MALIPO'))),
+        ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
+          Text(tr('Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.'),
+            style: Theme.of(context).textTheme.bodySmall),
+          DropdownButtonFormField<String>(value: entryType, decoration: InputDecoration(labelText: tr('Aina ya taarifa')),
+            items: [
+              DropdownMenuItem(value: 'budget', child: Text(tr('Bajeti'))),
+              DropdownMenuItem(value: 'income', child: Text(tr('Mapato'))),
+              DropdownMenuItem(value: 'expense', child: Text(tr('Matumizi'))),
+              DropdownMenuItem(value: 'prize', child: Text(tr('Zawadi'))),
+            ], onChanged: (v) => setState(() => entryType = v ?? 'budget')),
+          const SizedBox(height: 10),
+          _field(title, 'Jina / kichwa cha taarifa'),
+          _field(description, 'Maelezo ya ziada (hiari)'),
+          _field(amount, 'Kiasi', numeric: true),
+          DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: tr('Sarafu')),
+            items: const ['TZS','KES','USD','UGX','RWF','NGN','ZAR'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            onChanged: (v) => setState(() => currency = v ?? tournamentCurrency)),
           const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: saving ? null : () => _addFinanceEntry(forcedEntryType: 'income'),
