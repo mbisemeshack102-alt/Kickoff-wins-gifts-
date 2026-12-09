@@ -10845,7 +10845,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
         paymentRows = List<Map<String, dynamic>>.from(rows);
       } else {
         final rows = await client.from('platform_subscription_payments')
-            .select('id,plan_code,amount_tzs,payer_reference,status,submitted_at,period_ends_at')
+            .select('id,plan_code,amount_tzs,payer_reference,status,submitted_at,period_ends_at,access_code_generated_at')
             .eq('organizer_id', user.id).order('submitted_at', ascending: false).limit(10);
         paymentRows = List<Map<String, dynamic>>.from(rows);
       }
@@ -11024,6 +11024,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                     subtitle: Text('${payment['payer_reference']} • ${payment['status']}'),
                   ),
                   if (payment['status'] == 'approved' &&
+                      payment['access_code_generated_at'] == null &&
                       payment['period_ends_at'] != null &&
                       DateTime.tryParse(payment['period_ends_at'].toString())?.isAfter(DateTime.now().toUtc()) == true)
                     FilledButton.icon(
