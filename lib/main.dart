@@ -3032,6 +3032,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Revenue limit reached. Upgrade to Pro or Business to resume service.":"Revenue limit reached. Upgrade to Pro or Business to resume service.",
     "Enter income for every tournament with paid participants before continuing.":"Enter income for every tournament with paid participants before continuing.",
     "Every paid tournament must have an income report in TZS.":"Every paid tournament must have an income report in TZS.",
+    'Could not start payment. Please try again.':"Could not start payment. Please try again.",
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3079,6 +3080,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Revenue limit reached. Upgrade to Pro or Business to resume service.":"Kikomo cha mapato kimefikiwa. Boresha kwenda Pro au Business ili huduma iendelee.",
     "Enter income for every tournament with paid participants before continuing.":"Andika mapato ya kila mashindano yenye washiriki waliolipa kabla ya kuendelea.",
     "Every paid tournament must have an income report in TZS.":"Lazima uandike mapato ya kila mashindano yenye washiriki waliolipa kwa TZS.",
+    'Could not start payment. Please try again.':"Imeshindikana kuanzisha malipo. Jaribu tena.",
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3126,6 +3128,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Revenue limit reached. Upgrade to Pro or Business to resume service.":"Limite atteinte. Passez à Pro ou Business pour rétablir le service.",
     "Enter income for every tournament with paid participants before continuing.":"Déclarez les revenus de chaque tournoi avec des participants payants avant de continuer.",
     "Every paid tournament must have an income report in TZS.":"Chaque tournoi payant doit avoir une déclaration de revenus en TZS.",
+    'Could not start payment. Please try again.':"Impossible de démarrer le paiement. Réessayez.",
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3173,6 +3176,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Revenue limit reached. Upgrade to Pro or Business to resume service.":"تم بلوغ حد الإيرادات. قم بالترقية إلى Pro أو Business لاستئناف الخدمة.",
     "Enter income for every tournament with paid participants before continuing.":"أدخل إيرادات كل بطولة تضم مشاركين دفعوا قبل المتابعة.",
     "Every paid tournament must have an income report in TZS.":"يجب تسجيل إيرادات كل بطولة مدفوعة بعملة TZS.",
+    'Could not start payment. Please try again.':"تعذر بدء الدفع. حاول مرة أخرى.",
   },
 };
 
@@ -6201,6 +6205,21 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
     super.dispose();
   }
 
+  String _paymentErrorMessage(Object error) {
+    final value = error.toString();
+    if (value.contains('INCOME_REPORT_REQUIRED') || value.contains('income_report_required')) {
+      return tr('Enter income for every tournament with paid participants before continuing.');
+    }
+    if (value.contains('SUBSCRIPTION_REQUIRED') || value.contains('subscription_required')) {
+      return tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.');
+    }
+    if (value.contains('PLAN_LIMIT_REACHED') || value.contains('plan_limit_reached')) {
+      return tr('Revenue limit reached. Upgrade to Pro or Business to resume service.');
+    }
+    if (value.contains('PAYMENT_CREATE_FAILED')) return tr('Could not start payment. Please try again.');
+    return value;
+  }
+
   Future<void> startPayment() async {
     if (method == 'mpesa' && !RegExp(r'^255[0-9]{9}$').hasMatch(phoneController.text.trim())) {
       setState(() => statusMessage = 'Weka namba sahihi ya Tanzania, mfano 255712345678.');
@@ -6221,7 +6240,9 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
       );
       final data = response.data;
       if (data is! Map || data['success'] != true) {
-        throw Exception(data is Map ? (data['error'] ?? 'Malipo hayajaanzishwa.') : 'Majibu ya malipo si sahihi.');
+        throw Exception(data is Map
+          ? (data['error_code'] ?? data['error'] ?? 'PAYMENT_CREATE_FAILED')
+          : 'PAYMENT_CREATE_FAILED');
       }
       paymentId = data['payment_id']?.toString();
       final checkout = data['checkout_url']?.toString();
@@ -6260,9 +6281,9 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
         await refreshPaymentStatus();
       }
     } on FunctionException catch (e) {
-      if (mounted) setState(() => statusMessage = 'Malipo yameshindwa: ' + (e.details?.toString() ?? e.reasonPhrase ?? e.toString()));
+      if (mounted) setState(() => statusMessage = tr('Malipo yameshindwa: ') + _paymentErrorMessage(e.details ?? e));
     } catch (e) {
-      if (mounted) setState(() => statusMessage = 'Malipo yameshindwa: ' + e.toString());
+      if (mounted) setState(() => statusMessage = tr('Malipo yameshindwa: ') + _paymentErrorMessage(e));
     } finally {
       if (mounted) setState(() => submitting = false);
     }
