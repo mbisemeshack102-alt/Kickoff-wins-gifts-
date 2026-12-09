@@ -97,13 +97,14 @@ Deno.serve(async (req: Request) => {
   if (!revenueCheck || revenueCheck.allowed !== true) {
     const reason = String(revenueCheck?.reason || "");
     const message = reason === "income_report_required"
-      ? "Andika kwanza mapato ya mashindano yaliyopokea malipo kwenye sehemu ya Usimamizi wa Fedha."
+      ? "INCOME_REPORT_REQUIRED"
       : reason === "subscription_required"
-        ? "Usajili wa mwezi haupo au umeisha. Tafadhali lipia kifurushi."
-        : "Kikomo cha mapato cha kifurushi kimefikiwa. Huduma imesitishwa; boresha kwenda Pro au Business.";
+        ? "SUBSCRIPTION_REQUIRED"
+        : "PLAN_LIMIT_REACHED";
     return reply(409, {
       success: false,
       error: message,
+      error_code: message,
       revenue_status: revenueCheck || null,
       upgrade_required: reason === "plan_limit_reached",
     });
@@ -121,7 +122,15 @@ Deno.serve(async (req: Request) => {
     checkout_reference: paymentId,
     customer_phone: method === "mpesa" ? phone : null,
   });
-  if (insertError) return reply(500, { success: false, error: "Imeshindikana kuanzisha kumbukumbu ya malipo." });
+  if (insertError) {
+    const text = String(insertError.message || "");
+    const code = text.includes("INCOME_REPORT_REQUIRED") ? "INCOME_REPORT_REQUIRED"
+      : text.includes("SUBSCRIPTION_REQUIRED") ? "SUBSCRIPTION_REQUIRED"
+      : text.includes("PLAN_LIMIT_REACHED") ? "PLAN_LIMIT_REACHED" : "PAYMENT_CREATE_FAILED";
+    return reply(code === "PAYMENT_CREATE_FAILED" ? 500 : 409, {
+      success: false, error: code, error_code: code,
+    });
+  }
 
   try {
     let endpoint: string;
