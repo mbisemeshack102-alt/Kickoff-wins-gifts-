@@ -248,6 +248,42 @@ Future<void> _sendWebPushTest(BuildContext context) async {
   }
 }
 
+
+Future<void> _sendDarsmsTest(BuildContext context) async {
+  if (Supabase.instance.client.auth.currentUser?.email?.toLowerCase() !=
+      'mbisemeshack102@gmail.com') {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('SMS test is restricted to the system owner.')),
+    );
+    return;
+  }
+  try {
+    final response = await Supabase.instance.client.functions.invoke(
+      'send-darsms-sms',
+      body: {
+        'to': '0725110652',
+        'message': 'KICK OFF AND WINS: Huu ni ujumbe wa majaribio wa kuthibitisha muunganisho wa SMS wa DARSMS. Usijibu ujumbe huu.',
+      },
+    );
+    if (response.status < 200 || response.status >= 300 ||
+        response.data is Map && response.data['success'] != true) {
+      throw StateError('DARSMS SMS test failed: ${response.data}');
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('SMS imekubaliwa na DARSMS na kuwekwa kwenye foleni.')),
+      );
+    }
+  } catch (error) {
+    debugPrint('DARSMS SMS test failed: $error');
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('SMS ya majaribio imeshindwa: $error')),
+      );
+    }
+  }
+}
+
 bool get supabaseReady => supabasePublishableKey.isNotEmpty;
 
 /// App-wide language preference. English is the default; Swahili can be selected
@@ -256,6 +292,7 @@ final ValueNotifier<String> appLanguage = ValueNotifier<String>('en');
 
 const Map<String, Map<String, String>> _appTranslations = {
   'en': {
+    "Jaribu SMS ya majaribio": "Send test SMS",
     "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "Firebase has not initialized. Please refresh the page.",
     "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "Sign in first to enable notifications.",
     "Ruhusa ya notifications imekataliwa kwenye Chrome.": "Notification permission was denied in Chrome.",
@@ -342,6 +379,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Could not update password",
   },
   'sw': {
+    "Jaribu SMS ya majaribio": "Jaribu SMS ya majaribio",
     "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "Firebase haijaanzishwa. Tafadhali refresh ukurasa.",
     "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "Ingia kwenye akaunti kwanza ili kuwasha taarifa.",
     "Ruhusa ya notifications imekataliwa kwenye Chrome.": "Ruhusa ya notifications imekataliwa kwenye Chrome.",
@@ -455,6 +493,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Imeshindikana kubadilisha siri",
   },
   'fr': {
+    "Jaribu SMS ya majaribio": "Envoyer un SMS de test",
     "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "Firebase n’a pas démarré. Veuillez actualiser la page.",
     "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "Connectez-vous d’abord pour activer les notifications.",
     "Ruhusa ya notifications imekataliwa kwenye Chrome.": "L’autorisation des notifications a été refusée dans Chrome.",
@@ -568,6 +607,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Impossible de modifier le mot de passe",
   },
   'ar': {
+    "Jaribu SMS ya majaribio": "إرسال رسالة تجريبية",
     "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "لم يتم تشغيل Firebase. يرجى تحديث الصفحة.",
     "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "سجّل الدخول أولاً لتفعيل الإشعارات.",
     "Ruhusa ya notifications imekataliwa kwenye Chrome.": "تم رفض إذن الإشعارات في Chrome.",
@@ -3801,6 +3841,18 @@ class KickOffWinsApp extends StatelessWidget {
                                 child: const Icon(Icons.send_outlined),
                               ),
                             ),
+                            if (Supabase.instance.client.auth.currentUser?.email
+                                    ?.toLowerCase() == 'mbisemeshack102@gmail.com') ...[
+                              const SizedBox(height: 10),
+                              Tooltip(
+                                message: tr('Jaribu SMS ya majaribio'),
+                                child: FloatingActionButton.small(
+                                  heroTag: 'test-darsms-sms',
+                                  onPressed: () => _sendDarsmsTest(context),
+                                  child: const Icon(Icons.sms_outlined),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
