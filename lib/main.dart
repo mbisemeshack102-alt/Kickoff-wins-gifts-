@@ -3175,6 +3175,115 @@ class CopyableMessage extends StatelessWidget {
   }
 }
 
+
+class AccountBanGate extends StatefulWidget {
+  const AccountBanGate({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<AccountBanGate> createState() => _AccountBanGateState();
+}
+
+class _AccountBanGateState extends State<AccountBanGate> {
+  Timer? _timer;
+  StreamSubscription<AuthState>? _authSubscription;
+  bool _banned = false;
+  bool _checking = false;
+  String? _reason;
+  String? _banUntil;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBan();
+    _timer = Timer.periodic(const Duration(seconds: 12), (_) => _checkBan());
+    if (supabaseReady) {
+      _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((_) => _checkBan());
+    }
+  }
+
+  Future<void> _checkBan() async {
+    if (!supabaseReady || _checking) return;
+    final client = Supabase.instance.client;
+    if (client.auth.currentUser == null) {
+      if (mounted && _banned) setState(() { _banned = false; _reason = null; _banUntil = null; });
+      return;
+    }
+    _checking = true;
+    try {
+      final result = await client.rpc('get_my_account_ban_status');
+      final status = result is Map ? Map<String, dynamic>.from(result) : <String, dynamic>{};
+      final banned = status['is_banned'] == true;
+      if (mounted) {
+        setState(() {
+          _banned = banned;
+          _reason = status['ban_reason']?.toString();
+          _banUntil = status['ban_until']?.toString();
+        });
+      }
+    } catch (error) {
+      debugPrint('Account ban status check failed: $error');
+    } finally {
+      _checking = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_banned) return widget.child;
+    final until = _banUntil == null ? null : DateTime.tryParse(_banUntil!)?.toLocal();
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Card(
+              margin: const EdgeInsets.all(20),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(Icons.gpp_bad_rounded, color: Colors.redAccent, size: 54),
+                    const SizedBox(height: 14),
+                    Text(tr('ACCOUNT BANNED'), textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.redAccent)),
+                    const SizedBox(height: 12),
+                    Text(tr('Your account has been banned.'), textAlign: TextAlign.center),
+                    const SizedBox(height: 14),
+                    Text('${tr('Ban reason:')} ${(_reason == null || _reason!.trim().isEmpty) ? tr('No reason provided') : _reason!}',
+                      textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    if (until != null) ...[
+                      const SizedBox(height: 8),
+                      Text('${tr('Ban until')}: ${until.toString()}', textAlign: TextAlign.center),
+                    ],
+                    const SizedBox(height: 12),
+                    Text(tr('Contact management to appeal.'), textAlign: TextAlign.center),
+                    const SizedBox(height: 18),
+                    OutlinedButton.icon(
+                      onPressed: () => Supabase.instance.client.auth.signOut(),
+                      icon: const Icon(Icons.logout),
+                      label: Text(tr('Sign out')),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class KickOffWinsApp extends StatelessWidget {
   const KickOffWinsApp({super.key});
 
@@ -3208,7 +3317,7 @@ class KickOffWinsApp extends StatelessWidget {
                 buttonItems: buttonItems,
               );
             },
-              child: child ?? const SizedBox.shrink(),
+              child: AccountBanGate(child: child ?? const SizedBox.shrink()),
             ),
           ),
         );
@@ -10607,7 +10716,7 @@ class _GroupsPageState extends State<GroupsPage> {
 }
 const Map<String, Map<String, String>> _accountSecurityTranslations = {
   'en': {
-    'ACCOUNT BAN & SECURITY':'ACCOUNT BAN & SECURITY','Manage account restrictions':'Manage account restrictions',
+    'ACCOUNT BAN & SECURITY':'ACCOUNT BAN & SECURITY',\n    'ACCOUNT BANNED':'ACCOUNT BANNED','Your account has been banned.':'Your account has been banned.','Ban reason:':'Ban reason:','Ban until':'Ban until','Contact management to appeal.':'Contact management to appeal.','View Generated Code':'View Generated Code','Sign out':'Sign out','Manage account restrictions':'Manage account restrictions',
     'Ban account':'Ban account','Unban account':'Unban account','Ban reason':'Ban reason',
     'Enter a clear reason for this restriction.':'Enter a clear reason for this restriction.',
     'Permanent ban':'Permanent ban','Ban for 1 day':'Ban for 1 day','Ban for 7 days':'Ban for 7 days',
@@ -10619,7 +10728,7 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Only the system administrator can manage account bans.':'Only the system administrator can manage account bans.',
   },
   'sw': {
-    'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA','Manage account restrictions':'Simamia vizuizi vya akaunti',
+    'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA',\n    'ACCOUNT BANNED':'AKAUNTI IMEFUNGIWA','Your account has been banned.':'Akaunti yako imefungiwa.','Ban reason:':'Sababu ya Ban:','Ban until':'Ban inaisha','Contact management to appeal.':'Wasiliana na usimamizi kuomba mapitio.','View Generated Code':'Angalia Code Iliyotengenezwa','Sign out':'Toka','Manage account restrictions':'Simamia vizuizi vya akaunti',
     'Ban account':'Fungia akaunti','Unban account':'Ruhusu akaunti','Ban reason':'Sababu ya kufungia',
     'Enter a clear reason for this restriction.':'Andika sababu iliyo wazi ya kizuizi hiki.',
     'Permanent ban':'Kufungia moja kwa moja','Ban for 1 day':'Fungia siku 1','Ban for 7 days':'Fungia siku 7',
@@ -10631,7 +10740,7 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Only the system administrator can manage account bans.':'Msimamizi mkuu pekee ndiye anayeruhusiwa kusimamia vifungio vya akaunti.',
   },
   'fr': {
-    'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ','Manage account restrictions':'Gérer les restrictions de compte',
+    'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ',\n    'ACCOUNT BANNED':'COMPTE BLOQUÉ','Your account has been banned.':'Votre compte a été bloqué.','Ban reason:':'Motif du blocage :','Ban until':'Blocage jusqu’au','Contact management to appeal.':'Contactez la direction pour faire appel.','View Generated Code':'Voir le code généré','Sign out':'Se déconnecter','Manage account restrictions':'Gérer les restrictions de compte',
     'Ban account':'Bloquer le compte','Unban account':'Débloquer le compte','Ban reason':'Motif du blocage',
     'Enter a clear reason for this restriction.':'Saisissez un motif clair pour cette restriction.',
     'Permanent ban':'Blocage permanent','Ban for 1 day':'Bloquer 1 jour','Ban for 7 days':'Bloquer 7 jours',
@@ -10643,7 +10752,7 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Only the system administrator can manage account bans.':'Seul l’administrateur système peut gérer les blocages.',
   },
   'ar': {
-    'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان','Manage account restrictions':'إدارة قيود الحساب',
+    'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان',\n    'ACCOUNT BANNED':'الحساب محظور','Your account has been banned.':'تم حظر حسابك.','Ban reason:':'سبب الحظر:','Ban until':'ينتهي الحظر في','Contact management to appeal.':'تواصل مع الإدارة لتقديم استئناف.','View Generated Code':'عرض الرمز الذي تم إنشاؤه','Sign out':'تسجيل الخروج','Manage account restrictions':'إدارة قيود الحساب',
     'Ban account':'حظر الحساب','Unban account':'إلغاء حظر الحساب','Ban reason':'سبب الحظر',
     'Enter a clear reason for this restriction.':'أدخل سببًا واضحًا لهذا التقييد.',
     'Permanent ban':'حظر دائم','Ban for 1 day':'حظر لمدة يوم','Ban for 7 days':'حظر لمدة 7 أيام',
@@ -10725,21 +10834,15 @@ class _AccountSecurityAdminPanelState extends State<AccountSecurityAdminPanel> {
       if (current == null || current.id == userId) {
         throw Exception('You cannot ban your own signed-in account.');
       }
-      final response = await Supabase.instance.client.functions.invoke(
-        'manage-account-ban',
-        body: {
-          'user_id': userId,
-          'action': ban ? 'ban' : 'unban',
-          'reason': ban ? reasonController.text.trim() : null,
-          'days': ban ? days : 0,
+      await Supabase.instance.client.rpc(
+        'admin_set_account_ban',
+        params: {
+          'p_user_id': userId,
+          'p_ban': ban,
+          'p_reason': ban ? reasonController.text.trim() : null,
+          'p_days': ban ? days : 0,
         },
       );
-      if (response.status < 200 || response.status >= 300 ||
-          response.data is Map && response.data['success'] != true) {
-        throw Exception(response.data is Map
-            ? (response.data['error'] ?? 'Account security request failed')
-            : 'Account security request failed');
-      }
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(ban ? 'Account banned' : 'Account unbanned'))));
       await load();
     } catch (e) {
@@ -11024,7 +11127,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                     subtitle: Text('${payment['payer_reference']} • ${payment['status']}'),
                   ),
                   if (payment['status'] == 'approved' &&
-                      payment['access_code_generated_at'] == null &&
+                      payment['access_code_generated_at'] != null &&
                       payment['period_ends_at'] != null &&
                       DateTime.tryParse(payment['period_ends_at'].toString())?.isAfter(DateTime.now().toUtc()) == true)
                     FilledButton.icon(
@@ -11032,7 +11135,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                       icon: generatingAccessCode
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.vpn_key),
-                      label: Text(tr('Generate My Code')),
+                      label: Text(tr('View Generated Code')),
                     ),
                   if (generatedAccessCode != null && generatedCodePaymentId == payment['id'].toString()) ...[
                     SelectableText(generatedAccessCode!,
@@ -11241,16 +11344,12 @@ class _AccountPageState extends State<AccountPage> {
         await auth.signInWithPassword(email: email, password: password);
         final signedInUser = auth.currentUser;
         if (signedInUser != null) {
-          final security = await Supabase.instance.client.from('account_security')
-              .select('is_banned,ban_reason,ban_until')
-              .eq('user_id', signedInUser.id).maybeSingle();
-          final expiry = security?['ban_until'] == null ? null : DateTime.tryParse(security!['ban_until'].toString());
-          final activelyBanned = security?['is_banned'] == true &&
-              (expiry == null || expiry.isAfter(DateTime.now().toUtc()));
-          if (activelyBanned) {
-            final reason = (security?['ban_reason'] ?? tr('No reason provided')).toString();
+          final security = await Supabase.instance.client.rpc('get_my_account_ban_status');
+          final status = security is Map ? Map<String, dynamic>.from(security) : <String, dynamic>{};
+          if (status['is_banned'] == true) {
+            final reason = (status['ban_reason'] ?? tr('No reason provided')).toString();
             await auth.signOut();
-            showMessage('${tr('Your account is restricted. Reason:')} $reason ${tr('Contact support to appeal this decision.')}');
+            showMessage('${tr('ACCOUNT BANNED')} • ${tr('Ban reason:')} $reason ${tr('Contact management to appeal.')}');
             return;
           }
         }
