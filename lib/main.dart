@@ -140,6 +140,8 @@ final ValueNotifier<String> appLanguage = ValueNotifier<String>('en');
 
 const Map<String, Map<String, String>> _appTranslations = {
   'en': {
+    "Continue with Google": "Continue with Google",
+    "Please wait...": "Please wait...",
     "Admin amekuruhusu kuendelea na mashindano.": "The Admin has approved you to continue in this tournament.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "The Admin has removed you or rejected your participation request. Contact the Admin if you need clarification.",
 
@@ -202,6 +204,8 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Could not update password",
   },
   'sw': {
+    "Continue with Google": "Endelea kwa Google",
+    "Please wait...": "Subiri...",
     "Admin amekuruhusu kuendelea na mashindano.": "Admin amekuruhusu kuendelea na mashindano.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.",
 
@@ -291,6 +295,8 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Imeshindikana kubadilisha siri",
   },
   'fr': {
+    "Continue with Google": "Continuer avec Google",
+    "Please wait...": "Veuillez patienter...",
     "Admin amekuruhusu kuendelea na mashindano.": "L’administrateur vous autorise à continuer dans ce tournoi.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "L’administrateur vous a retiré du tournoi ou a refusé votre demande. Contactez-le pour plus de précisions.",
 
@@ -380,6 +386,8 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Impossible de modifier le mot de passe",
   },
   'ar': {
+    "Continue with Google": "المتابعة باستخدام Google",
+    "Please wait...": "يرجى الانتظار...",
     "Admin amekuruhusu kuendelea na mashindano.": "وافق المسؤول على استمرارك في هذه البطولة.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "أزالك المسؤول من البطولة أو رفض طلب مشاركتك. تواصل مع المسؤول لمزيد من التوضيح.",
 
@@ -11711,6 +11719,30 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
+  Future<void> signInWithGoogle() async {
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      final currentUri = Uri.base;
+      final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
+      final redirect = isWebOrigin ? currentUri.origin + currentUri.path : null;
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: redirect,
+      );
+      // On web, Supabase redirects to Google; the app resumes after OAuth callback.
+    } on AuthException catch (error) {
+      showMessage(error.message);
+      if (mounted) setState(() => loading = false);
+    } catch (error) {
+      showMessage('Imeshindikana kuanza kuingia kwa Google: $error');
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
   Future<void> sendPasswordReset() async {
     final email = emailController.text.trim();
     if (!email.contains('@') || !email.contains('.')) {
@@ -11999,6 +12031,13 @@ class _AccountPageState extends State<AccountPage> {
               onPressed: loading ? null : submit,
               child: Text(loading ? 'Subiri...' : (isSignUp ? 'Jisajili' : 'Ingia')),
             ),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
+              onPressed: loading ? null : signInWithGoogle,
+              icon: const Icon(Icons.g_mobiledata, size: 28),
+              label: Text(loading ? tr('Please wait...') : tr('Continue with Google')),
+            ),
+            const SizedBox(height: 10),
             TextButton(
               onPressed: () => setState(() => isSignUp = !isSignUp),
               child: Text(isSignUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),
