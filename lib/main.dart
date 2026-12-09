@@ -140,6 +140,18 @@ final ValueNotifier<String> appLanguage = ValueNotifier<String>('en');
 
 const Map<String, Map<String, String>> _appTranslations = {
   'en': {
+    "Continue with Facebook": "Continue with Facebook",
+    "Continue with phone number": "Continue with phone number",
+    "Sign in with phone": "Sign in with phone",
+    "Phone number": "Phone number",
+    "Include country code, for example +255": "Include country code, for example +255",
+    "Send code": "Send code",
+    "Enter a valid phone number with country code.": "Enter a valid phone number with country code.",
+    "Verify phone number": "Verify phone number",
+    "SMS verification code": "SMS verification code",
+    "Verify and sign in": "Verify and sign in",
+    "Phone number verified. You are signed in.": "Phone number verified. You are signed in.",
+    "Cancel": "Cancel",
     "Continue with Google": "Continue with Google",
     "Please wait...": "Please wait...",
     "Admin amekuruhusu kuendelea na mashindano.": "The Admin has approved you to continue in this tournament.",
@@ -204,6 +216,18 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Could not update password",
   },
   'sw': {
+    "Continue with Facebook": "Endelea kwa Facebook",
+    "Continue with phone number": "Endelea kwa namba ya simu",
+    "Sign in with phone": "Ingia kwa simu",
+    "Phone number": "Namba ya simu",
+    "Include country code, for example +255": "Weka msimbo wa nchi, mfano +255",
+    "Send code": "Tuma msimbo",
+    "Enter a valid phone number with country code.": "Weka namba sahihi yenye msimbo wa nchi.",
+    "Verify phone number": "Thibitisha namba ya simu",
+    "SMS verification code": "Msimbo wa uthibitisho wa SMS",
+    "Verify and sign in": "Thibitisha na uingie",
+    "Phone number verified. You are signed in.": "Namba imethibitishwa. Umeingia.",
+    "Cancel": "Ghairi",
     "Continue with Google": "Endelea kwa Google",
     "Please wait...": "Subiri...",
     "Admin amekuruhusu kuendelea na mashindano.": "Admin amekuruhusu kuendelea na mashindano.",
@@ -295,6 +319,18 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Imeshindikana kubadilisha siri",
   },
   'fr': {
+    "Continue with Facebook": "Continuer avec Facebook",
+    "Continue with phone number": "Continuer avec un numéro de téléphone",
+    "Sign in with phone": "Connexion par téléphone",
+    "Phone number": "Numéro de téléphone",
+    "Include country code, for example +255": "Incluez l’indicatif du pays, par exemple +255",
+    "Send code": "Envoyer le code",
+    "Enter a valid phone number with country code.": "Saisissez un numéro valide avec l’indicatif du pays.",
+    "Verify phone number": "Vérifier le numéro de téléphone",
+    "SMS verification code": "Code de vérification SMS",
+    "Verify and sign in": "Vérifier et se connecter",
+    "Phone number verified. You are signed in.": "Numéro vérifié. Vous êtes connecté.",
+    "Cancel": "Annuler",
     "Continue with Google": "Continuer avec Google",
     "Please wait...": "Veuillez patienter...",
     "Admin amekuruhusu kuendelea na mashindano.": "L’administrateur vous autorise à continuer dans ce tournoi.",
@@ -386,6 +422,18 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Impossible de modifier le mot de passe",
   },
   'ar': {
+    "Continue with Facebook": "المتابعة باستخدام Facebook",
+    "Continue with phone number": "المتابعة برقم الهاتف",
+    "Sign in with phone": "تسجيل الدخول بالهاتف",
+    "Phone number": "رقم الهاتف",
+    "Include country code, for example +255": "أدرج رمز الدولة، مثل ‎+255",
+    "Send code": "إرسال الرمز",
+    "Enter a valid phone number with country code.": "أدخل رقم هاتف صحيحًا مع رمز الدولة.",
+    "Verify phone number": "التحقق من رقم الهاتف",
+    "SMS verification code": "رمز التحقق عبر SMS",
+    "Verify and sign in": "تحقق وسجّل الدخول",
+    "Phone number verified. You are signed in.": "تم التحقق من رقم الهاتف. تم تسجيل الدخول.",
+    "Cancel": "إلغاء",
     "Continue with Google": "المتابعة باستخدام Google",
     "Please wait...": "يرجى الانتظار...",
     "Admin amekuruhusu kuendelea na mashindano.": "وافق المسؤول على استمرارك في هذه البطولة.",
@@ -11739,6 +11787,441 @@ class _AccountPageState extends State<AccountPage> {
       if (mounted) setState(() => loading = false);
     } catch (error) {
       showMessage('Imeshindikana kuanza kuingia kwa Google: $error');
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> signInWithFacebook() async {
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      final currentUri = Uri.base;
+      final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.facebook,
+        redirectTo: isWebOrigin ? currentUri.origin + currentUri.path : null,
+      );
+    } on AuthException catch (error) {
+      showMessage(error.message);
+      if (mounted) setState(() => loading = false);
+    } catch (error) {
+      showMessage('Imeshindikana kuanza kuingia kwa Facebook: $error');
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> signInWithPhone() async {
+    if (!supabaseReady) {
+      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
+      return;
+    }
+    final phoneController = TextEditingController();
+    final phone = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Sign in with phone')),
+        content: TextField(
+          controller: phoneController,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            labelText: tr('Phone number'),
+            hintText: '+2557XXXXXXXX',
+            helperText: tr('Include country code, for example +255'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, phoneController.text.trim()),
+            child: Text(tr('Send code')),
+          ),
+        ],
+      ),
+    );
+    phoneController.dispose();
+    if (phone == null || phone.isEmpty) return;
+    final normalizedPhone = phone.replaceAll(RegExp(r'[\\s()-]'), '');
+    if (!RegExp(r'^\\+[1-9][0-9]{7,14}
+    final email = emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Weka email yako kwanza ili tutume link ya kubadilisha password.');
+      return;
+    }
+    setState(() => loading = true);
+    try {
+      // Uri.origin is only valid for http/https. When the app is opened
+      // from a local file (file:///), omit redirectTo and let Supabase use
+      // its configured Site URL instead of throwing before sending the email.
+      final currentUri = Uri.base;
+      final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        // Use the clean, allow-listed app URL. Supabase appends its
+        // one-time PKCE code; an extra custom query can make an exact
+        // Redirect URL entry fail and fall back to the Site URL.
+        redirectTo: isWebOrigin ? currentUri.origin + currentUri.path : null,
+      );
+      showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kutuma link: $error');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> showPasswordUpdateDialog() async {
+    final controller = TextEditingController();
+    String? errorText;
+    await showPassThroughDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, updateDialog) => AlertDialog(
+          title: const Text('Weka password mpya'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: tr('Password mpya'),
+              helperText: 'Tumia angalau herufi/namba 6.',
+              errorText: errorText,
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () async {
+                if (controller.text.length < 6) {
+                  updateDialog(() => errorText = 'Password iwe na angalau 6.');
+                  return;
+                }
+                try {
+                  await Supabase.instance.client.auth.updateUser(
+                    UserAttributes(password: controller.text),
+                  );
+                  if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                  showMessage('Password imebadilishwa kikamilifu. Sasa unaweza kuingia.');
+                } on AuthException catch (error) {
+                  updateDialog(() => errorText = error.message);
+                } catch (error) {
+                  updateDialog(() => errorText = 'Imeshindikana: $error');
+                }
+              },
+              child: const Text('Hifadhi password'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+  }
+
+  Future<void> uploadAvatar() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null) return;
+      setState(() => uploadingAvatar = true);
+      final extension = picked.path.split('.').last.toLowerCase();
+      final mimeType = switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+      final safeExtension = ['png', 'webp'].contains(extension) ? extension : 'jpg';
+      final path = '${user.id}/avatar.$safeExtension';
+      await Supabase.instance.client.storage.from('game-assets').uploadBinary(
+        path,
+        await picked.readAsBytes(),
+        fileOptions: FileOptions(
+          upsert: true,
+          contentType: mimeType,
+          cacheControl: '3600',
+        ),
+      );
+      // Persist the Storage object path in the signed-in user's profile.
+      // Upsert creates the profile row when it does not exist. A plain
+      // update can silently affect zero rows, leaving the image unlinked.
+      final savedProfile = await Supabase.instance.client
+          .from('profiles')
+          .upsert({
+            'id': user.id,
+            'avatar_path': path,
+          }, onConflict: 'id')
+          .select('id, avatar_path')
+          .single();
+      if (savedProfile['avatar_path']?.toString() != path) {
+        throw Exception('Picha imepakiwa lakini haikuunganishwa na profile. Jaribu tena.');
+      }
+      final url = '${Supabase.instance.client.storage.from('game-assets').getPublicUrl(path)}?v=${DateTime.now().millisecondsSinceEpoch}';
+      if (mounted) {
+        setState(() {
+          avatarUrl = url;
+          _avatarLoadedForUserId = user.id;
+        });
+      }
+      showMessage('Picha imehifadhiwa kwenye cloud na profile yako.');
+    } on StorageException catch (error) {
+      showMessage('Storage: ${error.message}');
+    } catch (error) {
+      showMessage('Imeshindikana kupakia picha: $error');
+    } finally {
+      if (mounted) setState(() => uploadingAvatar = false);
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
+  }
+
+  Widget _systemCountTile(IconData icon, String label, int count, Color color) {
+    return SizedBox(
+      width: 102,
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: Column(children: [
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 6),
+            Text('$count', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            Text(label, textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = supabaseReady ? Supabase.instance.client.auth.currentUser : null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Akaunti')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          if (user != null) ...[
+            Center(
+              child: CircleAvatar(
+                radius: 42,
+                backgroundColor: const Color(0xFF16A34A),
+                backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl!),
+                child: avatarUrl == null
+                    ? const Icon(Icons.person, size: 44, color: Colors.white)
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(child: Text(user.email ?? 'Mchezaji')),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: uploadingAvatar ? null : uploadAvatar,
+              icon: uploadingAvatar
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.cloud_upload_outlined),
+              label: Text(uploadingAvatar ? 'Inapakia picha...' : 'Pakia picha ya profile'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GroupsPage()),
+              ),
+              icon: const Icon(Icons.groups_2),
+              label: const Text('Groups zangu / Create Group'),
+            ),
+            const SizedBox(height: 16),
+            const PlatformSubscriptionPanel(),
+            if (isSystemAdmin) ...[
+              const SizedBox(height: 18),
+              const AccountSecurityAdminPanel(),
+              const SizedBox(height: 18),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [
+                        Expanded(child: Text(tr('SYSTEM USER STATISTICS'),
+                          style: TextStyle(fontWeight: FontWeight.w900))),
+                        IconButton(
+                          tooltip: tr('Refresh statistics'),
+                          onPressed: loadingSystemStats ? null : loadSystemStats,
+                          icon: const Icon(Icons.refresh),
+                        ),
+                      ]),
+                      if (loadingSystemStats)
+                        const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (systemStatsError != null)
+                        Text('${tr('Could not load statistics')}: $systemStatsError')
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _systemCountTile(Icons.admin_panel_settings, tr('Admins'), systemAdminCount, const Color(0xFFF97316)),
+                            _systemCountTile(Icons.people_alt, tr('Users'), systemUserCount, const Color(0xFF38BDF8)),
+                            _systemCountTile(Icons.groups_2, tr('Members'), systemMemberCount, const Color(0xFF4ADE80)),
+                          ],
+                        ),
+                      const SizedBox(height: 6),
+                      Text(tr('Admins include system and group admins; Users are player accounts; Members are unique users in groups.'),
+                        style: TextStyle(fontSize: 11, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            FilledButton(
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+                if (mounted) {
+                  setState(() {
+                    avatarUrl = null;
+                    _avatarLoadedForUserId = null;
+                  });
+                }
+              },
+              child: const Text('Toka kwenye akaunti'),
+            ),
+          ] else ...[
+            Text(isSignUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti',
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            const Text('Akaunti moja kwa mashindano, timu na Match Rooms.'),
+            const SizedBox(height: 20),
+            if (isSignUp) ...[
+              TextField(controller: nameController, decoration: InputDecoration(labelText: tr('Jina la mchezaji'))),
+              const SizedBox(height: 12),
+            ],
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(labelText: tr('Email')),
+            ),
+            const SizedBox(height: 12),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordController,
+              obscureText: hidePassword,
+              decoration: InputDecoration(
+                labelText: tr('Password'),
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => hidePassword = !hidePassword),
+                  icon: Icon(hidePassword ? Icons.visibility : Icons.visibility_off),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              onPressed: loading ? null : submit,
+              child: Text(loading ? 'Subiri...' : (isSignUp ? 'Jisajili' : 'Ingia')),
+            ),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
+              onPressed: loading ? null : signInWithGoogle,
+              icon: const Icon(Icons.g_mobiledata, size: 28),
+              label: Text(loading ? tr('Please wait...') : tr('Continue with Google')),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: loading ? null : signInWithFacebook,
+              icon: const Icon(Icons.facebook, size: 24),
+              label: Text(tr('Continue with Facebook')),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: loading ? null : signInWithPhone,
+              icon: const Icon(Icons.phone_android, size: 22),
+              label: Text(tr('Continue with phone number')),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: () => setState(() => isSignUp = !isSignUp),
+              child: Text(isSignUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),
+            ),
+            if (!isSignUp)
+              TextButton(
+                onPressed: loading ? null : sendPasswordReset,
+                child: const Text('Umesahau password? / Forgot Password'),
+              ),
+            if (!supabaseReady)
+              const Text('Muunganisho wa Supabase utawashwa baada ya kuweka Publishable Key salama wakati wa build.',
+                style: TextStyle(color: Color(0xFFFDE68A), fontSize: 12)),
+          ],
+        ],
+      ),
+    );
+  }
+}).hasMatch(normalizedPhone)) {
+      showMessage(tr('Enter a valid phone number with country code.'));
+      return;
+    }
+
+    setState(() => loading = true);
+    try {
+      await Supabase.instance.client.auth.signInWithOtp(
+        phone: normalizedPhone,
+        shouldCreateUser: true,
+      );
+      if (!mounted) return;
+      final codeController = TextEditingController();
+      final code = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Verify phone number')),
+          content: TextField(
+            controller: codeController,
+            keyboardType: TextInputType.number,
+            maxLength: 8,
+            decoration: InputDecoration(
+              labelText: tr('SMS verification code'),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr('Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, codeController.text.trim()),
+              child: Text(tr('Verify and sign in')),
+            ),
+          ],
+        ),
+      );
+      codeController.dispose();
+      if (code == null || code.isEmpty) return;
+      await Supabase.instance.client.auth.verifyOTP(
+        phone: normalizedPhone,
+        token: code,
+        type: OtpType.sms,
+      );
+      if (mounted) showMessage(tr('Phone number verified. You are signed in.'));
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Imeshindikana kuingia kwa namba ya simu: $error');
+    } finally {
       if (mounted) setState(() => loading = false);
     }
   }
