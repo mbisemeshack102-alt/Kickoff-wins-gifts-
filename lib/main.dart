@@ -433,6 +433,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Sarafu ya mashindano": "Sarafu ya mashindano",
     "Sarafu ya zawadi": "Sarafu ya zawadi",
     "Ada ya kuingia": "Ada ya kuingia",
+    "Ada ya kuingia (0 = bure)": "Ada ya kuingia (0 = bure)",
     "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "Mapato na matumizi yatarekodiwa kwa sarafu ya mashindano; sarafu hazibadilishwi moja kwa moja.",
     "Income report must use the tournament currency and be positive.": "Ripoti ya mapato itumie sarafu ya mashindano na kiasi kiwe zaidi ya sifuri.",
     "Bajeti": "Bajeti", "Mapato": "Mapato", "Matumizi": "Matumizi", "Zawadi": "Zawadi",
@@ -552,6 +553,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Sarafu ya mashindano": "Devise du tournoi",
     "Sarafu ya zawadi": "Devise du prix",
     "Ada ya kuingia": "Frais d’entrée",
+    "Ada ya kuingia (0 = bure)": "Frais d’entrée (0 = gratuit)",
     "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "Les revenus et dépenses utilisent la devise du tournoi, sans conversion automatique.",
     "Income report must use the tournament currency and be positive.": "Le rapport de revenus doit utiliser la devise du tournoi et un montant positif.",
     "Bajeti": "Budget", "Mapato": "Revenus", "Matumizi": "Dépenses", "Zawadi": "Prix",
@@ -671,6 +673,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Sarafu ya mashindano": "عملة البطولة",
     "Sarafu ya zawadi": "عملة الجائزة",
     "Ada ya kuingia": "رسوم الدخول",
+    "Ada ya kuingia (0 = bure)": "رسوم الدخول (0 = مجاني)",
     "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "تُسجّل الإيرادات والمصروفات بعملة البطولة المختارة دون تحويل تلقائي.",
     "Income report must use the tournament currency and be positive.": "يجب أن يستخدم تقرير الإيرادات عملة البطولة وأن يكون المبلغ موجباً.",
     "Bajeti": "الميزانية", "Mapato": "الإيرادات", "Matumizi": "المصروفات", "Zawadi": "الجائزة",
@@ -808,6 +811,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Sarafu ya mashindano": "Tournament currency",
     "Sarafu ya zawadi": "Prize currency",
     "Ada ya kuingia": "Entry fee",
+    "Ada ya kuingia (0 = bure)": "Entry fee (0 = free)",
     "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "Income and expenses use the selected tournament currency; no automatic conversion is applied.",
     "Income report must use the tournament currency and be positive.": "Income reports must use the tournament currency and a positive amount.",
     "Bajeti": "Budget", "Mapato": "Income", "Matumizi": "Expenses", "Zawadi": "Prize",
@@ -9046,7 +9050,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
       title.text = row['title']?.toString() ?? '';
       description.text = row['description']?.toString() ?? '';
       amount.text = row['amount']?.toString() ?? '';
-      currency = row['currency_code']?.toString() ?? 'TZS';
+      currency = tournamentCurrency;
     });
     _message('Badilisha taarifa kisha bonyeza kitufe cha kuhifadhi.');
   }
@@ -9613,7 +9617,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: entryFeeController,
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: tr('Ada ya kuingia (0 = bure)'),
                 prefixIcon: const Icon(Icons.confirmation_number_outlined),
