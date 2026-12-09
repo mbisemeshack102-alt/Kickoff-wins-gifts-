@@ -92,7 +92,7 @@ Deno.serve(async (req: Request) => {
     { p_tournament_id: tournamentId, p_amount_tzs: amount },
   );
   if (revenueError) {
-    return reply(409, { success: false, error: "Imeshindikana kuthibitisha kikomo cha kifurushi. Jaribu tena." });
+    return reply(409, { success: false, error: "REVENUE_CHECK_FAILED", error_code: "REVENUE_CHECK_FAILED" });
   }
   if (!revenueCheck || revenueCheck.allowed !== true) {
     const reason = String(revenueCheck?.reason || "");
