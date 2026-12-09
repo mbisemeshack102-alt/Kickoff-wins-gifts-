@@ -3506,6 +3506,9 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Sign in to manage subscriptions.':'Sign in to manage subscriptions.',
     'Your notification preferences have been saved.':'Your notification preferences have been saved.',
     'Could not save your preference. Please try again.':'Could not save your preference. Please try again.',
+    'Notifications':'Notifications','New notification':'New notification',
+    'View':'View','No notifications yet.':'No notifications yet.',
+    'Could not load notifications':'Could not load notifications',
   },
   'sw': {
     'Subscribe to updates':'Jisajili kupata taarifa',
@@ -3516,6 +3519,9 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Sign in to manage subscriptions.':'Ingia kwenye akaunti ili kusimamia usajili wa taarifa.',
     'Your notification preferences have been saved.':'Machaguo yako ya taarifa yamehifadhiwa.',
     'Could not save your preference. Please try again.':'Imeshindikana kuhifadhi chaguo lako. Jaribu tena.',
+    'Notifications':'Taarifa','New notification':'Taarifa mpya',
+    'View':'Tazama','No notifications yet.':'Bado hakuna taarifa.',
+    'Could not load notifications':'Imeshindikana kupakia taarifa',
   },
   'fr': {
     'Subscribe to updates':'S’abonner aux notifications',
@@ -3526,6 +3532,9 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Sign in to manage subscriptions.':'Connectez-vous pour gérer vos abonnements.',
     'Your notification preferences have been saved.':'Vos préférences ont été enregistrées.',
     'Could not save your preference. Please try again.':'Impossible d’enregistrer votre choix. Réessayez.',
+    'Notifications':'Notifications','New notification':'Nouvelle notification',
+    'View':'Voir','No notifications yet.':'Aucune notification pour le moment.',
+    'Could not load notifications':'Impossible de charger les notifications',
   },
   'ar': {
     'Subscribe to updates':'الاشتراك في التحديثات',
@@ -3536,6 +3545,9 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Sign in to manage subscriptions.':'سجّل الدخول لإدارة الاشتراكات.',
     'Your notification preferences have been saved.':'تم حفظ تفضيلات الإشعارات.',
     'Could not save your preference. Please try again.':'تعذر حفظ اختيارك. حاول مرة أخرى.',
+    'Notifications':'الإشعارات','New notification':'إشعار جديد',
+    'View':'عرض','No notifications yet.':'لا توجد إشعارات بعد.',
+    'Could not load notifications':'تعذر تحميل الإشعارات',
   },
 };
 
@@ -3920,6 +3932,155 @@ class _AccountBanGateState extends State<AccountBanGate> {
   }
 }
 
+
+class _InAppNotificationGate extends StatefulWidget {
+  const _InAppNotificationGate({required this.child});
+  final Widget child;
+  @override
+  State<_InAppNotificationGate> createState() => _InAppNotificationGateState();
+}
+
+class _InAppNotificationGateState extends State<_InAppNotificationGate> {
+  Timer? _timer;
+  StreamSubscription<AuthState>? _authSub;
+  DateTime _lastChecked = DateTime.now().toUtc();
+
+  @override
+  void initState() {
+    super.initState();
+    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
+      _lastChecked = DateTime.now().toUtc();
+    });
+    _timer = Timer.periodic(const Duration(seconds: 12), (_) => _checkForNotifications());
+  }
+
+  Future<void> _checkForNotifications() async {
+    if (!supabaseReady) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+    final since = _lastChecked;
+    _lastChecked = DateTime.now().toUtc();
+    try {
+      final rows = await client.from('app_notifications')
+          .select('id,title,body,created_at')
+          .eq('user_id', user.id)
+          .gt('created_at', since.toIso8601String())
+          .order('created_at', ascending: true)
+          .limit(5);
+      for (final row in rows) {
+        final context = appNavigatorKey.currentContext;
+        if (context == null || !context.mounted) continue;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          duration: const Duration(seconds: 6),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(row['title']?.toString() ?? tr('New notification'),
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(row['body']?.toString() ?? ''),
+            ],
+          ),
+          action: SnackBarAction(
+            label: tr('View'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NotificationsPage()),
+            ),
+          ),
+        ));
+      }
+    } catch (error) {
+      debugPrint('In-app notification polling failed: $error');
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _authSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class NotificationsPage extends StatefulWidget {
+  const NotificationsPage({super.key});
+  @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  late Future<List<Map<String, dynamic>>> _items;
+
+  @override
+  void initState() {
+    super.initState();
+    _items = _load();
+  }
+
+  Future<List<Map<String, dynamic>>> _load() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return [];
+    final rows = await Supabase.instance.client.from('app_notifications')
+        .select('id,title,body,kind,created_at,read_at')
+        .eq('user_id', user.id)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> _markRead(String id) async {
+    await Supabase.instance.client.from('app_notifications')
+        .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('id', id);
+    if (mounted) setState(() => _items = _load());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Notifications'))),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _items,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('${tr('Could not load notifications')}: ${snapshot.error}'));
+          }
+          final rows = snapshot.data ?? [];
+          if (rows.isEmpty) return Center(child: Text(tr('No notifications yet.')));
+          return RefreshIndicator(
+            onRefresh: () async => setState(() => _items = _load()),
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: rows.length,
+              itemBuilder: (context, index) {
+                final row = rows[index];
+                final unread = row['read_at'] == null;
+                return Card(
+                  child: ListTile(
+                    leading: Icon(unread ? Icons.notifications_active : Icons.notifications_none,
+                        color: unread ? const Color(0xFF86EFAC) : Colors.grey),
+                    title: Text(row['title']?.toString() ?? ''),
+                    subtitle: Text(row['body']?.toString() ?? ''),
+                    trailing: unread ? const Icon(Icons.circle, size: 9, color: Color(0xFF16A34A)) : null,
+                    onTap: unread ? () => _markRead(row['id'].toString()) : null,
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class KickOffWinsApp extends StatelessWidget {
   const KickOffWinsApp({super.key});
 
@@ -3966,7 +4127,7 @@ class KickOffWinsApp extends StatelessWidget {
             },
               child: Stack(
                 children: [
-                  AccountBanGate(child: child ?? const SizedBox.shrink()),
+                  AccountBanGate(child: _InAppNotificationGate(child: child ?? const SizedBox.shrink())),
                 ],
               ),
             ),
@@ -4074,6 +4235,13 @@ class _HomePageState extends State<HomePage> {
                 ],
               ]),
             )).toList(),
+          ),
+          IconButton(
+            tooltip: tr('Notifications'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NotificationsPage()),
+            ),
+            icon: const Icon(Icons.notifications_outlined),
           ),
           IconButton(
             tooltip: tr('account'),
