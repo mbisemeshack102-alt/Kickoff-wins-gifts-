@@ -8718,7 +8718,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
 
   String _revenueMoney(dynamic value) {
     final n = (value as num?)?.toInt() ?? 0;
-    return 'TZS ' + n.toString().replaceAllMapped(RegExp(r'\\B(?=(\\d{3})+(?!\\d))'), (m) => ',');
+    return 'TZS ' + n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
   }
 
   Widget _revenueLimitCard() {
