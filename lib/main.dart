@@ -4991,8 +4991,6 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
           ))),
           const SizedBox(height: 16),
           Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
-          Text(tr('Every paid tournament must have an income report in TZS.'),
-            style: Theme.of(context).textTheme.bodySmall),
           if ((data['financial_entries'] as List<Map<String, dynamic>>).isEmpty)
             Text(tr('Admin bado hajaweka taarifa za bajeti au mapato.')),
           ...((data['financial_entries'] as List<Map<String, dynamic>>).map((entry) => Card(
@@ -8907,6 +8905,8 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
+          Text(tr('Every paid tournament must have an income report in TZS.'),
+            style: Theme.of(context).textTheme.bodySmall),
           DropdownButtonFormField<String>(value: entryType, decoration: InputDecoration(labelText: tr('Aina ya taarifa')),
             items: [
               DropdownMenuItem(value: 'budget', child: Text(tr('Bajeti'))),
