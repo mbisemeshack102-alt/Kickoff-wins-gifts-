@@ -3018,6 +3018,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month',
     'PAYMENT HISTORY':'PAYMENT HISTORY','Approve':'Approve','Reject':'Reject',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.',
+    'CREATE MY GROUP':'CREATE MY GROUP','Verify code':'Verify code','Checking...':'Checking...','Access code verified.':'Access code verified.',
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3051,6 +3052,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: TZS 10,000/mwezi • Pro: TZS 25,000/mwezi • Business: TZS 50,000/mwezi',
     'PAYMENT HISTORY':'HISTORIA YA MALIPO','Approve':'Idhinisha','Reject':'Kataa',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Unahitaji usajili hai wa mwezi ili kuunda mashindano mapya. Fungua Akaunti ili kujisajili.',
+    'CREATE MY GROUP':'UNDA GROUP YANGU','Verify code':'Thibitisha msimbo','Checking...':'Inakagua...','Access code verified.':'Msimbo umethibitishwa.',
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3084,6 +3086,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter : 10 000 TZS/mois • Pro : 25 000 TZS/mois • Business : 50 000 TZS/mois',
     'PAYMENT HISTORY':'HISTORIQUE DES PAIEMENTS','Approve':'Approuver','Reject':'Refuser',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Un abonnement mensuel actif est requis pour créer des tournois. Ouvrez Compte pour vous abonner.',
+    'CREATE MY GROUP':'CRÉER MON GROUPE','Verify code':'Vérifier le code','Checking...':'Vérification...','Access code verified.':'Code vérifié.',
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3117,6 +3120,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: 10,000 TZS/شهر • Pro: 25,000 TZS/شهر • Business: 50,000 TZS/شهر',
     'PAYMENT HISTORY':'سجل المدفوعات','Approve':'موافقة','Reject':'رفض',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'يلزم اشتراك شهري نشط لإنشاء البطولات. افتح الحساب للاشتراك.',
+    'CREATE MY GROUP':'إنشاء مجموعتي','Verify code':'تحقق من الرمز','Checking...':'جارٍ التحقق...','Access code verified.':'تم التحقق من الرمز.',
   },
 };
 
@@ -9873,7 +9877,11 @@ class _GroupsPageState extends State<GroupsPage> {
   final nameController = TextEditingController();
   final descriptionController = TextEditingController();
   final codeController = TextEditingController();
+  final accessCodeController = TextEditingController();
   bool loading = false;
+  bool showAccessCodeStep = false;
+  bool accessCodeVerified = false;
+  String verifiedAccessPlan = '';
   List<Map<String, dynamic>> groups = [];
   final Set<String> backingUpGroups = {};
   final Set<String> unlockedAdminGroups = {};
@@ -9906,7 +9914,7 @@ class _GroupsPageState extends State<GroupsPage> {
   }
   @override
   void dispose() {
-    nameController.dispose(); descriptionController.dispose(); codeController.dispose(); super.dispose();
+    nameController.dispose(); descriptionController.dispose(); codeController.dispose(); accessCodeController.dispose(); super.dispose();
   }
   void message(String value) {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(value)));
@@ -9923,15 +9931,50 @@ class _GroupsPageState extends State<GroupsPage> {
     } catch (e) { message('Imeshindikana kupakia groups: $e'); }
     finally { if (mounted) setState(() => loading = false); }
   }
+  Future<void> verifyGroupAccessCode() async {
+    final code = accessCodeController.text.trim().toUpperCase();
+    if (code.isEmpty) { message(tr('Enter your verified access code.')); return; }
+    setState(() => loading = true);
+    try {
+      final result = await Supabase.instance.client.rpc(
+        'validate_platform_access_code',
+        params: {'p_code': code},
+      );
+      final plan = result?.toString().trim() ?? '';
+      if (plan.isEmpty) throw Exception(tr('Access code is invalid, expired, or already used.'));
+      if (mounted) setState(() {
+        accessCodeVerified = true;
+        verifiedAccessPlan = plan.toUpperCase();
+      });
+      message('${tr('Access code verified.')}: ${plan.toUpperCase()}');
+    } catch (e) {
+      if (mounted) setState(() => accessCodeVerified = false);
+      message(tr('Access code is invalid, expired, or already used.'));
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
   Future<void> createGroup() async {
     final name = nameController.text.trim();
+    if (!accessCodeVerified || accessCodeController.text.trim().isEmpty) {
+      message(tr('Enter your verified access code.'));
+      return;
+    }
     if (name.length < 3) { message('Jina la group liwe na herufi angalau 3.'); return; }
     setState(() => loading = true);
     try {
       await Supabase.instance.client.rpc('create_group', params: {
-        'p_name': name, 'p_description': descriptionController.text.trim(),
+        'p_name': name,
+        'p_description': descriptionController.text.trim(),
+        'p_access_code': accessCodeController.text.trim().toUpperCase(),
       });
-      nameController.clear(); descriptionController.clear();
+      nameController.clear(); descriptionController.clear(); accessCodeController.clear();
+      if (mounted) setState(() {
+        showAccessCodeStep = false;
+        accessCodeVerified = false;
+        verifiedAccessPlan = '';
+      });
       message('Group limeundwa! Wewe ni Admin/Owner.');
       await loadGroups();
     } on PostgrestException catch (e) { message('Imeshindikana kuunda group: ${e.message}'); }
@@ -10675,13 +10718,59 @@ class _GroupsPageState extends State<GroupsPage> {
         : ListView(padding: const EdgeInsets.all(16), children: [
           const Text('CREATE GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
-          TextField(controller: nameController, decoration: InputDecoration(labelText: tr('Jina la group'))),
-          const SizedBox(height: 10),
-          TextField(controller: descriptionController, maxLines: 2,
-            decoration: InputDecoration(labelText: tr('Maelezo (si lazima)'))),
-          const SizedBox(height: 10),
-          FilledButton.icon(onPressed: loading ? null : createGroup,
-            icon: const Icon(Icons.add_circle_outline), label: const Text('Create Group — kuwa Admin')),
+          if (!showAccessCodeStep)
+            FilledButton.icon(
+              onPressed: loading ? null : () => setState(() => showAccessCodeStep = true),
+              icon: const Icon(Icons.add_circle_outline),
+              label: Text(tr('CREATE MY GROUP')),
+            )
+          else ...[
+            Text(tr('PAYMENT BEFORE REGISTRATION'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(tr('Enter the one-time code the administrator gave you after verifying payment.')),
+            const SizedBox(height: 10),
+            TextField(
+              controller: accessCodeController,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                labelText: tr('Verified access code'),
+                hintText: 'KICK-XXXXXXXX-XXXXXXXX-XXXXXXXX',
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) {
+                if (accessCodeVerified) setState(() => accessCodeVerified = false);
+              },
+            ),
+            const SizedBox(height: 10),
+            if (!accessCodeVerified)
+              FilledButton.icon(
+                onPressed: loading ? null : verifyGroupAccessCode,
+                icon: const Icon(Icons.verified_user_outlined),
+                label: Text(loading ? tr('Checking...') : tr('Verify code')),
+              ),
+            if (accessCodeVerified) ...[
+              Text('${tr('Access code verified.')}: $verifiedAccessPlan',
+                style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.green)),
+              const SizedBox(height: 10),
+              TextField(controller: nameController,
+                decoration: InputDecoration(labelText: tr('Jina la group'))),
+              const SizedBox(height: 10),
+              TextField(controller: descriptionController, maxLines: 2,
+                decoration: InputDecoration(labelText: tr('Maelezo (si lazima)'))),
+              const SizedBox(height: 10),
+              FilledButton.icon(onPressed: loading ? null : createGroup,
+                icon: const Icon(Icons.add_circle_outline),
+                label: Text(tr('Create Group — kuwa Admin'))),
+            ],
+            TextButton(
+              onPressed: loading ? null : () => setState(() {
+                showAccessCodeStep = false;
+                accessCodeVerified = false;
+                accessCodeController.clear();
+              }),
+              child: Text(tr('Cancel')),
+            ),
+          ],
           const Divider(height: 30),
           const Text('JOIN GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
