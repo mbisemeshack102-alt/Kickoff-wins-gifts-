@@ -10798,7 +10798,6 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   String? generatedCodePaymentId;
   bool loading = true;
   bool sending = false;
-  bool isOrganizer = false;
   bool isSystemAdmin = false;
   Map<String, dynamic>? subscription;
   List<Map<String, dynamic>> payments = const [];
@@ -10852,7 +10851,6 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       }
       if (!mounted) return;
       setState(() {
-        isOrganizer = organizer;
         isSystemAdmin = adminMkuu;
         subscription = ownSubscription;
         payments = paymentRows;
@@ -11093,7 +11091,6 @@ class _AccountPageState extends State<AccountPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final nameController = TextEditingController();
-  final accessCodeController = TextEditingController();
   bool isSignUp = true;
   bool loading = false;
   bool hidePassword = true;
@@ -11260,12 +11257,7 @@ class _AccountPageState extends State<AccountPage> {
         showMessage('Umeingia kikamilifu.');
       }
     } on AuthException catch (error) {
-      final message = error.message.toLowerCase();
-      if (isSignUp && (message.contains('access code') || message.contains('database error'))) {
-        showMessage(tr('Access code is invalid, expired, or already used.'));
-      } else {
-        showMessage(error.message);
-      }
+      showMessage(error.message);
     } catch (error) {
       showMessage('Imeshindikana kuwasiliana na server: $error');
     } finally {
