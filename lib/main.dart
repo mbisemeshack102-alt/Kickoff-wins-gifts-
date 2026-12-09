@@ -99,8 +99,7 @@ Future<void> main() async {
 
   Supabase.instance.client.auth.onAuthStateChange.listen((data) {
     if (data.event == AuthChangeEvent.passwordRecovery) {
-      _pendingPasswordRecovery = true;
-      _openPasswordRecoveryDialog();
+      _passwordRecoveryActive.value = true;
     }
   }, onError: (error, stackTrace) {
     _showGlobalAuthMessage('Tatizo la uthibitisho wa akaunti: $error');
@@ -166,6 +165,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not save payment details": "Could not save payment details",
     "At least one payment number is required.": "At least one payment number is required.",
     "Enter the account holder name.": "Enter the account holder name.",
+    "Create a new password": "Create a new password",
+    "Enter your new password below to secure your account.": "Enter your new password below to secure your account.",
+    "New password": "New password",
+    "Use at least 8 characters.": "Use at least 8 characters.",
+    "Confirm new password": "Confirm new password",
+    "Save new password": "Save new password",
+    "Saving...": "Saving...",
+    "Use at least 8 characters for your new password.": "Use at least 8 characters for your new password.",
+    "The passwords do not match.": "The passwords do not match.",
+    "Password updated. Sign in with your new password.": "Password updated. Sign in with your new password.",
+    "Could not update password": "Could not update password",
   },
   'sw': {
     "Admin amekuruhusu kuendelea na mashindano.": "Admin amekuruhusu kuendelea na mashindano.",
@@ -244,6 +254,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not save payment details": "Imeshindikana kuhifadhi taarifa za malipo",
     "At least one payment number is required.": "Weka angalau namba moja ya malipo.",
     "Enter the account holder name.": "Weka jina la mmiliki wa akaunti.",
+    "Create a new password": "Tengeneza siri mpya",
+    "Enter your new password below to secure your account.": "Ingiza siri yako mpya hapa chini ili kulinda akaunti yako.",
+    "New password": "Siri mpya",
+    "Use at least 8 characters.": "Tumia angalau herufi au namba 8.",
+    "Confirm new password": "Thibitisha siri mpya",
+    "Save new password": "Hifadhi siri mpya",
+    "Saving...": "Inahifadhi...",
+    "Use at least 8 characters for your new password.": "Siri mpya iwe na angalau herufi au namba 8.",
+    "The passwords do not match.": "Siri ulizoingiza hazifanani.",
+    "Password updated. Sign in with your new password.": "Siri imebadilishwa. Ingia kwa kutumia siri yako mpya.",
+    "Could not update password": "Imeshindikana kubadilisha siri",
   },
   'fr': {
     "Admin amekuruhusu kuendelea na mashindano.": "L’administrateur vous autorise à continuer dans ce tournoi.",
@@ -322,6 +343,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not save payment details": "Impossible d’enregistrer les coordonnées de paiement",
     "At least one payment number is required.": "Au moins un numéro de paiement est requis.",
     "Enter the account holder name.": "Saisissez le nom du titulaire du compte.",
+    "Create a new password": "Créer un nouveau mot de passe",
+    "Enter your new password below to secure your account.": "Saisissez ci-dessous votre nouveau mot de passe pour sécuriser votre compte.",
+    "New password": "Nouveau mot de passe",
+    "Use at least 8 characters.": "Utilisez au moins 8 caractères.",
+    "Confirm new password": "Confirmer le nouveau mot de passe",
+    "Save new password": "Enregistrer le nouveau mot de passe",
+    "Saving...": "Enregistrement...",
+    "Use at least 8 characters for your new password.": "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+    "The passwords do not match.": "Les mots de passe ne correspondent pas.",
+    "Password updated. Sign in with your new password.": "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
+    "Could not update password": "Impossible de modifier le mot de passe",
   },
   'ar': {
     "Admin amekuruhusu kuendelea na mashindano.": "وافق المسؤول على استمرارك في هذه البطولة.",
@@ -400,6 +432,17 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not save payment details": "تعذر حفظ بيانات الدفع",
     "At least one payment number is required.": "يجب إدخال رقم دفع واحد على الأقل.",
     "Enter the account holder name.": "أدخل اسم صاحب الحساب.",
+    "Create a new password": "إنشاء كلمة مرور جديدة",
+    "Enter your new password below to secure your account.": "أدخل كلمة المرور الجديدة أدناه لتأمين حسابك.",
+    "New password": "كلمة المرور الجديدة",
+    "Use at least 8 characters.": "استخدم 8 أحرف على الأقل.",
+    "Confirm new password": "تأكيد كلمة المرور الجديدة",
+    "Save new password": "حفظ كلمة المرور الجديدة",
+    "Saving...": "جارٍ الحفظ...",
+    "Use at least 8 characters for your new password.": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "The passwords do not match.": "كلمتا المرور غير متطابقتين.",
+    "Password updated. Sign in with your new password.": "تم تحديث كلمة المرور. سجّل الدخول باستخدام كلمة المرور الجديدة.",
+    "Could not update password": "تعذر تحديث كلمة المرور",
   },
 };
 
@@ -3106,9 +3149,7 @@ class _PassThroughDialogObserver extends NavigatorObserver {
 
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
-bool _pendingPasswordRecovery = false;
-bool _recoveryDialogOpen = false;
-bool _recoveryDialogScheduled = false;
+final ValueNotifier<bool> _passwordRecoveryActive = ValueNotifier<bool>(false);
 
 void _showGlobalAuthMessage(String message) {
   final context = appNavigatorKey.currentContext;
@@ -3116,63 +3157,118 @@ void _showGlobalAuthMessage(String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(message)));
 }
 
-void _openPasswordRecoveryDialog() {
-  if (_recoveryDialogScheduled || _recoveryDialogOpen || !_pendingPasswordRecovery) return;
-  _recoveryDialogScheduled = true;
-  WidgetsBinding.instance.addPostFrameCallback((_) async {
-    _recoveryDialogScheduled = false;
-    final context = appNavigatorKey.currentContext;
-    if (context == null || !_pendingPasswordRecovery || _recoveryDialogOpen) return;
-    _pendingPasswordRecovery = false;
-    _recoveryDialogOpen = true;
-    final controller = TextEditingController();
-    String? errorText;
+class PasswordRecoveryPage extends StatefulWidget {
+  const PasswordRecoveryPage({super.key});
+
+  @override
+  State<PasswordRecoveryPage> createState() => _PasswordRecoveryPageState();
+}
+
+class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _hidePassword = true;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _savePassword() async {
+    final password = _password.text;
+    if (password.length < 8) {
+      setState(() => _error = tr('Use at least 8 characters for your new password.'));
+      return;
+    }
+    if (password != _confirm.text) {
+      setState(() => _error = tr('The passwords do not match.'));
+      return;
+    }
+    setState(() { _saving = true; _error = null; });
     try {
-      await showPassThroughDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, updateDialog) => AlertDialog(
-            title: const Text('Weka password mpya'),
-            content: TextField(
-              controller: controller,
-              obscureText: true,
-              decoration: InputDecoration(
-                labelText: tr('Password mpya'),
-                helperText: 'Tumia angalau herufi/namba 6.',
-                errorText: errorText,
+      await Supabase.instance.client.auth.updateUser(UserAttributes(password: password));
+      await Supabase.instance.client.auth.signOut();
+      _passwordRecoveryActive.value = false;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Password updated. Sign in with your new password.'))),
+      );
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (error) {
+      if (mounted) setState(() => _error = '${tr('Could not update password')}: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(22),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(Icons.lock_reset_rounded, size: 54, color: Color(0xFF86EFAC)),
+                      const SizedBox(height: 14),
+                      Text(tr('Create a new password'), textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 8),
+                      Text(tr('Enter your new password below to secure your account.'),
+                        textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+                      const SizedBox(height: 22),
+                      TextField(
+                        controller: _password, obscureText: _hidePassword,
+                        decoration: InputDecoration(
+                          labelText: tr('New password'),
+                          helperText: tr('Use at least 8 characters.'),
+                          suffixIcon: IconButton(
+                            onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                            icon: Icon(_hidePassword ? Icons.visibility : Icons.visibility_off),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _confirm, obscureText: _hidePassword,
+                        onSubmitted: (_) => _saving ? null : _savePassword(),
+                        decoration: InputDecoration(labelText: tr('Confirm new password')),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+                      ],
+                      const SizedBox(height: 20),
+                      FilledButton.icon(
+                        onPressed: _saving ? null : _savePassword,
+                        icon: _saving
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.save_rounded),
+                        label: Text(_saving ? tr('Saving...') : tr('Save new password')),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-            actions: [
-              FilledButton(
-                onPressed: () async {
-                  if (controller.text.length < 6) {
-                    updateDialog(() => errorText = 'Password iwe na angalau 6.');
-                    return;
-                  }
-                  try {
-                    await Supabase.instance.client.auth.updateUser(
-                      UserAttributes(password: controller.text),
-                    );
-                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-                    _showGlobalAuthMessage('Password imebadilishwa kikamilifu. Sasa unaweza kuingia.');
-                  } on AuthException catch (error) {
-                    updateDialog(() => errorText = error.message);
-                  } catch (error) {
-                    updateDialog(() => errorText = 'Imeshindikana: $error');
-                  }
-                },
-                child: const Text('Hifadhi password'),
-              ),
-            ],
           ),
         ),
-      );
-    } finally {
-      controller.dispose();
-      _recoveryDialogOpen = false;
-    }
-  });
+      ),
+    );
+  }
 }
 
 class CopyableMessage extends StatelessWidget {
@@ -3331,7 +3427,16 @@ class KickOffWinsApp extends StatelessWidget {
       builder: (context, language, _) => MaterialApp(
       navigatorKey: appNavigatorKey,
       builder: (context, child) {
-        if (_pendingPasswordRecovery) _openPasswordRecoveryDialog();
+        // A verified recovery link replaces the normal app screen until a new password is saved.
+        if (_passwordRecoveryActive.value) {
+          return _LanguageScope(
+            notifier: appLanguage,
+            child: Directionality(
+              textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+              child: const PasswordRecoveryPage(),
+            ),
+          );
+        }
         // Keep Arabic right-to-left and preserve app-wide text selection.
         return _LanguageScope(
           notifier: appLanguage,
@@ -11586,7 +11691,9 @@ class _AccountPageState extends State<AccountPage> {
       final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
       await Supabase.instance.client.auth.resetPasswordForEmail(
         email,
-        redirectTo: isWebOrigin ? currentUri.origin + currentUri.path : null,
+        redirectTo: isWebOrigin
+            ? currentUri.origin + currentUri.path + (currentUri.hasQuery ? '&' : '?') + 'mode=password-recovery'
+            : null,
       );
       showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
     } on AuthException catch (error) {
