@@ -7429,6 +7429,25 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   bool _loading = true;
   bool _busy = false;
 
+  // Compact platform markers shown beside each official game link.
+  // A mobile package represents Android and its iPhone/iPad edition;
+  // PC variants are identified by their platform/desktop launcher metadata.
+  Widget _platformIcons(Map<String, String> game) {
+    final hasAndroid = (game['package'] ?? '').trim().isNotEmpty;
+    final hasIphone = hasAndroid || (game['ios'] ?? '').trim().isNotEmpty;
+    final platform = (game['platform'] ?? '').toLowerCase();
+    final hasLaptop = platform.contains('pc') ||
+        platform.contains('windows') ||
+        platform.contains('emulator') ||
+        (game['desktopLaunch'] ?? '').trim().isNotEmpty;
+    final icons = <Widget>[
+      if (hasAndroid) const Icon(Icons.android, size: 18, color: Color(0xFF4ADE80)),
+      if (hasIphone) const Icon(Icons.phone_iphone, size: 18, color: Color(0xFFCBD5E1)),
+      if (hasLaptop) const Icon(Icons.laptop, size: 18, color: Color(0xFF60A5FA)),
+    ];
+    return Row(mainAxisSize: MainAxisSize.min, children: icons);
+  }
+
   @override
   void initState() { super.initState(); _loadResources(); }
 
@@ -7674,17 +7693,18 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         const SizedBox(height: 12),
         Text(tr('Official game links'), style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
-        ..._games.map((g) => Card(margin: const EdgeInsets.only(bottom:6), child: ListTile(
-          dense: true, leading: const Icon(Icons.gamepad, color: Color(0xFF4ADE80)),
+        ..._games.map((g) => Card(margin: const EdgeInsets.only(bottom:4), child: ListTile(
+          dense: true, visualDensity: const VisualDensity(vertical: -2),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+          leading: _platformIcons(g),
           title: Text(g['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(tr('Some games do not provide a separate web login. Open the official game and sign in there. KICK never asks for your game password.')), 
           trailing: Wrap(spacing:0, children:[
             IconButton(tooltip:tr('Login to game'), icon:const Icon(Icons.login_rounded),
               onPressed:_busy ? null : () => _openOfficialLogin(g)),
             IconButton(tooltip:tr('Account help / recovery'), icon:const Icon(Icons.help_outline),
               onPressed:_busy ? null : () => _openUrl(g['help']!)),
           ]),
-          // Do not make the game row or a play button open a store/download page.
+          // Platform icons identify Android, iPhone/iPad and PC without extra category cards.
           onTap:null,
         ))),
         const Divider(height: 22),
