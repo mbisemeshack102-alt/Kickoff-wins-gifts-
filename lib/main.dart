@@ -12372,28 +12372,6 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
-  Future<void> signInWithFacebook() async {
-    if (!supabaseReady) {
-      showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
-      return;
-    }
-    setState(() => loading = true);
-    try {
-      final currentUri = Uri.base;
-      final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
-      await Supabase.instance.client.auth.signInWithOAuth(
-        OAuthProvider.facebook,
-        redirectTo: isWebOrigin ? currentUri.origin + currentUri.path : null,
-      );
-    } on AuthException catch (error) {
-      showMessage(error.message);
-      if (mounted) setState(() => loading = false);
-    } catch (error) {
-      showMessage('Imeshindikana kuanza kuingia kwa Facebook: $error');
-      if (mounted) setState(() => loading = false);
-    }
-  }
-
   Future<void> signInWithPhone() async {
     if (!supabaseReady) {
       showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
@@ -12774,12 +12752,6 @@ class _AccountPageState extends State<AccountPage> {
               onPressed: loading ? null : signInWithGoogle,
               icon: const Icon(Icons.g_mobiledata, size: 28),
               label: Text(loading ? tr('Please wait...') : tr('Continue with Google')),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: loading ? null : signInWithFacebook,
-              icon: const Icon(Icons.facebook, size: 24, color: Color(0xFF1877F2)),
-              label: Text(loading ? tr('Please wait...') : tr('Continue with Facebook')),
             ),
             const SizedBox(height: 10),
             TextButton(
