@@ -3509,6 +3509,20 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Notifications':'Notifications','New notification':'New notification',
     'View':'View','No notifications yet.':'No notifications yet.',
     'Could not load notifications':'Could not load notifications',
+    'Delete':'Delete',
+    'Delete selected':'Delete selected',
+    'Delete all':'Delete all',
+    'Mark all as read':'Mark all as read',
+    'Select notifications':'Select notifications',
+    'Cancel':'Cancel',
+    'Are you sure you want to delete this notification?':'Are you sure you want to delete this notification?',
+    'Delete all notifications?':'Delete all notifications?',
+    'This only removes notifications from your account.':'This only removes notifications from your account.',
+    'No notifications selected.':'No notifications selected.',
+    'Notification deleted.':'Notification deleted.',
+    'Notifications deleted.':'Notifications deleted.',
+    'Could not delete notifications. Please try again.':'Could not delete notifications. Please try again.',
+    'All notifications marked as read.':'All notifications marked as read.',
   },
   'sw': {
     'Subscribe to updates':'Jisajili kupata taarifa',
@@ -3522,6 +3536,20 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Notifications':'Taarifa','New notification':'Taarifa mpya',
     'View':'Tazama','No notifications yet.':'Bado hakuna taarifa.',
     'Could not load notifications':'Imeshindikana kupakia taarifa',
+    'Delete':'Futa',
+    'Delete selected':'Futa zilizochaguliwa',
+    'Delete all':'Futa zote',
+    'Mark all as read':'Weka zote kuwa zimesomwa',
+    'Select notifications':'Chagua taarifa',
+    'Cancel':'Ghairi',
+    'Are you sure you want to delete this notification?':'Una uhakika unataka kufuta taarifa hii?',
+    'Delete all notifications?':'Ufute taarifa zote?',
+    'This only removes notifications from your account.':'Hii itafuta taarifa kwenye akaunti yako pekee.',
+    'No notifications selected.':'Hujachagua taarifa.',
+    'Notification deleted.':'Taarifa imefutwa.',
+    'Notifications deleted.':'Taarifa zimefutwa.',
+    'Could not delete notifications. Please try again.':'Imeshindikana kufuta taarifa. Jaribu tena.',
+    'All notifications marked as read.':'Taarifa zote zimewekwa kuwa zimesomwa.',
   },
   'fr': {
     'Subscribe to updates':'S’abonner aux notifications',
@@ -3535,6 +3563,20 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Notifications':'Notifications','New notification':'Nouvelle notification',
     'View':'Voir','No notifications yet.':'Aucune notification pour le moment.',
     'Could not load notifications':'Impossible de charger les notifications',
+    'Delete':'Supprimer',
+    'Delete selected':'Supprimer la sélection',
+    'Delete all':'Tout supprimer',
+    'Mark all as read':'Tout marquer comme lu',
+    'Select notifications':'Sélectionner les notifications',
+    'Cancel':'Annuler',
+    'Are you sure you want to delete this notification?':'Voulez-vous vraiment supprimer cette notification ?',
+    'Delete all notifications?':'Supprimer toutes les notifications ?',
+    'This only removes notifications from your account.':'Cela supprime uniquement les notifications de votre compte.',
+    'No notifications selected.':'Aucune notification sélectionnée.',
+    'Notification deleted.':'Notification supprimée.',
+    'Notifications deleted.':'Notifications supprimées.',
+    'Could not delete notifications. Please try again.':'Impossible de supprimer les notifications. Réessayez.',
+    'All notifications marked as read.':'Toutes les notifications sont marquées comme lues.',
   },
   'ar': {
     'Subscribe to updates':'الاشتراك في التحديثات',
@@ -3548,6 +3590,20 @@ const Map<String, Map<String, String>> _notificationTranslations = {
     'Notifications':'الإشعارات','New notification':'إشعار جديد',
     'View':'عرض','No notifications yet.':'لا توجد إشعارات بعد.',
     'Could not load notifications':'تعذر تحميل الإشعارات',
+    'Delete':'حذف',
+    'Delete selected':'حذف المحدد',
+    'Delete all':'حذف الكل',
+    'Mark all as read':'تحديد الكل كمقروء',
+    'Select notifications':'تحديد الإشعارات',
+    'Cancel':'إلغاء',
+    'Are you sure you want to delete this notification?':'هل تريد بالتأكيد حذف هذا الإشعار؟',
+    'Delete all notifications?':'هل تريد حذف جميع الإشعارات؟',
+    'This only removes notifications from your account.':'سيؤدي هذا إلى حذف الإشعارات من حسابك فقط.',
+    'No notifications selected.':'لم يتم تحديد أي إشعارات.',
+    'Notification deleted.':'تم حذف الإشعار.',
+    'Notifications deleted.':'تم حذف الإشعارات.',
+    'Could not delete notifications. Please try again.':'تعذر حذف الإشعارات. حاول مرة أخرى.',
+    'All notifications marked as read.':'تم تحديد جميع الإشعارات كمقروءة.',
   },
 };
 
@@ -4034,6 +4090,9 @@ class NotificationsPage extends StatefulWidget {
 
 class _NotificationsPageState extends State<NotificationsPage> {
   late Future<List<Map<String, dynamic>>> _items;
+  final Set<String> _selected = <String>{};
+  bool _selectionMode = false;
+  bool _busy = false;
 
   @override
   void initState() {
@@ -4052,21 +4111,181 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return List<Map<String, dynamic>>.from(rows);
   }
 
+  void _reload() {
+    if (!mounted) return;
+    setState(() {
+      _items = _load();
+      _selected.clear();
+      _selectionMode = false;
+    });
+  }
+
+  Future<bool> _confirm(String title, String message) async {
+    return await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr('Delete')),
+          ),
+        ],
+      ),
+    ) ?? false;
+  }
+
+  Future<void> _deleteIds(List<String> ids, {bool confirm = true}) async {
+    if (ids.isEmpty || _busy) return;
+    if (confirm && !await _confirm(
+      tr('Delete'),
+      ids.length == 1
+          ? tr('Are you sure you want to delete this notification?')
+          : tr('This only removes notifications from your account.'),
+    )) return;
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    setState(() => _busy = true);
+    try {
+      // Always scope deletion to the signed-in user; never remove another user's alerts.
+      await Supabase.instance.client.from('app_notifications')
+          .delete()
+          .eq('user_id', user.id)
+          .inFilter('id', ids);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr(ids.length == 1 ? 'Notification deleted.' : 'Notifications deleted.'))),
+      );
+      _reload();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not delete notifications. Please try again.'))),
+        );
+      }
+      debugPrint('Notification delete failed: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _deleteAll() async {
+    if (!await _confirm(
+      tr('Delete all notifications?'),
+      tr('This only removes notifications from your account.'),
+    )) return;
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await Supabase.instance.client.from('app_notifications')
+          .delete()
+          .eq('user_id', user.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Notifications deleted.'))),
+      );
+      _reload();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not delete notifications. Please try again.'))),
+        );
+      }
+      debugPrint('Delete all notifications failed: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _markAllRead(List<Map<String, dynamic>> rows) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null || _busy) return;
+    final unreadIds = rows
+        .where((row) => row['read_at'] == null)
+        .map((row) => row['id'].toString())
+        .toList();
+    if (unreadIds.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await Supabase.instance.client.from('app_notifications')
+          .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('user_id', user.id)
+          .inFilter('id', unreadIds);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('All notifications marked as read.'))),
+      );
+      _reload();
+    } catch (error) {
+      debugPrint('Mark all notifications read failed: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _markRead(String id) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
     await Supabase.instance.client.from('app_notifications')
         .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('user_id', user.id)
         .eq('id', id);
-    if (mounted) setState(() => _items = _load());
+    _reload();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Notifications'))),
+      appBar: AppBar(
+        title: Text(_selectionMode
+            ? '${tr('Select notifications')} (${_selected.length})'
+            : tr('Notifications')),
+        actions: [
+          IconButton(
+            tooltip: tr('Mark all as read'),
+            icon: const Icon(Icons.mark_email_read_outlined),
+            onPressed: _busy ? null : () async {
+              final rows = await _items;
+              await _markAllRead(rows);
+            },
+          ),
+          IconButton(
+            tooltip: tr('Select notifications'),
+            icon: Icon(_selectionMode ? Icons.close : Icons.checklist),
+            onPressed: _busy ? null : () => setState(() {
+              _selectionMode = !_selectionMode;
+              _selected.clear();
+            }),
+          ),
+          if (_selectionMode)
+            IconButton(
+              tooltip: tr('Delete selected'),
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _busy || _selected.isEmpty
+                  ? null
+                  : () => _deleteIds(_selected.toList()),
+            ),
+          PopupMenuButton<String>(
+            enabled: !_busy,
+            onSelected: (value) {
+              if (value == 'all') _deleteAll();
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'all', child: Text(tr('Delete all'))),
+            ],
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _items,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (_busy && snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
@@ -4074,26 +4293,69 @@ class _NotificationsPageState extends State<NotificationsPage> {
           }
           final rows = snapshot.data ?? [];
           if (rows.isEmpty) return Center(child: Text(tr('No notifications yet.')));
-          return RefreshIndicator(
-            onRefresh: () async => setState(() => _items = _load()),
-            child: ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: rows.length,
-              itemBuilder: (context, index) {
-                final row = rows[index];
-                final unread = row['read_at'] == null;
-                return Card(
-                  child: ListTile(
-                    leading: Icon(unread ? Icons.notifications_active : Icons.notifications_none,
-                        color: unread ? const Color(0xFF86EFAC) : Colors.grey),
-                    title: Text(row['title']?.toString() ?? ''),
-                    subtitle: Text(row['body']?.toString() ?? ''),
-                    trailing: unread ? const Icon(Icons.circle, size: 9, color: Color(0xFF16A34A)) : null,
-                    onTap: unread ? () => _markRead(row['id'].toString()) : null,
-                  ),
-                );
-              },
-            ),
+          return Stack(
+            children: [
+              RefreshIndicator(
+                onRefresh: () async => setState(() => _items = _load()),
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final row = rows[index];
+                    final id = row['id'].toString();
+                    final unread = row['read_at'] == null;
+                    final selected = _selected.contains(id);
+                    return Card(
+                      child: ListTile(
+                        leading: _selectionMode
+                            ? Checkbox(
+                                value: selected,
+                                onChanged: (value) => setState(() {
+                                  if (value == true) {
+                                    _selected.add(id);
+                                  } else {
+                                    _selected.remove(id);
+                                  }
+                                }),
+                              )
+                            : Icon(unread ? Icons.notifications_active : Icons.notifications_none,
+                                color: unread ? const Color(0xFF86EFAC) : Colors.grey),
+                        title: Text(row['title']?.toString() ?? ''),
+                        subtitle: Text(row['body']?.toString() ?? ''),
+                        trailing: _selectionMode
+                            ? null
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (unread)
+                                    const Icon(Icons.circle, size: 9, color: Color(0xFF16A34A)),
+                                  IconButton(
+                                    tooltip: tr('Delete'),
+                                    icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                                    onPressed: _busy ? null : () => _deleteIds([id]),
+                                  ),
+                                ],
+                              ),
+                        onTap: _selectionMode
+                            ? () => setState(() {
+                                if (selected) {
+                                  _selected.remove(id);
+                                } else {
+                                  _selected.add(id);
+                                }
+                              })
+                            : unread ? () => _markRead(id) : null,
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (_busy)
+                const Align(
+                  alignment: Alignment.topCenter,
+                  child: LinearProgressIndicator(minHeight: 2),
+                ),
+            ],
           );
         },
       ),
