@@ -109,12 +109,19 @@ Future<void> main() async {
     _showGlobalAuthMessage('Tatizo la uthibitisho wa akaunti: $error');
   });
 
-  // supabase_flutter's automatic web callback can race the first listener.
-  // Handle the browser callback manually after subscribing so passwordRecovery
-  // is received and the reset form replaces the normal home screen.
-  if (supabaseReady && kIsWeb && Uri.base.queryParameters.containsKey('code')) {
+  // Dart's client-only Supabase Auth flow uses implicit callbacks by default
+  // (tokens in the URL fragment), while PKCE callbacks use ?code=.
+  // Process either format after the listener is attached so passwordRecovery
+  // is received before the app chooses between the reset page and home screen.
+  final callbackUri = Uri.base;
+  final callbackFragment = Uri.splitQueryString(callbackUri.fragment);
+  final hasImplicitAuthTokens =
+      callbackFragment.containsKey('access_token') &&
+      callbackFragment.containsKey('refresh_token');
+  final hasPkceAuthCode = callbackUri.queryParameters.containsKey('code');
+  if (supabaseReady && kIsWeb && (hasPkceAuthCode || hasImplicitAuthTokens)) {
     try {
-      await auth.getSessionFromUrl(Uri.base);
+      await auth.getSessionFromUrl(callbackUri);
     } on AuthException catch (error) {
       _showGlobalAuthMessage('Kiungo cha kubadilisha nenosiri hakitumiki tena: ${error.message}');
     } catch (error) {
