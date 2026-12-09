@@ -5231,6 +5231,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
           const SizedBox(height: 8),
           Text(tr('TAARIFA ZA KUANGALIA PEKEE'), style: const TextStyle(fontWeight: FontWeight.bold)),
           _tile(tr('Ada ya kuingia'), _money(data['fee'], data['currency_code']?.toString() ?? 'TZS'), Icons.confirmation_number_outlined),
+          _tile(tr('Sarafu ya mashindano'), data['currency_code']?.toString() ?? 'TZS', Icons.currency_exchange),
           _tile(tr('Washiriki waliosajiliwa'), data['registration_count'].toString(), Icons.groups_outlined),
           _tile(tr('Makusanyo yanayotarajiwa (kadirio)'), _money(data['estimated_collection'], data['currency_code']?.toString() ?? 'TZS'), Icons.account_balance_wallet_outlined),
           _tile(tr('Jumla ya zawadi zilizotengwa'), _money(data['prize_total'], data['currency_code']?.toString() ?? 'TZS'), Icons.emoji_events_outlined),
@@ -8669,12 +8670,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(labelText: tr('Kiasi') + ' (' + prizeCurrency + ')'),
                     ),
-                    DropdownButtonFormField<String>(
-                      value: prizeCurrency,
-                      decoration: InputDecoration(labelText: tr('Sarafu')),
-                      items: [DropdownMenuItem(value: prizeCurrency, child: Text(prizeCurrency))],
-                      onChanged: null,
-                    ),
+                    InputDecorator(decoration: InputDecoration(labelText: tr('Sarafu ya zawadi')), child: Text(prizeCurrency)),
                   ],
                   TextField(
                     controller: winner,
@@ -9170,9 +9166,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
           _field(title, 'Jina / kichwa cha taarifa'),
           _field(description, 'Maelezo ya ziada (hiari)'),
           _field(amount, 'Kiasi', numeric: true),
-          DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: tr('Sarafu')),
-            items: const ['TZS','KES','USD','UGX','RWF','NGN','ZAR'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-            onChanged: (v) => setState(() => currency = v ?? tournamentCurrency)),
+          InputDecorator(decoration: InputDecoration(labelText: tr('Sarafu')), child: Text(tournamentCurrency)),
           const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: saving ? null : () => _addFinanceEntry(forcedEntryType: 'income'),
