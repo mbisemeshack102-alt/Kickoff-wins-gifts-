@@ -3185,6 +3185,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'en': {
     'PLATFORM MONTHLY SUBSCRIPTION':'PLATFORM MONTHLY SUBSCRIPTION',
     'PLATFORM PAYMENT DETAILS':'PLATFORM PAYMENT DETAILS',
+    'MONTHLY PLAN PRICES':'MONTHLY PLAN PRICES','Edit plan prices':'Edit plan prices','Starter monthly price (TZS)':'Starter monthly price (TZS)','Pro monthly price (TZS)':'Pro monthly price (TZS)','Business monthly price (TZS)':'Business monthly price (TZS)','New prices apply to future payment submissions only.':'New prices apply to future payment submissions only.','Save plan prices':'Save plan prices',
     'Add payment method':'Add payment method','Edit payment method':'Edit payment method','Payment category':'Payment category','Mobile money networks':'Mobile money networks','Banks':'Banks','Bank name':'Bank name','Network name':'Network name','Account holder name':'Account holder name','Bank account number':'Bank account number','Payment number':'Payment number','Phone number (optional)':'Phone number (optional)','Phone number':'Phone number','Complete all required payment details.':'Complete all required payment details.','Delete payment method':'Delete payment method','Are you sure you want to delete this payment method?':'Are you sure you want to delete this payment method?','No payment methods added yet.':'No payment methods added yet.',
     'PayBill number':'PayBill number','Mobile payment number':'Mobile payment number','Account name':'Account name',
     'Active plan':'Active plan','Expires':'Expires',
@@ -3236,6 +3237,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
     'PLATFORM PAYMENT DETAILS':'TAARIFA ZA MALIPO YA MFUMO',
+    'MONTHLY PLAN PRICES':'BEI ZA VIFURUSHI KWA MWEZI','Edit plan prices':'Badili bei za vifurushi','Starter monthly price (TZS)':'Bei ya Starter kwa mwezi (TZS)','Pro monthly price (TZS)':'Bei ya Pro kwa mwezi (TZS)','Business monthly price (TZS)':'Bei ya Business kwa mwezi (TZS)','New prices apply to future payment submissions only.':'Bei mpya zitatumika kwa maombi mapya ya malipo pekee.','Save plan prices':'Hifadhi bei za vifurushi',
     'Add payment method':'Ongeza njia ya malipo','Edit payment method':'Hariri njia ya malipo','Payment category':'Aina ya malipo','Mobile money networks':'Mitandao ya simu','Banks':'Benki','Bank name':'Jina la benki','Network name':'Jina la mtandao','Account holder name':'Jina la mwenye akaunti','Bank account number':'Namba ya akaunti ya benki','Payment number':'Namba ya malipo','Phone number (optional)':'Namba ya simu (si lazima)','Phone number':'Namba ya simu','Complete all required payment details.':'Jaza taarifa zote zinazohitajika.','Delete payment method':'Futa njia ya malipo','Are you sure you want to delete this payment method?':'Una uhakika unataka kufuta njia hii ya malipo?','No payment methods added yet.':'Bado hakuna njia ya malipo iliyowekwa.',
     'PayBill number':'Namba ya PayBill','Mobile payment number':'Namba ya simu ya malipo','Account name':'Jina la akaunti',
     'Active plan':'Kifurushi kinachotumika','Expires':'Kinaisha',
@@ -3287,6 +3289,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
     'PLATFORM PAYMENT DETAILS':'COORDONNÉES DE PAIEMENT',
+    'MONTHLY PLAN PRICES':'TARIFS DES FORFAITS MENSUELS','Edit plan prices':'Modifier les tarifs','Starter monthly price (TZS)':'Tarif mensuel Starter (TZS)','Pro monthly price (TZS)':'Tarif mensuel Pro (TZS)','Business monthly price (TZS)':'Tarif mensuel Business (TZS)','New prices apply to future payment submissions only.':'Les nouveaux tarifs concernent uniquement les futures demandes de paiement.','Save plan prices':'Enregistrer les tarifs',
     'Add payment method':'Ajouter un moyen de paiement','Edit payment method':'Modifier le moyen de paiement','Payment category':'Catégorie de paiement','Mobile money networks':'Réseaux mobiles','Banks':'Banques','Bank name':'Nom de la banque','Network name':'Nom du réseau','Account holder name':'Titulaire du compte','Bank account number':'Numéro de compte bancaire','Payment number':'Numéro de paiement','Phone number (optional)':'Téléphone (facultatif)','Phone number':'Téléphone','Complete all required payment details.':'Remplissez tous les champs obligatoires.','Delete payment method':'Supprimer le moyen de paiement','Are you sure you want to delete this payment method?':'Voulez-vous vraiment supprimer ce moyen de paiement ?','No payment methods added yet.':'Aucun moyen de paiement ajouté.',
     'PayBill number':'Numéro PayBill','Mobile payment number':'Numéro mobile de paiement','Account name':'Nom du compte',
     'Active plan':'Forfait actif','Expires':'Expire le',
@@ -3338,6 +3341,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
     'PLATFORM PAYMENT DETAILS':'بيانات الدفع للمنصة',
+    'MONTHLY PLAN PRICES':'أسعار الباقات الشهرية','Edit plan prices':'تعديل أسعار الباقات','Starter monthly price (TZS)':'سعر Starter الشهري (TZS)','Pro monthly price (TZS)':'سعر Pro الشهري (TZS)','Business monthly price (TZS)':'سعر Business الشهري (TZS)','New prices apply to future payment submissions only.':'تُطبق الأسعار الجديدة على طلبات الدفع المستقبلية فقط.','Save plan prices':'حفظ أسعار الباقات',
     'Add payment method':'إضافة طريقة دفع','Edit payment method':'تعديل طريقة الدفع','Payment category':'فئة الدفع','Mobile money networks':'شبكات الدفع عبر الهاتف','Banks':'البنوك','Bank name':'اسم البنك','Network name':'اسم الشبكة','Account holder name':'اسم صاحب الحساب','Bank account number':'رقم الحساب البنكي','Payment number':'رقم الدفع','Phone number (optional)':'رقم الهاتف (اختياري)','Phone number':'رقم الهاتف','Complete all required payment details.':'أكمل جميع بيانات الدفع المطلوبة.','Delete payment method':'حذف طريقة الدفع','Are you sure you want to delete this payment method?':'هل أنت متأكد أنك تريد حذف طريقة الدفع هذه؟','No payment methods added yet.':'لم تتم إضافة طرق دفع بعد.',
     'PayBill number':'رقم PayBill','Mobile payment number':'رقم الهاتف للدفع','Account name':'اسم الحساب',
     'Active plan':'الباقة النشطة','Expires':'ينتهي في',
@@ -11625,7 +11629,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   };
 
   static const String adminMkuuId = 'f6f7be77-40e0-4d56-a4cd-074516a26d53';
-  static const Map<String, int> prices = {
+  Map<String, int> prices = {
     'starter': 10000, 'pro': 25000, 'business': 50000,
   };
 
@@ -11656,14 +11660,20 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
           .select('id').eq('created_by', user.id).limit(1);
       final organizer = groupRows.isNotEmpty || tournamentRows.isNotEmpty;
       final adminMkuu = user.id == adminMkuuId;
+      Map<String, int> loadedPrices = Map<String, int>.from(prices);
       final ownSubscription = await client.from('platform_subscriptions')
           .select('plan_code,status,starts_at,expires_at')
           .eq('organizer_id', user.id).maybeSingle();
       try {
         final settings = await client.from('platform_payment_settings')
-            .select('paybill_number,mobile_number,account_name')
+            .select('paybill_number,mobile_number,account_name,starter_price_tzs,pro_price_tzs,business_price_tzs')
             .eq('id', true).single();
         paymentSettings = Map<String, dynamic>.from(settings);
+        loadedPrices = {
+          'starter': (settings['starter_price_tzs'] as num?)?.toInt() ?? 10000,
+          'pro': (settings['pro_price_tzs'] as num?)?.toInt() ?? 25000,
+          'business': (settings['business_price_tzs'] as num?)?.toInt() ?? 50000,
+        };
       } catch (settingsError) {
         debugPrint('Platform payment settings load failed: $settingsError');
       }
@@ -11694,6 +11704,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
         subscription = ownSubscription;
         payments = paymentRows;
         paymentMethods = methodRows;
+        prices = loadedPrices;
         loading = false;
       });
     } catch (error) {
@@ -11716,7 +11727,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       await Supabase.instance.client.from('platform_subscription_payments').insert({
         'organizer_id': user.id,
         'plan_code': selectedPlan,
-        'amount_tzs': prices[selectedPlan],
+        'amount_tzs': prices[selectedPlan] ?? 0,
         'payment_method': 'mobile_money',
         'payer_reference': reference,
       });
@@ -11940,6 +11951,101 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     ]);
   }
 
+  Future<void> editPlatformPlanPrices() async {
+    if (!isSystemAdmin) return;
+    final starter = TextEditingController(text: prices['starter']!.toString());
+    final pro = TextEditingController(text: prices['pro']!.toString());
+    final business = TextEditingController(text: prices['business']!.toString());
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Edit plan prices')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(tr('New prices apply to future payment submissions only.')),
+              const SizedBox(height: 12),
+              TextField(
+                controller: starter,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: tr('Starter monthly price (TZS)')),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: pro,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: tr('Pro monthly price (TZS)')),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: business,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: tr('Business monthly price (TZS)')),
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(tr('Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(tr('Save plan prices')),
+            ),
+          ],
+        ),
+      );
+      if (saved != true) return;
+      final starterValue = int.tryParse(starter.text.trim());
+      final proValue = int.tryParse(pro.text.trim());
+      final businessValue = int.tryParse(business.text.trim());
+      const maxPrice = 100000000;
+      if (starterValue == null || proValue == null || businessValue == null ||
+          starterValue < 0 || proValue < 0 || businessValue < 0 ||
+          starterValue > maxPrice || proValue > maxPrice || businessValue > maxPrice) {
+        throw Exception('Weka bei sahihi kuanzia TZS 0 hadi TZS 100,000,000.');
+      }
+      final updated = await Supabase.instance.client
+          .from('platform_payment_settings')
+          .update({
+            'starter_price_tzs': starterValue,
+            'pro_price_tzs': proValue,
+            'business_price_tzs': businessValue,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+            'updated_by': Supabase.instance.client.auth.currentUser!.id,
+          })
+          .eq('id', true)
+          .select('starter_price_tzs,pro_price_tzs,business_price_tzs')
+          .maybeSingle();
+      if (updated == null) {
+        throw Exception('Hakuna rekodi iliyosasishwa. Hakikisha ruhusa za Admin Mkuu.');
+      }
+      if (!mounted) return;
+      setState(() {
+        prices = {
+          'starter': (updated['starter_price_tzs'] as num).toInt(),
+          'pro': (updated['pro_price_tzs'] as num).toInt(),
+          'business': (updated['business_price_tzs'] as num).toInt(),
+        };
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Payment details updated successfully.'))),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+        );
+      }
+    } finally {
+      starter.dispose();
+      pro.dispose();
+      business.dispose();
+    }
+  }
+
   Future<void> editPlatformPaymentDetails() async {
     if (!isSystemAdmin) return;
     final paybill = TextEditingController(text: paymentSettings['paybill_number']?.toString() ?? '');
@@ -12128,6 +12234,26 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
             ],
           ],
           if (isSystemAdmin) ...[
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(tr('MONTHLY PLAN PRICES'),
+                    style: const TextStyle(fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 6),
+                  Text('Starter • TZS ${prices['starter']} / ${tr('per month')}'),
+                  Text('Pro • TZS ${prices['pro']} / ${tr('per month')}'),
+                  Text('Business • TZS ${prices['business']} / ${tr('per month')}'),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: editPlatformPlanPrices,
+                    icon: const Icon(Icons.price_change_outlined),
+                    label: Text(tr('Edit plan prices')),
+                  ),
+                ]),
+              ),
+            ),
             Card(
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               child: Padding(
