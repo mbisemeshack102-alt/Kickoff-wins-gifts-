@@ -4788,7 +4788,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
     if (!supabaseReady) return [];
     final client = Supabase.instance.client;
     final rows = await client.from('tournaments')
-        .select('id,title,game,status,format,game_mode,entry_fee_tzs,created_at,group_id,created_by')
+        .select('id,title,game,status,format,game_mode,entry_fee_tzs,entry_fee_amount,currency_code,created_at,group_id,created_by')
         .order('created_at', ascending: false).limit(1000);
     final items = List<Map<String, dynamic>>.from(rows);
     if (items.isEmpty) return items;
@@ -4912,7 +4912,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
           final matches = List<Map<String, dynamic>>.from(item['tracker_matches'] ?? []);
           final key = _statusKey(item['status']?.toString(), matches);
           totals[key] = (totals[key] ?? 0) + 1;
-          final fee = (item['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
+          final fee = (item['entry_fee_amount'] as num?)?.toDouble() ?? (item['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
           totals[fee > 0 ? 'paid' : 'free'] = (totals[fee > 0 ? 'paid' : 'free'] ?? 0) + 1;
         }
         final needle = _search.trim().toLowerCase();
@@ -4995,7 +4995,7 @@ class _GameTrackerPageState extends State<GameTrackerPage> {
           ...visible.map((item) {
             final matches = List<Map<String, dynamic>>.from(item['tracker_matches'] ?? []);
             final status = _statusKey(item['status']?.toString(), matches);
-            final fee = (item['entry_fee_tzs'] as num?)?.toInt() ?? 0;
+            final fee = (item['entry_fee_amount'] as num?)?.toDouble() ?? (item['entry_fee_tzs'] as num?)?.toDouble() ?? 0;
             final date = DateTime.tryParse(item['created_at']?.toString() ?? '')?.toLocal();
             final dateText = date == null ? '' :
               date.day.toString().padLeft(2, '0') + '/' +
@@ -9256,7 +9256,8 @@ class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
   String game = '';
   String? groupId;
   bool isAdmin = false, unlocked = false, loading = true;
-  int income = 0;
+  double income = 0;
+  String incomeCurrency = 'TZS';
   bool get football => game.toLowerCase().contains('efootball') || game.toLowerCase().contains('football');
 
   @override
@@ -9266,7 +9267,8 @@ class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
     try {
       final c = Supabase.instance.client;
       final u = c.auth.currentUser;
-      final t = await c.from('tournaments').select('game,created_by,group_id').eq('id', widget.tournamentId).single();
+      final t = await c.from('tournaments').select('game,created_by,group_id,currency_code').eq('id', widget.tournamentId).single();
+      incomeCurrency = t['currency_code']?.toString() ?? 'TZS';
       game = t['game']?.toString() ?? '';
       groupId = t['group_id']?.toString();
       isAdmin = u != null && t['created_by']?.toString() == u.id;
@@ -9294,9 +9296,9 @@ class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
       } else { unlocked = isAdmin; }
       await refreshRows();
       try {
-        final ps = await c.from('tournament_payments').select('amount_tzs,status').eq('tournament_id', widget.tournamentId);
-        income = (ps as List).where((p) => ['paid','success','completed','verified'].contains(p['status']?.toString().toLowerCase()))
-          .fold<int>(0, (v,p) => v + ((p['amount_tzs'] as num?)?.toInt() ?? 0));
+        final ps = await c.from('tournament_payments').select('amount,currency_code,status').eq('tournament_id', widget.tournamentId);
+        income = (ps as List).where((p) => ['paid','success','completed','verified'].contains(p['status']?.toString().toLowerCase()) && (p['currency_code']?.toString() ?? 'TZS') == incomeCurrency)
+          .fold<double>(0, (v,p) => v + ((p['amount'] as num?)?.toDouble() ?? 0));
       } catch (_) { income = 0; }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imeshindikana kupakia: $e')));
@@ -9359,7 +9361,7 @@ class _TournamentGameResultsPageState extends State<TournamentGameResultsPage> {
       Text(widget.tournamentTitle, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
       Text(tr('Mchezo') + ': ' + game),
       Card(child: ListTile(leading: const Icon(Icons.account_balance_wallet),
-        title: Text(tr('MAPATO HALISI YALIYOTHIBITISHWA')), subtitle: Text('TSh ' + income.toString()))),
+        title: Text(tr('MAPATO HALISI YALIYOTHIBITISHWA')), subtitle: Text(income.toStringAsFixed(income == income.roundToDouble() ? 0 : 2) + ' ' + incomeCurrency))),
       Text(football ? tr('MATOKEO YA eFOOTBALL') : tr('MATOKEO YA BATTLE ROYALE'),
         style: const TextStyle(fontWeight: FontWeight.bold)),
       if (rows.isEmpty) const EmptyState(message: 'Bado hakuna matokeo yaliyowekwa.'),
