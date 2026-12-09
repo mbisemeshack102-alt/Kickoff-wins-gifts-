@@ -2855,6 +2855,8 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.',
     'Copy code':'Copy code',
     'Code copied.':'Code copied.',
+    'per month':'per month',
+    'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month',
     'PAYMENT HISTORY':'PAYMENT HISTORY','Approve':'Approve','Reject':'Reject',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.',
   },
@@ -2886,6 +2888,8 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'Mpe mteja msimbo huu baada tu ya kuthibitisha malipo. Unaisha baada ya siku 14 na unatumika mara moja. Usajili wa mwezi huanza mteja anapofungua akaunti.',
     'Copy code':'Nakili msimbo',
     'Code copied.':'Msimbo umenakiliwa.',
+    'per month':'kwa mwezi',
+    'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: TZS 10,000/mwezi • Pro: TZS 25,000/mwezi • Business: TZS 50,000/mwezi',
     'PAYMENT HISTORY':'HISTORIA YA MALIPO','Approve':'Idhinisha','Reject':'Kataa',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Unahitaji usajili hai wa mwezi ili kuunda mashindano mapya. Fungua Akaunti ili kujisajili.',
   },
@@ -2917,6 +2921,8 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'Partagez ce code uniquement après confirmation du paiement. Il expire sous 14 jours et ne peut être utilisé qu’une fois. L’abonnement mensuel commence à la création du compte.',
     'Copy code':'Copier le code',
     'Code copied.':'Code copié.',
+    'per month':'par mois',
+    'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter : 10 000 TZS/mois • Pro : 25 000 TZS/mois • Business : 50 000 TZS/mois',
     'PAYMENT HISTORY':'HISTORIQUE DES PAIEMENTS','Approve':'Approuver','Reject':'Refuser',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Un abonnement mensuel actif est requis pour créer des tournois. Ouvrez Compte pour vous abonner.',
   },
@@ -2948,6 +2954,8 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.':'شارك هذا الرمز فقط بعد تأكيد الدفع. تنتهي صلاحيته خلال 14 يوماً ويستخدم مرة واحدة. يبدأ الاشتراك الشهري عند إنشاء العميل للحساب.',
     'Copy code':'نسخ الرمز',
     'Code copied.':'تم نسخ الرمز.',
+    'per month':'شهريًا',
+    'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: 10,000 TZS/شهر • Pro: 25,000 TZS/شهر • Business: 50,000 TZS/شهر',
     'PAYMENT HISTORY':'سجل المدفوعات','Approve':'موافقة','Reject':'رفض',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'يلزم اشتراك شهري نشط لإنشاء البطولات. افتح الحساب للاشتراك.',
   },
@@ -10986,7 +10994,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
               decoration: InputDecoration(labelText: tr('Choose monthly plan')),
               items: prices.entries.map((entry) => DropdownMenuItem(
                 value: entry.key,
-                child: Text('${planName(entry.key)} — TZS ${entry.value} / month'),
+                child: Text('${planName(entry.key)} — TZS ${entry.value} ${tr('per month')}'),
               )).toList(),
               onChanged: sending ? null : (value) {
                 if (value != null) setState(() => selectedPlan = value);
@@ -11017,7 +11025,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
               decoration: InputDecoration(labelText: tr('Choose monthly plan')),
               items: prices.entries.map((entry) => DropdownMenuItem(
                 value: entry.key,
-                child: Text('${planName(entry.key)} — TZS ${entry.value} / month'),
+                child: Text('${planName(entry.key)} — TZS ${entry.value} ${tr('per month')}'),
               )).toList(),
               onChanged: generatingAccessCode ? null : (value) {
                 if (value != null) setState(() { selectedPlan = value; generatedAccessCode = null; });
@@ -11565,7 +11573,7 @@ class _AccountPageState extends State<AccountPage> {
                     Text('${tr('Mobile payment number')}: 0725110652'),
                     Text('${tr('Account name')}: MESHACK ASERI MBISE'),
                     const SizedBox(height: 6),
-                    const Text('Starter: TZS 10,000/month  •  Pro: TZS 25,000/month  •  Business: TZS 50,000/month', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                    Text(tr('Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
                   ]),
                 ),
               ),
