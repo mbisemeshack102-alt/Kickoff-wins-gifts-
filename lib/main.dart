@@ -12620,6 +12620,12 @@ class _AccountPageState extends State<AccountPage> {
               label: Text(loading ? tr('Please wait...') : tr('Continue with Google')),
             ),
             const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: loading ? null : signInWithFacebook,
+              icon: const Icon(Icons.facebook, size: 24, color: Color(0xFF1877F2)),
+              label: Text(loading ? tr('Please wait...') : tr('Continue with Facebook')),
+            ),
+            const SizedBox(height: 10),
             TextButton(
               onPressed: () => setState(() => isSignUp = !isSignUp),
               child: Text(isSignUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),
