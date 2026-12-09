@@ -218,6 +218,36 @@ Future<void> _enableWebPushNotifications(BuildContext context) async {
   }
 }
 
+Future<void> _sendWebPushTest(BuildContext context) async {
+  if (Supabase.instance.client.auth.currentUser == null) return;
+  try {
+    final response = await Supabase.instance.client.functions.invoke(
+      'send-firebase-push',
+      body: {
+        'title': 'KICK OFF AND WINS',
+        'body': 'Chrome push notifications zimeunganishwa. Mfumo uko tayari kukutumia taarifa.',
+        'url': '/',
+      },
+    );
+    if (response.status < 200 || response.status >= 300 ||
+        response.data is Map && response.data['success'] != true) {
+      throw StateError('Push test failed: ${response.data}');
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Jaribio la Chrome limetumwa.'))),
+      );
+    }
+  } catch (error) {
+    debugPrint('Chrome push test failed: $error');
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('Jaribio la Chrome limeshindwa: ')}$error')),
+      );
+    }
+  }
+}
+
 bool get supabaseReady => supabasePublishableKey.isNotEmpty;
 
 /// App-wide language preference. English is the default; Swahili can be selected
@@ -232,6 +262,9 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Chrome notifications zimewashwa kikamilifu.": "Chrome notifications have been enabled.",
     "Imeshindikana kuwasha notifications: ": "Could not enable notifications: ",
     "Washa taarifa za Chrome": "Enable Chrome notifications",
+    "Jaribu notification ya Chrome": "Send Chrome test notification",
+    "Jaribio la Chrome limetumwa.": "Chrome test notification sent.",
+    "Jaribio la Chrome limeshindwa: ": "Chrome test failed: ",
 
     "Continue with Facebook": "Continue with Facebook",
     "Continue with phone number": "Continue with phone number",
@@ -315,6 +348,9 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Chrome notifications zimewashwa kikamilifu.": "Chrome notifications zimewashwa kikamilifu.",
     "Imeshindikana kuwasha notifications: ": "Imeshindikana kuwasha notifications: ",
     "Washa taarifa za Chrome": "Washa taarifa za Chrome",
+    "Jaribu notification ya Chrome": "Jaribu notification ya Chrome",
+    "Jaribio la Chrome limetumwa.": "Jaribio la Chrome limetumwa.",
+    "Jaribio la Chrome limeshindwa: ": "Jaribio la Chrome limeshindwa: ",
 
     "Continue with Facebook": "Endelea kwa Facebook",
     "Continue with phone number": "Endelea kwa namba ya simu",
@@ -425,6 +461,9 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Chrome notifications zimewashwa kikamilifu.": "Les notifications Chrome sont activées.",
     "Imeshindikana kuwasha notifications: ": "Impossible d’activer les notifications : ",
     "Washa taarifa za Chrome": "Activer les notifications Chrome",
+    "Jaribu notification ya Chrome": "Envoyer une notification test Chrome",
+    "Jaribio la Chrome limetumwa.": "La notification test Chrome a été envoyée.",
+    "Jaribio la Chrome limeshindwa: ": "Échec du test Chrome : ",
 
     "Continue with Facebook": "Continuer avec Facebook",
     "Continue with phone number": "Continuer avec un numéro de téléphone",
@@ -535,6 +574,9 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Chrome notifications zimewashwa kikamilifu.": "تم تفعيل إشعارات Chrome.",
     "Imeshindikana kuwasha notifications: ": "تعذر تفعيل الإشعارات: ",
     "Washa taarifa za Chrome": "تفعيل إشعارات Chrome",
+    "Jaribu notification ya Chrome": "إرسال إشعار تجريبي من Chrome",
+    "Jaribio la Chrome limetumwa.": "تم إرسال إشعار Chrome التجريبي.",
+    "Jaribio la Chrome limeshindwa: ": "فشل اختبار Chrome: ",
 
     "Continue with Facebook": "المتابعة باستخدام Facebook",
     "Continue with phone number": "المتابعة برقم الهاتف",
@@ -3739,13 +3781,27 @@ class KickOffWinsApp extends StatelessWidget {
                       right: 16,
                       bottom: 16,
                       child: SafeArea(
-                        child: Tooltip(
-                          message: tr('Washa taarifa za Chrome'),
-                          child: FloatingActionButton.small(
-                            heroTag: 'enable-web-push',
-                            onPressed: () => _enableWebPushNotifications(context),
-                            child: const Icon(Icons.notifications_active_outlined),
-                          ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Tooltip(
+                              message: tr('Washa taarifa za Chrome'),
+                              child: FloatingActionButton.small(
+                                heroTag: 'enable-web-push',
+                                onPressed: () => _enableWebPushNotifications(context),
+                                child: const Icon(Icons.notifications_active_outlined),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Tooltip(
+                              message: tr('Jaribu notification ya Chrome'),
+                              child: FloatingActionButton.small(
+                                heroTag: 'test-web-push',
+                                onPressed: () => _sendWebPushTest(context),
+                                child: const Icon(Icons.send_outlined),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
