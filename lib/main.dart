@@ -3234,6 +3234,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Payment failed: ':"Payment failed: ",
     'Income report must be a positive TZS amount.':"Income report must be a positive TZS amount.",
     'Could not verify the revenue limit. Please try again.':"Could not verify the revenue limit. Please try again.",
+    'ACCOUNT HEALTH':'ACCOUNT HEALTH','Healthy / Active':'Healthy / Active','Expiring soon':'Expiring soon','Expired':'Expired','Inactive':'Inactive',
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3287,6 +3288,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Payment failed: ':"Malipo yameshindwa: ",
     'Income report must be a positive TZS amount.':"Ripoti ya mapato lazima iwe kiasi chanya cha TZS.",
     'Could not verify the revenue limit. Please try again.':"Imeshindikana kukagua kikomo cha mapato. Jaribu tena.",
+    'ACCOUNT HEALTH':'AFYA YA AKAUNTI','Healthy / Active':'Salama / Hai','Expiring soon':'Inakaribia kuisha','Expired':'Muda umeisha','Inactive':'Haijatumika',
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3340,6 +3342,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Payment failed: ':"Échec du paiement : ",
     'Income report must be a positive TZS amount.':"La déclaration de revenus doit être un montant TZS positif.",
     'Could not verify the revenue limit. Please try again.':"Impossible de vérifier la limite de revenus. Réessayez.",
+    'ACCOUNT HEALTH':'ÉTAT DU COMPTE','Healthy / Active':'Sain / Actif','Expiring soon':'Expire bientôt','Expired':'Expiré','Inactive':'Inactif',
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3393,6 +3396,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Payment failed: ':"فشل الدفع: ",
     'Income report must be a positive TZS amount.':"يجب أن يكون تقرير الإيرادات مبلغًا موجبًا بعملة TZS.",
     'Could not verify the revenue limit. Please try again.':"تعذر التحقق من حد الإيرادات. حاول مرة أخرى.",
+    'ACCOUNT HEALTH':'حالة الحساب','Healthy / Active':'سليم / نشط','Expiring soon':'قارب على الانتهاء','Expired':'منتهي','Inactive':'غير نشط',
   },
 };
 
@@ -12173,6 +12177,15 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     _ => code,
   };
 
+  Widget _healthLegend(Color color, String label) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(Icons.circle, size: 11, color: color),
+      const SizedBox(width: 5),
+      Text(label, style: const TextStyle(fontSize: 12)),
+    ],
+  );
+
   Widget _buildAdminSubscriptionMonitor() {
     final now = DateTime.now().toUtc();
     final rows = monitoredSubscriptions.where((row) =>
@@ -12209,6 +12222,13 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
               icon: const Icon(Icons.refresh),
             ),
           ]),
+          Text(tr('ACCOUNT HEALTH'), style: const TextStyle(fontWeight: FontWeight.w900)),
+          Wrap(spacing: 12, runSpacing: 6, children: [
+            _healthLegend(Colors.green, tr('Healthy / Active')),
+            _healthLegend(Colors.amber, tr('Expiring soon')),
+            _healthLegend(Colors.red, tr('Expired')),
+          ]),
+          const SizedBox(height: 8),
           Text('${tr('Active')}: $active  •  ${tr('Expiring within 7 days')}: $expiring  •  ${tr('Expired')}: $expired'),
           const SizedBox(height: 8),
           if (expiring > 0 || expired > 0)
@@ -12217,8 +12237,12 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
           if (rows.isEmpty) Text(tr('No subscription records found.')),
           ...rows.map((row) {
             final days = remainingDays(row);
-            final isExpired = days < 0 || row['status'] != 'active';
-            final warning = !isExpired && days <= 7;
+            final isExpired = days < 0;
+            final isActive = row['status'] == 'active' && !isExpired;
+            final warning = isActive && days <= 7;
+            final healthColor = isExpired
+                ? Colors.red
+                : warning ? Colors.amber : isActive ? Colors.green : Colors.grey;
             final expiry = DateTime.tryParse(row['expires_at']?.toString() ?? '')?.toLocal();
             final remaining = days < 0
                 ? '${tr('Expired')}: ${days.abs()} ${tr('days ago')}'
@@ -12227,12 +12251,13 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: Icon(
-                isExpired ? Icons.error_outline : warning ? Icons.warning_amber_rounded : Icons.verified_outlined,
-                color: isExpired ? Colors.redAccent : warning ? Colors.orangeAccent : Colors.green,
+                Icons.circle,
+                size: 17,
+                color: healthColor,
               ),
               title: Text('${planName(row['plan_code']?.toString() ?? '')} • ${row['organizer_id']}',
                 maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text('${tr(row['status']?.toString() ?? '')} • $remaining • ${expiry?.toString().split(' ').first ?? '—'}',
+              subtitle: Text('${tr(isExpired ? 'Expired' : warning ? 'Expiring soon' : isActive ? 'Healthy / Active' : 'Inactive')} • $remaining • ${expiry?.toString().split(' ').first ?? '—'}',
                 maxLines: 2, overflow: TextOverflow.ellipsis),
             );
           }),
