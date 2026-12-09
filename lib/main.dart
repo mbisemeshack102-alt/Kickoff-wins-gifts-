@@ -8631,7 +8631,11 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
     final amount = TextEditingController();
     final winner = TextEditingController();
     String type = 'cash';
+    String prizeCurrency = 'TZS';
     try {
+      final tournamentCurrency = await Supabase.instance.client.from('tournaments')
+        .select('currency_code').eq('id', widget.tournamentId).single();
+      prizeCurrency = tournamentCurrency['currency_code']?.toString() ?? 'TZS';
       final form = await showDialog<Map<String, String>>(
         context: context,
         useRootNavigator: true,
@@ -8659,12 +8663,19 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                     controller: description,
                     decoration: InputDecoration(labelText: tr('Maelezo (hiari)')),
                   ),
-                  if (type == 'cash')
+                  if (type == 'cash') ...[
                     TextField(
                       controller: amount,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: tr('Kiasi (TZS)')),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(labelText: tr('Kiasi') + ' (' + prizeCurrency + ')'),
                     ),
+                    DropdownButtonFormField<String>(
+                      value: prizeCurrency,
+                      decoration: InputDecoration(labelText: tr('Sarafu')),
+                      items: [DropdownMenuItem(value: prizeCurrency, child: Text(prizeCurrency))],
+                      onChanged: null,
+                    ),
+                  ],
                   TextField(
                     controller: winner,
                     decoration: InputDecoration(labelText: tr('Jina la mshindi (hiari)')),
@@ -8684,6 +8695,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                   'description': description.text.trim(),
                   'amount': amount.text.trim(),
                   'winner': winner.text.trim(),
+                  'currency': prizeCurrency,
                 }),
                 child: const Text('Hifadhi'),
               ),
@@ -8694,7 +8706,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
 
       if (form == null) return;
       final prizeTitle = form['title'] ?? '';
-      final prizeAmount = int.tryParse(form['amount'] ?? '');
+      final prizeAmount = double.tryParse(form['amount'] ?? '');
       if (prizeTitle.length < 2 ||
           (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
         if (mounted) {
@@ -8711,7 +8723,9 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
         'prize_type': form['type'],
         'title': prizeTitle,
         'description': form['description'] ?? '',
-        'amount_tzs': form['type'] == 'cash' ? prizeAmount : null,
+        'amount': form['type'] == 'cash' ? prizeAmount : null,
+        'amount_tzs': form['type'] == 'cash' && form['currency'] == 'TZS' ? prizeAmount!.round() : null,
+        'currency_code': form['currency'] ?? 'TZS',
         'winner_name': (form['winner'] ?? '').isEmpty ? null : form['winner'],
         'fulfillment_status': 'pending',
       });
@@ -8811,7 +8825,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                 const SizedBox(width: 8), Expanded(child: Text(p['title']?.toString() ?? 'Zawadi',
                   style: const TextStyle(fontWeight: FontWeight.bold))),
                 Chip(label: Text(status == 'delivered' ? 'Imetolewa' : status == 'awarded' ? 'Imekabidhiwa' : 'Inasubiri'))]),
-              if (cash) Text('TSh ${p['amount_tzs'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (cash) Text('${p['amount'] ?? p['amount_tzs'] ?? 0} ${p['currency_code'] ?? 'TZS'}', style: const TextStyle(fontWeight: FontWeight.bold)),
               if ((p['description'] ?? '').toString().isNotEmpty) Text(p['description'].toString()),
               if ((p['winner_name'] ?? '').toString().isNotEmpty) Text('Mshindi: ${p['winner_name']}'),
               const SizedBox(height: 8),
