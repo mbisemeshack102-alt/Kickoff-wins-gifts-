@@ -15,6 +15,76 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:livekit_client/livekit_client.dart' as livekit;
 
+
+/// Launch a game using the current device's supported app/launcher route.
+/// Browsers cannot inspect installed desktop apps; custom protocols may ask
+/// the user to confirm before opening Steam or another installed launcher.
+Future<void> _launchGameForDevice(Map<String, String> game) async {
+  final packageName = game['package']?.trim();
+  final website = game['website']?.trim();
+  final iosUrl = game['ios']?.trim();
+  final desktopLaunch = game['desktopLaunch']?.trim();
+
+  Future<bool> openExternal(String? value) async {
+    if (value == null || value.isEmpty) return false;
+    final uri = Uri.tryParse(value);
+    if (uri == null) return false;
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Android: open the installed app directly; otherwise its official store.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    if (packageName != null && packageName.isNotEmpty) {
+      try {
+        await AndroidIntent(
+          action: 'android.intent.action.MAIN',
+          category: 'android.intent.category.LAUNCHER',
+          package: packageName,
+        ).launch();
+        return;
+      } catch (_) {}
+      if (await openExternal(game['store'])) return;
+    }
+    if (await openExternal(website)) return;
+  }
+
+  // iPhone/iPad: publisher universal links may open the installed app;
+  // otherwise send the user to the official App Store page when supplied.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    if (await openExternal(iosUrl ?? website)) return;
+    if (await openExternal(game['store'])) return;
+  }
+
+  // Windows/macOS/Linux: use the installed desktop launcher protocol when
+  // known (for example Steam); fall back to the publisher's official page.
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+       defaultTargetPlatform == TargetPlatform.macOS ||
+       defaultTargetPlatform == TargetPlatform.linux)) {
+    if (await openExternal(desktopLaunch)) return;
+    if (await openExternal(website)) return;
+  }
+
+  // Web/Chrome: try an Android intent for Android game entries, then the
+  // official publisher/store page. Desktop launch protocols may be blocked
+  // by browser policy and are therefore not assumed to have succeeded.
+  if (kIsWeb && packageName != null && packageName.isNotEmpty) {
+    final intent = Uri.parse(
+      'intent://launch/#Intent;scheme=android-app;package=$packageName;end',
+    );
+    if (await openExternal(intent.toString())) return;
+  }
+  if (kIsWeb && desktopLaunch != null && desktopLaunch.isNotEmpty) {
+    if (await openExternal(desktopLaunch)) return;
+  }
+  if (await openExternal(website)) return;
+  if (await openExternal(game['store'])) return;
+}
+
 const String supabaseUrl = 'https://mljecunjrfgicasyhwac.supabase.co';
 const String firebaseWebVapidKey = 'BEdtpbTmREuw47VFEzamd7b6cnJSPfqqdhNE41fsreD15yrctWf7h9RJE5gTGJvKoKLPltcbN1p6LFEGdFRJVOo';
 bool _firebaseWebReady = false;
@@ -7262,7 +7332,7 @@ class MatchRoomGameResources extends StatefulWidget {
 class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
-    {'name':'Dream League Soccer (DLS)','package':'com.firsttouchgames.dls7','store':'https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/'},
+    {'name':'Dream League Soccer (DLS)','package':'com.firsttouchgames.dls7','store':'https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/','ios':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602'},
     {'name':'Dream League Soccer (DLS) (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/'},
     {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
     {'name':'eFootball (PC/Laptop)','platform':'Windows PC','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
@@ -7284,18 +7354,18 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     {'name':'Asphalt Legends (PC/Laptop)','platform':'Windows PC','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en'},
     {'name':'BLUR (PC)','platform':'PC','website':'https://store.steampowered.com/search/?term=Blur','help':'https://support.microsoft.com/windows'},
     {'name':'Valorant (PC)','platform':'PC','website':'https://playvalorant.com/','help':'https://support-valorant.riotgames.com/'},
-    {'name':'Counter-Strike 2 (PC)','platform':'PC','website':'https://store.steampowered.com/app/730/CounterStrike_2/','help':'https://help.steampowered.com/'},
+    {'name':'Counter-Strike 2 (PC)','platform':'PC','website':'https://store.steampowered.com/app/730/CounterStrike_2/','help':'https://help.steampowered.com/','desktopLaunch':'steam://run/730'},
     {'name':'Fortnite (PC/Console)','platform':'PC/Console','website':'https://www.fortnite.com/','help':'https://www.epicgames.com/help/'},
     {'name':'Rocket League (PC/Console)','platform':'PC/Console','website':'https://www.rocketleague.com/','help':'https://www.epicgames.com/help/'},
     {'name':'Grand Theft Auto V (Windows PC)','platform':'Windows PC','website':'https://www.rockstargames.com/gta-v','help':'https://support.rockstargames.com/'},
     {'name':'Grand Theft Auto VI (PC - TBA)','platform':'PC - not officially announced','website':'https://www.rockstargames.com/VI','help':'https://support.rockstargames.com/'},
-    {'name':'PUBG: BATTLEGROUNDS (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/','help':'https://support.pubg.com/'},
-    {'name':'Apex Legends (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/1172470/Apex_Legends/','help':'https://help.ea.com/en/games/apex-legends/apex-legends/'},
-    {'name':'Dota 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/570/Dota_2/','help':'https://www.dota2.com/'},
+    {'name':'PUBG: BATTLEGROUNDS (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/','help':'https://support.pubg.com/','desktopLaunch':'steam://run/578080'},
+    {'name':'Apex Legends (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/1172470/Apex_Legends/','help':'https://help.ea.com/en/games/apex-legends/apex-legends/','desktopLaunch':'steam://run/1172470'},
+    {'name':'Dota 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/570/Dota_2/','help':'https://www.dota2.com/','desktopLaunch':'steam://run/570'},
     {'name':'League of Legends (Windows PC)','platform':'Windows PC','website':'https://www.leagueoflegends.com/','help':'https://support-leagueoflegends.riotgames.com/'},
-    {'name':'Warframe (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/230410/Warframe/','help':'https://support.warframe.com/'},
-    {'name':'Overwatch 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/2357570/Overwatch_2/','help':'https://us.battle.net/support/en/games/overwatch'},
-    {'name':'Team Fortress 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/440/Team_Fortress_2/','help':'https://help.steampowered.com/'},
+    {'name':'Warframe (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/230410/Warframe/','help':'https://support.warframe.com/','desktopLaunch':'steam://run/230410'},
+    {'name':'Overwatch 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/2357570/Overwatch_2/','help':'https://us.battle.net/support/en/games/overwatch','desktopLaunch':'steam://run/2357570'},
+    {'name':'Team Fortress 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/440/Team_Fortress_2/','help':'https://help.steampowered.com/','desktopLaunch':'steam://run/440'},
     {'name':'Honor of Kings','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.honorofkings.com/','help':'https://www.honorofkings.com/'},
     {'name':'Honor of Kings (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://www.honorofkings.com/','help':'https://www.honorofkings.com/'},
     {'name':'EA SPORTS FC Mobile','package':'com.ea.gp.fifamobile','store':'https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile','help':'https://help.ea.com/en/games/ea-sports-fc/fc-mobile/'},
@@ -7384,33 +7454,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   }
 
   Future<void> _launchGame(Map<String, String> game) async {
-    final packageName = game['package'];
-    // PC and console games are managed by KICK from the tournament side;
-    // their official pages are opened externally because Android cannot launch them.
-    if (packageName == null || packageName.trim().isEmpty) {
-      await _openUrl(game['website']!);
-      return;
-    }
-    // Native Android can launch the installed game's own launcher activity.
-    // This avoids sending existing players to the store or downloading again.
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        await AndroidIntent(
-          action: 'android.intent.action.MAIN',
-          category: 'android.intent.category.LAUNCHER',
-          package: packageName,
-        ).launch();
-        return;
-      } catch (_) {
-        // The package has no launchable installed activity: offer its official store.
-      }
-      await _openUrl(game['store']!);
-      return;
-    }
-
-    // A browser cannot reliably inspect Android's installed-app list. Keep the
-    // web preview safe and send users to the publisher's official game page.
-    await _openUrl(game['website']!);
+    await _launchGameForDevice(game);
   }
 
   Future<void> _addLink() async {
@@ -15205,7 +15249,7 @@ class MatchRoomGameResources extends StatefulWidget {
 class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
-    {'name':'Dream League Soccer (DLS)','package':'com.firsttouchgames.dls7','store':'https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/'},
+    {'name':'Dream League Soccer (DLS)','package':'com.firsttouchgames.dls7','store':'https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/','ios':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602'},
     {'name':'Dream League Soccer (DLS) (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/'},
     {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
     {'name':'eFootball (PC/Laptop)','platform':'Windows PC','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
@@ -15308,27 +15352,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   }
 
   Future<void> _launchGame(Map<String, String> game) async {
-    final packageName = game['package']!;
-    // Native Android can launch the installed game's own launcher activity.
-    // This avoids sending existing players to the store or downloading again.
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        await AndroidIntent(
-          action: 'android.intent.action.MAIN',
-          category: 'android.intent.category.LAUNCHER',
-          package: packageName,
-        ).launch();
-        return;
-      } catch (_) {
-        // The package has no launchable installed activity: offer its official store.
-      }
-      await _openUrl(game['store']!);
-      return;
-    }
-
-    // A browser cannot reliably inspect Android's installed-app list. Keep the
-    // web preview safe and send users to the publisher's official game page.
-    await _openUrl(game['website']!);
+    await _launchGameForDevice(game);
   }
 
   Future<void> _addLink() async {
