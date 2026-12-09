@@ -4940,6 +4940,9 @@ class _TournamentsPageState extends State<TournamentsPage> {
           'tournament_id': tournamentId,
           'player_id': user.id,
         });
+        showTournamentMessage(tr('Umejiunga kikamilifu na mashindano haya.'));
+      } else {
+        showTournamentMessage(tr('Tayari umejiandikisha kwenye mashindano haya.'));
       }
       openTournamentMatchRoom(tournamentId, title);
     } on PostgrestException catch (error) {
