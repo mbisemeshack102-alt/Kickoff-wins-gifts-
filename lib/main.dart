@@ -10795,6 +10795,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   String selectedPlan = 'starter';
   bool generatingAccessCode = false;
   String? generatedAccessCode;
+  String? generatedCodePaymentId;
   bool loading = true;
   bool sending = false;
   bool isOrganizer = false;
@@ -10802,6 +10803,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   Map<String, dynamic>? subscription;
   List<Map<String, dynamic>> payments = const [];
 
+  static const String adminMkuuId = 'f6f7be77-40e0-4d56-a4cd-074516a26d53';
   static const Map<String, int> prices = {
     'starter': 10000, 'pro': 25000, 'business': 50000,
   };
@@ -10826,34 +10828,32 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       return;
     }
     try {
-      final profile = await client.from('profiles').select('role')
-          .eq('id', user.id).maybeSingle();
-      final admin = profile?['role'] == 'admin';
       final groupRows = await client.from('group_members')
           .select('group_id').eq('user_id', user.id)
           .inFilter('role', ['owner', 'admin']);
       final tournamentRows = await client.from('tournaments')
           .select('id').eq('created_by', user.id).limit(1);
       final organizer = groupRows.isNotEmpty || tournamentRows.isNotEmpty;
+      final adminMkuu = user.id == adminMkuuId;
       final ownSubscription = await client.from('platform_subscriptions')
           .select('plan_code,status,starts_at,expires_at')
           .eq('organizer_id', user.id).maybeSingle();
       List<Map<String, dynamic>> paymentRows = [];
-      if (admin) {
+      if (adminMkuu) {
         final rows = await client.from('platform_subscription_payments')
             .select('id,organizer_id,plan_code,amount_tzs,payer_reference,status,submitted_at')
             .eq('status', 'pending').order('submitted_at');
         paymentRows = List<Map<String, dynamic>>.from(rows);
-      } else if (organizer || ownSubscription != null) {
+      } else {
         final rows = await client.from('platform_subscription_payments')
-            .select('id,plan_code,amount_tzs,payer_reference,status,submitted_at')
+            .select('id,plan_code,amount_tzs,payer_reference,status,submitted_at,period_ends_at')
             .eq('organizer_id', user.id).order('submitted_at', ascending: false).limit(10);
         paymentRows = List<Map<String, dynamic>>.from(rows);
       }
       if (!mounted) return;
       setState(() {
         isOrganizer = organizer;
-        isSystemAdmin = admin;
+        isSystemAdmin = adminMkuu;
         subscription = ownSubscription;
         payments = paymentRows;
         loading = false;
@@ -10900,16 +10900,23 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     }
   }
 
-  Future<void> issueAccessCode() async {
-    setState(() { generatingAccessCode = true; generatedAccessCode = null; });
+  Future<void> generateMyCode(String paymentId) async {
+    setState(() {
+      generatingAccessCode = true;
+      generatedAccessCode = null;
+      generatedCodePaymentId = null;
+    });
     try {
       final value = await Supabase.instance.client.rpc(
-        'issue_platform_access_code',
-        params: {'p_plan_code': selectedPlan},
+        'generate_my_platform_access_code',
+        params: {'p_payment_id': paymentId},
       );
       final code = value?.toString().trim() ?? '';
       if (code.isEmpty) throw Exception('Server did not return an access code.');
-      if (mounted) setState(() => generatedAccessCode = code);
+      if (mounted) setState(() {
+        generatedAccessCode = code;
+        generatedCodePaymentId = paymentId;
+      });
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -10928,7 +10935,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
         params: {
           'p_payment_id': paymentId,
           'p_approve': approve,
-          'p_admin_note': approve ? 'Approved by system admin' : 'Rejected by system admin',
+          'p_admin_note': approve ? 'Approved by Admin Mkuu' : 'Rejected by Admin Mkuu',
         },
       );
       await loadSubscription();
@@ -10951,7 +10958,6 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   @override
   Widget build(BuildContext context) {
     if (loading) return const Center(child: CircularProgressIndicator());
-    if (!isOrganizer && !isSystemAdmin && subscription == null) return const SizedBox.shrink();
     final expiry = subscription?['expires_at'] == null
         ? null : DateTime.tryParse(subscription!['expires_at'].toString())?.toLocal();
     final active = subscription?['status'] == 'active' &&
@@ -10963,29 +10969,23 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
           Text(tr('PLATFORM MONTHLY SUBSCRIPTION'),
               style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           const SizedBox(height: 8),
-          if (isOrganizer || subscription != null) ...[
+          if (!isSystemAdmin) ...[
             Text(active
                 ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
                 : tr('No active subscription. Submit payment for monthly verification.')),
             const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Card(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tr('PLATFORM PAYMENT DETAILS'),
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 6),
-                      SelectableText('${tr('PayBill number')}: 326391897'),
-                      SelectableText('${tr('Mobile payment number')}: 0725110652'),
-                      SelectableText('${tr('Account name')}: MESHACK ASERI MBISE'),
-                    ],
-                  ),
-                ),
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr('PLATFORM PAYMENT DETAILS'),
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  SelectableText('${tr('PayBill number')}: 326391897'),
+                  SelectableText('${tr('Mobile payment number')}: 0725110652'),
+                  SelectableText('${tr('Account name')}: MESHACK ASERI MBISE'),
+                ]),
               ),
             ),
             const SizedBox(height: 10),
@@ -11014,51 +11014,48 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
               icon: const Icon(Icons.receipt_long),
               label: Text(sending ? tr('Submitting...') : tr('Submit payment for verification')),
             ),
+            if (payments.isNotEmpty) ...[
+              const Divider(height: 24),
+              Text(tr('PAYMENT HISTORY'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              ...payments.map((payment) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('${planName(payment['plan_code'].toString())} • TZS ${payment['amount_tzs']}'),
+                    subtitle: Text('${payment['payer_reference']} • ${payment['status']}'),
+                  ),
+                  if (payment['status'] == 'approved' &&
+                      payment['period_ends_at'] != null &&
+                      DateTime.tryParse(payment['period_ends_at'].toString())?.isAfter(DateTime.now().toUtc()) == true)
+                    FilledButton.icon(
+                      onPressed: generatingAccessCode ? null : () => generateMyCode(payment['id'].toString()),
+                      icon: generatingAccessCode
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.vpn_key),
+                      label: Text(tr('Generate My Code')),
+                    ),
+                  if (generatedAccessCode != null && generatedCodePaymentId == payment['id'].toString()) ...[
+                    SelectableText(generatedAccessCode!,
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: generatedAccessCode!));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(tr('Code copied.'))),
+                        );
+                      },
+                      icon: const Icon(Icons.copy),
+                      label: Text(tr('Copy code')),
+                    ),
+                  ],
+                ],
+              )),
+            ],
           ],
           if (isSystemAdmin) ...[
-            const Divider(height: 24),
-            Text(tr('GENERATE CUSTOMER ACCESS CODE'),
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              value: selectedPlan,
-              decoration: InputDecoration(labelText: tr('Choose monthly plan')),
-              items: prices.entries.map((entry) => DropdownMenuItem(
-                value: entry.key,
-                child: Text('${planName(entry.key)} — TZS ${entry.value} ${tr('per month')}'),
-              )).toList(),
-              onChanged: generatingAccessCode ? null : (value) {
-                if (value != null) setState(() { selectedPlan = value; generatedAccessCode = null; });
-              },
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: generatingAccessCode ? null : issueAccessCode,
-              icon: generatingAccessCode
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.vpn_key),
-              label: Text(generatingAccessCode ? tr('Generating...') : tr('Generate one-time code')),
-            ),
-            if (generatedAccessCode != null) ...[
-              const SizedBox(height: 8),
-              SelectableText(generatedAccessCode!,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-              Text(tr('Share this code only after confirming payment. It expires in 14 days and can be used once. The monthly subscription starts when the customer creates an account.'),
-                style: const TextStyle(fontSize: 12)),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: generatedAccessCode!));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(tr('Code copied.'))),
-                  );
-                },
-                icon: const Icon(Icons.copy),
-                label: Text(tr('Copy code')),
-              ),
-            ],
-            const Divider(height: 24),
-            Text(tr('PENDING SUBSCRIPTION PAYMENTS'),
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(tr('ADMIN MKUU • PENDING SUBSCRIPTION PAYMENTS'),
+                style: const TextStyle(fontWeight: FontWeight.w900)),
             if (payments.isEmpty) Text(tr('No pending subscription payments.')),
             ...payments.map((payment) => ListTile(
               contentPadding: EdgeInsets.zero,
@@ -11077,14 +11074,6 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                   icon: const Icon(Icons.cancel, color: Colors.redAccent),
                 ),
               ]),
-            )),
-          ] else if ((isOrganizer || subscription != null) && payments.isNotEmpty) ...[
-            const Divider(height: 20),
-            Text(tr('PAYMENT HISTORY'), style: const TextStyle(fontWeight: FontWeight.w800)),
-            ...payments.map((payment) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('${planName(payment['plan_code'].toString())} • TZS ${payment['amount_tzs']}'),
-              subtitle: Text('${payment['payer_reference']} • ${payment['status']}'),
             )),
           ],
         ]),
@@ -11135,7 +11124,7 @@ class _AccountPageState extends State<AccountPage> {
     try {
       final ownProfile = await client.from('profiles')
           .select('role').eq('id', user.id).maybeSingle();
-      final isAdmin = ownProfile?['role'] == 'admin';
+      final isAdmin = user.id == 'f6f7be77-40e0-4d56-a4cd-074516a26d53';
       if (!mounted) return;
       setState(() => isSystemAdmin = isAdmin);
       if (!isAdmin) {
@@ -11210,7 +11199,6 @@ class _AccountPageState extends State<AccountPage> {
     emailController.dispose();
     passwordController.dispose();
     nameController.dispose();
-    accessCodeController.dispose();
     super.dispose();
   }
 
@@ -11218,7 +11206,6 @@ class _AccountPageState extends State<AccountPage> {
     final email = emailController.text.trim();
     final password = passwordController.text;
     final playerName = nameController.text.trim();
-    final accessCode = accessCodeController.text.trim().toUpperCase();
 
     if (!supabaseReady) {
       showMessage('Muunganisho wa Supabase haujawa tayari. Tafadhali jaribu tena baadaye.');
@@ -11236,32 +11223,16 @@ class _AccountPageState extends State<AccountPage> {
       showMessage('Weka jina la mchezaji lenye angalau herufi 2.');
       return;
     }
-    if (isSignUp && accessCode.isEmpty) {
-      showMessage(tr('Enter your verified access code.'));
-      return;
-    }
 
     setState(() => loading = true);
     try {
       final auth = Supabase.instance.client.auth;
       if (isSignUp) {
-        final validatedPlan = await Supabase.instance.client.rpc(
-          'validate_platform_access_code',
-          params: {'p_code': accessCode},
-        );
-        if (validatedPlan == null || validatedPlan.toString().isEmpty) {
-          showMessage(tr('Access code is invalid, expired, or already used.'));
-          return;
-        }
         final response = await auth.signUp(
           email: email,
           password: password,
-          data: {
-            'display_name': playerName,
-            'platform_access_code': accessCode,
-          },
+          data: {'display_name': playerName},
         );
-        accessCodeController.clear();
         if (response.session != null) {
           showMessage('Akaunti imefunguliwa na umeingia. Karibu KICK OFF AND WINS!');
           if (mounted) setState(() => isSignUp = false);
@@ -11561,23 +11532,6 @@ class _AccountPageState extends State<AccountPage> {
             const Text('Akaunti moja kwa mashindano, timu na Match Rooms.'),
             const SizedBox(height: 20),
             if (isSignUp) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('PAYMENT BEFORE REGISTRATION'), style: const TextStyle(fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 6),
-                    Text(tr('Pay the monthly plan first. Send your transaction reference to the system administrator. After payment is verified, the administrator will give you a one-time access code.'), style: const TextStyle(fontSize: 12)),
-                    const SizedBox(height: 8),
-                    Text('${tr('PayBill number')}: 326391897'),
-                    Text('${tr('Mobile payment number')}: 0725110652'),
-                    Text('${tr('Account name')}: MESHACK ASERI MBISE'),
-                    const SizedBox(height: 6),
-                    Text(tr('Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 12),
               TextField(controller: nameController, decoration: InputDecoration(labelText: tr('Jina la mchezaji'))),
               const SizedBox(height: 12),
             ],
@@ -11587,17 +11541,6 @@ class _AccountPageState extends State<AccountPage> {
               decoration: InputDecoration(labelText: tr('Email')),
             ),
             const SizedBox(height: 12),
-            if (isSignUp) ...[
-              const SizedBox(height: 12),
-              TextField(
-                controller: accessCodeController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: tr('Verified access code'),
-                  helperText: tr('Enter the one-time code the administrator gave you after verifying payment.'),
-                ),
-              ),
-            ],
             const SizedBox(height: 12),
             TextField(
               controller: passwordController,
