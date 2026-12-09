@@ -225,6 +225,13 @@ final ValueNotifier<String> appLanguage = ValueNotifier<String>('en');
 
 const Map<String, Map<String, String>> _appTranslations = {
   'en': {
+    "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "Firebase has not initialized. Please refresh the page.",
+    "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "Sign in first to enable notifications.",
+    "Ruhusa ya notifications imekataliwa kwenye Chrome.": "Notification permission was denied in Chrome.",
+    "Chrome notifications zimewashwa kikamilifu.": "Chrome notifications have been enabled.",
+    "Imeshindikana kuwasha notifications: ": "Could not enable notifications: ",
+    "Washa taarifa za Chrome": "Enable Chrome notifications",
+
     "Continue with Facebook": "Continue with Facebook",
     "Continue with phone number": "Continue with phone number",
     "Sign in with phone": "Sign in with phone",
@@ -301,6 +308,13 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Could not update password",
   },
   'sw': {
+    "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "Firebase haijaanzishwa. Tafadhali refresh ukurasa.",
+    "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "Ingia kwenye akaunti kwanza ili kuwasha taarifa.",
+    "Ruhusa ya notifications imekataliwa kwenye Chrome.": "Ruhusa ya notifications imekataliwa kwenye Chrome.",
+    "Chrome notifications zimewashwa kikamilifu.": "Chrome notifications zimewashwa kikamilifu.",
+    "Imeshindikana kuwasha notifications: ": "Imeshindikana kuwasha notifications: ",
+    "Washa taarifa za Chrome": "Washa taarifa za Chrome",
+
     "Continue with Facebook": "Endelea kwa Facebook",
     "Continue with phone number": "Endelea kwa namba ya simu",
     "Sign in with phone": "Ingia kwa simu",
@@ -404,6 +418,13 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Imeshindikana kubadilisha siri",
   },
   'fr': {
+    "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "Firebase n’a pas démarré. Veuillez actualiser la page.",
+    "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "Connectez-vous d’abord pour activer les notifications.",
+    "Ruhusa ya notifications imekataliwa kwenye Chrome.": "L’autorisation des notifications a été refusée dans Chrome.",
+    "Chrome notifications zimewashwa kikamilifu.": "Les notifications Chrome sont activées.",
+    "Imeshindikana kuwasha notifications: ": "Impossible d’activer les notifications : ",
+    "Washa taarifa za Chrome": "Activer les notifications Chrome",
+
     "Continue with Facebook": "Continuer avec Facebook",
     "Continue with phone number": "Continuer avec un numéro de téléphone",
     "Sign in with phone": "Connexion par téléphone",
@@ -507,6 +528,13 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Could not update password": "Impossible de modifier le mot de passe",
   },
   'ar': {
+    "Firebase haijaanzishwa. Tafadhali refresh ukurasa.": "لم يتم تشغيل Firebase. يرجى تحديث الصفحة.",
+    "Ingia kwenye akaunti kwanza ili kuwasha taarifa.": "سجّل الدخول أولاً لتفعيل الإشعارات.",
+    "Ruhusa ya notifications imekataliwa kwenye Chrome.": "تم رفض إذن الإشعارات في Chrome.",
+    "Chrome notifications zimewashwa kikamilifu.": "تم تفعيل إشعارات Chrome.",
+    "Imeshindikana kuwasha notifications: ": "تعذر تفعيل الإشعارات: ",
+    "Washa taarifa za Chrome": "تفعيل إشعارات Chrome",
+
     "Continue with Facebook": "المتابعة باستخدام Facebook",
     "Continue with phone number": "المتابعة برقم الهاتف",
     "Sign in with phone": "تسجيل الدخول بالهاتف",
@@ -3711,7 +3739,7 @@ class KickOffWinsApp extends StatelessWidget {
                       bottom: 16,
                       child: SafeArea(
                         child: Tooltip(
-                          message: 'Washa taarifa za Chrome',
+                          message: tr('Washa taarifa za Chrome'),
                           child: FloatingActionButton.small(
                             heroTag: 'enable-web-push',
                             onPressed: () => _enableWebPushNotifications(context),
