@@ -10716,7 +10716,8 @@ class _GroupsPageState extends State<GroupsPage> {
 }
 const Map<String, Map<String, String>> _accountSecurityTranslations = {
   'en': {
-    'ACCOUNT BAN & SECURITY':'ACCOUNT BAN & SECURITY',\n    'ACCOUNT BANNED':'ACCOUNT BANNED','Your account has been banned.':'Your account has been banned.','Ban reason:':'Ban reason:','Ban until':'Ban until','Contact management to appeal.':'Contact management to appeal.','View Generated Code':'View Generated Code','Sign out':'Sign out','Manage account restrictions':'Manage account restrictions',
+    'ACCOUNT BAN & SECURITY':'ACCOUNT BAN & SECURITY',
+    'ACCOUNT BANNED':'ACCOUNT BANNED','Your account has been banned.':'Your account has been banned.','Ban reason:':'Ban reason:','Ban until':'Ban until','Contact management to appeal.':'Contact management to appeal.','View Generated Code':'View Generated Code','Sign out':'Sign out','Manage account restrictions':'Manage account restrictions',
     'Ban account':'Ban account','Unban account':'Unban account','Ban reason':'Ban reason',
     'Enter a clear reason for this restriction.':'Enter a clear reason for this restriction.',
     'Permanent ban':'Permanent ban','Ban for 1 day':'Ban for 1 day','Ban for 7 days':'Ban for 7 days',
@@ -10728,7 +10729,8 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Only the system administrator can manage account bans.':'Only the system administrator can manage account bans.',
   },
   'sw': {
-    'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA',\n    'ACCOUNT BANNED':'AKAUNTI IMEFUNGIWA','Your account has been banned.':'Akaunti yako imefungiwa.','Ban reason:':'Sababu ya Ban:','Ban until':'Ban inaisha','Contact management to appeal.':'Wasiliana na usimamizi kuomba mapitio.','View Generated Code':'Angalia Code Iliyotengenezwa','Sign out':'Toka','Manage account restrictions':'Simamia vizuizi vya akaunti',
+    'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA',
+    'ACCOUNT BANNED':'AKAUNTI IMEFUNGIWA','Your account has been banned.':'Akaunti yako imefungiwa.','Ban reason:':'Sababu ya Ban:','Ban until':'Ban inaisha','Contact management to appeal.':'Wasiliana na usimamizi kuomba mapitio.','View Generated Code':'Angalia Code Iliyotengenezwa','Sign out':'Toka','Manage account restrictions':'Simamia vizuizi vya akaunti',
     'Ban account':'Fungia akaunti','Unban account':'Ruhusu akaunti','Ban reason':'Sababu ya kufungia',
     'Enter a clear reason for this restriction.':'Andika sababu iliyo wazi ya kizuizi hiki.',
     'Permanent ban':'Kufungia moja kwa moja','Ban for 1 day':'Fungia siku 1','Ban for 7 days':'Fungia siku 7',
@@ -10740,7 +10742,8 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Only the system administrator can manage account bans.':'Msimamizi mkuu pekee ndiye anayeruhusiwa kusimamia vifungio vya akaunti.',
   },
   'fr': {
-    'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ',\n    'ACCOUNT BANNED':'COMPTE BLOQUÉ','Your account has been banned.':'Votre compte a été bloqué.','Ban reason:':'Motif du blocage :','Ban until':'Blocage jusqu’au','Contact management to appeal.':'Contactez la direction pour faire appel.','View Generated Code':'Voir le code généré','Sign out':'Se déconnecter','Manage account restrictions':'Gérer les restrictions de compte',
+    'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ',
+    'ACCOUNT BANNED':'COMPTE BLOQUÉ','Your account has been banned.':'Votre compte a été bloqué.','Ban reason:':'Motif du blocage :','Ban until':'Blocage jusqu’au','Contact management to appeal.':'Contactez la direction pour faire appel.','View Generated Code':'Voir le code généré','Sign out':'Se déconnecter','Manage account restrictions':'Gérer les restrictions de compte',
     'Ban account':'Bloquer le compte','Unban account':'Débloquer le compte','Ban reason':'Motif du blocage',
     'Enter a clear reason for this restriction.':'Saisissez un motif clair pour cette restriction.',
     'Permanent ban':'Blocage permanent','Ban for 1 day':'Bloquer 1 jour','Ban for 7 days':'Bloquer 7 jours',
@@ -10752,7 +10755,8 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Only the system administrator can manage account bans.':'Seul l’administrateur système peut gérer les blocages.',
   },
   'ar': {
-    'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان',\n    'ACCOUNT BANNED':'الحساب محظور','Your account has been banned.':'تم حظر حسابك.','Ban reason:':'سبب الحظر:','Ban until':'ينتهي الحظر في','Contact management to appeal.':'تواصل مع الإدارة لتقديم استئناف.','View Generated Code':'عرض الرمز الذي تم إنشاؤه','Sign out':'تسجيل الخروج','Manage account restrictions':'إدارة قيود الحساب',
+    'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان',
+    'ACCOUNT BANNED':'الحساب محظور','Your account has been banned.':'تم حظر حسابك.','Ban reason:':'سبب الحظر:','Ban until':'ينتهي الحظر في','Contact management to appeal.':'تواصل مع الإدارة لتقديم استئناف.','View Generated Code':'عرض الرمز الذي تم إنشاؤه','Sign out':'تسجيل الخروج','Manage account restrictions':'إدارة قيود الحساب',
     'Ban account':'حظر الحساب','Unban account':'إلغاء حظر الحساب','Ban reason':'سبب الحظر',
     'Enter a clear reason for this restriction.':'أدخل سببًا واضحًا لهذا التقييد.',
     'Permanent ban':'حظر دائم','Ban for 1 day':'حظر لمدة يوم','Ban for 7 days':'حظر لمدة 7 أيام',
