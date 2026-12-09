@@ -2989,6 +2989,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'en': {
     'PLATFORM MONTHLY SUBSCRIPTION':'PLATFORM MONTHLY SUBSCRIPTION',
     'PLATFORM PAYMENT DETAILS':'PLATFORM PAYMENT DETAILS',
+    'Add payment method':'Add payment method','Edit payment method':'Edit payment method','Payment category':'Payment category','Mobile money networks':'Mobile money networks','Banks':'Banks','Bank name':'Bank name','Network name':'Network name','Account holder name':'Account holder name','Bank account number':'Bank account number','Payment number':'Payment number','Phone number (optional)':'Phone number (optional)','Phone number':'Phone number','Complete all required payment details.':'Complete all required payment details.','Delete payment method':'Delete payment method','Are you sure you want to delete this payment method?':'Are you sure you want to delete this payment method?','No payment methods added yet.':'No payment methods added yet.',
     'PayBill number':'PayBill number','Mobile payment number':'Mobile payment number','Account name':'Account name',
     'Active plan':'Active plan','Expires':'Expires',
     'No active subscription. Submit payment for monthly verification.':'No active subscription. Submit payment for monthly verification.',
@@ -3024,6 +3025,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
     'PLATFORM PAYMENT DETAILS':'TAARIFA ZA MALIPO YA MFUMO',
+    'Add payment method':'Ongeza njia ya malipo','Edit payment method':'Hariri njia ya malipo','Payment category':'Aina ya malipo','Mobile money networks':'Mitandao ya simu','Banks':'Benki','Bank name':'Jina la benki','Network name':'Jina la mtandao','Account holder name':'Jina la mwenye akaunti','Bank account number':'Namba ya akaunti ya benki','Payment number':'Namba ya malipo','Phone number (optional)':'Namba ya simu (si lazima)','Phone number':'Namba ya simu','Complete all required payment details.':'Jaza taarifa zote zinazohitajika.','Delete payment method':'Futa njia ya malipo','Are you sure you want to delete this payment method?':'Una uhakika unataka kufuta njia hii ya malipo?','No payment methods added yet.':'Bado hakuna njia ya malipo iliyowekwa.',
     'PayBill number':'Namba ya PayBill','Mobile payment number':'Namba ya simu ya malipo','Account name':'Jina la akaunti',
     'Active plan':'Kifurushi kinachotumika','Expires':'Kinaisha',
     'No active subscription. Submit payment for monthly verification.':'Huna usajili unaotumika. Wasilisha malipo ili yakaguliwe.',
@@ -3059,6 +3061,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
     'PLATFORM PAYMENT DETAILS':'COORDONNÉES DE PAIEMENT',
+    'Add payment method':'Ajouter un moyen de paiement','Edit payment method':'Modifier le moyen de paiement','Payment category':'Catégorie de paiement','Mobile money networks':'Réseaux mobiles','Banks':'Banques','Bank name':'Nom de la banque','Network name':'Nom du réseau','Account holder name':'Titulaire du compte','Bank account number':'Numéro de compte bancaire','Payment number':'Numéro de paiement','Phone number (optional)':'Téléphone (facultatif)','Phone number':'Téléphone','Complete all required payment details.':'Remplissez tous les champs obligatoires.','Delete payment method':'Supprimer le moyen de paiement','Are you sure you want to delete this payment method?':'Voulez-vous vraiment supprimer ce moyen de paiement ?','No payment methods added yet.':'Aucun moyen de paiement ajouté.',
     'PayBill number':'Numéro PayBill','Mobile payment number':'Numéro mobile de paiement','Account name':'Nom du compte',
     'Active plan':'Forfait actif','Expires':'Expire le',
     'No active subscription. Submit payment for monthly verification.':'Aucun abonnement actif. Envoyez le paiement pour vérification.',
@@ -3094,6 +3097,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
     'PLATFORM PAYMENT DETAILS':'بيانات الدفع للمنصة',
+    'Add payment method':'إضافة طريقة دفع','Edit payment method':'تعديل طريقة الدفع','Payment category':'فئة الدفع','Mobile money networks':'شبكات الدفع عبر الهاتف','Banks':'البنوك','Bank name':'اسم البنك','Network name':'اسم الشبكة','Account holder name':'اسم صاحب الحساب','Bank account number':'رقم الحساب البنكي','Payment number':'رقم الدفع','Phone number (optional)':'رقم الهاتف (اختياري)','Phone number':'رقم الهاتف','Complete all required payment details.':'أكمل جميع بيانات الدفع المطلوبة.','Delete payment method':'حذف طريقة الدفع','Are you sure you want to delete this payment method?':'هل أنت متأكد أنك تريد حذف طريقة الدفع هذه؟','No payment methods added yet.':'لم تتم إضافة طرق دفع بعد.',
     'PayBill number':'رقم PayBill','Mobile payment number':'رقم الهاتف للدفع','Account name':'اسم الحساب',
     'Active plan':'الباقة النشطة','Expires':'ينتهي في',
     'No active subscription. Submit payment for monthly verification.':'لا يوجد اشتراك نشط. أرسل الدفع للتحقق الشهري.',
@@ -11284,6 +11288,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   bool isSystemAdmin = false;
   Map<String, dynamic>? subscription;
   List<Map<String, dynamic>> payments = const [];
+  List<Map<String, dynamic>> paymentMethods = const [];
   Map<String, dynamic> paymentSettings = {
     'paybill_number': '326391897',
     'mobile_number': '0725110652',
@@ -11333,6 +11338,15 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       } catch (settingsError) {
         debugPrint('Platform payment settings load failed: $settingsError');
       }
+      List<Map<String, dynamic>> methodRows = [];
+      try {
+        final methods = await client.from('platform_payment_methods')
+            .select('id,category,provider_name,account_holder,account_number,phone_number,is_active,sort_order')
+            .eq('is_active', true).order('category').order('sort_order').order('provider_name');
+        methodRows = List<Map<String, dynamic>>.from(methods);
+      } catch (methodsError) {
+        debugPrint('Platform payment methods load failed: $methodsError');
+      }
       List<Map<String, dynamic>> paymentRows = [];
       if (adminMkuu) {
         final rows = await client.from('platform_subscription_payments')
@@ -11350,6 +11364,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
         isSystemAdmin = adminMkuu;
         subscription = ownSubscription;
         payments = paymentRows;
+        paymentMethods = methodRows;
         loading = false;
       });
     } catch (error) {
@@ -11440,6 +11455,160 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
         );
       }
     }
+  }
+
+  Future<void> editPlatformPaymentMethod({Map<String, dynamic>? existing}) async {
+    if (!isSystemAdmin) return;
+    final name = TextEditingController(text: existing?['provider_name']?.toString() ?? '');
+    final holder = TextEditingController(text: existing?['account_holder']?.toString() ?? '');
+    final number = TextEditingController(text: existing?['account_number']?.toString() ?? '');
+    final phone = TextEditingController(text: existing?['phone_number']?.toString() ?? '');
+    String category = existing?['category']?.toString() ?? 'mobile_money';
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+          title: Text(tr(existing == null ? 'Add payment method' : 'Edit payment method')),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: category,
+              decoration: InputDecoration(labelText: tr('Payment category')),
+              items: [
+                DropdownMenuItem(value: 'mobile_money', child: Text(tr('Mobile money networks'))),
+                DropdownMenuItem(value: 'bank', child: Text(tr('Banks'))),
+              ],
+              onChanged: (v) { if (v != null) setDialogState(() => category = v); },
+            ),
+            const SizedBox(height: 10),
+            TextField(controller: name, decoration: InputDecoration(
+              labelText: tr(category == 'bank' ? 'Bank name' : 'Network name'))),
+            const SizedBox(height: 10),
+            TextField(controller: holder, decoration: InputDecoration(labelText: tr('Account holder name'))),
+            const SizedBox(height: 10),
+            TextField(controller: number, keyboardType: TextInputType.text,
+              decoration: InputDecoration(labelText: tr(category == 'bank' ? 'Bank account number' : 'Payment number'))),
+            if (category == 'mobile_money') ...[
+              const SizedBox(height: 10),
+              TextField(controller: phone, keyboardType: TextInputType.phone,
+                decoration: InputDecoration(labelText: tr('Phone number (optional)'))),
+            ],
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(tr('Save changes'))),
+          ],
+        )),
+      );
+      if (saved != true) return;
+      if (name.text.trim().length < 2 || holder.text.trim().length < 2 || number.text.trim().length < 3) {
+        throw Exception(tr('Complete all required payment details.'));
+      }
+      final payload = {
+        'category': category,
+        'provider_name': name.text.trim(),
+        'account_holder': holder.text.trim(),
+        'account_number': number.text.trim(),
+        'phone_number': phone.text.trim().isEmpty ? null : phone.text.trim(),
+        'is_active': true,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'updated_by': Supabase.instance.client.auth.currentUser!.id,
+      };
+      final db = Supabase.instance.client.from('platform_payment_methods');
+      if (existing == null) {
+        await db.insert(payload);
+      } else {
+        await db.update(payload).eq('id', existing['id']);
+      }
+      await loadSubscription();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+      );
+    } finally {
+      name.dispose(); holder.dispose(); number.dispose(); phone.dispose();
+    }
+  }
+
+  Future<void> deletePlatformPaymentMethod(Map<String, dynamic> method) async {
+    if (!isSystemAdmin) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Delete payment method')),
+        content: Text(tr('Are you sure you want to delete this payment method?')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr('Delete'))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await Supabase.instance.client.from('platform_payment_methods')
+          .delete().eq('id', method['id']);
+      await loadSubscription();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+      );
+    }
+  }
+
+  Widget _platformPaymentMethods({required bool adminView}) {
+    final mobile = paymentMethods.where((m) => m['category'] == 'mobile_money').toList();
+    final banks = paymentMethods.where((m) => m['category'] == 'bank').toList();
+    Widget methodTile(Map<String, dynamic> method) {
+      final isBank = method['category'] == 'bank';
+      final label = isBank ? tr('Bank account number') : tr('Payment number');
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(isBank ? Icons.account_balance : Icons.phone_android),
+        title: Text(method['provider_name']?.toString() ?? ''),
+        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${tr('Account holder name')}: ${method['account_holder'] ?? ''}'),
+          SelectableText('$label: ${method['account_number'] ?? ''}'),
+          if ((method['phone_number'] ?? '').toString().isNotEmpty)
+            SelectableText('${tr('Phone number')}: ${method['phone_number']}'),
+        ]),
+        trailing: adminView ? Wrap(mainAxisSize: MainAxisSize.min, children: [
+          IconButton(onPressed: () => editPlatformPaymentMethod(existing: method),
+            icon: const Icon(Icons.edit, size: 19)),
+          IconButton(onPressed: () => deletePlatformPaymentMethod(method),
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 19)),
+        ]) : IconButton(
+          tooltip: tr('Copy number'),
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: method['account_number'].toString()));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(tr('Payment number copied.'))),
+            );
+          },
+          icon: const Icon(Icons.copy, size: 19),
+        ),
+      );
+    }
+    Widget group(String title, List<Map<String, dynamic>> items) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        if (items.isEmpty) Text(tr('No payment methods added yet.'))
+        else ...items.map(methodTile),
+      ],
+    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      group(tr('Mobile money networks'), mobile),
+      const SizedBox(height: 12),
+      group(tr('Banks'), banks),
+      if (adminView) ...[
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => editPlatformPaymentMethod(),
+          icon: const Icon(Icons.add),
+          label: Text(tr('Add payment method')),
+        ),
+      ],
+    ]);
   }
 
   Future<void> editPlatformPaymentDetails() async {
@@ -11559,9 +11728,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                   Text(tr('PLATFORM PAYMENT DETAILS'),
                       style: const TextStyle(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
-                  _paymentNumberRow(tr('PayBill number'), paymentSettings['paybill_number']?.toString() ?? ''),
-                  _paymentNumberRow(tr('Mobile payment number'), paymentSettings['mobile_number']?.toString() ?? ''),
-                  SelectableText('${tr('Account name')}: ${paymentSettings['account_name'] ?? ''}'),
+                  _platformPaymentMethods(adminView: false),
                 ]),
               ),
             ),
@@ -11639,15 +11806,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(tr('Platform payment destination'),
                     style: const TextStyle(fontWeight: FontWeight.w900)),
-                  _paymentNumberRow(tr('PayBill number'), paymentSettings['paybill_number']?.toString() ?? ''),
-                  _paymentNumberRow(tr('Mobile payment number'), paymentSettings['mobile_number']?.toString() ?? ''),
-                  Text('${tr('Account name')}: ${paymentSettings['account_name'] ?? ''}'),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: editPlatformPaymentDetails,
-                    icon: const Icon(Icons.edit),
-                    label: Text(tr('Change payment numbers')),
-                  ),
+                  _platformPaymentMethods(adminView: true),
                 ]),
               ),
             ),
