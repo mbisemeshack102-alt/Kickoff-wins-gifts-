@@ -3496,6 +3496,49 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
   },
 };
 
+const Map<String, Map<String, String>> _notificationTranslations = {
+  'en': {
+    'Subscribe to updates':'Subscribe to updates',
+    'Choose the updates you want to receive inside KICK OFF AND WINS.':'Choose the updates you want to receive inside KICK OFF AND WINS.',
+    'New matches':'New matches','Featured matches':'Featured matches',
+    'Match schedules and start times':'Match schedules and start times',
+    'Match results':'Match results','Announcements':'Announcements',
+    'Sign in to manage subscriptions.':'Sign in to manage subscriptions.',
+    'Your notification preferences have been saved.':'Your notification preferences have been saved.',
+    'Could not save your preference. Please try again.':'Could not save your preference. Please try again.',
+  },
+  'sw': {
+    'Subscribe to updates':'Jisajili kupata taarifa',
+    'Choose the updates you want to receive inside KICK OFF AND WINS.':'Chagua taarifa unazotaka kupokea ndani ya KICK OFF AND WINS.',
+    'New matches':'Mechi mpya','Featured matches':'Mechi maalum',
+    'Match schedules and start times':'Ratiba na muda wa kuanza mechi',
+    'Match results':'Matokeo ya mechi','Announcements':'Matangazo',
+    'Sign in to manage subscriptions.':'Ingia kwenye akaunti ili kusimamia usajili wa taarifa.',
+    'Your notification preferences have been saved.':'Machaguo yako ya taarifa yamehifadhiwa.',
+    'Could not save your preference. Please try again.':'Imeshindikana kuhifadhi chaguo lako. Jaribu tena.',
+  },
+  'fr': {
+    'Subscribe to updates':'S’abonner aux notifications',
+    'Choose the updates you want to receive inside KICK OFF AND WINS.':'Choisissez les notifications à recevoir dans KICK OFF AND WINS.',
+    'New matches':'Nouveaux matchs','Featured matches':'Matchs à la une',
+    'Match schedules and start times':'Calendriers et heures de début',
+    'Match results':'Résultats des matchs','Announcements':'Annonces',
+    'Sign in to manage subscriptions.':'Connectez-vous pour gérer vos abonnements.',
+    'Your notification preferences have been saved.':'Vos préférences ont été enregistrées.',
+    'Could not save your preference. Please try again.':'Impossible d’enregistrer votre choix. Réessayez.',
+  },
+  'ar': {
+    'Subscribe to updates':'الاشتراك في التحديثات',
+    'Choose the updates you want to receive inside KICK OFF AND WINS.':'اختر التحديثات التي تريد تلقيها داخل KICK OFF AND WINS.',
+    'New matches':'مباريات جديدة','Featured matches':'مباريات مميزة',
+    'Match schedules and start times':'جداول المباريات وأوقات البدء',
+    'Match results':'نتائج المباريات','Announcements':'الإعلانات',
+    'Sign in to manage subscriptions.':'سجّل الدخول لإدارة الاشتراكات.',
+    'Your notification preferences have been saved.':'تم حفظ تفضيلات الإشعارات.',
+    'Could not save your preference. Please try again.':'تعذر حفظ اختيارك. حاول مرة أخرى.',
+  },
+};
+
 String tr(String key) {
   final language = appLanguage.value;
   final maps = <Map<String, String>?>[
@@ -3514,6 +3557,7 @@ String tr(String key) {
     _voiceChatTranslations[language],
     _gameResourceTranslations[language],
     _accountSecurityTranslations[language],
+    _notificationTranslations[language],
   ];
   // A few feature widgets already resolve their own localized labels before
   // passing them to Text. Do not translate those completed values a second time:
@@ -3923,36 +3967,6 @@ class KickOffWinsApp extends StatelessWidget {
               child: Stack(
                 children: [
                   AccountBanGate(child: child ?? const SizedBox.shrink()),
-                  if (kIsWeb && _firebaseWebReady &&
-                      Supabase.instance.client.auth.currentUser != null)
-                    Positioned(
-                      right: 16,
-                      bottom: 16,
-                      child: SafeArea(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Tooltip(
-                              message: tr('Washa taarifa za Chrome'),
-                              child: FloatingActionButton.small(
-                                heroTag: 'enable-web-push',
-                                onPressed: () => _enableWebPushNotifications(context),
-                                child: const Icon(Icons.notifications_active_outlined),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Tooltip(
-                              message: tr('Jaribu notification ya Chrome'),
-                              child: FloatingActionButton.small(
-                                heroTag: 'test-web-push',
-                                onPressed: () => _sendWebPushTest(context),
-                                child: const Icon(Icons.send_outlined),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -4093,6 +4107,138 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+class NotificationSubscribePage extends StatefulWidget {
+  const NotificationSubscribePage({super.key});
+
+  @override
+  State<NotificationSubscribePage> createState() => _NotificationSubscribePageState();
+}
+
+class _NotificationSubscribePageState extends State<NotificationSubscribePage> {
+  final Map<String, bool> _enabled = {
+    'new_matches': true,
+    'featured_matches': true,
+    'schedule_updates': true,
+    'match_results': true,
+    'announcements': true,
+  };
+  bool _loading = true;
+  final Map<String, String> _labels = const {
+    'new_matches': 'New matches',
+    'featured_matches': 'Featured matches',
+    'schedule_updates': 'Match schedules and start times',
+    'match_results': 'Match results',
+    'announcements': 'Announcements',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
+    try {
+      final rows = await Supabase.instance.client
+          .from('notification_preferences')
+          .select('category,enabled')
+          .eq('user_id', user.id);
+      for (final row in rows) {
+        final category = row['category']?.toString();
+        if (_enabled.containsKey(category)) {
+          _enabled[category!] = row['enabled'] == true;
+        }
+      }
+    } catch (error) {
+      debugPrint('Notification preferences could not load: $error');
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _setPreference(String category, bool value) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Sign in to manage subscriptions.'))),
+      );
+      return;
+    }
+    final previous = _enabled[category] ?? true;
+    setState(() => _enabled[category] = value);
+    try {
+      await Supabase.instance.client.from('notification_preferences').upsert({
+        'user_id': user.id,
+        'category': category,
+        'enabled': value,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, onConflict: 'user_id,category');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Your notification preferences have been saved.'))),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _enabled[category] = previous);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not save your preference. Please try again.'))),
+        );
+      }
+      debugPrint('Notification preference save failed: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = Supabase.instance.client.auth.currentUser != null;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Subscribe to updates'))),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.notifications_active_outlined,
+                            color: Color(0xFF86EFAC), size: 32),
+                        const SizedBox(height: 10),
+                        Text(tr('Choose the updates you want to receive inside KICK OFF AND WINS.')),
+                        if (!signedIn) ...[
+                          const SizedBox(height: 10),
+                          Text(tr('Sign in to manage subscriptions.'),
+                              style: const TextStyle(color: Colors.orangeAccent)),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ..._labels.entries.map((entry) => Card(
+                  child: SwitchListTile(
+                    value: _enabled[entry.key] ?? true,
+                    onChanged: signedIn ? (value) => _setPreference(entry.key, value) : null,
+                    title: Text(tr(entry.value),
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    secondary: const Icon(Icons.notifications_none),
+                    activeColor: const Color(0xFF16A34A),
+                  ),
+                )),
+              ],
+            ),
+    );
+  }
+}
+
 class DiscoverPage extends StatelessWidget {
   const DiscoverPage({super.key});
 
@@ -4126,6 +4272,24 @@ class DiscoverPage extends StatelessWidget {
               SizedBox(height: 18),
               _ConnectionStatus(),
             ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF16A34A),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NotificationSubscribePage()),
+            ),
+            icon: const Icon(Icons.notifications_active_outlined),
+            label: Text(tr('Subscribe to updates'),
+                style: const TextStyle(fontWeight: FontWeight.w900)),
           ),
         ),
         const SizedBox(height: 24),
