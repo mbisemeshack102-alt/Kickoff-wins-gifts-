@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:flutter/material.dart' as material;
@@ -14,6 +16,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:livekit_client/livekit_client.dart' as livekit;
 
 const String supabaseUrl = 'https://mljecunjrfgicasyhwac.supabase.co';
+const String firebaseWebVapidKey = 'BEdtpbTmREuw47VFEzamd7b6cnJSPfqqdhNE41fsreD15yrctWf7h9RJE5gTGJvKoKLPltcbN1p6LFEGdFRJVOo';
+bool _firebaseWebReady = false;
 const String supabasePublishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
   defaultValue: 'sb_publishable_wEsKbJU1SvggtGJGPNeVew_uNquBwOI',
@@ -100,6 +104,28 @@ Future<void> main() async {
     );
   }
 
+  if (kIsWeb) {
+    try {
+      await Firebase.initializeApp(
+        options: const FirebaseOptions(
+          apiKey: 'AIzaSyDy75ggyAbrsCjXGlqahRjxqfA8TUwhDJs',
+          authDomain: 'kickoff-wins.firebaseapp.com',
+          projectId: 'kickoff-wins',
+          storageBucket: 'kickoff-wins.firebasestorage.app',
+          messagingSenderId: '269534824496',
+          appId: '1:269534824496:web:ff1fc62402282b02f885f5',
+          measurementId: 'G-MRBDC8P3YB',
+        ),
+      );
+      _firebaseWebReady = true;
+      FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+        unawaited(_saveWebPushToken(token));
+      });
+    } catch (error) {
+      debugPrint('Firebase Web initialization failed: $error');
+    }
+  }
+
   final auth = Supabase.instance.client.auth;
   auth.onAuthStateChange.listen((data) {
     if (data.event == AuthChangeEvent.passwordRecovery) {
@@ -130,6 +156,65 @@ Future<void> main() async {
   }
 
   runApp(const KickOffWinsApp());
+}
+
+Future<void> _saveWebPushToken(String token) async {
+  if (!kIsWeb || !supabaseReady) return;
+  final user = Supabase.instance.client.auth.currentUser;
+  if (user == null) return;
+  await Supabase.instance.client.from('push_subscriptions').upsert({
+    'user_id': user.id,
+    'endpoint': token,
+    'subscription': {
+      'provider': 'firebase',
+      'platform': 'web',
+      'token': token,
+    },
+    'updated_at': DateTime.now().toUtc().toIso8601String(),
+  }, onConflict: 'endpoint');
+}
+
+Future<void> _enableWebPushNotifications(BuildContext context) async {
+  if (!_firebaseWebReady || !supabaseReady) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Firebase haijaanzishwa. Tafadhali refresh ukurasa.')),
+    );
+    return;
+  }
+  if (Supabase.instance.client.auth.currentUser == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Ingia kwenye akaunti kwanza ili kuwasha taarifa.')),
+    );
+    return;
+  }
+  try {
+    final settings = await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ruhusa ya notifications imekataliwa kwenye Chrome.')),
+      );
+      return;
+    }
+    final token = await FirebaseMessaging.instance.getToken(
+      vapidKey: firebaseWebVapidKey,
+    );
+    if (token == null || token.isEmpty) {
+      throw StateError('Chrome haikutoa Firebase token.');
+    }
+    await _saveWebPushToken(token);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Chrome notifications zimewashwa kikamilifu.')),
+    );
+  } catch (error) {
+    debugPrint('Enable web push failed: $error');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Imeshindikana kuwasha notifications: $error')),
+    );
+  }
 }
 
 bool get supabaseReady => supabasePublishableKey.isNotEmpty;
@@ -3616,7 +3701,27 @@ class KickOffWinsApp extends StatelessWidget {
                 buttonItems: buttonItems,
               );
             },
-              child: AccountBanGate(child: child ?? const SizedBox.shrink()),
+              child: Stack(
+                children: [
+                  AccountBanGate(child: child ?? const SizedBox.shrink()),
+                  if (kIsWeb && _firebaseWebReady &&
+                      Supabase.instance.client.auth.currentUser != null)
+                    Positioned(
+                      right: 16,
+                      bottom: 16,
+                      child: SafeArea(
+                        child: Tooltip(
+                          message: 'Washa taarifa za Chrome',
+                          child: FloatingActionButton.small(
+                            heroTag: 'enable-web-push',
+                            onPressed: () => _enableWebPushNotifications(context),
+                            child: const Icon(Icons.notifications_active_outlined),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         );
