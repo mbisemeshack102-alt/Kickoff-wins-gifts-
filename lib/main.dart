@@ -157,6 +157,15 @@ const Map<String, Map<String, String>> _appTranslations = {
     'track_progress': 'Track tournament standings and progress.',
     'supabase_ready': 'Supabase connected',
     'supabase_waiting': 'Supabase: waiting for Publishable Key',
+    "Edit platform payment details": "Edit platform payment details",
+    "Platform payment destination": "Platform payment destination",
+    "Change payment numbers": "Change payment numbers",
+    "Copy number": "Copy number",
+    "Payment number copied.": "Payment number copied.",
+    "Payment details updated successfully.": "Payment details updated successfully.",
+    "Could not save payment details": "Could not save payment details",
+    "At least one payment number is required.": "At least one payment number is required.",
+    "Enter the account holder name.": "Enter the account holder name.",
   },
   'sw': {
     "Admin amekuruhusu kuendelea na mashindano.": "Admin amekuruhusu kuendelea na mashindano.",
@@ -226,6 +235,15 @@ const Map<String, Map<String, String>> _appTranslations = {
     'track_progress': 'Fuatilia nafasi na maendeleo ya mashindano.',
     'supabase_ready': 'Supabase imeunganishwa',
     'supabase_waiting': 'Supabase: inasubiri Publishable Key',
+    "Edit platform payment details": "Badilisha taarifa za malipo ya mfumo",
+    "Platform payment destination": "Taarifa za kupokea malipo ya mfumo",
+    "Change payment numbers": "Badilisha namba za malipo",
+    "Copy number": "Nakili namba",
+    "Payment number copied.": "Namba ya malipo imenakiliwa.",
+    "Payment details updated successfully.": "Taarifa za malipo zimebadilishwa kikamilifu.",
+    "Could not save payment details": "Imeshindikana kuhifadhi taarifa za malipo",
+    "At least one payment number is required.": "Weka angalau namba moja ya malipo.",
+    "Enter the account holder name.": "Weka jina la mmiliki wa akaunti.",
   },
   'fr': {
     "Admin amekuruhusu kuendelea na mashindano.": "L’administrateur vous autorise à continuer dans ce tournoi.",
@@ -295,6 +313,15 @@ const Map<String, Map<String, String>> _appTranslations = {
     'track_progress': 'Suivez le classement et la progression du tournoi.',
     'supabase_ready': 'Supabase connecté',
     'supabase_waiting': 'Supabase : clé publique en attente',
+    "Edit platform payment details": "Modifier les coordonnées de paiement",
+    "Platform payment destination": "Coordonnées de paiement de la plateforme",
+    "Change payment numbers": "Modifier les numéros de paiement",
+    "Copy number": "Copier le numéro",
+    "Payment number copied.": "Numéro de paiement copié.",
+    "Payment details updated successfully.": "Les coordonnées de paiement ont été mises à jour.",
+    "Could not save payment details": "Impossible d’enregistrer les coordonnées de paiement",
+    "At least one payment number is required.": "Au moins un numéro de paiement est requis.",
+    "Enter the account holder name.": "Saisissez le nom du titulaire du compte.",
   },
   'ar': {
     "Admin amekuruhusu kuendelea na mashindano.": "وافق المسؤول على استمرارك في هذه البطولة.",
@@ -364,6 +391,15 @@ const Map<String, Map<String, String>> _appTranslations = {
     'track_progress': 'تابع ترتيب البطولة والتقدم.',
     'supabase_ready': 'Supabase متصل',
     'supabase_waiting': 'Supabase: بانتظار المفتاح العام',
+    "Edit platform payment details": "تعديل تفاصيل دفع المنصة",
+    "Platform payment destination": "بيانات الدفع الخاصة بالمنصة",
+    "Change payment numbers": "تغيير أرقام الدفع",
+    "Copy number": "نسخ الرقم",
+    "Payment number copied.": "تم نسخ رقم الدفع.",
+    "Payment details updated successfully.": "تم تحديث بيانات الدفع بنجاح.",
+    "Could not save payment details": "تعذر حفظ بيانات الدفع",
+    "At least one payment number is required.": "يجب إدخال رقم دفع واحد على الأقل.",
+    "Enter the account holder name.": "أدخل اسم صاحب الحساب.",
   },
 };
 
@@ -10959,6 +10995,11 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   bool isSystemAdmin = false;
   Map<String, dynamic>? subscription;
   List<Map<String, dynamic>> payments = const [];
+  Map<String, dynamic> paymentSettings = {
+    'paybill_number': '326391897',
+    'mobile_number': '0725110652',
+    'account_name': 'MESHACK ASERI MBISE',
+  };
 
   static const String adminMkuuId = 'f6f7be77-40e0-4d56-a4cd-074516a26d53';
   static const Map<String, int> prices = {
@@ -10995,6 +11036,14 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       final ownSubscription = await client.from('platform_subscriptions')
           .select('plan_code,status,starts_at,expires_at')
           .eq('organizer_id', user.id).maybeSingle();
+      try {
+        final settings = await client.from('platform_payment_settings')
+            .select('paybill_number,mobile_number,account_name')
+            .eq('id', true).single();
+        paymentSettings = Map<String, dynamic>.from(settings);
+      } catch (settingsError) {
+        debugPrint('Platform payment settings load failed: $settingsError');
+      }
       List<Map<String, dynamic>> paymentRows = [];
       if (adminMkuu) {
         final rows = await client.from('platform_subscription_payments')
@@ -11104,6 +11153,89 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     }
   }
 
+  Future<void> editPlatformPaymentDetails() async {
+    if (!isSystemAdmin) return;
+    final paybill = TextEditingController(text: paymentSettings['paybill_number']?.toString() ?? '');
+    final mobile = TextEditingController(text: paymentSettings['mobile_number']?.toString() ?? '');
+    final account = TextEditingController(text: paymentSettings['account_name']?.toString() ?? '');
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Edit platform payment details')),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: paybill, keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: tr('PayBill number'))),
+            const SizedBox(height: 10),
+            TextField(controller: mobile, keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: tr('Mobile payment number'))),
+            const SizedBox(height: 10),
+            TextField(controller: account,
+              decoration: InputDecoration(labelText: tr('Account name'))),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(tr('Save changes'))),
+          ],
+        ),
+      );
+      if (saved != true) return;
+      final paybillValue = paybill.text.trim();
+      final mobileValue = mobile.text.trim();
+      final accountValue = account.text.trim();
+      if (paybillValue.isEmpty && mobileValue.isEmpty) {
+        throw Exception(tr('At least one payment number is required.'));
+      }
+      if (accountValue.isEmpty) throw Exception(tr('Enter the account holder name.'));
+      await Supabase.instance.client.from('platform_payment_settings')
+          .update({
+            'paybill_number': paybillValue,
+            'mobile_number': mobileValue,
+            'account_name': accountValue,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+            'updated_by': Supabase.instance.client.auth.currentUser!.id,
+          }).eq('id', true);
+      final refreshed = await Supabase.instance.client.from('platform_payment_settings')
+          .select('paybill_number,mobile_number,account_name').eq('id', true).single();
+      if (!mounted) return;
+      setState(() => paymentSettings = Map<String, dynamic>.from(refreshed));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Payment details updated successfully.'))),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${tr('Could not save payment details')}: $error')),
+      );
+    } finally {
+      paybill.dispose();
+      mobile.dispose();
+      account.dispose();
+    }
+  }
+
+  Widget _paymentNumberRow(String label, String value) {
+    if (value.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(children: [
+        Expanded(child: SelectableText('$label: $value',
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+        IconButton(
+          tooltip: tr('Copy number'),
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: value));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(tr('Payment number copied.'))),
+            );
+          },
+          icon: const Icon(Icons.copy, size: 19),
+        ),
+      ]),
+    );
+  }
+
   String planName(String code) => switch (code) {
     'starter' => 'Starter',
     'pro' => 'Pro',
@@ -11138,9 +11270,9 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                   Text(tr('PLATFORM PAYMENT DETAILS'),
                       style: const TextStyle(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
-                  SelectableText('${tr('PayBill number')}: 326391897'),
-                  SelectableText('${tr('Mobile payment number')}: 0725110652'),
-                  SelectableText('${tr('Account name')}: MESHACK ASERI MBISE'),
+                  _paymentNumberRow(tr('PayBill number'), paymentSettings['paybill_number']?.toString() ?? ''),
+                  _paymentNumberRow(tr('Mobile payment number'), paymentSettings['mobile_number']?.toString() ?? ''),
+                  SelectableText('${tr('Account name')}: ${paymentSettings['account_name'] ?? ''}'),
                 ]),
               ),
             ),
@@ -11211,6 +11343,25 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
             ],
           ],
           if (isSystemAdmin) ...[
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(tr('Platform payment destination'),
+                    style: const TextStyle(fontWeight: FontWeight.w900)),
+                  _paymentNumberRow(tr('PayBill number'), paymentSettings['paybill_number']?.toString() ?? ''),
+                  _paymentNumberRow(tr('Mobile payment number'), paymentSettings['mobile_number']?.toString() ?? ''),
+                  Text('${tr('Account name')}: ${paymentSettings['account_name'] ?? ''}'),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: editPlatformPaymentDetails,
+                    icon: const Icon(Icons.edit),
+                    label: Text(tr('Change payment numbers')),
+                  ),
+                ]),
+              ),
+            ),
             Text(tr('ADMIN MKUU • PENDING SUBSCRIPTION PAYMENTS'),
                 style: const TextStyle(fontWeight: FontWeight.w900)),
             if (payments.isEmpty) Text(tr('No pending subscription payments.')),
