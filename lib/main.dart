@@ -3021,6 +3021,17 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.',
     'CREATE MY GROUP':'CREATE MY GROUP','Verify code':'Verify code','Checking...':'Checking...','Access code verified.':'Access code verified.',
     'Group name must be at least 3 characters.':'Group name must be at least 3 characters.','Group created successfully. You are the Admin/Owner.':'Group created successfully. You are the Admin/Owner.','Could not create group:':'Could not create group:','Unexpected error:':'Unexpected error:','CREATE GROUP':'CREATE GROUP','Create Group — kuwa Admin':'Create Group — become Admin',
+    "Organizer revenue limit":"Organizer revenue limit",
+    "Plan":"Plan",
+    "Verified entry-fee revenue":"Verified entry-fee revenue",
+    "Income you reported":"Income you reported",
+    "Participants who paid":"Participants who paid",
+    "Monthly revenue limit":"Monthly revenue limit",
+    "Remaining limit":"Remaining limit",
+    "Unlimited":"Unlimited",
+    "Revenue limit reached. Upgrade to Pro or Business to resume service.":"Revenue limit reached. Upgrade to Pro or Business to resume service.",
+    "Enter income for every tournament with paid participants before continuing.":"Enter income for every tournament with paid participants before continuing.",
+    "Every paid tournament must have an income report in TZS.":"Every paid tournament must have an income report in TZS.",
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3057,6 +3068,17 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Unahitaji usajili hai wa mwezi ili kuunda mashindano mapya. Fungua Akaunti ili kujisajili.',
     'CREATE MY GROUP':'UNDA GROUP YANGU','Verify code':'Thibitisha msimbo','Checking...':'Inakagua...','Access code verified.':'Msimbo umethibitishwa.',
     'Group name must be at least 3 characters.':'Jina la group lazima liwe na herufi angalau 3.','Group created successfully. You are the Admin/Owner.':'Group limeundwa kikamilifu. Wewe ni Admin/Mmiliki.','Could not create group:':'Imeshindikana kuunda group:','Unexpected error:':'Hitilafu isiyotarajiwa:','CREATE GROUP':'UNDA GROUP','Create Group — kuwa Admin':'Unda Group — kuwa Admin',
+    "Organizer revenue limit":"Kikomo cha mapato cha msimamizi",
+    "Plan":"Kifurushi",
+    "Verified entry-fee revenue":"Mapato ya ada yaliyothibitishwa",
+    "Income you reported":"Mapato uliyoandika",
+    "Participants who paid":"Washiriki waliolipa",
+    "Monthly revenue limit":"Kikomo cha mapato kwa mwezi",
+    "Remaining limit":"Kiasi kilichobaki",
+    "Unlimited":"Hakuna kikomo",
+    "Revenue limit reached. Upgrade to Pro or Business to resume service.":"Kikomo cha mapato kimefikiwa. Boresha kwenda Pro au Business ili huduma iendelee.",
+    "Enter income for every tournament with paid participants before continuing.":"Andika mapato ya kila mashindano yenye washiriki waliolipa kabla ya kuendelea.",
+    "Every paid tournament must have an income report in TZS.":"Lazima uandike mapato ya kila mashindano yenye washiriki waliolipa kwa TZS.",
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3093,6 +3115,17 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Un abonnement mensuel actif est requis pour créer des tournois. Ouvrez Compte pour vous abonner.',
     'CREATE MY GROUP':'CRÉER MON GROUPE','Verify code':'Vérifier le code','Checking...':'Vérification...','Access code verified.':'Code vérifié.',
     'Group name must be at least 3 characters.':'Le nom du groupe doit contenir au moins 3 caractères.','Group created successfully. You are the Admin/Owner.':'Groupe créé. Vous êtes administrateur/propriétaire.','Could not create group:':'Impossible de créer le groupe :','Unexpected error:':'Erreur inattendue :','CREATE GROUP':'CRÉER UN GROUPE','Create Group — kuwa Admin':'Créer un groupe — devenir administrateur',
+    "Organizer revenue limit":"Limite de revenus de l’organisateur",
+    "Plan":"Forfait",
+    "Verified entry-fee revenue":"Revenus vérifiés des frais d’inscription",
+    "Income you reported":"Revenus déclarés",
+    "Participants who paid":"Participants ayant payé",
+    "Monthly revenue limit":"Limite mensuelle de revenus",
+    "Remaining limit":"Limite restante",
+    "Unlimited":"Illimité",
+    "Revenue limit reached. Upgrade to Pro or Business to resume service.":"Limite atteinte. Passez à Pro ou Business pour rétablir le service.",
+    "Enter income for every tournament with paid participants before continuing.":"Déclarez les revenus de chaque tournoi avec des participants payants avant de continuer.",
+    "Every paid tournament must have an income report in TZS.":"Chaque tournoi payant doit avoir une déclaration de revenus en TZS.",
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3129,6 +3162,17 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'يلزم اشتراك شهري نشط لإنشاء البطولات. افتح الحساب للاشتراك.',
     'CREATE MY GROUP':'إنشاء مجموعتي','Verify code':'تحقق من الرمز','Checking...':'جارٍ التحقق...','Access code verified.':'تم التحقق من الرمز.',
     'Group name must be at least 3 characters.':'يجب أن يتكون اسم المجموعة من 3 أحرف على الأقل.','Group created successfully. You are the Admin/Owner.':'تم إنشاء المجموعة. أنت المشرف والمالك.','Could not create group:':'تعذر إنشاء المجموعة:','Unexpected error:':'خطأ غير متوقع:','CREATE GROUP':'إنشاء مجموعة','Create Group — kuwa Admin':'إنشاء مجموعة — كن مشرفًا',
+    "Organizer revenue limit":"حد إيرادات المنظم",
+    "Plan":"الباقة",
+    "Verified entry-fee revenue":"إيرادات رسوم الدخول المؤكدة",
+    "Income you reported":"الإيرادات التي أبلغت عنها",
+    "Participants who paid":"المشاركون الذين دفعوا",
+    "Monthly revenue limit":"حد الإيرادات الشهري",
+    "Remaining limit":"الحد المتبقي",
+    "Unlimited":"غير محدود",
+    "Revenue limit reached. Upgrade to Pro or Business to resume service.":"تم بلوغ حد الإيرادات. قم بالترقية إلى Pro أو Business لاستئناف الخدمة.",
+    "Enter income for every tournament with paid participants before continuing.":"أدخل إيرادات كل بطولة تضم مشاركين دفعوا قبل المتابعة.",
+    "Every paid tournament must have an income report in TZS.":"يجب تسجيل إيرادات كل بطولة مدفوعة بعملة TZS.",
   },
 };
 
@@ -4947,6 +4991,8 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
           ))),
           const SizedBox(height: 16),
           Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
+          Text(tr('Every paid tournament must have an income report in TZS.'),
+            style: Theme.of(context).textTheme.bodySmall),
           if ((data['financial_entries'] as List<Map<String, dynamic>>).isEmpty)
             Text(tr('Admin bado hajaweka taarifa za bajeti au mapato.')),
           ...((data['financial_entries'] as List<Map<String, dynamic>>).map((entry) => Card(
@@ -8537,6 +8583,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   String currency = 'TZS';
   String? editingFinanceEntryId;
   List<Map<String, dynamic>> financeEntries = [];
+  Map<String, dynamic>? revenueStatus;
 
   @override
   void initState() { super.initState(); _load(); }
@@ -8583,6 +8630,13 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
       } else { allowed = admin; }
       fee.text = (t['entry_fee_tzs'] ?? 0).toString();
       if (allowed) {
+        try {
+          final status = await c.rpc('get_tournament_revenue_status',
+            params: {'p_tournament_id': widget.tournamentId});
+          if (status is Map) revenueStatus = Map<String, dynamic>.from(status);
+        } catch (revenueError) {
+          debugPrint('Revenue limit status load failed: $revenueError');
+        }
         await _loadFinanceEntries();
         final existing = await c.from('tournament_admin_payment_accounts')
           .select('payment_type,provider_name,account_holder,account_number,phone_number')
@@ -8662,6 +8716,47 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     });
   }
 
+  String _revenueMoney(dynamic value) {
+    final n = (value as num?)?.toInt() ?? 0;
+    return 'TZS ' + n.toString().replaceAllMapped(RegExp(r'\\B(?=(\\d{3})+(?!\\d))'), (m) => ',');
+  }
+
+  Widget _revenueLimitCard() {
+    final s = revenueStatus;
+    if (s == null) return const SizedBox.shrink();
+    final unlimited = s['is_unlimited'] == true;
+    final reportRequired = s['report_required'] == true;
+    final limitReached = s['limit_reached'] == true || s['subscription_status'] == 'suspended';
+    return Card(
+      color: limitReached || reportRequired
+          ? Theme.of(context).colorScheme.errorContainer
+          : Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('Organizer revenue limit'), style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text('${tr('Plan')}: ${s['plan_code'] ?? '-'}'),
+          Text('${tr('Verified entry-fee revenue')}: ${_revenueMoney(s['paid_revenue_tzs'])}'),
+          Text('${tr('Income you reported')}: ${_revenueMoney(s['reported_income_tzs'])}'),
+          Text('${tr('Participants who paid')}: ${s['participant_count'] ?? 0}'),
+          Text('${tr('Monthly revenue limit')}: ${unlimited ? tr('Unlimited') : _revenueMoney(s['limit_tzs'])}'),
+          if (!unlimited) Text('${tr('Remaining limit')}: ${_revenueMoney(s['remaining_tzs'])}'),
+          if (reportRequired) ...[
+            const SizedBox(height: 8),
+            Text(tr('Enter income for every tournament with paid participants before continuing.'),
+              style: const TextStyle(fontWeight: FontWeight.w800)),
+          ],
+          if (limitReached) ...[
+            const SizedBox(height: 8),
+            Text(tr('Revenue limit reached. Upgrade to Pro or Business to resume service.'),
+              style: const TextStyle(fontWeight: FontWeight.w900)),
+          ],
+        ]),
+      ),
+    );
+  }
+
   Future<void> _loadFinanceEntries() async {
     final rows = await Supabase.instance.client
       .from('tournament_financial_entries')
@@ -8709,6 +8804,11 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         });
       }
       await _loadFinanceEntries();
+      if ((forcedEntryType ?? entryType) == 'income') {
+        final status = await c.rpc('get_tournament_revenue_status',
+          params: {'p_tournament_id': widget.tournamentId});
+        if (status is Map) revenueStatus = Map<String, dynamic>.from(status);
+      }
       title.clear(); description.clear(); amount.clear();
       setState(() => editingFinanceEntryId = null);
       _message((forcedEntryType ?? entryType) == 'income'
@@ -8731,6 +8831,9 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
       await Supabase.instance.client.from('tournament_financial_entries')
         .delete().eq('id', id).eq('tournament_id', widget.tournamentId);
       await _loadFinanceEntries();
+      final status = await Supabase.instance.client.rpc('get_tournament_revenue_status',
+        params: {'p_tournament_id': widget.tournamentId});
+      if (status is Map) revenueStatus = Map<String, dynamic>.from(status);
       if (editingFinanceEntryId == id) {
         title.clear(); description.clear(); amount.clear();
         editingFinanceEntryId = null;
@@ -8766,6 +8869,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     return Scaffold(appBar: AppBar(title: Text(tr('USIMAMIZI WA MASHINDANO • ADMIN'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
+        _revenueLimitCard(),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('UJUMBE WA ADMIN KWA MEMBA'), style: Theme.of(context).textTheme.titleMedium),
