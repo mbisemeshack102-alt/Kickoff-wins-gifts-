@@ -99,7 +99,7 @@ Future<void> main() async {
 
   Supabase.instance.client.auth.onAuthStateChange.listen((data) {
     if (data.event == AuthChangeEvent.passwordRecovery) {
-      _passwordRecoveryActive.value = true;
+      _setPasswordRecoveryActive(true);
     }
   }, onError: (error, stackTrace) {
     _showGlobalAuthMessage('Tatizo la uthibitisho wa akaunti: $error');
@@ -3151,6 +3151,12 @@ class _PassThroughDialogObserver extends NavigatorObserver {
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 final ValueNotifier<bool> _passwordRecoveryActive = ValueNotifier<bool>(false);
 
+void _setPasswordRecoveryActive(bool active) {
+  _passwordRecoveryActive.value = active;
+  // Rebuild MaterialApp's root builder so recovery replaces the home screen immediately.
+  appLanguage.value = appLanguage.value;
+}
+
 void _showGlobalAuthMessage(String message) {
   final context = appNavigatorKey.currentContext;
   if (context == null) return;
@@ -3192,7 +3198,7 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
     try {
       await Supabase.instance.client.auth.updateUser(UserAttributes(password: password));
       await Supabase.instance.client.auth.signOut();
-      _passwordRecoveryActive.value = false;
+      _setPasswordRecoveryActive(false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('Password updated. Sign in with your new password.'))),
