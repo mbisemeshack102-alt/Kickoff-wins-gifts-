@@ -11622,6 +11622,8 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
   Map<String, dynamic>? subscription;
   List<Map<String, dynamic>> payments = const [];
   List<Map<String, dynamic>> paymentMethods = const [];
+  List<Map<String, dynamic>> monitoredSubscriptions = const [];
+  Timer? _subscriptionMonitorTimer;
   Map<String, dynamic> paymentSettings = {
     'paybill_number': '326391897',
     'mobile_number': '0725110652',
@@ -11641,6 +11643,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
 
   @override
   void dispose() {
+    _subscriptionMonitorTimer?.cancel();
     referenceController.dispose();
     super.dispose();
   }
@@ -11686,6 +11689,13 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       } catch (methodsError) {
         debugPrint('Platform payment methods load failed: $methodsError');
       }
+      List<Map<String, dynamic>> adminSubscriptionRows = [];
+      if (adminMkuu) {
+        final monitoredRows = await client.from('platform_subscriptions')
+            .select('id,organizer_id,plan_code,status,starts_at,expires_at')
+            .order('expires_at');
+        adminSubscriptionRows = List<Map<String, dynamic>>.from(monitoredRows);
+      }
       List<Map<String, dynamic>> paymentRows = [];
       if (adminMkuu) {
         final rows = await client.from('platform_subscription_payments')
@@ -11704,12 +11714,35 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
         subscription = ownSubscription;
         payments = paymentRows;
         paymentMethods = methodRows;
+        monitoredSubscriptions = adminSubscriptionRows;
         prices = loadedPrices;
         loading = false;
       });
+      if (adminMkuu && _subscriptionMonitorTimer == null) {
+        _subscriptionMonitorTimer = Timer.periodic(
+          const Duration(minutes: 15),
+          (_) => refreshAdminSubscriptionMonitor(),
+        );
+      }
     } catch (error) {
       if (mounted) setState(() => loading = false);
       debugPrint('Subscription load failed: $error');
+    }
+  }
+
+  Future<void> refreshAdminSubscriptionMonitor() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null || user.id != adminMkuuId || !mounted) return;
+    try {
+      final rows = await Supabase.instance.client.from('platform_subscriptions')
+          .select('id,organizer_id,plan_code,status,starts_at,expires_at')
+          .order('expires_at');
+      if (!mounted || Supabase.instance.client.auth.currentUser?.id != adminMkuuId) return;
+      setState(() {
+        monitoredSubscriptions = List<Map<String, dynamic>>.from(rows);
+      });
+    } catch (error) {
+      debugPrint('Admin subscription monitor refresh failed: $error');
     }
   }
 
@@ -12136,6 +12169,75 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     _ => code,
   };
 
+  Widget _buildAdminSubscriptionMonitor() {
+    final now = DateTime.now().toUtc();
+    final rows = monitoredSubscriptions.where((row) =>
+      row['plan_code'] == 'starter' || row['plan_code'] == 'pro' || row['plan_code'] == 'business'
+    ).toList()
+      ..sort((a, b) => (DateTime.tryParse(a['expires_at']?.toString() ?? '') ?? DateTime(2100))
+          .compareTo(DateTime.tryParse(b['expires_at']?.toString() ?? '') ?? DateTime(2100)));
+    int remainingDays(Map<String, dynamic> row) {
+      final end = DateTime.tryParse(row['expires_at']?.toString() ?? '');
+      if (end == null) return -9999;
+      return end.difference(now).inDays;
+    }
+    final expired = rows.where((row) => remainingDays(row) < 0).length;
+    final expiring = rows.where((row) =>
+      remainingDays(row) >= 0 && remainingDays(row) <= 7 &&
+      row['status'] == 'active'
+    ).length;
+    final active = rows.where((row) =>
+      row['status'] == 'active' && remainingDays(row) > 7
+    ).length;
+    return Card(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text(tr('SUBSCRIPTION EXPIRY MONITOR'),
+              style: const TextStyle(fontWeight: FontWeight.w900))),
+            IconButton(
+              tooltip: tr('Refresh'),
+              onPressed: refreshAdminSubscriptionMonitor,
+              icon: const Icon(Icons.refresh),
+            ),
+          ]),
+          Text('${tr('Active')}: $active  •  ${tr('Expiring within 7 days')}: $expiring  •  ${tr('Expired')}: $expired'),
+          const SizedBox(height: 8),
+          if (expiring > 0 || expired > 0)
+            Text(tr('ADMIN ALERT: Some subscriptions need attention.'),
+              style: const TextStyle(color: Colors.orangeAccent, fontWeight: FontWeight.w900)),
+          if (rows.isEmpty) Text(tr('No subscription records found.')),
+          ...rows.map((row) {
+            final days = remainingDays(row);
+            final isExpired = days < 0 || row['status'] != 'active';
+            final warning = !isExpired && days <= 7;
+            final expiry = DateTime.tryParse(row['expires_at']?.toString() ?? '')?.toLocal();
+            final remaining = days < 0
+                ? '${tr('Expired')}: ${days.abs()} ${tr('days ago')}'
+                : '${days == 0 ? tr('Less than one day') : '$days ${tr('days left')}'}';
+            return ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                isExpired ? Icons.error_outline : warning ? Icons.warning_amber_rounded : Icons.verified_outlined,
+                color: isExpired ? Colors.redAccent : warning ? Colors.orangeAccent : Colors.green,
+              ),
+              title: Text('${planName(row['plan_code']?.toString() ?? '')} • ${row['organizer_id']}',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text('${tr(row['status']?.toString() ?? '')} • $remaining • ${expiry?.toString().split(' ').first ?? '—'}',
+                maxLines: 2, overflow: TextOverflow.ellipsis),
+            );
+          }),
+          const SizedBox(height: 4),
+          Text(tr('Only Admin Mkuu can view these subscription monitoring alerts.'),
+            style: const TextStyle(fontSize: 11, color: Colors.white70)),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (loading) return const Center(child: CircularProgressIndicator());
@@ -12234,6 +12336,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
             ],
           ],
           if (isSystemAdmin) ...[
+            _buildAdminSubscriptionMonitor(),
             Card(
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               child: Padding(
