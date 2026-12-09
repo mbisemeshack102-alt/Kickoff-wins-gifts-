@@ -55,8 +55,10 @@ Future<void> _launchGameForDevice(Map<String, String> game) async {
   // iPhone/iPad: publisher universal links may open the installed app;
   // otherwise send the user to the official App Store page when supplied.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-    if (await openExternal(iosUrl ?? website)) return;
-    if (await openExternal(game['store'])) return;
+    if (iosUrl != null && iosUrl.isNotEmpty) {
+      if (await openExternal(iosUrl)) return;
+    }
+    if (await openExternal(website)) return;
   }
 
   // Windows/macOS/Linux: use the installed desktop launcher protocol when
@@ -7381,24 +7383,24 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   static const _bucket = 'match-room-games';
   static const List<Map<String, String>> _games = [
     {'name':'Dream League Soccer (DLS)','package':'com.firsttouchgames.dls7','store':'https://play.google.com/store/apps/details?id=com.firsttouchgames.dls7','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/','ios':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602'},
-    {'name':'Dream League Soccer (DLS) (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://apps.apple.com/tz/app/dream-league-soccer-2027/id1462911602','help':'https://firsttouchgames.com/'},
-    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
+    {'name':'Dream League Soccer (DLS) (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://firsttouchgames.com/','help':'https://firsttouchgames.com/'},
+    {'name':'eFootball','package':'jp.konami.pesam','store':'https://play.google.com/store/apps/details?id=jp.konami.pesam','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input','ios':'https://apps.apple.com/tz/search?term=eFootball'},
     {'name':'eFootball (PC/Laptop)','platform':'Windows PC','website':'https://www.konami.com/efootball/','help':'https://www.konami.com/efootball/mobile_support/en/transfer/input'},
     {'name':'PUBG Mobile','package':'com.tencent.ig','store':'https://play.google.com/store/apps/details?id=com.tencent.ig','website':'https://www.pubgmobile.com/','help':'https://esports.pubgmobile.com/third_platform/web/login-alter-guide'},
     {'name':'PUBG Mobile (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://www.pubgmobile.com/','help':'https://esports.pubgmobile.com/third_platform/web/login-alter-guide'},
-    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
+    {'name':'Call of Duty Mobile','package':'com.activision.callofduty.shooter','store':'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter','website':'https://www.callofduty.com/mobile','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/','ios':'https://apps.apple.com/tz/search?term=Call%20of%20Duty%20Mobile'},
     {'name':'Call of Duty Mobile (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://www.callofduty.com/mobile','help':'https://activision.helpshift.com/hc/en/3-cod-mobile/faq/164-can-i-restore-an-account/'},
-    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/4412920946458-Announcement-How-to-Submit-a-Request'},
+    {'name':'Garena Free Fire','package':'com.dts.freefireth','store':'https://play.google.com/store/apps/details?id=com.dts.freefireth','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/4412920946458-Announcement-How-to-Submit-a-Request','ios':'https://apps.apple.com/tz/search?term=Free%20Fire'},
     {'name':'Garena Free Fire (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://ff.garena.com/','help':'https://ffsupport.garena.com/hc/en-us/articles/4412920946458-Announcement-How-to-Submit-a-Request'},
-    {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
+    {'name':'Mobile Legends: Bang Bang','package':'com.mobile.legends','store':'https://play.google.com/store/apps/details?id=com.mobile.legends','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/','ios':'https://apps.apple.com/tz/search?term=Mobile%20Legends%20Bang%20Bang'},
     {'name':'Mobile Legends: Bang Bang (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://www.mobilelegends.com/','help':'https://www.mobilelegends.com/'},
-    {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','help':'https://support.supercell.com/brawl-stars/en/'},
+    {'name':'Brawl Stars','package':'com.supercell.brawlstars','store':'https://play.google.com/store/apps/details?id=com.supercell.brawlstars','website':'https://supercell.com/en/games/brawlstars/','help':'https://support.supercell.com/brawl-stars/en/','ios':'https://apps.apple.com/tz/search?term=Brawl%20Stars'},
     {'name':'Brawl Stars (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://supercell.com/en/games/brawlstars/','help':'https://support.supercell.com/brawl-stars/en/'},
-    {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
+    {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/','ios':'https://apps.apple.com/tz/search?term=Clash%20Royale'},
     {'name':'Clash Royale (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
-    {'name':'Arena of Valor','package':'com.ngame.allstar.eu','store':'https://play.google.com/store/apps/details?id=com.ngame.allstar.eu','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
+    {'name':'Arena of Valor','package':'com.ngame.allstar.eu','store':'https://play.google.com/store/apps/details?id=com.ngame.allstar.eu','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/','ios':'https://apps.apple.com/tz/search?term=Arena%20of%20Valor'},
     {'name':'Arena of Valor (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
-    {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en'},
+    {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en','ios':'https://apps.apple.com/tz/search?term=Asphalt%20Legends'},
     {'name':'Asphalt Legends (PC/Laptop)','platform':'Windows PC','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en'},
     {'name':'BLUR (PC)','platform':'PC','website':'https://store.steampowered.com/search/?term=Blur','help':'https://support.microsoft.com/windows'},
     {'name':'Valorant (PC)','platform':'PC','website':'https://playvalorant.com/','help':'https://support-valorant.riotgames.com/'},
@@ -7414,15 +7416,15 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     {'name':'Warframe (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/230410/Warframe/','help':'https://support.warframe.com/','desktopLaunch':'steam://run/230410'},
     {'name':'Overwatch 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/2357570/Overwatch_2/','help':'https://us.battle.net/support/en/games/overwatch','desktopLaunch':'steam://run/2357570'},
     {'name':'Team Fortress 2 (Windows PC)','platform':'Windows PC','website':'https://store.steampowered.com/app/440/Team_Fortress_2/','help':'https://help.steampowered.com/','desktopLaunch':'steam://run/440'},
-    {'name':'Honor of Kings','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.honorofkings.com/','help':'https://www.honorofkings.com/'},
+    {'name':'Honor of Kings','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.honorofkings.com/','help':'https://www.honorofkings.com/','ios':'https://apps.apple.com/tz/search?term=Honor%20of%20Kings'},
     {'name':'Honor of Kings (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://www.honorofkings.com/','help':'https://www.honorofkings.com/'},
-    {'name':'EA SPORTS FC Mobile','package':'com.ea.gp.fifamobile','store':'https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile','help':'https://help.ea.com/en/games/ea-sports-fc/fc-mobile/'},
+    {'name':'EA SPORTS FC Mobile','package':'com.ea.gp.fifamobile','store':'https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile','help':'https://help.ea.com/en/games/ea-sports-fc/fc-mobile/','ios':'https://apps.apple.com/tz/search?term=EA%20SPORTS%20FC%20Mobile'},
     {'name':'EA SPORTS FC Mobile (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile','help':'https://help.ea.com/en/games/ea-sports-fc/fc-mobile/'},
-    {'name':'Delta Force','package':'com.proxima.dfm','store':'https://play.google.com/store/apps/details?id=com.proxima.dfm','website':'https://www.playdeltaforce.com/','help':'https://www.playdeltaforce.com/'},
+    {'name':'Delta Force','package':'com.proxima.dfm','store':'https://play.google.com/store/apps/details?id=com.proxima.dfm','website':'https://www.playdeltaforce.com/','help':'https://www.playdeltaforce.com/','ios':'https://apps.apple.com/tz/search?term=Delta%20Force'},
     {'name':'Delta Force (Windows PC)','platform':'Windows PC','website':'https://www.playdeltaforce.com/','help':'https://www.playdeltaforce.com/'},
-    {'name':'Clash of Clans','package':'com.supercell.clashofclans','store':'https://play.google.com/store/apps/details?id=com.supercell.clashofclans','website':'https://supercell.com/en/games/clashofclans/','help':'https://support.supercell.com/clash-of-clans/en/'},
+    {'name':'Clash of Clans','package':'com.supercell.clashofclans','store':'https://play.google.com/store/apps/details?id=com.supercell.clashofclans','website':'https://supercell.com/en/games/clashofclans/','help':'https://support.supercell.com/clash-of-clans/en/','ios':'https://apps.apple.com/tz/search?term=Clash%20of%20Clans'},
     {'name':'Clash of Clans (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://supercell.com/en/games/clashofclans/','help':'https://support.supercell.com/clash-of-clans/en/'},
-    {'name':'Standoff 2','package':'com.axlebolt.standoff2','store':'https://play.google.com/store/apps/details?id=com.axlebolt.standoff2','website':'https://standoff2.com/','help':'https://help.standoff2.com/en/'},
+    {'name':'Standoff 2','package':'com.axlebolt.standoff2','store':'https://play.google.com/store/apps/details?id=com.axlebolt.standoff2','website':'https://standoff2.com/','help':'https://help.standoff2.com/en/','ios':'https://apps.apple.com/tz/search?term=Standoff%202'},
     {'name':'Standoff 2 (PC/Laptop - emulator)','platform':'PC/Laptop emulator','website':'https://standoff2.com/','help':'https://help.standoff2.com/en/'},
   ];
   List<Map<String, dynamic>> _resources = [];
@@ -7430,11 +7432,11 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   bool _busy = false;
 
   // Compact platform markers shown beside each official game link.
-  // A mobile package represents Android and its iPhone/iPad edition;
-  // PC variants are identified by their platform/desktop launcher metadata.
+  // Show only platforms with a real destination URL or installed-app route.
+  // iPhone is displayed only when an App Store destination is configured.
   Widget _platformIcons(Map<String, String> game) {
     final hasAndroid = (game['package'] ?? '').trim().isNotEmpty;
-    final hasIphone = hasAndroid || (game['ios'] ?? '').trim().isNotEmpty;
+    final hasIphone = (game['ios'] ?? '').trim().isNotEmpty;
     final platform = (game['platform'] ?? '').toLowerCase();
     final hasLaptop = platform.contains('pc') ||
         platform.contains('windows') ||
