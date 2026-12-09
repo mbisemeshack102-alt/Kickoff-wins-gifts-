@@ -3033,6 +3033,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Enter income for every tournament with paid participants before continuing.":"Enter income for every tournament with paid participants before continuing.",
     "Every paid tournament must have an income report in TZS.":"Every paid tournament must have an income report in TZS.",
     'Could not start payment. Please try again.':"Could not start payment. Please try again.",
+    'Payment failed: ':"Payment failed: ",
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3081,6 +3082,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Enter income for every tournament with paid participants before continuing.":"Andika mapato ya kila mashindano yenye washiriki waliolipa kabla ya kuendelea.",
     "Every paid tournament must have an income report in TZS.":"Lazima uandike mapato ya kila mashindano yenye washiriki waliolipa kwa TZS.",
     'Could not start payment. Please try again.':"Imeshindikana kuanzisha malipo. Jaribu tena.",
+    'Payment failed: ':"Malipo yameshindwa: ",
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3129,6 +3131,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Enter income for every tournament with paid participants before continuing.":"Déclarez les revenus de chaque tournoi avec des participants payants avant de continuer.",
     "Every paid tournament must have an income report in TZS.":"Chaque tournoi payant doit avoir une déclaration de revenus en TZS.",
     'Could not start payment. Please try again.':"Impossible de démarrer le paiement. Réessayez.",
+    'Payment failed: ':"Échec du paiement : ",
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3177,6 +3180,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Enter income for every tournament with paid participants before continuing.":"أدخل إيرادات كل بطولة تضم مشاركين دفعوا قبل المتابعة.",
     "Every paid tournament must have an income report in TZS.":"يجب تسجيل إيرادات كل بطولة مدفوعة بعملة TZS.",
     'Could not start payment. Please try again.':"تعذر بدء الدفع. حاول مرة أخرى.",
+    'Payment failed: ':"فشل الدفع: ",
   },
 };
 
@@ -6281,9 +6285,9 @@ class _TournamentPaymentPageState extends State<TournamentPaymentPage> {
         await refreshPaymentStatus();
       }
     } on FunctionException catch (e) {
-      if (mounted) setState(() => statusMessage = tr('Malipo yameshindwa: ') + _paymentErrorMessage(e.details ?? e));
+      if (mounted) setState(() => statusMessage = tr('Payment failed: ') + _paymentErrorMessage(e.details ?? e));
     } catch (e) {
-      if (mounted) setState(() => statusMessage = tr('Malipo yameshindwa: ') + _paymentErrorMessage(e));
+      if (mounted) setState(() => statusMessage = tr('Payment failed: ') + _paymentErrorMessage(e));
     } finally {
       if (mounted) setState(() => submitting = false);
     }
