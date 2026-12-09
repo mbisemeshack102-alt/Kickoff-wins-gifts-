@@ -87,6 +87,28 @@ Deno.serve(async (req: Request) => {
     });
   }
 
+  const { data: revenueCheck, error: revenueError } = await userClient.rpc(
+    "check_tournament_revenue_limit",
+    { p_tournament_id: tournamentId, p_amount_tzs: amount },
+  );
+  if (revenueError) {
+    return reply(409, { success: false, error: "Imeshindikana kuthibitisha kikomo cha kifurushi. Jaribu tena." });
+  }
+  if (!revenueCheck || revenueCheck.allowed !== true) {
+    const reason = String(revenueCheck?.reason || "");
+    const message = reason === "income_report_required"
+      ? "Andika kwanza mapato ya mashindano yaliyopokea malipo kwenye sehemu ya Usimamizi wa Fedha."
+      : reason === "subscription_required"
+        ? "Usajili wa mwezi haupo au umeisha. Tafadhali lipia kifurushi."
+        : "Kikomo cha mapato cha kifurushi kimefikiwa. Huduma imesitishwa; boresha kwenda Pro au Business.";
+    return reply(409, {
+      success: false,
+      error: message,
+      revenue_status: revenueCheck || null,
+      upgrade_required: reason === "plan_limit_reached",
+    });
+  }
+
   const paymentId = crypto.randomUUID();
   const { error: insertError } = await admin.from("payment_intents").insert({
     id: paymentId,
