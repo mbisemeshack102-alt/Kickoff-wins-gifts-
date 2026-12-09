@@ -12183,7 +12183,9 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     int remainingDays(Map<String, dynamic> row) {
       final end = DateTime.tryParse(row['expires_at']?.toString() ?? '');
       if (end == null) return -9999;
-      return end.difference(now).inDays;
+      final difference = end.difference(now);
+      if (difference.isNegative) return -((difference.inHours.abs() + 23) ~/ 24);
+      return difference.inHours ~/ 24;
     }
     final expired = rows.where((row) => remainingDays(row) < 0).length;
     final expiring = rows.where((row) =>
