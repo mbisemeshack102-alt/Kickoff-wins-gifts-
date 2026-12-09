@@ -94,16 +94,33 @@ Future<void> main() async {
     await Supabase.initialize(
       url: supabaseUrl,
       publishableKey: supabasePublishableKey,
+      // On web, exchange the callback only after the listener is attached.
+      // This prevents losing the one-time passwordRecovery event on cold start.
+      authOptions: FlutterAuthClientOptions(detectSessionInUri: !kIsWeb),
     );
   }
 
-  Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+  final auth = Supabase.instance.client.auth;
+  auth.onAuthStateChange.listen((data) {
     if (data.event == AuthChangeEvent.passwordRecovery) {
       _setPasswordRecoveryActive(true);
     }
   }, onError: (error, stackTrace) {
     _showGlobalAuthMessage('Tatizo la uthibitisho wa akaunti: $error');
   });
+
+  // supabase_flutter's automatic web callback can race the first listener.
+  // Handle the browser callback manually after subscribing so passwordRecovery
+  // is received and the reset form replaces the normal home screen.
+  if (supabaseReady && kIsWeb && Uri.base.queryParameters.containsKey('code')) {
+    try {
+      await auth.getSessionFromUrl(Uri.base);
+    } on AuthException catch (error) {
+      _showGlobalAuthMessage('Kiungo cha kubadilisha nenosiri hakitumiki tena: ${error.message}');
+    } catch (error) {
+      _showGlobalAuthMessage('Imeshindikana kuthibitisha kiungo: $error');
+    }
+  }
 
   runApp(const KickOffWinsApp());
 }
@@ -11702,9 +11719,10 @@ class _AccountPageState extends State<AccountPage> {
       final isWebOrigin = currentUri.scheme == 'http' || currentUri.scheme == 'https';
       await Supabase.instance.client.auth.resetPasswordForEmail(
         email,
-        redirectTo: isWebOrigin
-            ? currentUri.origin + currentUri.path + (currentUri.hasQuery ? '&' : '?') + 'mode=password-recovery'
-            : null,
+        // Use the clean, allow-listed app URL. Supabase appends its
+        // one-time PKCE code; an extra custom query can make an exact
+        // Redirect URL entry fail and fall back to the Site URL.
+        redirectTo: isWebOrigin ? currentUri.origin + currentUri.path : null,
       );
       showMessage('Ombi limetumwa. Angalia Inbox na Spam kwenye email yako.');
     } on AuthException catch (error) {
