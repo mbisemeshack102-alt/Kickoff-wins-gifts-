@@ -3034,6 +3034,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Every paid tournament must have an income report in TZS.":"Every paid tournament must have an income report in TZS.",
     'Could not start payment. Please try again.':"Could not start payment. Please try again.",
     'Payment failed: ':"Payment failed: ",
+    'Income report must be a positive TZS amount.':"Income report must be a positive TZS amount.",
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3083,6 +3084,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Every paid tournament must have an income report in TZS.":"Lazima uandike mapato ya kila mashindano yenye washiriki waliolipa kwa TZS.",
     'Could not start payment. Please try again.':"Imeshindikana kuanzisha malipo. Jaribu tena.",
     'Payment failed: ':"Malipo yameshindwa: ",
+    'Income report must be a positive TZS amount.':"Ripoti ya mapato lazima iwe kiasi chanya cha TZS.",
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3132,6 +3134,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Every paid tournament must have an income report in TZS.":"Chaque tournoi payant doit avoir une déclaration de revenus en TZS.",
     'Could not start payment. Please try again.':"Impossible de démarrer le paiement. Réessayez.",
     'Payment failed: ':"Échec du paiement : ",
+    'Income report must be a positive TZS amount.':"La déclaration de revenus doit être un montant TZS positif.",
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3181,6 +3184,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     "Every paid tournament must have an income report in TZS.":"يجب تسجيل إيرادات كل بطولة مدفوعة بعملة TZS.",
     'Could not start payment. Please try again.':"تعذر بدء الدفع. حاول مرة أخرى.",
     'Payment failed: ':"فشل الدفع: ",
+    'Income report must be a positive TZS amount.':"يجب أن يكون تقرير الإيرادات مبلغًا موجبًا بعملة TZS.",
   },
 };
 
@@ -8806,6 +8810,10 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     if (title.text.trim().length < 2 || n == null || n < 0) {
       _message('Weka jina na kiasi sahihi.'); return;
     }
+    if ((forcedEntryType ?? entryType) == 'income' && (n <= 0 || currency != 'TZS')) {
+      _message(tr('Income report must be a positive TZS amount.'));
+      return;
+    }
     await _run(() async {
       final c = Supabase.instance.client;
       final values = {
@@ -8870,7 +8878,13 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
     if (!allowed || saving) return;
     setState(() => saving = true);
     try { await action(); }
-    catch (e) { _message('Imeshindikana kuhifadhi: $e'); }
+    catch (e) {
+      final raw = e.toString();
+      final message = raw.contains('INCOME_REPORT_TZS_REQUIRED')
+          ? tr('Income report must be a positive TZS amount.')
+          : 'Imeshindikana kuhifadhi: $e';
+      _message(message);
+    }
     finally { if (mounted) setState(() => saving = false); }
   }
 
