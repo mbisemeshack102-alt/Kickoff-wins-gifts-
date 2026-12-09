@@ -5224,7 +5224,11 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
 
   String _money(dynamic value, [String code = 'TZS']) {
     final amount = (value as num?)?.toDouble() ?? 0;
-    return amount.toStringAsFixed(2).replaceFirst(RegExp(r'\\.00
+    final formatted = amount == amount.roundToDouble()
+        ? amount.toStringAsFixed(0)
+        : amount.toStringAsFixed(2);
+    return '$formatted $code';
+  }
 
   Widget _tile(String label, String value, IconData icon) => Card(
     child: ListTile(leading: Icon(icon), title: Text(label),
@@ -9151,9 +9155,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         _revenueLimitCard(),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('BEI YA KUINGIA'), style: Theme.of(context).textTheme.titleMedium),
-          DropdownButtonFormField<String>(value: tournamentCurrency, decoration: InputDecoration(labelText: tr('Sarafu ya mashindano')),
-            items: const ['TZS','KES','USD','UGX','RWF','NGN','ZAR'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-            onChanged: saving ? null : (v) => setState(() { tournamentCurrency = v ?? 'TZS'; currency = tournamentCurrency; })),
+          InputDecorator(decoration: InputDecoration(labelText: tr('Sarafu ya mashindano')), child: Text(tournamentCurrency)),
           const SizedBox(height: 10),
           _field(fee, 'Ada ya kuingia', numeric: true),
           FilledButton(onPressed: saving ? null : _saveFee, child: Text(tr('HIFADHI BEI'))),
