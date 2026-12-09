@@ -4201,7 +4201,15 @@ class _TournamentsPageState extends State<TournamentsPage> {
         if (duplicate) {
           openTournamentMatchRoom(tournamentId, latest['title'].toString());
         } else {
-          showTournamentMessage('${tr('Usajili umeshindikana')}: ${error.message}');
+          final raw = error.message;
+          final message = raw.contains('PLAN_LIMIT_REACHED')
+              ? tr('Revenue limit reached. Upgrade to Pro or Business to resume service.')
+              : raw.contains('INCOME_REPORT_REQUIRED')
+                  ? tr('Enter income for every tournament with paid participants before continuing.')
+                  : raw.contains('SUBSCRIPTION_REQUIRED')
+                      ? tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.')
+                      : '${tr('Usajili umeshindikana')}: $raw';
+          showTournamentMessage(message);
         }
       } catch (verificationError) {
         showTournamentMessage('${tr('Imeshindikana kuthibitisha ruhusa')}: $verificationError');
@@ -6052,9 +6060,19 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
           : 'Ombi limekataliwa.'),
       ));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: CopyableMessage('Imeshindikana kushughulikia ombi: $error')),
-      );
+      if (mounted) {
+        final raw = error.toString();
+        final message = raw.contains('PLAN_LIMIT_REACHED')
+            ? tr('Revenue limit reached. Upgrade to Pro or Business to resume service.')
+            : raw.contains('INCOME_REPORT_REQUIRED')
+                ? tr('Enter income for every tournament with paid participants before continuing.')
+                : raw.contains('SUBSCRIPTION_REQUIRED')
+                    ? tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.')
+                    : 'Imeshindikana kushughulikia ombi: $error';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: CopyableMessage(message)),
+        );
+      }
     } finally {
       if (mounted) setState(() => busyIds.remove(id));
     }
