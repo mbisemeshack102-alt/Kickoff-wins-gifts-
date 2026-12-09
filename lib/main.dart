@@ -4072,6 +4072,12 @@ class DiscoverPage extends StatelessWidget {
             GameChip(name: 'Clash Royale', icon: Icons.flash_on, color: Color(0xFF2563EB)),
             GameChip(name: 'Arena of Valor', icon: Icons.sports_martial_arts, color: Color(0xFFF97316)),
             GameChip(name: 'Asphalt Legends', icon: Icons.directions_car, color: Color(0xFF16A34A)),
+            GameChip(name: 'BLUR (PC)', icon: Icons.directions_car_filled, color: Color(0xFF38BDF8)),
+            GameChip(name: 'Valorant (PC)', icon: Icons.gps_fixed, color: Color(0xFFEF4444)),
+            GameChip(name: 'Counter-Strike 2 (PC)', icon: Icons.military_tech, color: Color(0xFF94A3B8)),
+            GameChip(name: 'Fortnite (PC/Console)', icon: Icons.sports_esports, color: Color(0xFF8B5CF6)),
+            GameChip(name: 'Rocket League (PC/Console)', icon: Icons.sports_soccer, color: Color(0xFFF59E0B)),
+            GameChip(name: 'Grand Theft Auto V (PC/Console)', icon: Icons.directions_car, color: Color(0xFF22C55E)),
           ],
         ),
         Card(
@@ -7243,6 +7249,12 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     {'name':'Clash Royale','package':'com.supercell.clashroyale','store':'https://play.google.com/store/apps/details?id=com.supercell.clashroyale','website':'https://supercell.com/en/games/clashroyale/','help':'https://support.supercell.com/clash-royale/en/'},
     {'name':'Arena of Valor','package':'com.ngame.allstar.eu','store':'https://play.google.com/store/apps/details?id=com.ngame.allstar.eu','website':'https://www.arenaofvalor.com/','help':'https://www.arenaofvalor.com/'},
     {'name':'Asphalt Legends','package':'com.gameloft.android.ANMP.GloftA9HM','store':'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftA9HM','website':'https://asphaltlegends.com/','help':'https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/4065-how-do-i-log-in/?lang=en'},
+    {'name':'BLUR (PC)','platform':'PC','website':'https://store.steampowered.com/search/?term=Blur','help':'https://support.microsoft.com/windows'},
+    {'name':'Valorant (PC)','platform':'PC','website':'https://playvalorant.com/','help':'https://support-valorant.riotgames.com/'},
+    {'name':'Counter-Strike 2 (PC)','platform':'PC','website':'https://store.steampowered.com/app/730/CounterStrike_2/','help':'https://help.steampowered.com/'},
+    {'name':'Fortnite (PC/Console)','platform':'PC/Console','website':'https://www.fortnite.com/','help':'https://www.epicgames.com/help/'},
+    {'name':'Rocket League (PC/Console)','platform':'PC/Console','website':'https://www.rocketleague.com/','help':'https://www.epicgames.com/help/'},
+    {'name':'Grand Theft Auto V (PC/Console)','platform':'PC/Console','website':'https://www.rockstargames.com/gta-v','help':'https://support.rockstargames.com/'},
     {'name':'Honor of Kings','package':'com.levelinfinite.sgameGlobal','store':'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal','website':'https://www.honorofkings.com/','help':'https://www.honorofkings.com/'},
     {'name':'EA SPORTS FC Mobile','package':'com.ea.gp.fifamobile','store':'https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile','website':'https://www.ea.com/games/ea-sports-fc/fc-mobile','help':'https://help.ea.com/en/games/ea-sports-fc/fc-mobile/'},
     {'name':'Delta Force','package':'com.proxima.dfm','store':'https://play.google.com/store/apps/details?id=com.proxima.dfm','website':'https://www.playdeltaforce.com/','help':'https://www.playdeltaforce.com/'},
@@ -7295,22 +7307,27 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
       await _openUrl(accountUrl);
       return;
     }
-    // Most publishers provide Google/Facebook/email sign-in only inside
-    // their official game. Try opening the installed app without any store
-    // fallback. In Android Chrome, an intent URL can launch an installed app.
-    final packageName = game['package']!;
+    // PC/console games do not have Android package IDs. Open the official
+    // publisher/game page instead of forcing an Android launch.
+    final packageName = game['package'];
+    if (packageName == null || packageName.trim().isEmpty) {
+      await _openUrl(game['website']!);
+      return;
+    }
+    // Most publishers provide sign-in only inside their official game.
+    final androidPackage = packageName;
     try {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         await AndroidIntent(
           action: 'android.intent.action.MAIN',
           category: 'android.intent.category.LAUNCHER',
-          package: packageName,
+          package: androidPackage,
         ).launch();
         return;
       }
       if (kIsWeb) {
         final intent = Uri.parse(
-          'intent://launch/#Intent;scheme=android-app;package=$packageName;end',
+          'intent://launch/#Intent;scheme=android-app;package=$androidPackage;end',
         );
         if (await launchUrl(intent, mode: LaunchMode.externalApplication)) return;
       }
@@ -7321,7 +7338,13 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   }
 
   Future<void> _launchGame(Map<String, String> game) async {
-    final packageName = game['package']!;
+    final packageName = game['package'];
+    // PC and console games are managed by KICK from the tournament side;
+    // their official pages are opened externally because Android cannot launch them.
+    if (packageName == null || packageName.trim().isEmpty) {
+      await _openUrl(game['website']!);
+      return;
+    }
     // Native Android can launch the installed game's own launcher activity.
     // This avoids sending existing players to the store or downloading again.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
@@ -9575,6 +9598,12 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
                 'Clash Royale',
                 'Arena of Valor',
                 'Asphalt Legends',
+                'BLUR (PC)',
+                'Valorant (PC)',
+                'Counter-Strike 2 (PC)',
+                'Fortnite (PC/Console)',
+                'Rocket League (PC/Console)',
+                'Grand Theft Auto V (PC/Console)',
               ].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
               onChanged: saving ? null : (v) => setState(() => game = v ?? game),
             ),
