@@ -430,6 +430,11 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Aina ya taarifa": "Aina ya taarifa",
     "Aina ya akaunti": "Aina ya akaunti",
     "Sarafu": "Sarafu",
+    "Sarafu ya mashindano": "Sarafu ya mashindano",
+    "Sarafu ya zawadi": "Sarafu ya zawadi",
+    "Ada ya kuingia": "Ada ya kuingia",
+    "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "Mapato na matumizi yatarekodiwa kwa sarafu ya mashindano; sarafu hazibadilishwi moja kwa moja.",
+    "Income report must use the tournament currency and be positive.": "Ripoti ya mapato itumie sarafu ya mashindano na kiasi kiwe zaidi ya sifuri.",
     "Bajeti": "Bajeti", "Mapato": "Mapato", "Matumizi": "Matumizi", "Zawadi": "Zawadi",
     "Malipo ya simu": "Malipo ya simu", "Benki": "Benki",
     "Huna ruhusa ya kusimamia mashindano haya.": "Huna ruhusa ya kusimamia mashindano haya.",
@@ -544,6 +549,11 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Aina ya taarifa": "Type d’entrée",
     "Aina ya akaunti": "Type de compte",
     "Sarafu": "Devise",
+    "Sarafu ya mashindano": "Devise du tournoi",
+    "Sarafu ya zawadi": "Devise du prix",
+    "Ada ya kuingia": "Frais d’entrée",
+    "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "Les revenus et dépenses utilisent la devise du tournoi, sans conversion automatique.",
+    "Income report must use the tournament currency and be positive.": "Le rapport de revenus doit utiliser la devise du tournoi et un montant positif.",
     "Bajeti": "Budget", "Mapato": "Revenus", "Matumizi": "Dépenses", "Zawadi": "Prix",
     "Malipo ya simu": "Paiement mobile", "Benki": "Banque",
     "Huna ruhusa ya kusimamia mashindano haya.": "Vous n’êtes pas autorisé à gérer ce tournoi.",
@@ -658,6 +668,11 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Aina ya taarifa": "نوع السجل",
     "Aina ya akaunti": "نوع الحساب",
     "Sarafu": "العملة",
+    "Sarafu ya mashindano": "عملة البطولة",
+    "Sarafu ya zawadi": "عملة الجائزة",
+    "Ada ya kuingia": "رسوم الدخول",
+    "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "تُسجّل الإيرادات والمصروفات بعملة البطولة المختارة دون تحويل تلقائي.",
+    "Income report must use the tournament currency and be positive.": "يجب أن يستخدم تقرير الإيرادات عملة البطولة وأن يكون المبلغ موجباً.",
     "Bajeti": "الميزانية", "Mapato": "الإيرادات", "Matumizi": "المصروفات", "Zawadi": "الجائزة",
     "Malipo ya simu": "الدفع عبر الهاتف", "Benki": "البنك",
     "Huna ruhusa ya kusimamia mashindano haya.": "ليس لديك إذن لإدارة هذه البطولة.",
@@ -790,6 +805,11 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Aina ya taarifa": "Entry type",
     "Aina ya akaunti": "Account type",
     "Sarafu": "Currency",
+    "Sarafu ya mashindano": "Tournament currency",
+    "Sarafu ya zawadi": "Prize currency",
+    "Ada ya kuingia": "Entry fee",
+    "Income and expenses are recorded in the selected tournament currency; currencies are never converted automatically.": "Income and expenses use the selected tournament currency; no automatic conversion is applied.",
+    "Income report must use the tournament currency and be positive.": "Income reports must use the tournament currency and a positive amount.",
     "Bajeti": "Budget", "Mapato": "Income", "Matumizi": "Expenses", "Zawadi": "Prize",
     "Malipo ya simu": "Mobile money", "Benki": "Bank",
     "Huna ruhusa ya kusimamia mashindano haya.": "You are not authorized to manage this tournament.",
@@ -5146,7 +5166,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
       throw Exception(tr('Taarifa hizi zinaonekana kwa memba aliyejiunga na mashindano haya pekee.'));
     }
 
-    final tournament = await client.from('tournaments').select('created_by,group_id,entry_fee_tzs')
+    final tournament = await client.from('tournaments').select('created_by,group_id,entry_fee_tzs,entry_fee_amount,currency_code')
       .eq('id', widget.tournamentId).single();
     final prizeRows = await client.from('tournament_prizes')
       .select('id,title,prize_type,amount,amount_tzs,currency_code,winner_name,fulfillment_status')
