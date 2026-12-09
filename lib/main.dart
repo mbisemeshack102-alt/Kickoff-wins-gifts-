@@ -6086,25 +6086,25 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
       .maybeSingle();
     if (tournament == null) throw Exception('Mashindano hayajapatikana.');
 
+    final isTournamentCreator = tournament['created_by']?.toString() == user.id;
     final isGroupAdmin = await client.rpc(
       'is_group_admin_for_tournament',
       params: {'p_tournament_id': widget.tournamentId},
     ) as bool;
-    if (!isGroupAdmin) {
-      throw Exception('HUNA RUHUSA: Ni Owner/Admin wa group hili pekee anayeruhusiwa kuona na kuhakiki maombi.');
+    if (!isTournamentCreator && !isGroupAdmin) {
+      throw Exception('HUNA RUHUSA: Ni Admin wa mashindano haya au Owner/Admin wa group husika pekee anayeruhusiwa kuona na kuhakiki maombi.');
     }
 
-    // Verification applications are protected by this group's shared Admin password.
+    // Keep the shared group-password check for group tournaments.
+    // A standalone tournament creator manages their own requests directly.
     final groupId = tournament['group_id']?.toString();
-    if (groupId == null || groupId.isEmpty) {
-      throw Exception('Mashindano haya hayajaunganishwa na group. Password ya group haiwezi kuthibitishwa.');
-    }
-    final hasGroupPassword = await client.rpc('has_group_admin_pin', params: {
-      'p_group_id': groupId,
-    }) as bool;
-    if (!hasGroupPassword) {
-      throw Exception('Password ya Admin wa group haijawekwa. Owner aweke password kwenye Usalama wa Admin.');
-    }
+    if (groupId != null && groupId.isNotEmpty) {
+      final hasGroupPassword = await client.rpc('has_group_admin_pin', params: {
+        'p_group_id': groupId,
+      }) as bool;
+      if (!hasGroupPassword) {
+        throw Exception('Password ya Admin wa group haijawekwa. Owner aweke password kwenye Usalama wa Admin.');
+      }
     final groupPassword = TextEditingController();
     var checkingGroupPassword = false;
     String? groupPasswordError;
@@ -6200,8 +6200,9 @@ class _AdminTournamentVerificationsPageState extends State<AdminTournamentVerifi
         ),
       );
       if (accepted != true) throw Exception('Umeghairi uthibitisho wa password ya group.');
-    } finally {
-      groupPassword.dispose();
+      } finally {
+        groupPassword.dispose();
+      }
     }
 
     final data = await client.from('tournament_access_requests')
