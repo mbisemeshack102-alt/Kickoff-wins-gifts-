@@ -3019,6 +3019,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'PAYMENT HISTORY':'PAYMENT HISTORY','Approve':'Approve','Reject':'Reject',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.',
     'CREATE MY GROUP':'CREATE MY GROUP','Verify code':'Verify code','Checking...':'Checking...','Access code verified.':'Access code verified.',
+    'Group name must be at least 3 characters.':'Group name must be at least 3 characters.','Group created successfully. You are the Admin/Owner.':'Group created successfully. You are the Admin/Owner.','Could not create group:':'Could not create group:','Unexpected error:':'Unexpected error:','CREATE GROUP':'CREATE GROUP','Create Group — kuwa Admin':'Create Group — become Admin',
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3053,6 +3054,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'PAYMENT HISTORY':'HISTORIA YA MALIPO','Approve':'Idhinisha','Reject':'Kataa',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Unahitaji usajili hai wa mwezi ili kuunda mashindano mapya. Fungua Akaunti ili kujisajili.',
     'CREATE MY GROUP':'UNDA GROUP YANGU','Verify code':'Thibitisha msimbo','Checking...':'Inakagua...','Access code verified.':'Msimbo umethibitishwa.',
+    'Group name must be at least 3 characters.':'Jina la group lazima liwe na herufi angalau 3.','Group created successfully. You are the Admin/Owner.':'Group limeundwa kikamilifu. Wewe ni Admin/Mmiliki.','Could not create group:':'Imeshindikana kuunda group:','Unexpected error:':'Hitilafu isiyotarajiwa:','CREATE GROUP':'UNDA GROUP','Create Group — kuwa Admin':'Unda Group — kuwa Admin',
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3087,6 +3089,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'PAYMENT HISTORY':'HISTORIQUE DES PAIEMENTS','Approve':'Approuver','Reject':'Refuser',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Un abonnement mensuel actif est requis pour créer des tournois. Ouvrez Compte pour vous abonner.',
     'CREATE MY GROUP':'CRÉER MON GROUPE','Verify code':'Vérifier le code','Checking...':'Vérification...','Access code verified.':'Code vérifié.',
+    'Group name must be at least 3 characters.':'Le nom du groupe doit contenir au moins 3 caractères.','Group created successfully. You are the Admin/Owner.':'Groupe créé. Vous êtes administrateur/propriétaire.','Could not create group:':'Impossible de créer le groupe :','Unexpected error:':'Erreur inattendue :','CREATE GROUP':'CRÉER UN GROUPE','Create Group — kuwa Admin':'Créer un groupe — devenir administrateur',
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3121,6 +3124,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'PAYMENT HISTORY':'سجل المدفوعات','Approve':'موافقة','Reject':'رفض',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'يلزم اشتراك شهري نشط لإنشاء البطولات. افتح الحساب للاشتراك.',
     'CREATE MY GROUP':'إنشاء مجموعتي','Verify code':'تحقق من الرمز','Checking...':'جارٍ التحقق...','Access code verified.':'تم التحقق من الرمز.',
+    'Group name must be at least 3 characters.':'يجب أن يتكون اسم المجموعة من 3 أحرف على الأقل.','Group created successfully. You are the Admin/Owner.':'تم إنشاء المجموعة. أنت المشرف والمالك.','Could not create group:':'تعذر إنشاء المجموعة:','Unexpected error:':'خطأ غير متوقع:','CREATE GROUP':'إنشاء مجموعة','Create Group — kuwa Admin':'إنشاء مجموعة — كن مشرفًا',
   },
 };
 
@@ -9961,7 +9965,7 @@ class _GroupsPageState extends State<GroupsPage> {
       message(tr('Enter your verified access code.'));
       return;
     }
-    if (name.length < 3) { message('Jina la group liwe na herufi angalau 3.'); return; }
+    if (name.length < 3) { message(tr('Group name must be at least 3 characters.')); return; }
     setState(() => loading = true);
     try {
       await Supabase.instance.client.rpc('create_group', params: {
@@ -9975,10 +9979,10 @@ class _GroupsPageState extends State<GroupsPage> {
         accessCodeVerified = false;
         verifiedAccessPlan = '';
       });
-      message('Group limeundwa! Wewe ni Admin/Owner.');
+      message(tr('Group created successfully. You are the Admin/Owner.'));
       await loadGroups();
-    } on PostgrestException catch (e) { message('Imeshindikana kuunda group: ${e.message}'); }
-    catch (e) { message('Hitilafu: $e'); }
+    } on PostgrestException catch (e) { message('${tr('Could not create group:')} ${e.message}'); }
+    catch (e) { message('${tr('Unexpected error:')} $e'); }
     finally { if (mounted) setState(() => loading = false); }
   }
   Future<void> joinGroup() async {
