@@ -3153,8 +3153,6 @@ final ValueNotifier<bool> _passwordRecoveryActive = ValueNotifier<bool>(false);
 
 void _setPasswordRecoveryActive(bool active) {
   _passwordRecoveryActive.value = active;
-  // Rebuild MaterialApp's root builder so recovery replaces the home screen immediately.
-  appLanguage.value = appLanguage.value;
 }
 
 void _showGlobalAuthMessage(String message) {
@@ -3432,9 +3430,11 @@ class KickOffWinsApp extends StatelessWidget {
       valueListenable: appLanguage,
       builder: (context, language, _) => MaterialApp(
       navigatorKey: appNavigatorKey,
-      builder: (context, child) {
+      builder: (context, child) => ValueListenableBuilder<bool>(
+        valueListenable: _passwordRecoveryActive,
+        builder: (context, recoveryActive, _) {
         // A verified recovery link replaces the normal app screen until a new password is saved.
-        if (_passwordRecoveryActive.value) {
+        if (recoveryActive) {
           return _LanguageScope(
             notifier: appLanguage,
             child: Directionality(
@@ -3468,7 +3468,8 @@ class KickOffWinsApp extends StatelessWidget {
             ),
           ),
         );
-      },
+        },
+      ),
       title: 'KICK OFF AND WINS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -10865,7 +10866,8 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
   'en': {
     'ACCOUNT BAN & SECURITY':'ACCOUNT BAN & SECURITY',
     'ACCOUNT BANNED':'ACCOUNT BANNED','Your account has been banned.':'Your account has been banned.','Ban reason:':'Ban reason:','Ban until':'Ban until','Contact management to appeal.':'Contact management to appeal.','View Generated Code':'View Generated Code','Sign out':'Sign out','Manage account restrictions':'Manage account restrictions',
-    'BAN HISTORY & SECURITY LOGS':'BAN HISTORY & SECURITY LOGS','Changed by':'Changed by',\n    'ABUSE REPORT REVIEW QUEUE':'ABUSE REPORT REVIEW QUEUE','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Accounts reported by at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.','No accounts currently meet the review threshold.':'No accounts currently meet the review threshold.','Different reporters':'Different reporters','Total reports':'Total reports','Tournaments':'Tournaments','HIGH':'HIGH','REVIEW':'REVIEW',
+    'BAN HISTORY & SECURITY LOGS':'BAN HISTORY & SECURITY LOGS','Changed by':'Changed by',
+    'ABUSE REPORT REVIEW QUEUE':'ABUSE REPORT REVIEW QUEUE','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Accounts reported by at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.','No accounts currently meet the review threshold.':'No accounts currently meet the review threshold.','Different reporters':'Different reporters','Total reports':'Total reports','Tournaments':'Tournaments','HIGH':'HIGH','REVIEW':'REVIEW',
     'Ban account':'Ban account','Unban account':'Unban account','Ban reason':'Ban reason',
     'Enter a clear reason for this restriction.':'Enter a clear reason for this restriction.',
     'Permanent ban':'Permanent ban','Ban for 1 day':'Ban for 1 day','Ban for 7 days':'Ban for 7 days',
@@ -10879,7 +10881,8 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
   'sw': {
     'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA',
     'ACCOUNT BANNED':'AKAUNTI IMEFUNGIWA','Your account has been banned.':'Akaunti yako imefungiwa.','Ban reason:':'Sababu ya Ban:','Ban until':'Ban inaisha','Contact management to appeal.':'Wasiliana na usimamizi kuomba mapitio.','View Generated Code':'Angalia Code Iliyotengenezwa','Sign out':'Toka','Manage account restrictions':'Simamia vizuizi vya akaunti',
-    'BAN HISTORY & SECURITY LOGS':'HISTORIA YA BAN NA REKODI ZA USALAMA','Changed by':'Aliyebadilisha',\n    'ABUSE REPORT REVIEW QUEUE':'ORODHA YA UKAGUZI WA RIPOTI ZA MATUMIZI MABAYA','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Akaunti zilizoripotiwa na watu wasiopungua 3 tofauti ndani ya siku 30 hupelekwa kwa Admin Mkuu kukagua. Ripoti hazifungi akaunti moja kwa moja.','No accounts currently meet the review threshold.':'Hakuna akaunti iliyofikia kiwango cha ukaguzi kwa sasa.','Different reporters':'Watu tofauti walioripoti','Total reports':'Jumla ya ripoti','Tournaments':'Mashindano','HIGH':'HATARI KUBWA','REVIEW':'KAGUA',
+    'BAN HISTORY & SECURITY LOGS':'HISTORIA YA BAN NA REKODI ZA USALAMA','Changed by':'Aliyebadilisha',
+    'ABUSE REPORT REVIEW QUEUE':'ORODHA YA UKAGUZI WA RIPOTI ZA MATUMIZI MABAYA','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Akaunti zilizoripotiwa na watu wasiopungua 3 tofauti ndani ya siku 30 hupelekwa kwa Admin Mkuu kukagua. Ripoti hazifungi akaunti moja kwa moja.','No accounts currently meet the review threshold.':'Hakuna akaunti iliyofikia kiwango cha ukaguzi kwa sasa.','Different reporters':'Watu tofauti walioripoti','Total reports':'Jumla ya ripoti','Tournaments':'Mashindano','HIGH':'HATARI KUBWA','REVIEW':'KAGUA',
     'Ban account':'Fungia akaunti','Unban account':'Ruhusu akaunti','Ban reason':'Sababu ya kufungia',
     'Enter a clear reason for this restriction.':'Andika sababu iliyo wazi ya kizuizi hiki.',
     'Permanent ban':'Kufungia moja kwa moja','Ban for 1 day':'Fungia siku 1','Ban for 7 days':'Fungia siku 7',
@@ -10893,7 +10896,8 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
   'fr': {
     'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ',
     'ACCOUNT BANNED':'COMPTE BLOQUÉ','Your account has been banned.':'Votre compte a été bloqué.','Ban reason:':'Motif du blocage :','Ban until':'Blocage jusqu’au','Contact management to appeal.':'Contactez la direction pour faire appel.','View Generated Code':'Voir le code généré','Sign out':'Se déconnecter','Manage account restrictions':'Gérer les restrictions de compte',
-    'BAN HISTORY & SECURITY LOGS':'HISTORIQUE DES BLOCAGES ET JOURNAL DE SÉCURITÉ','Changed by':'Modifié par',\n    'ABUSE REPORT REVIEW QUEUE':'FILE DE VÉRIFICATION DES SIGNALEMENTS','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Les comptes signalés par au moins 3 personnes différentes en 30 jours sont soumis à Admin Mkuu. Les signalements ne bloquent pas automatiquement un compte.','No accounts currently meet the review threshold.':'Aucun compte ne remplit actuellement le seuil de vérification.','Different reporters':'Signaleurs différents','Total reports':'Total des signalements','Tournaments':'Tournois','HIGH':'ÉLEVÉ','REVIEW':'À VÉRIFIER',
+    'BAN HISTORY & SECURITY LOGS':'HISTORIQUE DES BLOCAGES ET JOURNAL DE SÉCURITÉ','Changed by':'Modifié par',
+    'ABUSE REPORT REVIEW QUEUE':'FILE DE VÉRIFICATION DES SIGNALEMENTS','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'Les comptes signalés par au moins 3 personnes différentes en 30 jours sont soumis à Admin Mkuu. Les signalements ne bloquent pas automatiquement un compte.','No accounts currently meet the review threshold.':'Aucun compte ne remplit actuellement le seuil de vérification.','Different reporters':'Signaleurs différents','Total reports':'Total des signalements','Tournaments':'Tournois','HIGH':'ÉLEVÉ','REVIEW':'À VÉRIFIER',
     'Ban account':'Bloquer le compte','Unban account':'Débloquer le compte','Ban reason':'Motif du blocage',
     'Enter a clear reason for this restriction.':'Saisissez un motif clair pour cette restriction.',
     'Permanent ban':'Blocage permanent','Ban for 1 day':'Bloquer 1 jour','Ban for 7 days':'Bloquer 7 jours',
@@ -10907,7 +10911,8 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
   'ar': {
     'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان',
     'ACCOUNT BANNED':'الحساب محظور','Your account has been banned.':'تم حظر حسابك.','Ban reason:':'سبب الحظر:','Ban until':'ينتهي الحظر في','Contact management to appeal.':'تواصل مع الإدارة لتقديم استئناف.','View Generated Code':'عرض الرمز الذي تم إنشاؤه','Sign out':'تسجيل الخروج','Manage account restrictions':'إدارة قيود الحساب',
-    'BAN HISTORY & SECURITY LOGS':'سجل الحظر وسجلات الأمان','Changed by':'تم التغيير بواسطة',\n    'ABUSE REPORT REVIEW QUEUE':'قائمة مراجعة بلاغات إساءة الاستخدام','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'تُحال الحسابات التي أبلغ عنها 3 أشخاص مختلفين على الأقل خلال 30 يومًا إلى المسؤول الرئيسي للمراجعة. لا تؤدي البلاغات إلى الحظر تلقائيًا.','No accounts currently meet the review threshold.':'لا توجد حسابات بلغت حد المراجعة حاليًا.','Different reporters':'المبلّغون المختلفون','Total reports':'إجمالي البلاغات','Tournaments':'البطولات','HIGH':'مرتفع','REVIEW':'مراجعة',
+    'BAN HISTORY & SECURITY LOGS':'سجل الحظر وسجلات الأمان','Changed by':'تم التغيير بواسطة',
+    'ABUSE REPORT REVIEW QUEUE':'قائمة مراجعة بلاغات إساءة الاستخدام','Accounts with reports from at least 3 different people in the last 30 days are flagged for Admin Mkuu review. Reports do not automatically ban an account.':'تُحال الحسابات التي أبلغ عنها 3 أشخاص مختلفين على الأقل خلال 30 يومًا إلى المسؤول الرئيسي للمراجعة. لا تؤدي البلاغات إلى الحظر تلقائيًا.','No accounts currently meet the review threshold.':'لا توجد حسابات بلغت حد المراجعة حاليًا.','Different reporters':'المبلّغون المختلفون','Total reports':'إجمالي البلاغات','Tournaments':'البطولات','HIGH':'مرتفع','REVIEW':'مراجعة',
     'Ban account':'حظر الحساب','Unban account':'إلغاء حظر الحساب','Ban reason':'سبب الحظر',
     'Enter a clear reason for this restriction.':'أدخل سببًا واضحًا لهذا التقييد.',
     'Permanent ban':'حظر دائم','Ban for 1 day':'حظر لمدة يوم','Ban for 7 days':'حظر لمدة 7 أيام',
