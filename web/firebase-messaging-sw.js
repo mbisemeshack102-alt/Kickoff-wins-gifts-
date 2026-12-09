@@ -20,8 +20,8 @@ messaging.onBackgroundMessage((payload) => {
   const title = notification.title || 'KICK OFF AND WINS';
   const options = {
     body: notification.body || 'Una taarifa mpya kwenye KICK OFF AND WINS.',
-    icon: 'icons/Icon-192.png',
-    badge: 'icons/Icon-192.png',
+    icon: new URL('icons/Icon-192.png', self.registration.scope).href,
+    badge: new URL('icons/Icon-192.png', self.registration.scope).href,
     data: payload.data || {}
   };
   self.registration.showNotification(title, options);
