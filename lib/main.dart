@@ -3933,6 +3933,26 @@ class _AccountBanGateState extends State<AccountBanGate> {
 }
 
 
+
+Future<List<String>> _loadTournamentParticipantNames(String tournamentId) async {
+  final client = Supabase.instance.client;
+  final registrations = await client.from('tournament_registrations')
+      .select('player_id')
+      .eq('tournament_id', tournamentId);
+  final ids = registrations.map((row) => row['player_id'].toString()).toSet().toList();
+  if (ids.isEmpty) return [];
+  final profiles = await client.from('profiles')
+      .select('id,display_name')
+      .inFilter('id', ids);
+  final names = <String, String>{};
+  for (final profile in profiles) {
+    final id = profile['id']?.toString();
+    final name = profile['display_name']?.toString().trim() ?? '';
+    if (id != null) names[id] = name.isEmpty ? 'Mchezaji' : name;
+  }
+  return ids.map((id) => names[id] ?? 'Mchezaji').toList()..sort();
+}
+
 class _InAppNotificationGate extends StatefulWidget {
   const _InAppNotificationGate({required this.child});
   final Widget child;
@@ -7590,9 +7610,13 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
     ));
     if (ok != true) return;
     try {
+      final participantNames = await _loadTournamentParticipantNames(widget.tournamentId);
       await Supabase.instance.client.from('tournament_matches').delete().eq('id', id);
       await refreshRoom();
-      showMessage('Mechi imefutwa.');
+      final namesText = participantNames.isEmpty
+          ? 'Hakuna mshiriki aliyejiandikisha'
+          : participantNames.join(', ');
+      showMessage('Mechi imefutwa. Washiriki: $namesText');
     } catch (e) { showMessage('Imeshindikana kufuta: ' + e.toString()); }
   }
 
@@ -10641,10 +10665,17 @@ class _GroupAdminDashboardPageState extends State<GroupAdminDashboardPage> {
     );
     if (confirm != true) return;
     try {
+      final matchRow = await Supabase.instance.client.from('tournament_matches')
+          .select('tournament_id').eq('id', matchId).single();
+      final participantNames = await _loadTournamentParticipantNames(
+          matchRow['tournament_id'].toString());
       await Supabase.instance.client.from('tournament_matches').delete().eq('id', matchId);
       if (!mounted) return;
+      final namesText = participantNames.isEmpty
+          ? 'Hakuna mshiriki aliyejiandikisha'
+          : participantNames.join(', ');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mechi/tukio limefutwa.')),
+        SnackBar(content: CopyableMessage('Mechi imefutwa. Washiriki: $namesText')),
       );
       await refreshDashboard();
     } on PostgrestException catch (error) {
