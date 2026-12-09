@@ -9240,8 +9240,15 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
       if (mounted) Navigator.of(context).pop(true);
     } on PostgrestException catch (error) {
       if (mounted) {
+        final message = error.message.contains('PLAN_LIMIT_REACHED')
+            ? tr('Revenue limit reached. Upgrade to Pro or Business to resume service.')
+            : error.message.contains('INCOME_REPORT_REQUIRED')
+                ? tr('Enter income for every tournament with paid participants before continuing.')
+                : error.message.contains('SUBSCRIPTION_REQUIRED')
+                    ? tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.')
+                    : 'Imeshindikana kuhifadhi: ${error.message}';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: CopyableMessage('Imeshindikana kuhifadhi: ${error.message}')),
+          SnackBar(content: CopyableMessage(message)),
         );
       }
     } catch (error) {
