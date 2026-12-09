@@ -11726,7 +11726,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
           if ((method['phone_number'] ?? '').toString().isNotEmpty)
             SelectableText('${tr('Phone number')}: ${method['phone_number']}'),
         ]),
-        trailing: adminView ? Wrap(mainAxisSize: MainAxisSize.min, children: [
+        trailing: adminView ? Wrap(children: [
           IconButton(onPressed: () => editPlatformPaymentMethod(existing: method),
             icon: const Icon(Icons.edit, size: 19)),
           IconButton(onPressed: () => deletePlatformPaymentMethod(method),
