@@ -5100,12 +5100,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
     if (user == null) throw Exception(tr('Ingia kwenye akaunti kwanza.'));
     final registration = await client.from('tournament_registrations').select('id')
       .eq('tournament_id', widget.tournamentId).eq('player_id', user.id).maybeSingle();
-    final memberUpdates = await client.from('tournament_member_updates')
-      .select('update_type,message,created_at')
-      .eq('tournament_id', widget.tournamentId)
-      .or('player_id.eq.${user.id},player_id.is.null')
-      .order('created_at', ascending: false).limit(30);
-    if (registration == null && (memberUpdates as List).isEmpty) {
+    if (registration == null) {
       throw Exception(tr('Taarifa hizi zinaonekana kwa memba aliyejiunga na mashindano haya pekee.'));
     }
 
@@ -5161,7 +5156,6 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
       'prizes': prizeList, 'prize_total': prizeTotal,
       'accounts': accounts, 'payouts': payouts,
       'financial_entries': List<Map<String, dynamic>>.from(financialRows),
-      'member_updates': List<Map<String, dynamic>>.from(memberUpdates),
     };
   }
 
@@ -5198,21 +5192,6 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
           _tile(tr('Washiriki waliosajiliwa'), data['registration_count'].toString(), Icons.groups_outlined),
           _tile(tr('Makusanyo yanayotarajiwa (kadirio)'), _money(data['estimated_collection']), Icons.account_balance_wallet_outlined),
           _tile(tr('Jumla ya zawadi zilizotengwa'), _money(data['prize_total']), Icons.emoji_events_outlined),
-          const SizedBox(height: 16),
-          Text(tr('UJUMBE WA ADMIN KWA MEMBA'), style: Theme.of(context).textTheme.titleMedium),
-          if ((data['member_updates'] as List<Map<String, dynamic>>).isEmpty)
-            Text(tr('Hakuna ujumbe mpya wa Admin.')),
-          ...((data['member_updates'] as List<Map<String, dynamic>>).map((u) => Card(
-            child: ListTile(
-              leading: Icon(u['update_type'] == 'approved' ? Icons.check_circle : u['update_type'] == 'removed' ? Icons.person_remove : Icons.campaign_outlined),
-              title: Text(u['update_type'] == 'approved'
-                ? tr('Admin amekuruhusu kuendelea na mashindano.')
-                : u['update_type'] == 'removed'
-                  ? tr('Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.')
-                  : (u['message']?.toString() ?? '')),
-              subtitle: Text(u['created_at']?.toString() ?? ''),
-            ),
-          ))),
           const SizedBox(height: 16),
           Text(tr('BAJETI, MAPATO NA MATUMIZI'), style: Theme.of(context).textTheme.titleMedium),
           if ((data['financial_entries'] as List<Map<String, dynamic>>).isEmpty)
@@ -8827,7 +8806,6 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   final title = TextEditingController();
   final description = TextEditingController();
   final amount = TextEditingController();
-  final memberMessage = TextEditingController();
   String accountType = 'mobile_money';
   String entryType = 'budget';
   String currency = 'TZS';
@@ -8841,7 +8819,7 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
   @override
   void dispose() {
     fee.dispose(); provider.dispose(); holder.dispose(); account.dispose(); phone.dispose();
-    title.dispose(); description.dispose(); amount.dispose(); memberMessage.dispose(); super.dispose();
+    title.dispose(); description.dispose(); amount.dispose(); super.dispose();
   }
 
   Future<void> _load() async {
@@ -8927,42 +8905,6 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
         'is_active': true,
       }, onConflict: 'admin_user_id,payment_type,provider_name,account_number');
       _message('Namba ya malipo imehifadhiwa.');
-    });
-  }
-
-  Future<void> _sendMemberMessage() async {
-    final message = memberMessage.text.trim();
-    if (message.length < 3) {
-      _message('Andika ujumbe wenye maelezo ya kutosha.');
-      return;
-    }
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('THIBITISHA KUTUMA UJUMBE')),
-        content: Text(tr('Unataka kutuma ujumbe huu kwa wanachama wote wa mashindano haya?')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Ghairi'))),
-          FilledButton.icon(
-            onPressed: () => Navigator.pop(ctx, true),
-            icon: const Icon(Icons.send),
-            label: Text(tr('TUMA')),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true || !mounted) return;
-    await _run(() async {
-      final c = Supabase.instance.client;
-      await c.from('tournament_member_updates').insert({
-        'tournament_id': widget.tournamentId,
-        'player_id': null,
-        'update_type': 'notice',
-        'message': message,
-        'created_by': c.auth.currentUser!.id,
-      });
-      memberMessage.clear();
-      _message('Ujumbe umetumwa kwa wanachama wa mashindano haya.');
     });
   }
 
@@ -9130,23 +9072,6 @@ class _AdminTournamentFinancePageState extends State<AdminTournamentFinancePage>
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(widget.tournamentTitle, style: Theme.of(context).textTheme.titleLarge),
         _revenueLimitCard(),
-        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('UJUMBE WA ADMIN KWA MEMBA'), style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            TextField(controller: memberMessage, minLines: 3, maxLines: 6,
-              decoration: InputDecoration(
-                labelText: tr('ANDIKA UJUMBE KWA WANACHAMA'),
-                hintText: tr('Andika tangazo, taarifa au maelekezo kwa wanachama wote...'),
-                border: const OutlineInputBorder())),
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: saving ? null : _sendMemberMessage,
-              icon: const Icon(Icons.send),
-              label: Text(tr('TUMA UJUMBE KWA MEMBA')),
-            ),
-          ],
-        ))),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('BEI YA KUINGIA'), style: Theme.of(context).textTheme.titleMedium),
           _field(fee, 'Bei ya kuingia (TZS)', numeric: true),
