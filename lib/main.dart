@@ -5968,7 +5968,7 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
     final tournament = await client.from('tournaments').select('created_by,group_id,entry_fee_tzs,entry_fee_amount,currency_code')
       .eq('id', widget.tournamentId).single();
     final prizeRows = await client.from('tournament_prizes')
-      .select('id,title,prize_type,amount,amount_tzs,currency_code,winner_name,fulfillment_status')
+      .select('id,title,prize_type,amount,amount_tzs,uc_amount,game_player_id,fulfillment_reference,currency_code,winner_name,fulfillment_status')
       .eq('tournament_id', widget.tournamentId).order('created_at');
     final registrations = await client.from('tournament_registrations').select('id')
       .eq('tournament_id', widget.tournamentId);
@@ -6096,6 +6096,9 @@ class _MemberTournamentFinancePageState extends State<MemberTournamentFinancePag
             subtitle: Text([
               if ((prize['winner_name']?.toString() ?? '').isNotEmpty) tr('Mshindi') + ': ' + prize['winner_name'].toString(),
               if (prize['prize_type'] == 'cash') tr('Kiasi') + ': ' + _money(prize['amount'] ?? prize['amount_tzs'], prize['currency_code']?.toString() ?? data['currency_code']?.toString() ?? 'TZS'),
+              if (prize['prize_type'] == 'uc') _ucPrizeText('uc_amount') + ': ' + (prize['uc_amount']?.toString() ?? '0') + ' UC',
+              if (prize['prize_type'] == 'uc' && (prize['game_player_id']?.toString() ?? '').isNotEmpty) _ucPrizeText('pubg_id') + ': ' + prize['game_player_id'].toString(),
+              if (prize['prize_type'] == 'uc' && (prize['fulfillment_reference']?.toString() ?? '').isNotEmpty) _ucPrizeText('uc_delivered') + ': ' + prize['fulfillment_reference'].toString(),
               tr('Hali') + ': ' + (prize['fulfillment_status']?.toString() ?? tr('Inasubiri')),
             ].join('\n')),
           ))),
@@ -9592,7 +9595,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
           (form['type'] == 'uc' && ((ucValue == null || ucValue < 1) || (form['pubg_player_id'] ?? '').trim().length < 3))) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Weka jina la zawadi na kiasi sahihi cha fedha.')),
+            SnackBar(content: Text(form['type'] == 'uc' ? _ucPrizeText('uc_validation') : 'Weka jina la zawadi na kiasi sahihi cha fedha.')),
           );
         }
         return;
