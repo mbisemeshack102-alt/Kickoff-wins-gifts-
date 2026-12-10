@@ -9334,6 +9334,16 @@ class _TournamentInsightsPageState extends State<TournamentInsightsPage> {
 }
 
 
+String _ucPrizeText(String key) {
+  const labels = {
+    'en': {'uc_type':'PUBG Mobile UC','uc_amount':'UC amount','pubg_id':'PUBG Player ID','uc_help':'Enter the winner’s PUBG Player ID. UC delivery is confirmed manually by the tournament admin.','uc_saved':'UC prize saved successfully.','uc_validation':'Enter a valid UC amount and PUBG Player ID.','uc_delivered':'UC delivery reference (optional)'},
+    'sw': {'uc_type':'UC za PUBG Mobile','uc_amount':'Kiasi cha UC','pubg_id':'PUBG Player ID','uc_help':'Weka PUBG Player ID ya mshindi. Admin atathibitisha kutuma UC mwenyewe.','uc_saved':'Zawadi ya UC imehifadhiwa.','uc_validation':'Weka kiasi sahihi cha UC na PUBG Player ID.','uc_delivered':'Namba ya uthibitisho wa UC (si lazima)'},
+    'fr': {'uc_type':'UC PUBG Mobile','uc_amount':'Quantité d’UC','pubg_id':'ID joueur PUBG','uc_help':'Saisissez l’ID PUBG du gagnant. L’administrateur confirme manuellement la livraison.','uc_saved':'Récompense UC enregistrée.','uc_validation':'Saisissez une quantité UC et un ID PUBG valides.','uc_delivered':'Référence de livraison UC (facultatif)'},
+    'ar': {'uc_type':'شدات PUBG Mobile','uc_amount':'كمية UC','pubg_id':'معرّف لاعب PUBG','uc_help':'أدخل معرّف PUBG للفائز. يؤكد المسؤول تسليم UC يدويًا.','uc_saved':'تم حفظ جائزة UC.','uc_validation':'أدخل كمية UC ومعرّف PUBG صحيحين.','uc_delivered':'مرجع تسليم UC (اختياري)'}
+  };
+  return labels[appLanguage.value]?[key] ?? labels['en']![key] ?? key;
+}
+
 class AdminTournamentPrizesPage extends StatefulWidget {
   const AdminTournamentPrizesPage({super.key, required this.tournamentId, required this.tournamentTitle});
   final String tournamentId;
@@ -9492,6 +9502,8 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
     final description = TextEditingController();
     final amount = TextEditingController();
     final winner = TextEditingController();
+    final ucAmount = TextEditingController();
+    final pubgPlayerId = TextEditingController();
     String type = 'cash';
     String prizeCurrency = 'TZS';
     try {
@@ -9514,6 +9526,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                     items: const [
                       DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
                       DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu')),
+                      DropdownMenuItem(value: 'uc', child: Text(_ucPrizeText('uc_type')),),
                     ],
                     onChanged: (value) => setDialogState(() => type = value ?? 'cash'),
                   ),
@@ -9532,6 +9545,13 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                       decoration: InputDecoration(labelText: tr('Kiasi') + ' (' + prizeCurrency + ')'),
                     ),
                     InputDecorator(decoration: InputDecoration(labelText: tr('Sarafu ya zawadi')), child: Text(prizeCurrency)),
+                  ],
+                  if (type == 'uc') ...[
+                    TextField(controller: ucAmount, keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: _ucPrizeText('uc_amount'))),
+                    TextField(controller: pubgPlayerId,
+                      decoration: InputDecoration(labelText: _ucPrizeText('pubg_id'))),
+                    Padding(padding: const EdgeInsets.only(top: 8), child: Text(_ucPrizeText('uc_help'))),
                   ],
                   TextField(
                     controller: winner,
@@ -9552,7 +9572,9 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                   'description': description.text.trim(),
                   'amount': amount.text.trim(),
                   'winner': winner.text.trim(),
-                  'currency': prizeCurrency,
+                  'currency': type == 'uc' ? 'UC' : prizeCurrency,
+                  'uc_amount': ucAmount.text.trim(),
+                  'pubg_player_id': pubgPlayerId.text.trim(),
                 }),
                 child: const Text('Hifadhi'),
               ),
@@ -9564,8 +9586,10 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       if (form == null) return;
       final prizeTitle = form['title'] ?? '';
       final prizeAmount = double.tryParse(form['amount'] ?? '');
+      final ucValue = int.tryParse(form['uc_amount'] ?? '');
       if (prizeTitle.length < 2 ||
-          (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1))) {
+          (form['type'] == 'cash' && (prizeAmount == null || prizeAmount < 1)) ||
+          (form['type'] == 'uc' && ((ucValue == null || ucValue < 1) || (form['pubg_player_id'] ?? '').trim().length < 3))) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Weka jina la zawadi na kiasi sahihi cha fedha.')),
@@ -9582,14 +9606,16 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
         'description': form['description'] ?? '',
         'amount': form['type'] == 'cash' ? prizeAmount : null,
         'amount_tzs': form['type'] == 'cash' && form['currency'] == 'TZS' ? prizeAmount!.round() : null,
-        'currency_code': form['currency'] ?? 'TZS',
+        'uc_amount': form['type'] == 'uc' ? ucValue : null,
+        'game_player_id': form['type'] == 'uc' ? form['pubg_player_id'] : null,
+        'currency_code': form['type'] == 'uc' ? 'UC' : (form['currency'] ?? 'TZS'),
         'winner_name': (form['winner'] ?? '').isEmpty ? null : form['winner'],
         'fulfillment_status': 'pending',
       });
       await refresh();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Zawadi imehifadhiwa kikamilifu.')),
+          SnackBar(content: Text(form['type'] == 'uc' ? _ucPrizeText('uc_saved') : 'Zawadi imehifadhiwa kikamilifu.')),
         );
       }
     } catch (error) {
@@ -9603,6 +9629,8 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
       description.dispose();
       amount.dispose();
       winner.dispose();
+      ucAmount.dispose();
+      pubgPlayerId.dispose();
       if (mounted && saving) setState(() => saving = false);
     }
   }
@@ -9675,14 +9703,18 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
         if (rows.isEmpty) return const EmptyState(message: 'Bado hakuna zawadi zilizowekwa.');
         return Column(children: rows.map((p) {
           final cash = p['prize_type'] == 'cash';
+          final uc = p['prize_type'] == 'uc';
           final status = p['fulfillment_status']?.toString() ?? 'pending';
           return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(cash ? Icons.payments : Icons.card_giftcard, color: const Color(0xFFF97316)),
+              Row(children: [Icon(uc ? Icons.stars : cash ? Icons.payments : Icons.card_giftcard, color: const Color(0xFFF97316)),
                 const SizedBox(width: 8), Expanded(child: Text(p['title']?.toString() ?? 'Zawadi',
                   style: const TextStyle(fontWeight: FontWeight.bold))),
                 Chip(label: Text(status == 'delivered' ? 'Imetolewa' : status == 'awarded' ? 'Imekabidhiwa' : 'Inasubiri'))]),
               if (cash) Text('${p['amount'] ?? p['amount_tzs'] ?? 0} ${p['currency_code'] ?? 'TZS'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (uc) Text('${p['uc_amount'] ?? 0} UC', style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (uc && (p['game_player_id'] ?? '').toString().isNotEmpty) Text('PUBG ID: ${p['game_player_id']}'),
+              if (uc && (p['fulfillment_reference'] ?? '').toString().isNotEmpty) Text('${_ucPrizeText('uc_delivered')}: ${p['fulfillment_reference']}'),
               if ((p['description'] ?? '').toString().isNotEmpty) Text(p['description'].toString()),
               if ((p['winner_name'] ?? '').toString().isNotEmpty) Text('Mshindi: ${p['winner_name']}'),
               const SizedBox(height: 8),
