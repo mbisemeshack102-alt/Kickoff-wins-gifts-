@@ -8923,20 +8923,6 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
     }
     setState(() => _sending = true);
     try {
-      if (RegExp(r'https?://\S+', caseSensitive: false).hasMatch(text)) {
-        final scan = await Supabase.instance.client.functions.invoke(
-          'scan-game-link',
-          body: {
-            'action': 'chat',
-            'tournament_id': widget.tournamentId,
-            'message': text,
-          },
-        );
-        final scanData = scan.data;
-        if (scan.status != 200 || scanData is! Map || scanData['verdict'] != 'safe') {
-          throw const FormatException('blocked_link');
-        }
-      }
       await Supabase.instance.client.from('tournament_chat_messages').insert({
         'tournament_id': widget.tournamentId,
         'sender_id': user.id,
@@ -8946,12 +8932,8 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
     } catch (error) {
       debugPrint('Tournament chat send failed: $error');
       if (mounted) {
-        final blockedLink = error.toString().contains('blocked_link');
-        final message = blockedLink
-            ? tr('This link is blocked or could not be verified.')
-            : tr('Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
+          SnackBar(content: Text('${tr('Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.')} $error')),
         );
       }
     } finally {
