@@ -389,6 +389,10 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Cancel": "Cancel",
     "Continue with Google": "Continue with Google",
     "Please wait...": "Please wait...",
+    "FREE TRIAL ACTIVE": "FREE TRIAL ACTIVE",
+    "Your free 7-day trial is active. You can use organizer features without paying.": "Your free 7-day trial is active. You can use organizer features without paying.",
+    "days remaining": "days remaining",
+    "Free trial": "Free trial",
     "Admin amekuruhusu kuendelea na mashindano.": "The Admin has approved you to continue in this tournament.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "The Admin has removed you or rejected your participation request. Contact the Admin if you need clarification.",
 
@@ -476,6 +480,10 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Cancel": "Ghairi",
     "Continue with Google": "Endelea kwa Google",
     "Please wait...": "Subiri...",
+    "FREE TRIAL ACTIVE": "JARIBIO LA BURE LINAENDELEA",
+    "Your free 7-day trial is active. You can use organizer features without paying.": "Jaribio lako la bure la siku 7 linaendelea. Unaweza kutumia vipengele vya mwandaaji bila kulipa.",
+    "days remaining": "siku zimebaki",
+    "Free trial": "Jaribio la bure",
     "Admin amekuruhusu kuendelea na mashindano.": "Admin amekuruhusu kuendelea na mashindano.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.",
 
@@ -596,6 +604,10 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Cancel": "Annuler",
     "Continue with Google": "Continuer avec Google",
     "Please wait...": "Veuillez patienter...",
+    "FREE TRIAL ACTIVE": "ESSAI GRATUIT EN COURS",
+    "Your free 7-day trial is active. You can use organizer features without paying.": "Votre essai gratuit de 7 jours est actif. Vous pouvez utiliser les fonctions d’organisateur sans payer.",
+    "days remaining": "jours restants",
+    "Free trial": "Essai gratuit",
     "Admin amekuruhusu kuendelea na mashindano.": "L’administrateur vous autorise à continuer dans ce tournoi.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "L’administrateur vous a retiré du tournoi ou a refusé votre demande. Contactez-le pour plus de précisions.",
 
@@ -716,6 +728,10 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Cancel": "إلغاء",
     "Continue with Google": "المتابعة باستخدام Google",
     "Please wait...": "يرجى الانتظار...",
+    "FREE TRIAL ACTIVE": "الفترة التجريبية المجانية نشطة",
+    "Your free 7-day trial is active. You can use organizer features without paying.": "فترتك التجريبية المجانية لمدة 7 أيام نشطة. يمكنك استخدام ميزات المنظم دون دفع.",
+    "days remaining": "أيام متبقية",
+    "Free trial": "تجربة مجانية",
     "Admin amekuruhusu kuendelea na mashindano.": "وافق المسؤول على استمرارك في هذه البطولة.",
     "Admin amekuondoa au amekataa ombi lako la kushiriki. Wasiliana na Admin ikiwa unahitaji ufafanuzi.": "أزالك المسؤول من البطولة أو رفض طلب مشاركتك. تواصل مع المسؤول لمزيد من التوضيح.",
 
@@ -12650,7 +12666,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       final adminMkuu = user.id == adminMkuuId;
       Map<String, int> loadedPrices = Map<String, int>.from(prices);
       final ownSubscription = await client.from('platform_subscriptions')
-          .select('plan_code,status,starts_at,expires_at')
+          .select('plan_code,status,starts_at,expires_at,is_trial')
           .eq('organizer_id', user.id).maybeSingle();
       try {
         final settings = await client.from('platform_payment_settings')
@@ -12677,7 +12693,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       List<Map<String, dynamic>> adminSubscriptionRows = [];
       if (adminMkuu) {
         final monitoredRows = await client.from('platform_subscriptions')
-            .select('id,organizer_id,plan_code,status,starts_at,expires_at')
+            .select('id,organizer_id,plan_code,status,starts_at,expires_at,is_trial')
             .order('expires_at');
         adminSubscriptionRows = List<Map<String, dynamic>>.from(monitoredRows);
       }
@@ -12720,7 +12736,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
     if (user == null || user.id != adminMkuuId || !mounted) return;
     try {
       final rows = await Supabase.instance.client.from('platform_subscriptions')
-          .select('id,organizer_id,plan_code,status,starts_at,expires_at')
+          .select('id,organizer_id,plan_code,status,starts_at,expires_at,is_trial')
           .order('expires_at');
       if (!mounted || Supabase.instance.client.auth.currentUser?.id != adminMkuuId) return;
       setState(() {
@@ -13232,7 +13248,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
                 size: 17,
                 color: healthColor,
               ),
-              title: Text('${planName(row['plan_code']?.toString() ?? '')} • ${row['organizer_id']}',
+              title: Text('${row['is_trial'] == true ? '${tr('Free trial')} • ' : ''}${planName(row['plan_code']?.toString() ?? '')} • ${row['organizer_id']}',
                 maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text('${tr(isExpired ? 'Expired' : warning ? 'Expiring soon' : isActive ? 'Healthy / Active' : 'Inactive')} • $remaining • ${expiry?.toString().split(' ').first ?? '—'}',
                 maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -13253,6 +13269,10 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
         ? null : DateTime.tryParse(subscription!['expires_at'].toString())?.toLocal();
     final active = subscription?['status'] == 'active' &&
         expiry != null && expiry.isAfter(DateTime.now());
+    final isTrial = subscription?['is_trial'] == true;
+    final trialDaysRemaining = expiry == null
+        ? 0
+        : ((expiry.difference(DateTime.now()).inSeconds + 86399) ~/ 86400).clamp(0, 7);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -13261,9 +13281,16 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
               style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           const SizedBox(height: 8),
           if (!isSystemAdmin) ...[
-            Text(active
-                ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
-                : tr('No active subscription. Submit payment for monthly verification.')),
+            Text(active && isTrial
+                ? '${tr('FREE TRIAL ACTIVE')} • $trialDaysRemaining ${tr('days remaining')}'
+                : active
+                    ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
+                    : tr('No active subscription. Submit payment for monthly verification.')),
+            if (active && isTrial) ...[
+              const SizedBox(height: 6),
+              Text(tr('Your free 7-day trial is active. You can use organizer features without paying.')),
+            ],
+            if (!(active && isTrial)) ...[
             const SizedBox(height: 10),
             Card(
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -13303,6 +13330,7 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
               icon: const Icon(Icons.receipt_long),
               label: Text(sending ? tr('Submitting...') : tr('Submit payment for verification')),
             ),
+            ],
             if (payments.isNotEmpty) ...[
               const Divider(height: 24),
               Text(tr('PAYMENT HISTORY'), style: const TextStyle(fontWeight: FontWeight.w800)),
