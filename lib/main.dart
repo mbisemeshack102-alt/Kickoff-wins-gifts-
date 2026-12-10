@@ -3333,7 +3333,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month',
     'PAYMENT HISTORY':'PAYMENT HISTORY','Approve':'Approve','Reject':'Reject',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.',
-    'CREATE MY GROUP':'CREATE MY GROUP','7-DAY FREE TRIAL: Create your group without an access code.':'7-DAY FREE TRIAL: Create your group without an access code.','Verify code':'Verify code','Checking...':'Checking...','Access code verified.':'Access code verified.',
+    'CREATE MY GROUP':'CREATE MY GROUP','7-DAY FREE TRIAL: Create your group without an access code.':'7-DAY FREE TRIAL: Create your group without an access code.','ACTIVE SUBSCRIPTION: Create your group without an access code.':'ACTIVE SUBSCRIPTION: Create your group without an access code.','Verify code':'Verify code','Checking...':'Checking...','Access code verified.':'Access code verified.',
     'Group name must be at least 3 characters.':'Group name must be at least 3 characters.','Group created successfully. You are the Admin/Owner.':'Group created successfully. You are the Admin/Owner.','Could not create group:':'Could not create group:','Unexpected error:':'Unexpected error:','CREATE GROUP':'CREATE GROUP','Create Group — kuwa Admin':'Create Group — become Admin',
     "Organizer revenue limit":"Organizer revenue limit",
     "Plan":"Plan",
@@ -3387,7 +3387,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: TZS 10,000/mwezi • Pro: TZS 25,000/mwezi • Business: TZS 50,000/mwezi',
     'PAYMENT HISTORY':'HISTORIA YA MALIPO','Approve':'Idhinisha','Reject':'Kataa',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Unahitaji usajili hai wa mwezi ili kuunda mashindano mapya. Fungua Akaunti ili kujisajili.',
-    'CREATE MY GROUP':'UNDA GROUP YANGU','7-DAY FREE TRIAL: Create your group without an access code.':'SIKU 7 ZA MAJARIBIO: Unda group bila msimbo wa malipo.','Verify code':'Thibitisha msimbo','Checking...':'Inakagua...','Access code verified.':'Msimbo umethibitishwa.',
+    'CREATE MY GROUP':'UNDA GROUP YANGU','7-DAY FREE TRIAL: Create your group without an access code.':'SIKU 7 ZA MAJARIBIO: Unda group bila msimbo wa malipo.','ACTIVE SUBSCRIPTION: Create your group without an access code.':'USAJILI ULIO HAI: Unda group bila msimbo wa malipo.','Verify code':'Thibitisha msimbo','Checking...':'Inakagua...','Access code verified.':'Msimbo umethibitishwa.',
     'Group name must be at least 3 characters.':'Jina la group lazima liwe na herufi angalau 3.','Group created successfully. You are the Admin/Owner.':'Group limeundwa kikamilifu. Wewe ni Admin/Mmiliki.','Could not create group:':'Imeshindikana kuunda group:','Unexpected error:':'Hitilafu isiyotarajiwa:','CREATE GROUP':'UNDA GROUP','Create Group — kuwa Admin':'Unda Group — kuwa Admin',
     "Organizer revenue limit":"Kikomo cha mapato cha msimamizi",
     "Plan":"Kifurushi",
@@ -3441,7 +3441,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter : 10 000 TZS/mois • Pro : 25 000 TZS/mois • Business : 50 000 TZS/mois',
     'PAYMENT HISTORY':'HISTORIQUE DES PAIEMENTS','Approve':'Approuver','Reject':'Refuser',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'Un abonnement mensuel actif est requis pour créer des tournois. Ouvrez Compte pour vous abonner.',
-    'CREATE MY GROUP':'CRÉER MON GROUPE','7-DAY FREE TRIAL: Create your group without an access code.':'ESSAI GRATUIT DE 7 JOURS : créez votre groupe sans code d’accès.','Verify code':'Vérifier le code','Checking...':'Vérification...','Access code verified.':'Code vérifié.',
+    'CREATE MY GROUP':'CRÉER MON GROUPE','7-DAY FREE TRIAL: Create your group without an access code.':'ESSAI GRATUIT DE 7 JOURS : créez votre groupe sans code d’accès.','ACTIVE SUBSCRIPTION: Create your group without an access code.':'ABONNEMENT ACTIF : créez votre groupe sans code d’accès.','Verify code':'Vérifier le code','Checking...':'Vérification...','Access code verified.':'Code vérifié.',
     'Group name must be at least 3 characters.':'Le nom du groupe doit contenir au moins 3 caractères.','Group created successfully. You are the Admin/Owner.':'Groupe créé. Vous êtes administrateur/propriétaire.','Could not create group:':'Impossible de créer le groupe :','Unexpected error:':'Erreur inattendue :','CREATE GROUP':'CRÉER UN GROUPE','Create Group — kuwa Admin':'Créer un groupe — devenir administrateur',
     "Organizer revenue limit":"Limite de revenus de l’organisateur",
     "Plan":"Forfait",
@@ -3495,7 +3495,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Starter: TZS 10,000/month • Pro: TZS 25,000/month • Business: TZS 50,000/month':'Starter: 10,000 TZS/شهر • Pro: 25,000 TZS/شهر • Business: 50,000 TZS/شهر',
     'PAYMENT HISTORY':'سجل المدفوعات','Approve':'موافقة','Reject':'رفض',
     'An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.':'يلزم اشتراك شهري نشط لإنشاء البطولات. افتح الحساب للاشتراك.',
-    'CREATE MY GROUP':'إنشاء مجموعتي','7-DAY FREE TRIAL: Create your group without an access code.':'تجربة مجانية لمدة 7 أيام: أنشئ مجموعتك دون رمز وصول.','Verify code':'تحقق من الرمز','Checking...':'جارٍ التحقق...','Access code verified.':'تم التحقق من الرمز.',
+    'CREATE MY GROUP':'إنشاء مجموعتي','7-DAY FREE TRIAL: Create your group without an access code.':'تجربة مجانية لمدة 7 أيام: أنشئ مجموعتك دون رمز وصول.','ACTIVE SUBSCRIPTION: Create your group without an access code.':'اشتراك نشط: أنشئ مجموعتك دون رمز وصول.','Verify code':'تحقق من الرمز','Checking...':'جارٍ التحقق...','Access code verified.':'تم التحقق من الرمز.',
     'Group name must be at least 3 characters.':'يجب أن يتكون اسم المجموعة من 3 أحرف على الأقل.','Group created successfully. You are the Admin/Owner.':'تم إنشاء المجموعة. أنت المشرف والمالك.','Could not create group:':'تعذر إنشاء المجموعة:','Unexpected error:':'خطأ غير متوقع:','CREATE GROUP':'إنشاء مجموعة','Create Group — kuwa Admin':'إنشاء مجموعة — كن مشرفًا',
     "Organizer revenue limit":"حد إيرادات المنظم",
     "Plan":"الباقة",
@@ -11228,6 +11228,7 @@ class _GroupsPageState extends State<GroupsPage> {
   bool showAccessCodeStep = false;
   bool accessCodeVerified = false;
   bool trialGroupAccess = false;
+  bool trialGroupIsTrial = false;
   bool trialStatusLoaded = false;
   String verifiedAccessPlan = '';
   List<Map<String, dynamic>> groups = [];
@@ -11280,16 +11281,17 @@ class _GroupsPageState extends State<GroupsPage> {
           .eq('organizer_id', user.id).maybeSingle();
       final expiry = DateTime.tryParse(row?['expires_at']?.toString() ?? '');
       final active = row?['status']?.toString() == 'active' &&
-          row?['is_trial'] == true && expiry != null &&
-          expiry.isAfter(DateTime.now().toUtc());
+          expiry != null && expiry.isAfter(DateTime.now().toUtc());
       if (mounted) setState(() {
         trialGroupAccess = active;
+        trialGroupIsTrial = active && row?['is_trial'] == true;
         trialStatusLoaded = true;
       });
     } catch (e) {
       debugPrint('Trial group access check failed: $e');
       if (mounted) setState(() {
         trialGroupAccess = false;
+        trialGroupIsTrial = false;
         trialStatusLoaded = true;
       });
     }
@@ -12096,7 +12098,9 @@ class _GroupsPageState extends State<GroupsPage> {
           if (!trialStatusLoaded)
             const Center(child: CircularProgressIndicator())
           else if (trialGroupAccess) ...[
-            Text(tr('7-DAY FREE TRIAL: Create your group without an access code.'),
+            Text(tr(trialGroupIsTrial
+                ? '7-DAY FREE TRIAL: Create your group without an access code.'
+                : 'ACTIVE SUBSCRIPTION: Create your group without an access code.'),
               style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.green)),
             const SizedBox(height: 10),
             TextField(controller: nameController,
