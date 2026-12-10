@@ -12462,8 +12462,15 @@ class _AccountSecurityAdminPanelState extends State<AccountSecurityAdminPanel> {
           .select('user_id,action,reason,ban_until,changed_by,changed_at')
           .order('changed_at', ascending: false).limit(50);
       audit = List<Map<String, dynamic>>.from(auditRows);
-      final queueRows = await client.rpc('get_abuse_review_queue');
-      abuseQueue = List<Map<String, dynamic>>.from(queueRows);
+      // Abuse-review data is supplementary. If this optional RPC is unavailable,
+      // the core Ban/Unban account list must still load and remain usable.
+      try {
+        final queueRows = await client.rpc('get_abuse_review_queue');
+        abuseQueue = List<Map<String, dynamic>>.from(queueRows);
+      } catch (queueError) {
+        abuseQueue = [];
+        debugPrint('Abuse review queue unavailable: $queueError');
+      }
       final byId = <String, Map<String, dynamic>>{};
       for (final item in security) { byId[item['user_id'].toString()] = Map<String, dynamic>.from(item); }
       accounts = List<Map<String, dynamic>>.from(rows).map((row) {
@@ -12522,6 +12529,15 @@ class _AccountSecurityAdminPanelState extends State<AccountSecurityAdminPanel> {
           'p_days': ban ? days : 0,
         },
       );
+      // Confirm the database state changed before reporting success in the UI.
+      final verified = await Supabase.instance.client
+          .from('account_security')
+          .select('is_banned')
+          .eq('user_id', userId)
+          .maybeSingle();
+      if ((verified?['is_banned'] == true) != ban) {
+        throw Exception(tr('Ban status could not be verified. Refresh and try again.'));
+      }
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(ban ? 'Account banned' : 'Account unbanned'))));
       await load();
     } catch (e) {
@@ -12657,12 +12673,9 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       return;
     }
     try {
-      final groupRows = await client.from('group_members')
-          .select('group_id').eq('user_id', user.id)
-          .inFilter('role', ['owner', 'admin']);
-      final tournamentRows = await client.from('tournaments')
-          .select('id').eq('created_by', user.id).limit(1);
-      final organizer = groupRows.isNotEmpty || tournamentRows.isNotEmpty;
+      // Load the subscription independently of group/tournament RLS.
+      // Trial status belongs to the account and must be visible even before
+      // the user has created or joined a group or tournament.
       final adminMkuu = user.id == adminMkuuId;
       Map<String, int> loadedPrices = Map<String, int>.from(prices);
       final ownSubscription = await client.from('platform_subscriptions')
@@ -13277,8 +13290,15 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(tr('PLATFORM MONTHLY SUBSCRIPTION'),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          Row(children: [
+            Expanded(child: Text(tr('PLATFORM MONTHLY SUBSCRIPTION'),
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+            IconButton(
+              tooltip: tr('Refresh statistics'),
+              onPressed: loading ? null : loadSubscription,
+              icon: const Icon(Icons.refresh),
+            ),
+          ]),
           const SizedBox(height: 8),
           if (!isSystemAdmin) ...[
             Text(active && isTrial
@@ -13372,6 +13392,20 @@ class _PlatformSubscriptionPanelState extends State<PlatformSubscriptionPanel> {
             ],
           ],
           if (isSystemAdmin) ...[
+            Text(tr('YOUR SUBSCRIPTION STATUS'),
+              style: const TextStyle(fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text(active && isTrial
+                ? '${tr('FREE TRIAL ACTIVE')} • $trialDaysRemaining ${tr('days remaining')}'
+                : active
+                    ? '${tr('Active plan')}: ${planName(subscription?['plan_code']?.toString() ?? '')} • ${tr('Expires')}: ${expiry!.toString().split(' ').first}'
+                    : tr('No active subscription. Submit payment for monthly verification.')),
+            if (active && isTrial)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(tr('Your free 7-day trial is active. You can use organizer features without paying.')),
+              ),
+            const SizedBox(height: 12),
             _buildAdminSubscriptionMonitor(),
             Card(
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
