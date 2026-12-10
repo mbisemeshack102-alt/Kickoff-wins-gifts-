@@ -11227,6 +11227,8 @@ class _GroupsPageState extends State<GroupsPage> {
   bool loading = false;
   bool showAccessCodeStep = false;
   bool accessCodeVerified = false;
+  bool trialGroupAccess = false;
+  bool trialStatusLoaded = false;
   String verifiedAccessPlan = '';
   List<Map<String, dynamic>> groups = [];
   final Set<String> backingUpGroups = {};
@@ -11256,6 +11258,7 @@ class _GroupsPageState extends State<GroupsPage> {
   void initState() {
     super.initState();
     backupHistoryFuture = _fetchBackupHistory();
+    loadTrialGroupAccess();
     loadGroups();
   }
   @override
@@ -11264,6 +11267,32 @@ class _GroupsPageState extends State<GroupsPage> {
   }
   void message(String value) {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: CopyableMessage(value)));
+  }
+  Future<void> loadTrialGroupAccess() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null || !supabaseReady) {
+      if (mounted) setState(() => trialStatusLoaded = true);
+      return;
+    }
+    try {
+      final row = await Supabase.instance.client.from('platform_subscriptions')
+          .select('status,is_trial,expires_at')
+          .eq('organizer_id', user.id).maybeSingle();
+      final expiry = DateTime.tryParse(row?['expires_at']?.toString() ?? '');
+      final active = row?['status']?.toString() == 'active' &&
+          row?['is_trial'] == true && expiry != null &&
+          expiry.isAfter(DateTime.now().toUtc());
+      if (mounted) setState(() {
+        trialGroupAccess = active;
+        trialStatusLoaded = true;
+      });
+    } catch (e) {
+      debugPrint('Trial group access check failed: $e');
+      if (mounted) setState(() {
+        trialGroupAccess = false;
+        trialStatusLoaded = true;
+      });
+    }
   }
   Future<void> loadGroups() async {
     if (!supabaseReady || Supabase.instance.client.auth.currentUser == null) return;
@@ -11303,7 +11332,7 @@ class _GroupsPageState extends State<GroupsPage> {
 
   Future<void> createGroup() async {
     final name = nameController.text.trim();
-    if (!accessCodeVerified || accessCodeController.text.trim().isEmpty) {
+    if (!trialGroupAccess && (!accessCodeVerified || accessCodeController.text.trim().isEmpty)) {
       message(tr('Enter your verified access code.'));
       return;
     }
@@ -11313,7 +11342,7 @@ class _GroupsPageState extends State<GroupsPage> {
       await Supabase.instance.client.rpc('create_group', params: {
         'p_name': name,
         'p_description': descriptionController.text.trim(),
-        'p_access_code': accessCodeController.text.trim().toUpperCase(),
+        'p_access_code': trialGroupAccess ? '' : accessCodeController.text.trim().toUpperCase(),
       });
       nameController.clear(); descriptionController.clear(); accessCodeController.clear();
       if (mounted) setState(() {
@@ -12064,7 +12093,22 @@ class _GroupsPageState extends State<GroupsPage> {
         : ListView(padding: const EdgeInsets.all(16), children: [
           const Text('CREATE GROUP', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
           const SizedBox(height: 10),
-          if (!showAccessCodeStep)
+          if (!trialStatusLoaded)
+            const Center(child: CircularProgressIndicator())
+          else if (trialGroupAccess) ...[
+            Text(tr('7-DAY FREE TRIAL: Create your group without an access code.'),
+              style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.green)),
+            const SizedBox(height: 10),
+            TextField(controller: nameController,
+              decoration: InputDecoration(labelText: tr('Jina la group'))),
+            const SizedBox(height: 10),
+            TextField(controller: descriptionController, maxLines: 2,
+              decoration: InputDecoration(labelText: tr('Maelezo (si lazima)'))),
+            const SizedBox(height: 10),
+            FilledButton.icon(onPressed: loading ? null : createGroup,
+              icon: const Icon(Icons.add_circle_outline),
+              label: Text(tr('Create Group — kuwa Admin'))),
+          ] else if (!showAccessCodeStep)
             FilledButton.icon(
               onPressed: loading ? null : () => setState(() => showAccessCodeStep = true),
               icon: const Icon(Icons.add_circle_outline),
