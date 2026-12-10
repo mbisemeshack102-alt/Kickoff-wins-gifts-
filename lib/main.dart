@@ -3643,6 +3643,29 @@ const Map<String, Map<String, String>> _notificationTranslations = {
   },
 };
 
+const Map<String, Map<String, String>> _linkSecurityTranslations = {
+  'en': {
+    'This link is blocked or could not be verified.': 'This link is blocked or could not be verified.',
+    'Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.': 'Could not send the message. Please try again.',
+    'Ukaguzi wa link unaendelea...': 'Checking link...',
+  },
+  'sw': {
+    'This link is blocked or could not be verified.': 'Kiungo hiki kimezuiwa au hakijaweza kuthibitishwa.',
+    'Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.': 'Ujumbe haukutumwa. Tafadhali jaribu tena.',
+    'Ukaguzi wa link unaendelea...': 'Kiungo kinakaguliwa...',
+  },
+  'fr': {
+    'This link is blocked or could not be verified.': 'Ce lien est bloqué ou n’a pas pu être vérifié.',
+    'Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.': 'Impossible d’envoyer le message. Veuillez réessayer.',
+    'Ukaguzi wa link unaendelea...': 'Vérification du lien...',
+  },
+  'ar': {
+    'This link is blocked or could not be verified.': 'تم حظر هذا الرابط أو تعذّر التحقق منه.',
+    'Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.': 'تعذّر إرسال الرسالة. يُرجى المحاولة مرة أخرى.',
+    'Ukaguzi wa link unaendelea...': 'جارٍ فحص الرابط...',
+  },
+};
+
 String tr(String key) {
   final language = appLanguage.value;
   final maps = <Map<String, String>?>[
@@ -3662,6 +3685,7 @@ String tr(String key) {
     _gameResourceTranslations[language],
     _accountSecurityTranslations[language],
     _notificationTranslations[language],
+    _linkSecurityTranslations[language],
   ];
   // A few feature widgets already resolve their own localized labels before
   // passing them to Text. Do not translate those completed values a second time:
@@ -8914,9 +8938,14 @@ class _TournamentLiveChatState extends State<TournamentLiveChat> {
       });
       _messageController.clear();
     } catch (error) {
+      debugPrint('Tournament chat send failed: $error');
       if (mounted) {
+        final blockedLink = error.toString().contains('This link is blocked');
+        final message = blockedLink
+            ? tr('This link is blocked or could not be verified.')
+            : tr('Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${tr('Ujumbe haujatumwa')}: $error')),
+          SnackBar(content: Text(message)),
         );
       }
     } finally {
