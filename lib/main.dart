@@ -8186,52 +8186,39 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   }
 
   Future<void> _openUrl(String value, {String? gameName, String? linkTitle}) async {
-    try {
-      final response = await Supabase.instance.client.functions.invoke(
-        'scan-game-link',
-        body: {'action': 'check', 'url': value.trim()},
-      );
-      final data = response.data;
-      if (response.status != 200 || data is! Map || data['verdict'] != 'safe') {
-        _message(tr('This link is blocked or could not be verified.'));
-        return;
-      }
-      final checked = Uri.tryParse(data['checked_url']?.toString() ?? value.trim());
-      if (checked == null || checked.scheme != 'https' || checked.host.isEmpty) {
-        _message(tr('This link is blocked or could not be verified.'));
-        return;
-      }
-      final openPage = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          icon: const Icon(Icons.verified_rounded, color: Color(0xFF22C55E), size: 42),
-          title: Text(gameName?.trim().isNotEmpty == true
-              ? gameName!.trim() + ' • ' + tr('Available')
-              : tr('Page available')),
-          content: Text(
-            linkTitle?.trim().isNotEmpty == true
-                ? linkTitle!.trim() + '\n' + tr('This page is available and verified safe. Open it in your browser?')
-                : tr('This page is available and verified safe. Open it in your browser?'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(tr('Cancel')),
-            ),
-            FilledButton.icon(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              icon: const Icon(Icons.open_in_new),
-              label: Text(tr('Open page')),
-            ),
-          ],
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) {
+      _message(tr('Enter a valid https link.'));
+      return;
+    }
+    final openPage = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.open_in_browser_rounded, size: 40),
+        title: Text(gameName?.trim().isNotEmpty == true
+            ? gameName!.trim() + ' • ' + tr('Available')
+            : tr('Open game page')),
+        content: Text(
+          (linkTitle?.trim().isNotEmpty == true ? linkTitle!.trim() + '\n' : '') +
+          tr('You are opening an external website. Continue only if you trust this link.'),
         ),
-      );
-      if (openPage == true &&
-          !await launchUrl(checked, mode: LaunchMode.externalApplication)) {
-        _message(tr('Could not open resource.'));
-      }
-    } catch (_) {
-      _message(tr('Link scan service is unavailable. Try again later.'));
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            icon: const Icon(Icons.open_in_new),
+            label: Text(tr('Open page')),
+          ),
+        ],
+      ),
+    );
+    if (openPage == true &&
+        !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      _message(tr('Could not open resource.'));
     }
   }
 
@@ -8322,23 +8309,16 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         try {
           final user = Supabase.instance.client.auth.currentUser;
           if (user == null) throw Exception('Sign in first.');
-          final response = await Supabase.instance.client.functions.invoke(
-            'scan-game-link',
-            body: {
-              'action': 'add',
-              'tournament_id': widget.tournamentId,
-              'game_name': game,
-              'title': title.text.trim(),
-              'url': uri.toString(),
-            },
-          );
-          final data = response.data;
-          if (response.status != 201 || data is! Map || data['verdict'] != 'safe') {
-            _message(tr('This link is blocked or could not be verified.'));
-          } else {
-            _message(tr('Resource saved.'));
-            await _loadResources();
-          }
+          await Supabase.instance.client.from('match_room_game_resources').insert({
+            'tournament_id': widget.tournamentId,
+            'game_name': game,
+            'title': title.text.trim(),
+            'resource_type': 'link',
+            'url': uri.toString(),
+            'created_by': user.id,
+          });
+          _message(tr('Resource saved.'));
+          await _loadResources();
         } catch (_) {
           _message(tr('Link scan service is unavailable. Try again later.'));
         } finally { if (mounted) setState(() => _busy = false); }
@@ -8497,7 +8477,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
             title:Text(item['title']?.toString() ?? ''),
             subtitle:Text(isFile
               ? '${item['game_name'] ?? ''} • ${_size(item['file_size'])}'
-              : '${item['game_name'] ?? ''} • ${tr(item['scan_status'] == 'safe' ? 'Link verified safe.' : 'Link not yet scanned')}'),
+              : '${item['game_name'] ?? ''} • ${tr('External game link')}'),
             trailing:Row(mainAxisSize:MainAxisSize.min, children:[
               IconButton(tooltip:tr('Download'), icon:Icon(isFile ? Icons.download : Icons.open_in_new),
                 onPressed:_busy ? null : () => isFile ? _openFile(item) : _openUrl(item['url']?.toString() ?? '', gameName:item['game_name']?.toString(), linkTitle:item['title']?.toString())),
