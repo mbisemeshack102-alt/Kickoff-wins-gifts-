@@ -23,7 +23,7 @@ alter table public.tournament_prizes
         and uc_amount is not null and uc_amount > 0)
     ),
   add constraint tournament_prizes_currency_code_check
-    check (currency_code in ('TZS', 'USD', 'KSH', 'UC'));
+    check (currency_code in ('TZS', 'KES', 'USD', 'KSH', 'UGX', 'RWF', 'NGN', 'ZAR', 'UC'));
 
 alter table public.tournament_prizes
   add constraint tournament_prizes_game_player_id_length
