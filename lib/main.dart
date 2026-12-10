@@ -390,6 +390,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Continue with Google": "Continue with Google",
     "Please wait...": "Please wait...",
     "FREE TRIAL ACTIVE": "FREE TRIAL ACTIVE",
+    "YOUR SUBSCRIPTION STATUS": "YOUR SUBSCRIPTION STATUS",
     "Your free 7-day trial is active. You can use organizer features without paying.": "Your free 7-day trial is active. You can use organizer features without paying.",
     "days remaining": "days remaining",
     "Free trial": "Free trial",
@@ -481,6 +482,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Continue with Google": "Endelea kwa Google",
     "Please wait...": "Subiri...",
     "FREE TRIAL ACTIVE": "JARIBIO LA BURE LINAENDELEA",
+    "YOUR SUBSCRIPTION STATUS": "HALI YA USAJILI WAKO",
     "Your free 7-day trial is active. You can use organizer features without paying.": "Jaribio lako la bure la siku 7 linaendelea. Unaweza kutumia vipengele vya mwandaaji bila kulipa.",
     "days remaining": "siku zimebaki",
     "Free trial": "Jaribio la bure",
@@ -605,6 +607,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Continue with Google": "Continuer avec Google",
     "Please wait...": "Veuillez patienter...",
     "FREE TRIAL ACTIVE": "ESSAI GRATUIT EN COURS",
+    "YOUR SUBSCRIPTION STATUS": "ÉTAT DE VOTRE ABONNEMENT",
     "Your free 7-day trial is active. You can use organizer features without paying.": "Votre essai gratuit de 7 jours est actif. Vous pouvez utiliser les fonctions d’organisateur sans payer.",
     "days remaining": "jours restants",
     "Free trial": "Essai gratuit",
@@ -729,6 +732,7 @@ const Map<String, Map<String, String>> _appTranslations = {
     "Continue with Google": "المتابعة باستخدام Google",
     "Please wait...": "يرجى الانتظار...",
     "FREE TRIAL ACTIVE": "الفترة التجريبية المجانية نشطة",
+    "YOUR SUBSCRIPTION STATUS": "حالة اشتراكك",
     "Your free 7-day trial is active. You can use organizer features without paying.": "فترتك التجريبية المجانية لمدة 7 أيام نشطة. يمكنك استخدام ميزات المنظم دون دفع.",
     "days remaining": "أيام متبقية",
     "Free trial": "تجربة مجانية",
@@ -12388,6 +12392,7 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Your account is restricted. Reason:':'Your account is restricted. Reason:',
     'Contact support to appeal this decision.':'Contact support to appeal this decision.',
     'Only the system administrator can manage account bans.':'Only the system administrator can manage account bans.',
+    'Ban status could not be verified. Refresh and try again.':'Ban status could not be verified. Refresh and try again.',
   },
   'sw': {
     'ACCOUNT BAN & SECURITY':'KUFUNGA AKAUNTI NA USALAMA',
@@ -12403,6 +12408,7 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Your account is restricted. Reason:':'Akaunti yako imewekewa kizuizi. Sababu:',
     'Contact support to appeal this decision.':'Wasiliana na msaada kuwasilisha rufaa.',
     'Only the system administrator can manage account bans.':'Msimamizi mkuu pekee ndiye anayeruhusiwa kusimamia vifungio vya akaunti.',
+    'Ban status could not be verified. Refresh and try again.':'Hali ya Ban haikuweza kuthibitishwa. Onyesha upya kisha ujaribu tena.',
   },
   'fr': {
     'ACCOUNT BAN & SECURITY':'BLOCAGE DE COMPTE ET SÉCURITÉ',
@@ -12418,6 +12424,7 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Your account is restricted. Reason:':'Votre compte est restreint. Motif :',
     'Contact support to appeal this decision.':'Contactez le support pour faire appel.',
     'Only the system administrator can manage account bans.':'Seul l’administrateur système peut gérer les blocages.',
+    'Ban status could not be verified. Refresh and try again.':'Le statut du blocage n’a pas pu être vérifié. Actualisez et réessayez.',
   },
   'ar': {
     'ACCOUNT BAN & SECURITY':'حظر الحساب والأمان',
@@ -12433,6 +12440,7 @@ const Map<String, Map<String, String>> _accountSecurityTranslations = {
     'Your account is restricted. Reason:':'حسابك مقيّد. السبب:',
     'Contact support to appeal this decision.':'تواصل مع الدعم لتقديم استئناف.',
     'Only the system administrator can manage account bans.':'يمكن لمسؤول النظام فقط إدارة حظر الحسابات.',
+    'Ban status could not be verified. Refresh and try again.':'تعذر التحقق من حالة الحظر. حدّث الصفحة وحاول مرة أخرى.',
   },
 };
 
