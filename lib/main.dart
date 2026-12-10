@@ -3207,6 +3207,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open store':'Open store','Files shared by tournament Admin':'Files shared by tournament Admin',
     'Add game link':'Add game link','Upload game file':'Upload game file','Game':'Game',
     'Link title':'Link title','Paste game URL':'Paste game URL','Save link':'Save link',
+    'Enter a valid https link.':'Enter a valid HTTPS link.',
+    'This link is blocked or could not be verified.':'This link is blocked or could not be verified.',
+    'Link scan service is unavailable. Try again later.':'Link scan service is unavailable. Try again later.',
+    'Link verified safe.':'Link verified safe.','Link not yet scanned':'Link not yet scanned',
     'Choose game':'Choose game','Download':'Download','Delete resource?':'Delete resource?',
     'Remove this resource from this Match Room?':'Remove this resource from this Match Room?',
     'Only the tournament Admin can add or remove resources.':'Only the tournament Admin can add or remove resources.',
@@ -3232,6 +3236,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open store':'Fungua duka','Files shared by tournament Admin':'Mafaili yaliyowekwa na Admin wa mashindano',
     'Add game link':'Ongeza link ya mchezo','Upload game file':'Pakia faili la mchezo','Game':'Mchezo',
     'Link title':'Jina la link','Paste game URL':'Bandika link ya mchezo','Save link':'Hifadhi link',
+    'Enter a valid https link.':'Weka link sahihi ya HTTPS.',
+    'This link is blocked or could not be verified.':'Link hii imezuiwa au haikuweza kuthibitishwa.',
+    'Link scan service is unavailable. Try again later.':'Huduma ya kukagua link haipatikani. Jaribu tena baadaye.',
+    'Link verified safe.':'Link imethibitishwa kuwa salama.','Link not yet scanned':'Link bado haijakaguliwa',
     'Choose game':'Chagua mchezo','Download':'Pakua','Delete resource?':'Ondoa rasilimali?',
     'Remove this resource from this Match Room?':'Unataka kuondoa rasilimali hii kwenye Match Room?',
     'Only the tournament Admin can add or remove resources.':'Admin wa mashindano pekee ndiye anayeweza kuongeza au kuondoa rasilimali.',
@@ -3257,6 +3265,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open store':'Ouvrir la boutique','Files shared by tournament Admin':'Fichiers partagés par l’administrateur du tournoi',
     'Add game link':'Ajouter un lien de jeu','Upload game file':'Importer un fichier de jeu','Game':'Jeu',
     'Link title':'Titre du lien','Paste game URL':'Coller le lien du jeu','Save link':'Enregistrer le lien',
+    'Enter a valid https link.':'Saisissez un lien HTTPS valide.',
+    'This link is blocked or could not be verified.':'Ce lien est bloqué ou n’a pas pu être vérifié.',
+    'Link scan service is unavailable. Try again later.':'Le service de vérification est indisponible. Réessayez plus tard.',
+    'Link verified safe.':'Lien vérifié comme sûr.','Link not yet scanned':'Lien pas encore vérifié',
     'Choose game':'Choisir un jeu','Download':'Télécharger','Delete resource?':'Supprimer la ressource ?',
     'Remove this resource from this Match Room?':'Retirer cette ressource de cette salle de match ?',
     'Only the tournament Admin can add or remove resources.':'Seul l’administrateur du tournoi peut ajouter ou retirer des ressources.',
@@ -3282,6 +3294,10 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open store':'فتح المتجر','Files shared by tournament Admin':'الملفات التي شاركها مشرف البطولة',
     'Add game link':'إضافة رابط لعبة','Upload game file':'رفع ملف لعبة','Game':'اللعبة',
     'Link title':'عنوان الرابط','Paste game URL':'ألصق رابط اللعبة','Save link':'حفظ الرابط',
+    'Enter a valid https link.':'أدخل رابط HTTPS صالحًا.',
+    'This link is blocked or could not be verified.':'تم حظر هذا الرابط أو تعذّر التحقق منه.',
+    'Link scan service is unavailable. Try again later.':'خدمة فحص الروابط غير متاحة. حاول مرة أخرى لاحقًا.',
+    'Link verified safe.':'تم التحقق من سلامة الرابط.','Link not yet scanned':'لم يتم فحص الرابط بعد',
     'Choose game':'اختر لعبة','Download':'تنزيل','Delete resource?':'حذف المورد؟',
     'Remove this resource from this Match Room?':'هل تريد إزالة هذا المورد من غرفة المباراة؟',
     'Only the tournament Admin can add or remove resources.':'مشرف البطولة فقط يمكنه إضافة الموارد أو إزالتها.',
@@ -8129,7 +8145,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
   Future<void> _loadResources() async {
     try {
       final rows = await Supabase.instance.client.from('match_room_game_resources')
-        .select('id,game_name,title,resource_type,url,storage_path,file_name,file_size')
+        .select('id,game_name,title,resource_type,url,storage_path,file_name,file_size,scan_status,scanned_at')
         .eq('tournament_id', widget.tournamentId).order('created_at', ascending: false);
       if (!mounted) return;
       setState(() { _resources = List<Map<String, dynamic>>.from(rows); _loading = false; });
@@ -8147,14 +8163,38 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
 
   Future<void> _openUrl(String value) async {
     try {
-      final uri = Uri.tryParse(value.trim());
-      if (uri == null || !['http','https'].contains(uri.scheme)) {
-        _message(tr('Enter a valid http or https link.')); return;
+      final response = await Supabase.instance.client.functions.invoke(
+        'scan-game-link',
+        body: {'action': 'check', 'url': value.trim()},
+      );
+      final data = response.data;
+      if (response.status != 200 || data is! Map || data['verdict'] != 'safe') {
+        _message(tr('This link is blocked or could not be verified.'));
+        return;
       }
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      final checked = Uri.tryParse(data['checked_url']?.toString() ?? value.trim());
+      if (checked == null || checked.scheme != 'https' || checked.host.isEmpty) {
+        _message(tr('This link is blocked or could not be verified.'));
+        return;
+      }
+      if (!await launchUrl(checked, mode: LaunchMode.externalApplication)) {
         _message(tr('Could not open resource.'));
       }
-    } catch (e) { _message('${tr('Could not open resource.')} $e'); }
+    } catch (_) {
+      _message(tr('Link scan service is unavailable. Try again later.'));
+    }
+  }
+
+  Future<void> _openTrustedStorageUrl(String value) async {
+    final uri = Uri.tryParse(value);
+    if (uri == null || uri.scheme != 'https' ||
+        uri.host != 'mljecunjrfgicasyhwac.supabase.co') {
+      _message(tr('Could not open resource.'));
+      return;
+    }
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      _message(tr('Could not open resource.'));
+    }
   }
 
   Future<void> _openOfficialLogin(Map<String, String> game) async {
@@ -8225,21 +8265,33 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
       )));
     if (saved == true) {
       final uri = Uri.tryParse(url.text.trim());
-      if (title.text.trim().isEmpty || uri == null || !['http','https'].contains(uri.scheme)) {
-        _message(tr('Enter a valid http or https link.'));
+      if (title.text.trim().isEmpty || uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+        _message(tr('Enter a valid https link.'));
       } else {
         setState(() => _busy = true);
         try {
           final user = Supabase.instance.client.auth.currentUser;
           if (user == null) throw Exception('Sign in first.');
-          await Supabase.instance.client.from('match_room_game_resources').insert({
-            'tournament_id':widget.tournamentId,'game_name':game,'title':title.text.trim(),
-            'resource_type':'link','url':uri.toString(),'created_by':user.id,
-          });
-          _message(tr('Resource saved.'));
-          await _loadResources();
-        } catch (e) { _message('${tr('Could not save resource:')} $e'); }
-        finally { if (mounted) setState(() => _busy = false); }
+          final response = await Supabase.instance.client.functions.invoke(
+            'scan-game-link',
+            body: {
+              'action': 'add',
+              'tournament_id': widget.tournamentId,
+              'game_name': game,
+              'title': title.text.trim(),
+              'url': uri.toString(),
+            },
+          );
+          final data = response.data;
+          if (response.status != 201 || data is! Map || data['verdict'] != 'safe') {
+            _message(tr('This link is blocked or could not be verified.'));
+          } else {
+            _message(tr('Resource saved.'));
+            await _loadResources();
+          }
+        } catch (_) {
+          _message(tr('Link scan service is unavailable. Try again later.'));
+        } finally { if (mounted) setState(() => _busy = false); }
       }
     }
     title.dispose(); url.dispose();
@@ -8320,7 +8372,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
       final path = item['storage_path']?.toString() ?? '';
       if (path.isEmpty) throw Exception('Missing file path.');
       final signed = await Supabase.instance.client.storage.from(_bucket).createSignedUrl(path, 3600);
-      await _openUrl(signed);
+      await _openTrustedStorageUrl(signed);
     } catch (e) { _message('${tr('Could not open resource.')} $e'); }
   }
 
@@ -8393,7 +8445,9 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
           return Card(margin:const EdgeInsets.only(bottom:6), child:ListTile(
             leading:Icon(isFile ? Icons.insert_drive_file : Icons.link, color:const Color(0xFF4ADE80)),
             title:Text(item['title']?.toString() ?? ''),
-            subtitle:Text('${item['game_name'] ?? ''}${isFile ? ' • ${_size(item['file_size'])}' : ' • Link'}'),
+            subtitle:Text(isFile
+              ? '${item['game_name'] ?? ''} • ${_size(item['file_size'])}'
+              : '${item['game_name'] ?? ''} • ${tr(item['scan_status'] == 'safe' ? 'Link verified safe.' : 'Link not yet scanned')}'),
             trailing:Row(mainAxisSize:MainAxisSize.min, children:[
               IconButton(tooltip:tr('Download'), icon:Icon(isFile ? Icons.download : Icons.open_in_new),
                 onPressed:_busy ? null : () => isFile ? _openFile(item) : _openUrl(item['url']?.toString() ?? '')),
