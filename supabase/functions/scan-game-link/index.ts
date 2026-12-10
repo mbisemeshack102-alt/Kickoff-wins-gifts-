@@ -27,7 +27,7 @@ function normalizeHttpsUrl(value: unknown): string {
 }
 function extractLinks(value: string): string[] {
   return [...new Set((value.match(/https?:\/\/[^\s<>"']+/gi) ?? [])
-    .map((item) => item.replace(/[.,!?;:)}\]]+$/, "").trim()).filter(Boolean))];
+    .map((item) => item.replace(/[.,!?;:)}]+$/, "").trim()).filter(Boolean))];
 }
 function isShortener(url: string): boolean {
   const host = new URL(url).hostname.toLowerCase();
