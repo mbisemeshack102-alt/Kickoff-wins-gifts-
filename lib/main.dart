@@ -8320,7 +8320,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
           _message(tr('Resource saved.'));
           await _loadResources();
         } catch (_) {
-          _message(tr('Link scan service is unavailable. Try again later.'));
+          _message(tr('Could not save resource.'));
         } finally { if (mounted) setState(() => _busy = false); }
       }
     }
