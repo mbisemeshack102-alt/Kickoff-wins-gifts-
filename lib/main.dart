@@ -8500,7 +8500,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
               : '${item['game_name'] ?? ''} • ${tr(item['scan_status'] == 'safe' ? 'Link verified safe.' : 'Link not yet scanned')}'),
             trailing:Row(mainAxisSize:MainAxisSize.min, children:[
               IconButton(tooltip:tr('Download'), icon:Icon(isFile ? Icons.download : Icons.open_in_new),
-                onPressed:_busy ? null : () => isFile ? _openFile(item) : _openUrl(item['url']?.toString() ?? '')),
+                onPressed:_busy ? null : () => isFile ? _openFile(item) : _openUrl(item['url']?.toString() ?? '', gameName:item['game_name']?.toString(), linkTitle:item['title']?.toString())),
               if (widget.isAdmin) IconButton(tooltip:tr('Delete'), icon:const Icon(Icons.delete_outline),
                 onPressed:_busy ? null : () => _delete(item)),
             ]),
