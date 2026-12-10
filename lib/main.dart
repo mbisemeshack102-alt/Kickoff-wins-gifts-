@@ -3204,7 +3204,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open the game. If sign-in is required, use the game company login screen.':'Open the game. If sign-in is required, use the game company login screen.',
     'If installed, the game opens. Otherwise its official Play Store page opens.':'If installed, the game opens. Otherwise its official page or store opens.',
     'GAME DOWNLOADS & LINKS':'GAME DOWNLOADS & LINKS','Official game links':'Official game links',
-    'Open store':'Open store','Files shared by tournament Admin':'Files shared by tournament Admin',
+    'Open store':'Open store','Available':'Available','Page available':'Page available','This page is available and verified safe. Open it in your browser?':'This page is available and verified safe. Open it in your browser?','Open page':'Open page','Files shared by tournament Admin':'Files shared by tournament Admin',
     'Add game link':'Add game link','Upload game file':'Upload game file','Game':'Game',
     'Link title':'Link title','Paste game URL':'Paste game URL','Save link':'Save link',
     'Enter a valid https link.':'Enter a valid HTTPS link.',
@@ -3233,7 +3233,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open the game. If sign-in is required, use the game company login screen.':'Fungua mchezo. Ikiwa unatakiwa kuingia, tumia ukurasa rasmi wa kuingia wa kampuni ya mchezo.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Kama mchezo umewekwa, utafunguka. Vinginevyo ukurasa wake rasmi wa Play Store utafunguka.',
     'GAME DOWNLOADS & LINKS':'VIUNGO NA LINK ZA MICHEZO','Official game links':'Link rasmi za michezo',
-    'Open store':'Fungua duka','Files shared by tournament Admin':'Mafaili yaliyowekwa na Admin wa mashindano',
+    'Open store':'Fungua duka','Available':'Inapatikana','Page available':'Ukurasa unapatikana','This page is available and verified safe. Open it in your browser?':'Ukurasa huu unapatikana na umethibitishwa kuwa salama. Uufungue kwenye browser?','Open page':'Fungua ukurasa','Files shared by tournament Admin':'Mafaili yaliyowekwa na Admin wa mashindano',
     'Add game link':'Ongeza link ya mchezo','Upload game file':'Pakia faili la mchezo','Game':'Mchezo',
     'Link title':'Jina la link','Paste game URL':'Bandika link ya mchezo','Save link':'Hifadhi link',
     'Enter a valid https link.':'Weka link sahihi ya HTTPS.',
@@ -3262,7 +3262,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open the game. If sign-in is required, use the game company login screen.':'Ouvrez le jeu. Si une connexion est requise, utilisez l’écran officiel de connexion du jeu.',
     'If installed, the game opens. Otherwise its official page or store opens.':'Si le jeu est installé, il s’ouvre. Sinon, sa page officielle Play Store s’ouvre.',
     'GAME DOWNLOADS & LINKS':'TÉLÉCHARGEMENTS ET LIENS DE JEUX','Official game links':'Liens officiels des jeux',
-    'Open store':'Ouvrir la boutique','Files shared by tournament Admin':'Fichiers partagés par l’administrateur du tournoi',
+    'Open store':'Ouvrir la boutique','Available':'Disponible','Page available':'Page disponible','This page is available and verified safe. Open it in your browser?':'Cette page est disponible et vérifiée comme sûre. Voulez-vous l’ouvrir dans votre navigateur ?','Open page':'Ouvrir la page','Files shared by tournament Admin':'Fichiers partagés par l’administrateur du tournoi',
     'Add game link':'Ajouter un lien de jeu','Upload game file':'Importer un fichier de jeu','Game':'Jeu',
     'Link title':'Titre du lien','Paste game URL':'Coller le lien du jeu','Save link':'Enregistrer le lien',
     'Enter a valid https link.':'Saisissez un lien HTTPS valide.',
@@ -3291,7 +3291,7 @@ const Map<String, Map<String, String>> _gameResourceTranslations = {
     'Open the game. If sign-in is required, use the game company login screen.':'افتح اللعبة. إذا طُلب تسجيل الدخول، فاستخدم شاشة تسجيل الدخول الرسمية للشركة.',
     'If installed, the game opens. Otherwise its official page or store opens.':'إذا كانت اللعبة مثبتة فستُفتح، وإلا فستُفتح صفحتها الرسمية على Play Store.',
     'GAME DOWNLOADS & LINKS':'تنزيلات وروابط الألعاب','Official game links':'روابط الألعاب الرسمية',
-    'Open store':'فتح المتجر','Files shared by tournament Admin':'الملفات التي شاركها مشرف البطولة',
+    'Open store':'فتح المتجر','Available':'متاح','Page available':'الصفحة متاحة','This page is available and verified safe. Open it in your browser?':'هذه الصفحة متاحة وتم التحقق من سلامتها. هل تريد فتحها في المتصفح؟','Open page':'فتح الصفحة','Files shared by tournament Admin':'الملفات التي شاركها مشرف البطولة',
     'Add game link':'إضافة رابط لعبة','Upload game file':'رفع ملف لعبة','Game':'اللعبة',
     'Link title':'عنوان الرابط','Paste game URL':'ألصق رابط اللعبة','Save link':'حفظ الرابط',
     'Enter a valid https link.':'أدخل رابط HTTPS صالحًا.',
@@ -8185,7 +8185,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
       SnackBar(content: CopyableMessage(value)));
   }
 
-  Future<void> _openUrl(String value) async {
+  Future<void> _openUrl(String value, {String? gameName, String? linkTitle}) async {
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'scan-game-link',
@@ -8201,7 +8201,33 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
         _message(tr('This link is blocked or could not be verified.'));
         return;
       }
-      if (!await launchUrl(checked, mode: LaunchMode.externalApplication)) {
+      final openPage = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.verified_rounded, color: Color(0xFF22C55E), size: 42),
+          title: Text(gameName?.trim().isNotEmpty == true
+              ? gameName!.trim() + ' • ' + tr('Available')
+              : tr('Page available')),
+          content: Text(
+            linkTitle?.trim().isNotEmpty == true
+                ? linkTitle!.trim() + '\n' + tr('This page is available and verified safe. Open it in your browser?')
+                : tr('This page is available and verified safe. Open it in your browser?'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(tr('Cancel')),
+            ),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              icon: const Icon(Icons.open_in_new),
+              label: Text(tr('Open page')),
+            ),
+          ],
+        ),
+      );
+      if (openPage == true &&
+          !await launchUrl(checked, mode: LaunchMode.externalApplication)) {
         _message(tr('Could not open resource.'));
       }
     } catch (_) {
@@ -8226,14 +8252,14 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
     if (accountUrl != null && accountUrl.trim().isNotEmpty) {
       // Only open a verified publisher account/sign-in portal. Never send
       // the Login action to a store, download page, help article or homepage.
-      await _openUrl(accountUrl);
+      await _openUrl(accountUrl, gameName: game['name']);
       return;
     }
     // PC/console games do not have Android package IDs. Open the official
     // publisher/game page instead of forcing an Android launch.
     final packageName = game['package'];
     if (packageName == null || packageName.trim().isEmpty) {
-      await _openUrl(game['website']!);
+      await _openUrl(game['website']!, gameName: game['name']);
       return;
     }
     // Most publishers provide sign-in only inside their official game.
@@ -8456,7 +8482,7 @@ class _MatchRoomGameResourcesState extends State<MatchRoomGameResources> {
               onPressed:_busy ? null : () => _openUrl(g['help']!)),
           ]),
           // Platform icons identify Android, iPhone/iPad and PC without extra category cards.
-          onTap:null,
+          onTap:_busy ? null : () => _openUrl(g['website']!, gameName:g['name']),
         ))),
         const Divider(height: 22),
         Text(tr('Files shared by tournament Admin'), style: const TextStyle(fontWeight: FontWeight.bold)),
