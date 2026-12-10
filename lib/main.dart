@@ -9635,13 +9635,34 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
     }
   }
 
-  Future<void> updatePrize(String id, String status) async {
+  Future<void> updatePrize(String id, String status, {bool isUc = false}) async {
     final authorized = await _verifyPrizeAdminPassword();
     if (!authorized || !mounted) return;
     try {
+      final update = <String, dynamic>{'fulfillment_status': status};
+      if (isUc && status == 'delivered') {
+        final reference = TextEditingController();
+        final value = await showDialog<String>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(_ucPrizeText('uc_delivered')),
+            content: TextField(
+              controller: reference,
+              decoration: InputDecoration(labelText: _ucPrizeText('uc_delivered')),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Ruka')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, reference.text.trim()), child: const Text('Hifadhi')),
+            ],
+          ),
+        );
+        reference.dispose();
+        if (value == null) return;
+        if (value.isNotEmpty) update['fulfillment_reference'] = value;
+      }
       await Supabase.instance.client
           .from('tournament_prizes')
-          .update({'fulfillment_status': status})
+          .update(update)
           .eq('id', id)
           .eq('tournament_id', widget.tournamentId);
       await refresh();
@@ -9721,7 +9742,7 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
               Wrap(spacing: 8, children: [
                 OutlinedButton(onPressed: status == 'awarded' ? null : () => updatePrize(p['id'].toString(), 'awarded'),
                   child: const Text('Thibitisha mshindi')),
-                FilledButton.tonal(onPressed: status == 'delivered' ? null : () => updatePrize(p['id'].toString(), 'delivered'),
+                FilledButton.tonal(onPressed: status == 'delivered' ? null : () => updatePrize(p['id'].toString(), 'delivered', isUc: uc),
                   child: const Text('Weka imetolewa')),
               ]),
             ])));
