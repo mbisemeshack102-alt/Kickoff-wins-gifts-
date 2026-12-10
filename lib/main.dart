@@ -9526,10 +9526,10 @@ class _AdminTournamentPrizesPageState extends State<AdminTournamentPrizesPage> {
                   DropdownButtonFormField<String>(
                     value: type,
                     decoration: InputDecoration(labelText: tr('Aina ya zawadi')),
-                    items: const [
-                      DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
-                      DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu')),
-                      DropdownMenuItem(value: 'uc', child: Text(_ucPrizeText('uc_type')),),
+                    items: [
+                      const DropdownMenuItem(value: 'cash', child: Text('Fedha taslimu')),
+                      const DropdownMenuItem(value: 'item', child: Text('Zawadi ya kitu')),
+                      DropdownMenuItem(value: 'uc', child: Text(_ucPrizeText('uc_type'))),
                     ],
                     onChanged: (value) => setDialogState(() => type = value ?? 'cash'),
                   ),
