@@ -4045,17 +4045,46 @@ class _InAppNotificationGateState extends State<_InAppNotificationGate> {
           .order('created_at', ascending: true)
           .limit(5);
       for (final row in rows) {
+        // Play an alert tone and request device vibration for every new
+        // in-app notification. Unsupported browser/device feedback is ignored.
+        try {
+          unawaited(SystemSound.play(SystemSoundType.alert).catchError((Object error) {
+            debugPrint('Notification sound unavailable: $error');
+          }));
+        } catch (error) {
+          debugPrint('Notification sound unavailable: $error');
+        }
+        try {
+          unawaited(HapticFeedback.vibrate().catchError((Object error) {
+            debugPrint('Notification vibration unavailable: $error');
+          }));
+        } catch (error) {
+          debugPrint('Notification vibration unavailable: $error');
+        }
+
         final context = appNavigatorKey.currentContext;
         if (context == null || !context.mounted) continue;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 6),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
+          content: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(row['title']?.toString() ?? tr('New notification'),
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              Text(row['body']?.toString() ?? ''),
+              const Padding(
+                padding: EdgeInsets.only(right: 10, top: 2),
+                child: Icon(Icons.notifications_active, color: Color(0xFF86EFAC)),
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(row['title']?.toString() ?? tr('New notification'),
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(row['body']?.toString() ?? ''),
+                  ],
+                ),
+              ),
             ],
           ),
           action: SnackBarAction(

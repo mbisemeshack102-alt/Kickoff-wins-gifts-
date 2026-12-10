@@ -22,6 +22,11 @@ messaging.onBackgroundMessage((payload) => {
     body: notification.body || 'Una taarifa mpya kwenye KICK OFF AND WINS.',
     icon: new URL('icons/Icon-192.png', self.registration.scope).href,
     badge: new URL('icons/Icon-192.png', self.registration.scope).href,
+    // Android/Chrome may vibrate for background notifications. The Web
+    // Notifications API does not expose custom notification sounds.
+    vibrate: [180, 80, 180, 80, 260],
+    renotify: true,
+    tag: payload.messageId || 'kickoff-' + Date.now(),
     data: payload.data || {}
   };
   self.registration.showNotification(title, options);
