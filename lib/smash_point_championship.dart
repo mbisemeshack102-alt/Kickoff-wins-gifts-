@@ -148,14 +148,28 @@ class _SmashPointChampionshipCardState
     return userId != null && match['created_by']?.toString() == userId;
   }
 
+  Map<String, dynamic>? _findMatch(String? matchId) {
+    for (final match in _matches) {
+      if (match['id'].toString() == matchId) return match;
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _findTeam(String? teamId) {
+    for (final team in _teams) {
+      if (team['id'].toString() == teamId) return team;
+    }
+    return null;
+  }
+
   String _matchLabel(String? matchId) {
-    final match = _matches.where((m) => m['id'].toString() == matchId).firstOrNull;
+    final match = _findMatch(matchId);
     if (match == null) return _t('Mechi');
     return '${match['round_name']} • #${match['match_number']}';
   }
 
   Future<void> _deleteResult(Map<String, dynamic> result) async {
-    final match = _matches.where((m) => m['id'].toString() == result['match_id']?.toString()).firstOrNull;
+    final match = _findMatch(result['match_id']?.toString());
     if (match == null || !_canManageMatch(match)) {
       _message(_t('Ni Admin aliyeandaa mechi hii pekee anayeruhusiwa kufuta matokeo.'));
       return;
@@ -360,9 +374,9 @@ class _SmashPointChampionshipCardState
               Text('${_t('Matokeo yaliyorekodiwa: ')}${_results.length}',
                 style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ..._results.map((result) {
-                final match = _matches.where((m) => m['id'].toString() == result['match_id']?.toString()).firstOrNull;
+                final match = _findMatch(result['match_id']?.toString());
                 final canDelete = match != null && _canManageMatch(match);
-                final team = _teams.where((t) => t['id'].toString() == result['team_id']?.toString()).firstOrNull;
+                final team = _findTeam(result['team_id']?.toString());
                 return ListTile(
                   dense: true,
                   title: Text(team?['name']?.toString() ?? _t('Timu')),
