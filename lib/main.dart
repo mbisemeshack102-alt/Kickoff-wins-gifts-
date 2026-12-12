@@ -3364,6 +3364,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Income report must be a positive TZS amount.':"Income report must be a positive TZS amount.",
     'Could not verify the revenue limit. Please try again.':"Could not verify the revenue limit. Please try again.",
     'ACCOUNT HEALTH':'ACCOUNT HEALTH','Healthy / Active':'Healthy / Active','Expiring soon':'Expiring soon','Expired':'Expired','Inactive':'Inactive',
+    'Tournament schedule':'Tournament schedule','Choose date':'Choose date','Choose start time':'Choose start time','Choose tournament date and start time.':'Choose tournament date and start time.','Tournament start time must be in the future.':'Tournament start time must be in the future.',
   },
   'sw': {
     'PLATFORM MONTHLY SUBSCRIPTION':'USAJILI WA MFUMO KWA MWEZI',
@@ -3418,6 +3419,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Income report must be a positive TZS amount.':"Ripoti ya mapato lazima iwe kiasi chanya cha TZS.",
     'Could not verify the revenue limit. Please try again.':"Imeshindikana kukagua kikomo cha mapato. Jaribu tena.",
     'ACCOUNT HEALTH':'AFYA YA AKAUNTI','Healthy / Active':'Salama / Hai','Expiring soon':'Inakaribia kuisha','Expired':'Muda umeisha','Inactive':'Haijatumika',
+    'Tournament schedule':'Ratiba ya mashindano','Choose date':'Chagua tarehe','Choose start time':'Chagua saa ya kuanza','Choose tournament date and start time.':'Chagua tarehe na saa ya kuanza mashindano.','Tournament start time must be in the future.':'Muda wa kuanza mashindano lazima uwe wa baadaye.',
   },
   'fr': {
     'PLATFORM MONTHLY SUBSCRIPTION':'ABONNEMENT MENSUEL À LA PLATEFORME',
@@ -3472,6 +3474,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Income report must be a positive TZS amount.':"La déclaration de revenus doit être un montant TZS positif.",
     'Could not verify the revenue limit. Please try again.':"Impossible de vérifier la limite de revenus. Réessayez.",
     'ACCOUNT HEALTH':'ÉTAT DU COMPTE','Healthy / Active':'Sain / Actif','Expiring soon':'Expire bientôt','Expired':'Expiré','Inactive':'Inactif',
+    'Tournament schedule':'Calendrier du tournoi','Choose date':'Choisir la date','Choose start time':'Choisir l’heure de début','Choose tournament date and start time.':'Choisissez la date et l’heure de début du tournoi.','Tournament start time must be in the future.':'L’heure de début du tournoi doit être dans le futur.',
   },
   'ar': {
     'PLATFORM MONTHLY SUBSCRIPTION':'الاشتراك الشهري في المنصة',
@@ -3526,6 +3529,7 @@ const Map<String, Map<String, String>> _subscriptionUiTranslations = {
     'Income report must be a positive TZS amount.':"يجب أن يكون تقرير الإيرادات مبلغًا موجبًا بعملة TZS.",
     'Could not verify the revenue limit. Please try again.':"تعذر التحقق من حد الإيرادات. حاول مرة أخرى.",
     'ACCOUNT HEALTH':'حالة الحساب','Healthy / Active':'سليم / نشط','Expiring soon':'قارب على الانتهاء','Expired':'منتهي','Inactive':'غير نشط',
+    'Tournament schedule':'جدول البطولة','Choose date':'اختر التاريخ','Choose start time':'اختر وقت البدء','Choose tournament date and start time.':'يرجى اختيار تاريخ ووقت بدء البطولة.','Tournament start time must be in the future.':'يجب أن يكون وقت بدء البطولة في المستقبل.',
   },
 };
 
@@ -10598,6 +10602,8 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
   String currencyCode = 'TZS';
   String mode = 'squad';
   String format = 'knockout';
+  DateTime? tournamentDate;
+  TimeOfDay? tournamentTime;
   String? selectedGroupId;
   bool saving = false;
 
@@ -10633,6 +10639,12 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
       );
       return;
     }
+    if (tournamentDate == null || tournamentTime == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage(tr('Choose tournament date and start time.'))),
+      );
+      return;
+    }
     if (entryFee == null || entryFee < 0 || entryFee > 1000000000000) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: CopyableMessage('Ada iwe 0 au zaidi kwa sarafu uliyochagua.')),
@@ -10641,6 +10653,16 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
     }
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) return;
+    final scheduledAt = DateTime(
+      tournamentDate!.year, tournamentDate!.month, tournamentDate!.day,
+      tournamentTime!.hour, tournamentTime!.minute,
+    );
+    if (scheduledAt.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage(tr('Tournament start time must be in the future.'))),
+      );
+      return;
+    }
     setState(() => saving = true);
     try {
       final currentSubscription = await Supabase.instance.client
@@ -10672,6 +10694,7 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
         'game_mode': mode,
         'team_size': mode == 'solo' ? 1 : (mode == 'duo' ? 2 : (mode == 'squad' ? 4 : 5)),
         'match_duration_minutes': duration,
+        'scheduled_at': scheduledAt.toUtc().toIso8601String(),
         'entry_fee_tzs': currencyCode == 'TZS' ? entryFee.round() : 0,
         'entry_fee_amount': entryFee,
         'currency_code': currencyCode,
@@ -10802,6 +10825,36 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: tr('Muda wa mechi (dakika 1–240)')),
             ),
+            const SizedBox(height: 12),
+            Text(tr('Tournament schedule'), style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: OutlinedButton.icon(
+                onPressed: saving ? null : () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: tournamentDate ?? DateTime.now().add(const Duration(days: 1)),
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime.now().add(const Duration(days: 3650)),
+                  );
+                  if (picked != null && mounted) setState(() => tournamentDate = picked);
+                },
+                icon: const Icon(Icons.calendar_today),
+                label: Text(tournamentDate == null ? tr('Choose date') : '${tournamentDate!.year.toString().padLeft(4, '0')}-${tournamentDate!.month.toString().padLeft(2, '0')}-${tournamentDate!.day.toString().padLeft(2, '0')}'),
+              )),
+              const SizedBox(width: 8),
+              Expanded(child: OutlinedButton.icon(
+                onPressed: saving ? null : () async {
+                  final picked = await showTimePicker(
+                    context: context,
+                    initialTime: tournamentTime ?? TimeOfDay.now(),
+                  );
+                  if (picked != null && mounted) setState(() => tournamentTime = picked);
+                },
+                icon: const Icon(Icons.access_time),
+                label: Text(tournamentTime == null ? tr('Choose start time') : tournamentTime!.format(context)),
+              )),
+            ]),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: currencyCode,
