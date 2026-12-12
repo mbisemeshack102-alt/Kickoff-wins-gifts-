@@ -14,6 +14,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:livekit_client/livekit_client.dart' as livekit;
+import 'smash_point_championship.dart';
 
 
 /// Launch a game using the current device's supported app/launcher route.
@@ -8013,6 +8014,8 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
             const Text('Ratiba na matokeo ya mashindano yataonekana hapa.',
               style: TextStyle(color: Colors.white70)),
           ]))),
+        const SizedBox(height: 14),
+        SmashPointChampionshipCard(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
         const SizedBox(height: 14),
         MatchRoomGameResources(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
         const SizedBox(height: 12),
