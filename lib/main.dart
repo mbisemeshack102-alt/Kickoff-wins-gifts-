@@ -10689,26 +10689,32 @@ class _CreateTournamentSheetState extends State<CreateTournamentSheet> {
     }
     setState(() => saving = true);
     try {
-      final currentSubscription = await Supabase.instance.client
-          .from('platform_subscriptions')
-          .select('status,expires_at')
-          .eq('organizer_id', user.id)
-          .maybeSingle();
-      final subscriptionExpiry = currentSubscription?['expires_at'] == null
-          ? null
-          : DateTime.tryParse(currentSubscription!['expires_at'].toString());
-      final subscriptionActive = currentSubscription?['status'] == 'active' &&
-          subscriptionExpiry != null &&
-          subscriptionExpiry.isAfter(DateTime.now().toUtc());
-      if (!subscriptionActive) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: CopyableMessage(
-              tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.'),
-            )),
-          );
+      // Admin Mkuu is exempt from organizer subscription checks.
+      // Keep this ID in sync with private.has_active_organizer_access().
+      const masterAdminId = 'f6f7be77-40e0-4d56-a4cd-074516a26d53';
+      final isMasterAdmin = user.id == masterAdminId;
+      if (!isMasterAdmin) {
+        final currentSubscription = await Supabase.instance.client
+            .from('platform_subscriptions')
+            .select('status,expires_at')
+            .eq('organizer_id', user.id)
+            .maybeSingle();
+        final subscriptionExpiry = currentSubscription?['expires_at'] == null
+            ? null
+            : DateTime.tryParse(currentSubscription!['expires_at'].toString());
+        final subscriptionActive = currentSubscription?['status'] == 'active' &&
+            subscriptionExpiry != null &&
+            subscriptionExpiry.isAfter(DateTime.now().toUtc());
+        if (!subscriptionActive) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: CopyableMessage(
+                tr('An active monthly organizer subscription is required to create tournaments. Open Account to subscribe.'),
+              )),
+            );
+          }
+          return;
         }
-        return;
       }
       await Supabase.instance.client.from('tournaments').insert({
         'title': title,
