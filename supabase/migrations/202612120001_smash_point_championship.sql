@@ -149,16 +149,24 @@ begin
     from public.smash_point_results
     where tournament_id = p_tournament_id and team_id = p_team_id;
 
+  -- A team must already have reached the target BEFORE the Chicken Dinner
+  -- match begins. Recalculate using earlier match numbers only, so a team
+  -- cannot qualify retroactively from points earned in its winning match.
   if v_settings.champion_team_id is null then
     select r.team_id, r.match_id into v_champion, v_champion_match
       from public.smash_point_results r
+      join public.tournament_matches rm on rm.id = r.match_id
       where r.tournament_id = p_tournament_id
         and r.chicken_dinner = true
-        and (select coalesce(sum(x.points),0)
+        and (
+          select coalesce(sum(x.points), 0)
           from public.smash_point_results x
+          join public.tournament_matches xm on xm.id = x.match_id
           where x.tournament_id = p_tournament_id
-            and x.team_id = r.team_id) >= v_settings.target_points
-      order by r.created_at, r.id
+            and x.team_id = r.team_id
+            and xm.match_number < rm.match_number
+        ) >= v_settings.target_points
+      order by rm.match_number, r.created_at, r.id
       limit 1;
     if v_champion is not null then
       update public.smash_point_settings
