@@ -145,7 +145,7 @@ class _SmashPointChampionshipCardState
 
   Future<void> _addResult() async {
     if (!widget.isAdmin || !_enabled) {
-      _message(_t('${_t('Washa Smash Point Mode')} na hakikisha una ruhusa ya Admin.'));
+      _message(_t('Washa Smash Point Mode na hakikisha una ruhusa ya Admin.'));
       return;
     }
     if (_matches.isEmpty) {
@@ -165,12 +165,12 @@ class _SmashPointChampionshipCardState
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialog) => AlertDialog(
-          title: const Text('${_t('Rekodi matokeo ya Smash Point')}'),
+          title: Text(_t('Rekodi matokeo ya Smash Point')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               DropdownButtonFormField<String>(
                 value: matchId,
-                decoration: const InputDecoration(labelText: '${_t('Mechi')}'),
+                decoration: InputDecoration(labelText: _t('Mechi')),
                 items: _matches.map((m) => DropdownMenuItem(
                   value: m['id'].toString(),
                   child: Text('${m['round_name']} • #${m['match_number']}'),
@@ -179,7 +179,7 @@ class _SmashPointChampionshipCardState
               ),
               DropdownButtonFormField<String>(
                 value: teamId,
-                decoration: const InputDecoration(labelText: '${_t('Timu')}'),
+                decoration: InputDecoration(labelText: _t('Timu')),
                 items: _teams.map((t) => DropdownMenuItem(
                   value: t['id'].toString(),
                   child: Text(t['name'].toString()),
@@ -187,22 +187,22 @@ class _SmashPointChampionshipCardState
                 onChanged: (v) => setDialog(() => teamId = v),
               ),
               TextField(controller: kills, keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: '${_t('Kills')}')),
+                decoration: InputDecoration(labelText: _t('Kills'))),
               TextField(controller: placement, keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: '${_t('Nafasi ya mwisho (1 = mshindi)')}')),
+                decoration: InputDecoration(labelText: _t('Nafasi ya mwisho (1 = mshindi)'))),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: chickenDinner,
-                title: const Text('${_t('Chicken Dinner')}'),
+                title: Text(_t('Chicken Dinner')),
                 onChanged: (v) => setDialog(() => chickenDinner = v ?? false),
               ),
             ]),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('${_t('Ghairi')}')),
+              child: Text(_t('Ghairi'))),
             FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('${_t('Hifadhi')}')),
+              child: Text(_t('Hifadhi'))),
           ],
         ),
       ),
@@ -254,48 +254,48 @@ class _SmashPointChampionshipCardState
           Row(children: [
             const Icon(Icons.emoji_events, color: Color(0xFFFFB020)),
             const SizedBox(width: 8),
-            const Expanded(child: Text('${_t('SMASH POINT CHAMPIONSHIP')}',
+            Expanded(child: Text(_t('SMASH POINT CHAMPIONSHIP'),
               style: TextStyle(fontWeight: FontWeight.w900))),
             Chip(label: Text(_enabled ? 'ON' : 'OFF')),
           ]),
-          const Text('${_t('${_t('Timu')} ikifikia target points, inakuwa Match Point Eligible. Bingwa ni timu ya kwanza eligible kushinda ${_t('Chicken Dinner')}.')}'),
+          Text(_t('Timu ikifikia target points, inakuwa Match Point Eligible. Bingwa ni timu ya kwanza eligible kushinda Chicken Dinner.')),
           if (widget.isAdmin) ...[
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('${_t('Washa Smash Point Mode')}'),
+              title: Text(_t('Washa Smash Point Mode')),
               value: _enabled,
               onChanged: _saving ? null : (v) => setState(() => _enabled = v),
             ),
             Row(children: [
               Expanded(child: TextField(controller: _target,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Target Points'))),
+                decoration: InputDecoration(labelText: _t('Target Points')))),
               const SizedBox(width: 12),
               Expanded(child: TextField(controller: _killPoints,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Pointi kwa kill'))),
+                decoration: InputDecoration(labelText: _t('Pointi kwa kill')))),
             ]),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: _saving ? null : _saveSettings,
-              child: const Text('${_t('HIFADHI SETTINGS')}')),
+              child: Text(_t('HIFADHI SETTINGS'))),
           ],
           if (_championId != null)
             ListTile(
               leading: const Icon(Icons.emoji_events, color: Color(0xFFFFB020), size: 30),
-              title: const Text('${_t('BINGWA WA SMASH POINT')}'),
+              title: Text(_t('BINGWA WA SMASH POINT')),
               subtitle: Text(_championName ?? '${_t('Timu')} imethibitishwa kuwa bingwa'),
             ),
           if (_enabled) ...[
             const Divider(),
             Row(children: [
-              const Expanded(child: Text('${_t('LIVE SMASH RANKINGS')}',
+              Expanded(child: Text(_t('LIVE SMASH RANKINGS'),
                 style: TextStyle(fontWeight: FontWeight.bold))),
               if (widget.isAdmin)
                 IconButton(onPressed: _saving ? null : _addResult,
                   icon: const Icon(Icons.add_circle)),
             ]),
             if (sorted.isEmpty)
-              const Text('${_t('Ongeza timu kwenye group ili kuanza rankings.')}')
+              Text(_t('Ongeza timu kwenye group ili kuanza rankings.'))
             else
               ...sorted.asMap().entries.map((entry) {
                 final team = entry.value;
@@ -306,7 +306,7 @@ class _SmashPointChampionshipCardState
                   dense: true,
                   leading: CircleAvatar(child: Text('${entry.key + 1}')),
                   title: Text(team['name'].toString()),
-                  subtitle: Text(eligible ? '${_t('MATCH POINT ELIGIBLE')}' : 'Inahitaji ${((int.tryParse(_target.text) ?? 135) - points).clamp(0, 100000)} pointi kufika target'),
+                  subtitle: Text(eligible ? _t('MATCH POINT ELIGIBLE') : '${_t('Inahitaji ')}${((int.tryParse(_target.text) ?? 135) - points).clamp(0, 100000)}${_t(' pointi kufika target')}'),
                   trailing: Text('$points pts',
                     style: const TextStyle(fontWeight: FontWeight.w900)),
                 );
@@ -315,7 +315,7 @@ class _SmashPointChampionshipCardState
               Text('${_t('Matokeo yaliyorekodiwa: ')}${_results.length}',
                 style: const TextStyle(color: Colors.white70, fontSize: 12)),
             if (widget.isAdmin && _matches.isEmpty)
-              const Text('${_t('Panga mechi kwanza kabla ya kurekodi matokeo.')}',
+              Text(_t('Panga mechi kwanza kabla ya kurekodi matokeo.'),
                 style: TextStyle(color: Colors.orangeAccent)),
           ],
         ]),
