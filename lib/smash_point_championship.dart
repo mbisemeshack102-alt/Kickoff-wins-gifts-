@@ -191,8 +191,7 @@ class _SmashPointChampionshipCardState
       await _db.rpc('delete_smash_point_result', params: {
         'p_result_id': result['id'].toString(),
       });
-      await _loadResults();
-      if (mounted) setState(() {});
+      await _load();
       _message(_t('Matokeo yamefutwa.'));
     } catch (error) {
       _message('${_t('Imeshindikana kufuta matokeo: ')}$error');
