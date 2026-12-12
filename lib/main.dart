@@ -8132,7 +8132,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
               style: TextStyle(color: Colors.white70)),
           ]))),
         const SizedBox(height: 14),
-        SmashPointChampionshipCard(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
+        SmashPointChampionshipCard(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin, translate: tr),
         const SizedBox(height: 14),
         MatchRoomGameResources(tournamentId: widget.tournamentId, isAdmin: !checkingAdmin && isAdmin),
         const SizedBox(height: 12),
