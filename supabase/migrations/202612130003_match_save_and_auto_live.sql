@@ -11,6 +11,16 @@ create table if not exists public.tournament_match_passwords (
   updated_at timestamptz not null default now()
 );
 
+alter table public.tournament_match_passwords
+  add column if not exists created_by uuid references auth.users(id) on delete cascade,
+  add column if not exists salt text,
+  add column if not exists password_hash text,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
+create unique index if not exists tournament_match_passwords_match_id_uidx
+  on public.tournament_match_passwords(match_id);
+
 alter table public.tournament_match_passwords enable row level security;
 
 drop policy if exists tournament_match_passwords_select_creator
@@ -84,7 +94,7 @@ end;
 $$;
 
 revoke all on function public.start_due_tournament_matches() from public;
-grant execute on function public.start_due_tournament_matches() to authenticated;
+revoke all on function public.start_due_tournament_matches() from anon, authenticated;
 
 -- Supabase Cron checks once per minute, so a match becomes LIVE within a minute
 -- of its scheduled start even when no player has the app open.
