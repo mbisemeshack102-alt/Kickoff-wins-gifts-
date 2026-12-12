@@ -7982,6 +7982,7 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
     String? teamA = match?['team_a_id']?.toString();
     String? teamB = match?['team_b_id']?.toString();
     DateTime? when = DateTime.tryParse(match?['scheduled_at']?.toString() ?? '');
+    bool saving = false;
     final saved = await showDialog<bool>(context: context, builder: (ctx) =>
       StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
         title: Text(match == null ? 'PANGA MECHI' : 'HARIRI MECHI'),
@@ -8040,72 +8041,95 @@ class _TournamentMatchRoomPageState extends State<TournamentMatchRoomPage> {
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ghairi')),
-          FilledButton(onPressed: () async {
-            final n = int.tryParse(number.text.trim());
-            final aText = scoreA.text.trim(), bText = scoreB.text.trim();
-            final a = aText.isEmpty ? null : int.tryParse(aText);
-            final b = bText.isEmpty ? null : int.tryParse(bText);
-            if (round.text.trim().isEmpty || n == null || n < 1 ||
-                (aText.isNotEmpty && (a == null || a < 0)) ||
-                (bText.isNotEmpty && (b == null || b < 0)) ||
-                ((a == null) != (b == null)) || (teamA != null && teamA == teamB)) {
-              showMessage('Kagua taarifa. Scores zote ziwekwe pamoja na timu zisiwe sawa.');
-              return;
-            }
-            try {
-              final user = Supabase.instance.client.auth.currentUser;
-              if (user == null) throw Exception('Ingia kwanza.');
-              final data = <String, dynamic>{
-                'round_name': round.text.trim(), 'match_number': n,
-                'team_a_id': teamA, 'team_b_id': teamB,
-                'scheduled_at': when?.toUtc().toIso8601String(),
-                'status': status, 'score_a': a, 'score_b': b,
-                'notes': notes.text.trim(), 'updated_at': DateTime.now().toUtc().toIso8601String(),
-              };
-              if (match == null) {
-                data['tournament_id'] = widget.tournamentId;
-                data['created_by'] = user.id;
-                // Guard against another admin saving the same number at the same time.
-                final duplicate = await Supabase.instance.client
-                    .from('tournament_matches').select('id')
-                    .eq('tournament_id', widget.tournamentId)
-                    .eq('match_number', n).maybeSingle();
-                if (duplicate != null) {
-                  showMessage('Namba ya mechi $n tayari imetumika. Tumia namba nyingine.');
-                  return;
-                }
-                final inserted = await Supabase.instance.client
-                    .from('tournament_matches').insert(data).select('id').single();
-                final salt = DateTime.now().microsecondsSinceEpoch.toString() +
-                    user.id.substring(0, 8);
-                try {
-                  await Supabase.instance.client.from('tournament_match_passwords').insert({
-                    'match_id': inserted['id'],
-                    'created_by': user.id,
-                    'salt': salt,
-                    'password_hash': _matchPasswordHash(salt, password),
-                  });
-                } catch (e) {
-                  await Supabase.instance.client.from('tournament_matches')
-                      .delete().eq('id', inserted['id'].toString());
-                  rethrow;
-                }
-              } else {
-                await Supabase.instance.client.from('tournament_matches')
-                  .update(data).eq('id', match['id'].toString());
+          FilledButton(
+            onPressed: saving ? null : () async {
+              final n = int.tryParse(number.text.trim());
+              final aText = scoreA.text.trim(), bText = scoreB.text.trim();
+              final a = aText.isEmpty ? null : int.tryParse(aText);
+              final b = bText.isEmpty ? null : int.tryParse(bText);
+              if (round.text.trim().isEmpty || n == null || n < 1 ||
+                  (aText.isNotEmpty && (a == null || a < 0)) ||
+                  (bText.isNotEmpty && (b == null || b < 0)) ||
+                  ((a == null) != (b == null)) || (teamA != null && teamA == teamB)) {
+                showMessage('Kagua taarifa. Scores zote ziwekwe pamoja na timu zisiwe sawa.');
+                return;
               }
-              if (ctx.mounted) Navigator.pop(ctx, true);
-            } on PostgrestException catch (e) {
-              if (e.code == '23505' &&
-                  e.message.contains('tournament_matches_tournament_id_match_number_key')) {
-                showMessage('Namba hiyo ya mechi imetumika tayari. Badili namba kisha hifadhi tena.');
-              } else {
-                showMessage('Imeshindikana kuhifadhi: ' + e.message);
+              setDialog(() => saving = true);
+              try {
+                final client = Supabase.instance.client;
+                final user = client.auth.currentUser;
+                if (user == null) throw Exception('Ingia kwanza.');
+                final data = <String, dynamic>{
+                  'round_name': round.text.trim(),
+                  'match_number': n,
+                  'team_a_id': teamA,
+                  'team_b_id': teamB,
+                  'scheduled_at': when?.toUtc().toIso8601String(),
+                  'status': status,
+                  'score_a': a,
+                  'score_b': b,
+                  'notes': notes.text.trim(),
+                  'updated_at': DateTime.now().toUtc().toIso8601String(),
+                };
+                if (match == null) {
+                  data['tournament_id'] = widget.tournamentId;
+                  data['created_by'] = user.id;
+                  final duplicate = await client.from('tournament_matches')
+                      .select('id')
+                      .eq('tournament_id', widget.tournamentId)
+                      .eq('match_number', n)
+                      .maybeSingle();
+                  if (duplicate != null) {
+                    showMessage('Namba ya mechi $n tayari imetumika. Tumia namba nyingine.');
+                    return;
+                  }
+                  final inserted = await client.from('tournament_matches')
+                      .insert(data).select('id').single();
+                  final matchId = inserted['id'].toString();
+                  final salt = DateTime.now().microsecondsSinceEpoch.toString() +
+                      user.id.substring(0, 8);
+                  try {
+                    await client.from('tournament_match_passwords').upsert({
+                      'match_id': matchId,
+                      'created_by': user.id,
+                      'salt': salt,
+                      'password_hash': _matchPasswordHash(salt, password),
+                    }, onConflict: 'match_id');
+                  } catch (passwordError) {
+                    try {
+                      await client.from('tournament_matches')
+                          .delete().eq('id', matchId);
+                    } catch (cleanupError) {
+                      debugPrint('New match cleanup failed: $cleanupError');
+                    }
+                    rethrow;
+                  }
+                } else {
+                  await client.from('tournament_matches')
+                      .update(data)
+                      .eq('id', match['id'].toString())
+                      .select('id')
+                      .single();
+                }
+                if (ctx.mounted) Navigator.pop(ctx, true);
+              } on PostgrestException catch (e) {
+                if (e.code == '23505' &&
+                    e.message.contains('tournament_matches_tournament_id_match_number_key')) {
+                  showMessage('Namba hiyo ya mechi imetumika tayari. Badili namba kisha hifadhi tena.');
+                } else {
+                  showMessage('Imeshindikana kuhifadhi: ' + e.message);
+                }
+              } catch (e) {
+                showMessage('Imeshindikana kuhifadhi: ' + e.toString());
+              } finally {
+                if (ctx.mounted) setDialog(() => saving = false);
               }
-            } catch (e) {
-              showMessage('Imeshindikana kuhifadhi: ' + e.toString());
-            }
-          }, child: const Text('HIFADHI')),
+            },
+            child: saving
+                ? const SizedBox(width: 18, height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Text('HIFADHI'),
+          )
         ],
       )));
     if (saved == true) {
