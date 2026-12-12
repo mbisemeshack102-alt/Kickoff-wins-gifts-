@@ -65,7 +65,7 @@ class _SmashPointChampionshipCardState
         _championId = settings['champion_team_id']?.toString();
       }
       final matchRows = await _db.from('tournament_matches')
-          .select('id,round_name,match_number,team_a_id,team_b_id')
+          .select('id,round_name,match_number,team_a_id,team_b_id,created_by')
           .eq('tournament_id', widget.tournamentId)
           .order('match_number');
       _matches = List<Map<String, dynamic>>.from(matchRows);
@@ -100,7 +100,7 @@ class _SmashPointChampionshipCardState
 
   Future<void> _loadResults() async {
     final rows = await _db.from('smash_point_results')
-        .select('team_id,points,kills,placement,chicken_dinner,match_id')
+        .select('id,team_id,points,kills,placement,chicken_dinner,match_id')
         .eq('tournament_id', widget.tournamentId);
     _results = List<Map<String, dynamic>>.from(rows);
     _totals = {};
@@ -143,20 +143,65 @@ class _SmashPointChampionshipCardState
     }
   }
 
-  Future<void> _addResult() async {
-    if (!widget.isAdmin || !_enabled) {
-      _message(_t('Washa Smash Point Mode na hakikisha una ruhusa ya Admin.'));
+  bool _canManageMatch(Map<String, dynamic> match) {
+    final userId = _db.auth.currentUser?.id;
+    return userId != null && match['created_by']?.toString() == userId;
+  }
+
+  String _matchLabel(String? matchId) {
+    final match = _matches.where((m) => m['id'].toString() == matchId).firstOrNull;
+    if (match == null) return _t('Mechi');
+    return '${match['round_name']} • #${match['match_number']}';
+  }
+
+  Future<void> _deleteResult(Map<String, dynamic> result) async {
+    final match = _matches.where((m) => m['id'].toString() == result['match_id']?.toString()).firstOrNull;
+    if (match == null || !_canManageMatch(match)) {
+      _message(_t('Ni Admin aliyeandaa mechi hii pekee anayeruhusiwa kufuta matokeo.'));
       return;
     }
-    if (_matches.isEmpty) {
-      _message(_t('Panga mechi kwanza kabla ya kuongeza matokeo.'));
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_t('Thibitisha kufuta')),
+        content: Text(_t('Una uhakika unataka kufuta matokeo haya pekee?')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_t('Ghairi'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_t('Futa'))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _saving = true);
+    try {
+      await _db.rpc('delete_smash_point_result', params: {
+        'p_result_id': result['id'].toString(),
+      });
+      await _loadResults();
+      if (mounted) setState(() {});
+      _message(_t('Matokeo yamefutwa.'));
+    } catch (error) {
+      _message('${_t('Imeshindikana kufuta matokeo: ')}$error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _addResult() async {
+    final myMatches = _matches.where(_canManageMatch).toList();
+    if (!_enabled || myMatches.isEmpty) {
+      _message(_t('Ni Admin aliyeandaa mechi husika pekee anayeweza kuongeza matokeo.'));
+      return;
+    }
+    if (myMatches.isEmpty) {
+      _message(_t('Huna mechi uliyoandaa ya kurekodi matokeo.'));
       return;
     }
     if (_teams.isEmpty) {
       _message(_t('Ongeza timu kwenye group kwanza kabla ya kurekodi matokeo.'));
       return;
     }
-    String? matchId = _matches.first['id'].toString();
+    String? matchId = myMatches.first['id'].toString();
     String? teamId = _teams.first['id'].toString();
     final kills = TextEditingController(text: '0');
     final placement = TextEditingController(text: '1');
@@ -171,7 +216,7 @@ class _SmashPointChampionshipCardState
               DropdownButtonFormField<String>(
                 value: matchId,
                 decoration: InputDecoration(labelText: _t('Mechi')),
-                items: _matches.map((m) => DropdownMenuItem(
+                items: myMatches.map((m) => DropdownMenuItem(
                   value: m['id'].toString(),
                   child: Text('${m['round_name']} • #${m['match_number']}'),
                 )).toList(),
@@ -290,7 +335,7 @@ class _SmashPointChampionshipCardState
             Row(children: [
               Expanded(child: Text(_t('LIVE SMASH RANKINGS'),
                 style: TextStyle(fontWeight: FontWeight.bold))),
-              if (widget.isAdmin)
+              if (_matches.any(_canManageMatch))
                 IconButton(onPressed: _saving ? null : _addResult,
                   icon: const Icon(Icons.add_circle)),
             ]),
@@ -311,9 +356,27 @@ class _SmashPointChampionshipCardState
                     style: const TextStyle(fontWeight: FontWeight.w900)),
                 );
               }),
-            if (_results.isNotEmpty)
+            if (_results.isNotEmpty) ...[
               Text('${_t('Matokeo yaliyorekodiwa: ')}${_results.length}',
                 style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              ..._results.map((result) {
+                final match = _matches.where((m) => m['id'].toString() == result['match_id']?.toString()).firstOrNull;
+                final canDelete = match != null && _canManageMatch(match);
+                final team = _teams.where((t) => t['id'].toString() == result['team_id']?.toString()).firstOrNull;
+                return ListTile(
+                  dense: true,
+                  title: Text(team?['name']?.toString() ?? _t('Timu')),
+                  subtitle: Text('${_matchLabel(result['match_id']?.toString())} • ${result['points']} pts'),
+                  trailing: canDelete
+                    ? IconButton(
+                        tooltip: _t('Futa matokeo'),
+                        onPressed: _saving ? null : () => _deleteResult(result),
+                        icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                      )
+                    : null,
+                );
+              }),
+            ],
             if (widget.isAdmin && _matches.isEmpty)
               Text(_t('Panga mechi kwanza kabla ya kurekodi matokeo.'),
                 style: TextStyle(color: Colors.orangeAccent)),
