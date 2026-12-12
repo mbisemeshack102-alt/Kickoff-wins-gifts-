@@ -3740,7 +3740,6 @@ const Map<String, Map<String, String>> _smashPointTranslations = {
     "Washa Smash Point Mode na hakikisha una ruhusa ya Admin.": "Washa mfumo wa Smash Point na hakikisha una ruhusa ya Admin.",
     "Target Points": "Pointi lengwa",
     "Pointi kwa kill": "Pointi kwa kill",
-    " pointi kufika target": " pointi kufikia lengo",
     "Timu imethibitishwa kuwa bingwa": "Timu imethibitishwa kuwa bingwa",
     'Ni Admin aliyeandaa mechi hii pekee anayeruhusiwa kufuta matokeo.': 'Admin aliyeandaa mechi hii pekee ndiye anayeruhusiwa kufuta matokeo.',
     'Ni Admin aliyeandaa mechi husika pekee anayeweza kuongeza matokeo.': 'Admin aliyeandaa mechi husika pekee ndiye anayeweza kuongeza matokeo.',
